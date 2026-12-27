@@ -21,13 +21,24 @@ package com.wanbaohe.decisionwheel.data
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.core.graphics.ColorUtils
 import com.wanbaohe.decisionwheel.R
 
 /**
- * Provides decision wheel preset titles and option names from Android resources.
- *
- * Presets live permanently as a template library (instead of only seeding once on empty DB),
- * so returning users and language switchers always see up-to-date, localized templates.
+ * 预置场景分类（复用已完备 21 语言的 `preset_category_*` 字符串资源）。
+ */
+enum class WheelPresetCategory(@StringRes val labelRes: Int) {
+    DAILY(R.string.preset_category_daily),
+    PARTY(R.string.preset_category_party),
+    WORK(R.string.preset_category_work),
+    COUPLE(R.string.preset_category_couple),
+}
+
+/**
+ * Provides decision wheel preset titles, categories, HCT seed hues, and option names
+ * from Android resources.
  */
 class DecisionWheelPresetsProvider(
     private val appContext: Context
@@ -47,11 +58,13 @@ class DecisionWheelPresetsProvider(
     fun defaultPresetTitle(): String = getString(R.string.preset_food)
 
     /**
-     * 精选常驻模板列表：10 个高共鸣场景，与用户已有转盘自动按标题去重合并展示。
+     * 精选常驻模板列表：10 个高共鸣场景，各自具备差异化 HCT 起点色相与分类标签。
      */
     fun presets(): List<PresetDefinitionLocalized> = listOf(
         PresetDefinition(
             id = "food",
+            category = WheelPresetCategory.DAILY,
+            seedHue = 28f,
             titleRes = R.string.preset_food,
             optionRes = listOf(
                 R.string.food_hotpot,
@@ -66,6 +79,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "drink",
+            category = WheelPresetCategory.DAILY,
+            seedHue = 172f,
             titleRes = R.string.preset_drink,
             optionRes = listOf(
                 R.string.drink_iced_americano,
@@ -78,6 +93,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "buy_or_not",
+            category = WheelPresetCategory.DAILY,
+            seedHue = 252f,
             titleRes = R.string.preset_buy_or_not,
             optionRes = listOf(
                 R.string.buy_now,
@@ -90,6 +107,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "drink_penalty",
+            category = WheelPresetCategory.PARTY,
+            seedHue = 334f,
             titleRes = R.string.preset_drink_penalty,
             optionRes = listOf(
                 R.string.penalty_one,
@@ -104,6 +123,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "truth_dare",
+            category = WheelPresetCategory.PARTY,
+            seedHue = 290f,
             titleRes = R.string.preset_truth_dare,
             optionRes = listOf(
                 R.string.td_truth,
@@ -118,6 +139,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "who_pays",
+            category = WheelPresetCategory.PARTY,
+            seedHue = 58f,
             titleRes = R.string.preset_who_pays,
             optionRes = listOf(
                 R.string.pay_me,
@@ -130,6 +153,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "blame",
+            category = WheelPresetCategory.WORK,
+            seedHue = 208f,
             titleRes = R.string.preset_blame,
             optionRes = listOf(
                 R.string.blame_requirements,
@@ -143,6 +168,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "after_work",
+            category = WheelPresetCategory.WORK,
+            seedHue = 132f,
             titleRes = R.string.preset_after_work,
             optionRes = listOf(
                 R.string.after_work_chill,
@@ -157,6 +184,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "date_night",
+            category = WheelPresetCategory.COUPLE,
+            seedHue = 356f,
             titleRes = R.string.preset_date_night,
             optionRes = listOf(
                 R.string.date_movie,
@@ -169,6 +198,8 @@ class DecisionWheelPresetsProvider(
         ),
         PresetDefinition(
             id = "chores",
+            category = WheelPresetCategory.COUPLE,
+            seedHue = 96f,
             titleRes = R.string.preset_chores,
             optionRes = listOf(
                 R.string.chore_dishes,
@@ -183,20 +214,27 @@ class DecisionWheelPresetsProvider(
 
     data class PresetDefinition(
         val id: String,
+        val category: WheelPresetCategory,
+        val seedHue: Float,
         @StringRes val titleRes: Int,
         val optionRes: List<Int>
     ) {
         fun localize(context: Context): PresetDefinitionLocalized {
             return PresetDefinitionLocalized(
                 id = id,
+                category = category,
+                seedColor = Color(ColorUtils.M3HCTToColor(seedHue, 36f, 76f)),
                 title = context.getString(titleRes),
                 options = optionRes.map(context::getString)
             )
         }
     }
 
+    @Immutable
     data class PresetDefinitionLocalized(
         val id: String,
+        val category: WheelPresetCategory,
+        val seedColor: Color,
         val title: String,
         val options: List<String>
     )

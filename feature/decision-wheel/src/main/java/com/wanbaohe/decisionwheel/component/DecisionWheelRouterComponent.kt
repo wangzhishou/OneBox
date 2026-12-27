@@ -258,9 +258,8 @@ class DecisionWheelRouterComponent @AssistedInject internal constructor(
                 navigation.pushNew(Route.Spin)
                 return@launch
             }
-            val baseColor = TEMPLATE_BASE_COLORS[kotlin.math.abs(template.id.hashCode()) % TEMPLATE_BASE_COLORS.size]
-            val backgrounds = ColorGenerator.generateSegmentBackgrounds(
-                baseColor = baseColor,
+            val backgrounds = ColorGenerator.generateHarmoniousWheelColors(
+                baseColor = template.seedColor,
                 count = template.options.size
             )
             val wheel = DecisionWheel(
@@ -268,7 +267,7 @@ class DecisionWheelRouterComponent @AssistedInject internal constructor(
                 options = template.options.mapIndexed { i, name ->
                     WheelOption(
                         name = name,
-                        color = backgrounds.getOrNull(i) ?: baseColor
+                        color = backgrounds.getOrNull(i) ?: template.seedColor
                     )
                 }
             )
@@ -280,9 +279,9 @@ class DecisionWheelRouterComponent @AssistedInject internal constructor(
 
     fun createWheel() {
         componentScope.launch {
-            val baseColor = Color(AppTheme.colorScheme.primaryContainer.toArgb())
+            val baseColor = Color(AppTheme.colorScheme.primary.toArgb())
             val names = presetsProvider.defaultNewWheelOptionNames()
-            val colors = ColorGenerator.generateSegmentBackgrounds(baseColor, names.size)
+            val colors = ColorGenerator.generateHarmoniousWheelColors(baseColor, names.size)
             val wheel = DecisionWheel(
                 title = presetsProvider.defaultNewWheelTitle(),
                 options = names.mapIndexed { i, name ->

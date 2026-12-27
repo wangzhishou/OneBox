@@ -1185,4 +1185,62 @@ struct MysteryBox3DScene {
     std::array<MysteryBoxParticle3D, kMaxParticles> particles{};
 };
 
+// ── 决策转盘 3D 精工机芯舞台场景（Decision Wheel Stage）──
+struct DecisionWheelParticle3D {
+    float x = 0.0F;
+    float y = 0.0F;
+    float size = 0.012F;
+    float alpha = 0.0F;
+    float rotation = 0.0F;
+    float tintMix = 0.0F;
+};
+
+struct DecisionWheel3DScene {
+    static constexpr std::size_t kMaxPegs = 32;
+    static constexpr std::size_t kMaxRipples = 4;
+    static constexpr std::size_t kMaxParticles = 32;
+
+    float time = 0.0F;
+    float wheelAngleRad = 0.0F;        // 顺时针盘面旋转角（弧度）
+    float pointerDeflectRad = 0.0F;    // 12点拨片弹簧偏折角（弧度，正为向右摆）
+    float hubPressDepth = 0.0F;        // 中心轴盖按压下陷 [0..1]
+    float spinEnergy = 0.0F;           // 归一化旋转角速度 [0..1]
+    float settleGlow = 0.0F;           // 停稳谐振光晕 [0..1]
+    float winnerStartRad = 0.0F;       // 高亮扇区起点（盘面局部，顺时针自12点）
+    float winnerSweepRad = 0.0F;       // 高亮扇区跨度
+    float hasWinnerHighlight = 0.0F;   // 0..1
+
+    float heroCenterX = 0.50F;
+    float heroCenterY = 0.55F;
+    float heroScale = 1.0F;
+    float tiltX = 0.0F;
+    float tiltY = 0.0F;
+    float pitchRad = 0.36F;            // 0.0 (2D) / 0.36 (2.5D) / 0.68 (3D)
+    float yawRad = 0.0F;
+    float depthFactor = 0.55F;         // 0.0 (2D flat) / 0.55 (2.5D) / 1.0 (3D full depth)
+
+    float isDarkTheme = 1.0F;
+    float staticMode = 0.0F;
+    bool transparentBackground = true;
+
+    std::array<float, 4> primaryColor{0.46F, 0.62F, 0.96F, 1.0F};
+    std::array<float, 4> secondaryColor{0.58F, 0.54F, 0.84F, 1.0F};
+    std::array<float, 4> tertiaryColor{0.82F, 0.64F, 0.44F, 1.0F};
+    std::array<float, 4> surfaceColor{0.16F, 0.17F, 0.22F, 1.0F};
+    std::array<float, 4> onSurfaceColor{0.92F, 0.93F, 0.96F, 1.0F};
+
+    std::uint32_t pegCount = 0;
+    std::array<float, kMaxPegs> pegAnglesRad{};
+
+    // 离线烘焙 1024×1024 RGBA8 盘面贴图（仅在选项/主题变化时递增 revision 上传）
+    std::uint64_t dialTexRevision = 0;
+    std::uint32_t dialTexWidth = 0;
+    std::uint32_t dialTexHeight = 0;
+    std::vector<std::uint8_t> dialTexRgba;
+
+    std::array<std::array<float, 4>, kMaxRipples> ripples{};
+    std::uint32_t particleCount = 0;
+    std::array<DecisionWheelParticle3D, kMaxParticles> particles{};
+};
+
 }  // namespace onebox

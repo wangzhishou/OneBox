@@ -193,4 +193,5 @@
     <string name="discard_action">Odrzuć</string>
     <string name="batch_add_hint">Wpisz nazwy opcji — nowa linia lub przecinek doda wiele naraz</string>
     <string name="add_and_continue">Dodaj i kontynuuj</string>
+    <string name="wheel_settings_view_mode">Widok koła</string>
 </resources>

@@ -19,37 +19,49 @@
 
 package com.wanbaohe.decisionwheel.component
 
-import android.os.SystemClock
+import android.content.Context
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
-import com.shifenmiao.base.audio.NetworkAudioPlayer
+import com.shifenmiao.database.decision_wheel.entity.WheelHistoryEntity
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.wanbaohe.com.color.ColorGenerator
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.widget.other.computeWheelSectorRanges
+import com.wanbaohe.decisionwheel.audio.DecisionWheelAcousticEngine
+import com.wanbaohe.decisionwheel.audio.DecisionWheelHaptics
+import com.wanbaohe.decisionwheel.data.DecisionWheelPresetsProvider
 import com.wanbaohe.decisionwheel.data.WheelRepository
 import com.wanbaohe.decisionwheel.data.WheelSettingsHolder
+import com.wanbaohe.decisionwheel.ui.DecisionWheelStageProtocol
+import com.wanbaohe.decisionwheel.ui.WheelDialTextureBaker
+import com.wanbaohe.engine.android.EngineController
+import com.wanbaohe.engine.android.EngineSnapshot
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
- * 转盘 Spin 主界面状态
+ * 转盘 Spin 主舞台状态
  */
 @Immutable
 data class DecisionWheelSpinUiState(
@@ -58,7 +70,9 @@ data class DecisionWheelSpinUiState(
     val isSpinning: Boolean = false,
     /** 已停稳的结果扇区下标；null 表示本次还没转过 */
     val settledIndex: Int? = null,
-    val showResult: Boolean = false
+    val showResult: Boolean = false,
+    /** 当前指针正下方或轻点检视的扇区下标（供舞台轻量浮标与 Pad 右舱高亮） */
+    val pointerSectorIndex: Int? = null,
 ) {
     val currentWheel: DecisionWheel?
         get() = wheels.firstOrNull { it.id == currentWheelId } ?: wheels.firstOrNull()
@@ -69,11 +83,13 @@ data class DecisionWheelSpinUiState(
 }
 
 /**
- * 转盘主界面组件。
+ * 转盘主舞台组件。
  *
  * 职责边界：
- * - 决定"转到哪个结果"（按权重抽样），并反算出对齐指针所需的角度 —— 结果唯一真相在这里。
- * - UI 只负责把角度补间过去，结束后回调 [onSpinSettled]。
+ * - 决定"转到哪个结果"（按权重抽样），并反算出对齐 12 点指针的目标角度 —— 结果唯一真相在这里；
+ * - 持有 3D GLES 舞台控制器 [EngineController]、纯代码声学引擎 [DecisionWheelAcousticEngine]
+ *   与速度耦合触觉引擎 [DecisionWheelHaptics]，实现过钉声音/弹簧拨片/线性马达三者样本级同步；
+ * - 支持 Pad 右舱直接微调选项权重、启停与即时切盘，改权即刻重烘 3D 盘面与销钉。
  */
 class DecisionWheelSpinComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -81,64 +97,40 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
     @Assisted("onOpenWheelList") private val onOpenWheelList: () -> Unit,
     @Assisted private val onNavigate: (SpinDestination) -> Unit,
     private val repository: WheelRepository,
+    private val presetsProvider: DecisionWheelPresetsProvider,
     private val settingsHolder: WheelSettingsHolder,
-    private val audioPlayer: NetworkAudioPlayer,
+    @ApplicationContext appContext: Context,
     dispatchersHolder: DispatchersHolder
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
+    val templates: List<DecisionWheelPresetsProvider.PresetDefinitionLocalized>
+        get() = presetsProvider.presets()
+
     companion object {
-        /**
-         * 音效托管在 R2(bucket onebox-images 的 audio/decisionwheel/ 路径)，国内海外同地址。
-         * 合成脚本与源文件见 onebox-doc/audio/decisionwheel/。
-         *
-         * 文件名带版本号:远程是 immutable 缓存、本地又有永久缓存,改音色必须升版本号,
-         * 否则装过的用户拿不到新文件。
-         */
-        private const val SOUND_BASE = "https://images.oneboxable.com/audio/decisionwheel"
-        private const val SOUND_SPIN = "$SOUND_BASE/spin_v2.ogg"
-        private const val SOUND_RESULT = "$SOUND_BASE/result_v2.ogg"
-        private val ALL_SOUNDS = listOf(SOUND_SPIN, SOUND_RESULT)
-
-        /** 停稳时把转动声淡出,别"啪"一下掐断 */
-        private const val SPIN_FADE_OUT_MS = 420L
-
-        /** 变速斜坡的采样间隔;再密也只是多写几次 PlaybackParams,没必要 */
-        private const val SPEED_RAMP_STEP_MS = 50L
-
-        /**
-         * 速度映射区间。
-         *
-         * 1f = 原速(咔哒 ~12.5 记/秒),慢到底 0.42f。再低听起来就不是"盘在减速"
-         * 而是"磁带没电了",反而出戏。
-         */
-        private const val SPEED_MAX = 1f
-        private const val SPEED_MIN = 0.42f
-
-        /** 缓动曲线的峰值斜率,用来把瞬时速度归一到 [0,1];取小一点让高速段更饱和 */
-        private const val SPEED_PEAK_SLOPE = 1.6f
-
-        /**
-         * 旋转补间曲线。
-         *
-         * 盘面和声音必须共用同一条:声音的减速节奏是从这条曲线的斜率推出来的,
-         * 两边各写一份迟早会 drift,转完停稳了声音还在转。
-         */
         val SPIN_EASING: Easing = CubicBezierEasing(0.33f, 0f, 0.2f, 1f)
     }
 
     private val _uiState = MutableStateFlow(DecisionWheelSpinUiState())
     val uiState = _uiState.asStateFlow()
 
-    /** 转动声的减速斜坡;停稳/取消时必须掐掉,否则它还在继续压速度 */
-    private var spinSoundJob: Job? = null
-
     val settings: StateFlow<WheelSettings> = settingsHolder.settings
+
+    val history: StateFlow<List<WheelHistoryEntity>> = repository.observeAllHistory()
+        .stateIn(componentScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val acousticEngine = DecisionWheelAcousticEngine()
+    private val haptics = DecisionWheelHaptics(appContext)
+
+    @Volatile
+    private var stageController: EngineController? = null
+
+    private var bakeJob: Job? = null
+    private var lastPegSeq = -1
+    private var lastSettledNonce = -1
+    private var pendingWinnerIndex: Int? = null
 
     /**
      * 盘面当前角度（度，累积值）。
-     *
-     * 角度属于 UI 的动画状态，但它需要在切 tab 导致界面重组后仍能复原，所以在这里留一份快照。
-     * 每次旋转结束、每次拖动结束时由界面回写。
      */
     var rotationDeg: Float = 0f
         private set
@@ -147,17 +139,28 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         rotationDeg = value
     }
 
+    fun acquireStageController(): EngineController {
+        stageController?.let { return it }
+        return synchronized(this) {
+            stageController ?: EngineController(DecisionWheelStageProtocol.GAME_ID).also {
+                stageController = it
+            }
+        }
+    }
+
     init {
+        acousticEngine.enabled = settingsHolder.current().soundEnabled
         initWheel()
         observeWheels()
         observeSettings()
-        // 后台预热音效（下载到本地缓存），首次旋转基本已就绪，避免第一下没声音
-        componentScope.launch { ALL_SOUNDS.forEach { audioPlayer.warmUp(it) } }
         componentContext.lifecycle.doOnDestroy {
-            spinSoundJob?.cancel()
-            spinSoundJob = null
-            audioPlayer.stopBackground()
-            audioPlayer.stopEffect()
+            bakeJob?.cancel()
+            acousticEngine.release()
+            haptics.cancel()
+            synchronized(this) {
+                stageController?.close()
+                stageController = null
+            }
         }
     }
 
@@ -196,12 +199,12 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 关掉"抽后移除"就把之前摘掉的选项全部放回。
-     */
     private fun observeSettings() {
         componentScope.launch {
-            settingsHolder.settings.collect { restoreRemovedIfDisabled() }
+            settingsHolder.settings.collect { s ->
+                acousticEngine.enabled = s.soundEnabled
+                restoreRemovedIfDisabled()
+            }
         }
     }
 
@@ -213,17 +216,198 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         }
     }
 
-    // ─── 旋转 ────────────────────────────────────────────────────────────────
+    // ─── 3D 舞台同步与快照消费 ───────────────────────────────────────────────
+
+    fun pauseSession() {
+        stageController?.setPaused(true)
+        acousticEngine.pause()
+    }
+
+    fun resumeSession() {
+        stageController?.setPaused(false)
+        acousticEngine.resume()
+    }
+
+    fun syncPlayback(staticMode: Boolean, paused: Boolean) {
+        stageController?.let {
+            DecisionWheelStageProtocol.sendPlayback(it, staticMode = staticMode, paused = paused)
+        }
+    }
+
+    fun syncTheme(
+        primary: Color,
+        secondary: Color,
+        tertiary: Color,
+        surface: Color,
+        onSurface: Color,
+        isDark: Boolean,
+    ) {
+        stageController?.let {
+            DecisionWheelStageProtocol.sendTheme(
+                controller = it,
+                primary = primary,
+                secondary = secondary,
+                tertiary = tertiary,
+                surface = surface,
+                onSurface = onSurface,
+                isDark = isDark,
+            )
+        }
+    }
+
+    fun syncLayout(
+        heroCenterX: Float,
+        heroCenterYFromBottom: Float,
+        heroScale: Float,
+        pitchRad: Float = 0.36f,
+        yawRad: Float = 0f,
+        depthFactor: Float = 0.55f,
+    ) {
+        stageController?.let {
+            DecisionWheelStageProtocol.sendLayout(
+                controller = it,
+                heroCenterX = heroCenterX,
+                heroCenterYFromBottom = heroCenterYFromBottom,
+                heroScale = heroScale,
+                pitchRad = pitchRad,
+                yawRad = yawRad,
+                depthFactor = depthFactor,
+            )
+        }
+    }
+
+    fun syncTilt(tiltX: Float, tiltY: Float) {
+        stageController?.let {
+            DecisionWheelStageProtocol.sendTilt(it, tiltX, tiltY)
+        }
+    }
+
+    fun orbit3D(deltaYawRad: Float, deltaPitchRad: Float) {
+        if (settingsHolder.current().viewMode == WheelViewMode.MODE_2D) return
+        stageController?.let {
+            DecisionWheelStageProtocol.sendOrbitDelta(it, deltaYawRad, deltaPitchRad)
+        }
+    }
+
+    fun resetViewPerspective(heroCenterX: Float, heroCenterYFromBottom: Float, heroScale: Float) {
+        val mode = settingsHolder.current().viewMode
+        syncLayout(
+            heroCenterX = heroCenterX,
+            heroCenterYFromBottom = heroCenterYFromBottom,
+            heroScale = heroScale,
+            pitchRad = mode.pitchRad,
+            yawRad = 0f,
+            depthFactor = mode.depthFactor,
+        )
+    }
+
+    fun syncHubPress(pressDepth: Float) {
+        stageController?.let {
+            DecisionWheelStageProtocol.sendHubPress(it, pressDepth)
+        }
+    }
+
+    fun syncDialTextureAndPegs(
+        options: List<WheelOption>,
+        isDark: Boolean,
+        removedBaseColor: Color,
+    ) {
+        val controller = stageController ?: return
+        if (options.size < 2) return
+        val ranges = computeWheelSectorRanges(options.map { it.weight })
+        DecisionWheelStageProtocol.sendPegs(controller, ranges.map { it.startOffsetDeg })
+
+        bakeJob?.cancel()
+        bakeJob = componentScope.launch {
+            val payload = withContext(Dispatchers.Default) {
+                WheelDialTextureBaker.bakeDialTexturePayload(
+                    options = options,
+                    isDark = isDark,
+                    removedBaseColor = removedBaseColor,
+                )
+            }
+            stageController?.let { ctrl ->
+                DecisionWheelStageProtocol.uploadDialTexture(ctrl, payload)
+                DecisionWheelStageProtocol.sendSnapAngle(ctrl, rotationDeg, clearHighlight = false)
+            }
+        }
+    }
+
+    fun sendDragDelta(deltaDeg: Float, isDragging: Boolean) {
+        if (_uiState.value.isSpinning) return
+        if (isDragging) {
+            rotationDeg += deltaDeg
+        }
+        stageController?.let {
+            DecisionWheelStageProtocol.sendDragDelta(it, deltaDeg, isDragging)
+        }
+    }
+
+    fun highlightSector(index: Int?) {
+        val options = _uiState.value.currentWheel?.options.orEmpty()
+        val ranges = computeWheelSectorRanges(options.map { it.weight })
+        val range = index?.let { ranges.getOrNull(it) }
+        _uiState.update { it.copy(pointerSectorIndex = index) }
+        stageController?.let { ctrl ->
+            if (range != null) {
+                DecisionWheelStageProtocol.sendHighlight(ctrl, true, range.startOffsetDeg, range.sweepDeg)
+            } else {
+                DecisionWheelStageProtocol.sendHighlight(ctrl, false, 0f, 0f)
+            }
+        }
+    }
 
     /**
-     * 生成一次旋转计划：**先按权重定结果**，再按权重扇区区间反算让该扇区中心对齐 12 点指针的目标角度。
-     *
-     * 盘面绘制约定（`DecisionWheelCanvas`）：扇区 i 的起始角 = `range.startOffsetDeg - 90`，整体再 `rotate(rotation)`。
-     * 令扇区中心落在 12 点（-90°）可解得 `rotation ≡ -range.centerOffsetDeg (mod 360)`。
-     *
-     * @param currentRotation 当前盘面角度（度，累积值）
-     * @return 计划；选项不足或全部被移除时返回 null
+     * 消费 C++ 3D 引擎帧快照：
+     * - 过钉事件（pegSeq 递增）→ 精确触发纯代码棘轮声 + 速度耦合线性马达；
+     * - 停稳事件（settledNonce 递增）→ 精确落库历史 + 磬铃和弦 + 双击落锁触觉 + 原位结果卡。
      */
+    fun onStageSnapshot(snapshot: EngineSnapshot) {
+        val pegSeq = snapshot.integers[0]
+        val sectorIndex = snapshot.integers[1]
+        val settledNonce = snapshot.integers[3]
+        val angleDeg = snapshot.floats[0]
+        val speedRadSec = snapshot.floats[1]
+        val isManualDrag = snapshot.floats[2] > 0.5f
+
+        rotationDeg = angleDeg
+
+        if (lastPegSeq < 0) {
+            lastPegSeq = pegSeq
+            lastSettledNonce = settledNonce
+            return
+        }
+
+        if (pegSeq != lastPegSeq) {
+            lastPegSeq = pegSeq
+            val curSettings = settingsHolder.current()
+            if (curSettings.soundEnabled) {
+                if (isManualDrag) {
+                    acousticEngine.playManualDetent(sectorIndex)
+                } else {
+                    acousticEngine.playPegTick(speedRadSec, sectorIndex)
+                }
+            }
+            if (curSettings.hapticsEnabled) {
+                haptics.tickForSpeed(speedRadSec, manualDrag = isManualDrag)
+            }
+            if (sectorIndex >= 0) {
+                _uiState.update { it.copy(pointerSectorIndex = sectorIndex) }
+            }
+        }
+
+        if (settledNonce != lastSettledNonce) {
+            lastSettledNonce = settledNonce
+            val winner = pendingWinnerIndex ?: snapshot.integers[4].takeIf { it >= 0 }
+            pendingWinnerIndex = null
+            if (winner != null) {
+                onSpinSettled(winner)
+            }
+        }
+    }
+
+    // ─── 旋转核心真相 ────────────────────────────────────────────────────────
+
     fun planSpin(currentRotation: Float): SpinPlan? {
         val wheel = _uiState.value.currentWheel ?: return null
         val options = wheel.options
@@ -234,7 +418,10 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
 
         val ranges = computeWheelSectorRanges(options.map { it.weight })
         val winnerRange = ranges.getOrNull(winnerIndex) ?: return null
-        val desired = (-winnerRange.centerOffsetDeg).mod(360f)
+        // 在命中扇区安全中段（±26% 宽度内）做自然微随机偏移，既绝不压销钉尖，又避免每次死板停在正中
+        val safeJitter = (Random.nextFloat() - 0.5f) * winnerRange.sweepDeg * 0.52f
+        val targetOffset = winnerRange.centerOffsetDeg + safeJitter
+        val desired = (-targetOffset).mod(360f)
         val delta = (desired - currentRotation.mod(360f) + 360f).mod(360f)
 
         val duration = settingsHolder.current().spinDurationMillis
@@ -250,8 +437,48 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 按权重抽取下标；全部权重为 0 时退化为等概率。
+     * 启动一次 3D 物理旋转（由 C++ 120Hz 引擎驱动，停稳后经 [onStageSnapshot] 回调落库）。
      */
+    fun triggerSpin(flingVelocityDegSec: Float = 0f): Boolean {
+        if (_uiState.value.isSpinning) return false
+        if (_uiState.value.activeCount < 2) return false
+        val wheel = _uiState.value.currentWheel ?: return false
+        val plan = planSpin(rotationDeg) ?: return false
+
+        val boost = (abs(flingVelocityDegSec) / 900f).coerceIn(0f, 1.8f)
+        val extraTurns = (boost * 2.5f).toInt()
+        val targetRotation = plan.targetRotation + extraTurns * 360f
+        val durationSec = (plan.durationMillis * (1f + boost * 0.22f)) / 1000f
+
+        val ranges = computeWheelSectorRanges(wheel.options.map { it.weight })
+        val winnerRange = ranges.getOrNull(plan.winnerIndex) ?: return false
+
+        pendingWinnerIndex = plan.winnerIndex
+        _uiState.update {
+            it.copy(isSpinning = true, showResult = false, settledIndex = null)
+        }
+
+        if (settingsHolder.current().soundEnabled) {
+            acousticEngine.playHubPress()
+        }
+        if (settingsHolder.current().hapticsEnabled) {
+            haptics.hubClick()
+        }
+
+        stageController?.let { ctrl ->
+            DecisionWheelStageProtocol.sendStartSpin(
+                controller = ctrl,
+                targetAngleDeg = targetRotation,
+                durationSec = durationSec,
+                winnerIndex = plan.winnerIndex,
+                winnerStartDeg = winnerRange.startOffsetDeg,
+                winnerSweepDeg = winnerRange.sweepDeg,
+                boostFactor = boost,
+            )
+        }
+        return true
+    }
+
     private fun weightedIndex(options: List<WheelOption>): Int {
         val candidates = options.mapIndexedNotNull { index, option ->
             if (option.enabled && option.weight > 0f) index to option.weight.toDouble() else null
@@ -269,46 +496,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         return candidates.last().first
     }
 
-    /**
-     * 开始旋转（仅切状态，角度由 [planSpin] 决定）。
-     */
-    fun startSpinning(durationMillis: Int) {
-        if (_uiState.value.isSpinning) return
-        _uiState.update {
-            it.copy(isSpinning = true, showResult = false, settledIndex = null)
-        }
-        if (settingsHolder.current().soundEnabled) {
-            startSpinSound(durationMillis)
-        }
-    }
-
-    private fun startSpinSound(durationMillis: Int) {
-        spinSoundJob?.cancel()
-        spinSoundJob = componentScope.launch(Dispatchers.Main) {
-            audioPlayer.playBackground(SOUND_SPIN)
-            val startAt = SystemClock.uptimeMillis()
-            val total = durationMillis.coerceAtLeast(1)
-            while (isActive) {
-                val t = ((SystemClock.uptimeMillis() - startAt).toFloat() / total).coerceIn(0f, 1f)
-                audioPlayer.setBackgroundSpeed(spinSpeedAt(t))
-                if (t >= 1f) break
-                delay(SPEED_RAMP_STEP_MS)
-            }
-        }
-    }
-
-    private fun spinSpeedAt(t: Float): Float {
-        val h = 0.02f
-        val lo = (t - h).coerceAtLeast(0f)
-        val hi = (t + h).coerceAtMost(1f)
-        val slope = if (hi <= lo) 0f else (SPIN_EASING.transform(hi) - SPIN_EASING.transform(lo)) / (hi - lo)
-        val norm = (slope / SPEED_PEAK_SLOPE).coerceIn(0f, 1f)
-        return SPEED_MIN + (SPEED_MAX - SPEED_MIN) * norm
-    }
-
-    /**
-     * 动画结束回调：写历史、更新使用记录与上次转盘ID、按需移除该选项。
-     */
     fun onSpinSettled(winnerIndex: Int) {
         componentScope.launch {
             val wheel = _uiState.value.currentWheel ?: return@launch
@@ -323,37 +510,40 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
             }
 
             _uiState.update {
-                it.copy(isSpinning = false, settledIndex = winnerIndex, showResult = true)
+                it.copy(
+                    isSpinning = false,
+                    settledIndex = winnerIndex,
+                    pointerSectorIndex = winnerIndex,
+                    showResult = true
+                )
             }
 
             ReviewPromptHost.notifySuccess(ReviewPromptTrigger.DECISION_WHEEL_SUCCESS)
 
-            spinSoundJob?.cancel()
-            spinSoundJob = null
-            audioPlayer.fadeOutBackground(SPIN_FADE_OUT_MS)
-            if (settingsHolder.current().soundEnabled) playSound(SOUND_RESULT)
-        }
-    }
-
-    private fun playSound(url: String, isBackground: Boolean = false) {
-        componentScope.launch {
-            runCatching {
-                if (isBackground) audioPlayer.playBackground(url) else audioPlayer.playEffect(url)
+            if (settingsHolder.current().soundEnabled) {
+                acousticEngine.playRevealChime()
+            }
+            if (settingsHolder.current().hapticsEnabled) {
+                haptics.settleConfirm()
             }
         }
     }
 
     fun cancelSpin() {
-        spinSoundJob?.cancel()
-        spinSoundJob = null
-        audioPlayer.stopBackground()
+        pendingWinnerIndex = null
         if (_uiState.value.isSpinning) {
             _uiState.update { it.copy(isSpinning = false) }
+            stageController?.let {
+                DecisionWheelStageProtocol.sendSnapAngle(it, rotationDeg, clearHighlight = true)
+            }
         }
     }
 
     fun dismissResult() {
         _uiState.update { it.copy(showResult = false) }
+        stageController?.let {
+            DecisionWheelStageProtocol.sendHighlight(it, false, 0f, 0f)
+        }
     }
 
     fun restoreRemovedOptions() {
@@ -361,12 +551,96 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         componentScope.launch { repository.resetOptionsEnabled(wheel.id) }
     }
 
+    // ─── Pad 右舱快捷联动操作（实时调权 / 单项启停 / 历史清理） ──────────────
+
+    fun adjustOptionWeight(optionId: String, delta: Float) {
+        val wheel = _uiState.value.currentWheel ?: return
+        val updated = wheel.options.map { opt ->
+            if (opt.id == optionId) {
+                opt.copy(weight = (opt.weight + delta).coerceIn(0.5f, 10f))
+            } else opt
+        }
+        componentScope.launch {
+            repository.updateWheel(wheel.copy(options = updated))
+        }
+    }
+
+    fun setOptionEnabled(optionId: String, enabled: Boolean) {
+        componentScope.launch {
+            repository.setOptionEnabled(optionId, enabled)
+        }
+    }
+
+    fun deleteHistory(historyId: Long) {
+        componentScope.launch { repository.deleteHistory(historyId) }
+    }
+
+    fun toggleSound() {
+        val cur = settingsHolder.current()
+        val next = !cur.soundEnabled
+        settingsHolder.update(cur.copy(soundEnabled = next))
+        acousticEngine.enabled = next
+        if (next) acousticEngine.playHubPress()
+    }
+
+    fun toggleRemoveOnSpin() {
+        val cur = settingsHolder.current()
+        settingsHolder.update(cur.copy(removeOnSpin = !cur.removeOnSpin))
+    }
+
+    fun cycleViewMode() {
+        val modes = WheelViewMode.entries
+        val cur = settingsHolder.current()
+        val next = modes[(modes.indexOf(cur.viewMode) + 1) % modes.size]
+        settingsHolder.update(cur.copy(viewMode = next))
+    }
+
+    /**
+     * 在切换抽屉/右舱中直接选中预置模板：若库里已有同名转盘直接切过去，
+     * 否则用 HCT 柔釉色自动落库并切换，保证切换列表与大厅完整一致。
+     */
+    fun selectTemplate(template: DecisionWheelPresetsProvider.PresetDefinitionLocalized) {
+        componentScope.launch {
+            val existing = _uiState.value.wheels.firstOrNull { it.title == template.title }
+                ?: repository.getAllWheels().firstOrNull()?.firstOrNull { it.title == template.title }
+            if (existing != null) {
+                switchWheel(existing.id)
+                return@launch
+            }
+            val backgrounds = ColorGenerator.generateHarmoniousWheelColors(
+                baseColor = template.seedColor,
+                count = template.options.size
+            )
+            val wheel = DecisionWheel(
+                title = template.title,
+                options = template.options.mapIndexed { i, name ->
+                    WheelOption(
+                        name = name,
+                        color = backgrounds.getOrNull(i) ?: template.seedColor
+                    )
+                }
+            )
+            repository.saveWheel(wheel)
+            switchWheel(wheel.id)
+        }
+    }
+
     // ─── 导航与设置 ─────────────────────────────────────────────────────────
 
     fun switchWheel(wheelId: String) {
         settingsHolder.setLastWheelId(wheelId)
+        pendingWinnerIndex = null
         _uiState.update {
-            it.copy(currentWheelId = wheelId, showResult = false, settledIndex = null)
+            it.copy(
+                currentWheelId = wheelId,
+                isSpinning = false,
+                showResult = false,
+                settledIndex = null,
+                pointerSectorIndex = null
+            )
+        }
+        stageController?.let {
+            DecisionWheelStageProtocol.sendSnapAngle(it, rotationDeg, clearHighlight = true)
         }
     }
 

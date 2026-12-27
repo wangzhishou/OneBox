@@ -22,75 +22,89 @@ package com.wanbaohe.decisionwheel.screen
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.provider.Settings
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexJustifyContent
-import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.database.decision_wheel.entity.WheelHistoryEntity
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.Add
 import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
@@ -98,32 +112,63 @@ import com.t8rin.imagetoolbox.core.resources.icons.Refresh
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineArrowDropDown
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChangeCircle
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineDecisionWheel
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.com.color.ColorGenerator
+import com.wanbaohe.core.ui.theme.DisabledAlpha
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
-import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassBadge
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.other.DecisionWheelCanvas
-import com.wanbaohe.core.ui.widget.other.DecisionWheelItem
-import com.wanbaohe.core.ui.widget.other.DecisionWheelPointer
-import com.wanbaohe.core.ui.widget.other.DecisionWheelSpinButton
 import com.wanbaohe.core.ui.widget.other.computeWheelSectorRanges
 import com.wanbaohe.core.ui.widget.other.findWheelSectorIndex
 import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.decisionwheel.R
 import com.wanbaohe.decisionwheel.component.DecisionWheel
 import com.wanbaohe.decisionwheel.component.DecisionWheelSpinComponent
 import com.wanbaohe.decisionwheel.component.WheelOption
+import com.wanbaohe.decisionwheel.component.WheelSettings
+import com.wanbaohe.decisionwheel.component.WheelViewMode
+import com.wanbaohe.decisionwheel.data.DecisionWheelPresetsProvider
+import com.wanbaohe.engine.android.surface.GameSurface
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+private enum class PadCockpitTab { OPTIONS, WHEELS, HISTORY }
+
+@Immutable
+private data class SwitchableWheelEntry(
+    val key: String,
+    val title: String,
+    val optionCount: Int,
+    val colors: List<Color>,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val isCurrent: Boolean,
+    val wheelId: String? = null,
+    val template: DecisionWheelPresetsProvider.PresetDefinitionLocalized? = null,
+)
 
 @Composable
 fun DecisionWheelSpinScreen(
@@ -131,327 +176,344 @@ fun DecisionWheelSpinScreen(
 ) {
     val uiState by component.uiState.collectAsState()
     val settings by component.settings.collectAsState()
+    val history by component.history.collectAsState()
 
     val wheel = uiState.currentWheel
     val options = wheel?.options.orEmpty()
+    val templates = remember(component) { component.templates }
 
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
     val copiedMsg = stringResource(R.string.result_copied)
 
-    val rotationAnim = remember { Animatable(component.rotationDeg) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
-    var isAnimating by remember { mutableStateOf(false) }
-    val displayRotation = rotationAnim.value + dragOffset
-
-    var spinNonce by remember { mutableIntStateOf(0) }
-    var spinVelocity by remember { mutableFloatStateOf(0f) }
-
-    var selectedIndex by remember { mutableStateOf<Int?>(null) }
-    var showQuickSwitch by remember { mutableStateOf(false) }
-    val segmentPulse = remember { Animatable(0f) }
-
-    val wheelItems = remember(options) {
-        options.map {
-            DecisionWheelItem(
-                label = it.name,
-                color = it.color,
-                enabled = it.enabled,
-                weight = it.weight
+    // 合并已保存转盘 + 未入库预置模板（与大厅主列表 100% 完整一致）
+    val allSwitchableEntries = remember(uiState.wheels, templates, wheel?.id, isDark) {
+        val templateByTitle = templates.associateBy { it.title }
+        val existingTitles = uiState.wheels.mapTo(HashSet()) { it.title }
+        val saved = uiState.wheels.map { item ->
+            val matchedTpl = templateByTitle[item.title]
+            SwitchableWheelEntry(
+                key = "w_${item.id}",
+                title = item.title,
+                optionCount = item.options.size,
+                colors = item.options.map { ColorGenerator.harmonizeSectorForTheme(it.color, isDark) },
+                icon = wheelPresetIconFor(matchedTpl?.id),
+                isCurrent = item.id == wheel?.id,
+                wheelId = item.id,
             )
         }
+        val uncreated = templates
+            .filterNot { it.title in existingTitles }
+            .map { tpl ->
+                SwitchableWheelEntry(
+                    key = "t_${tpl.id}",
+                    title = tpl.title,
+                    optionCount = tpl.options.size,
+                    colors = ColorGenerator.generateHarmoniousWheelColors(
+                        baseColor = tpl.seedColor,
+                        count = tpl.options.size.coerceAtLeast(2),
+                        isDark = isDark
+                    ),
+                    icon = wheelPresetIconFor(tpl.id),
+                    isCurrent = false,
+                    template = tpl,
+                )
+            }
+        saved + uncreated
     }
+
+    var showQuickSwitch by remember { mutableStateOf(false) }
+    var showHistorySheet by remember { mutableStateOf(false) }
+    var showSettingsSheet by remember { mutableStateOf(false) }
+    var inspectedIndex by remember { mutableStateOf<Int?>(null) }
+
+    val stageController = remember(component) { component.acquireStageController() }
+    val reduceMotion = remember(context) {
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) == 0f
+        }.getOrDefault(false)
+    }
+
     val sectorRanges = remember(options) {
         computeWheelSectorRanges(options.map { it.weight })
     }
-
-    DisposableEffect(Unit) {
-        onDispose { component.cancelSpin() }
+    val removedSectorBaseColor = if (isDark) {
+        colorScheme.surfaceContainerHigh
+    } else {
+        colorScheme.surfaceVariant
     }
 
-    LaunchedEffect(spinNonce) {
-        if (spinNonce == 0) return@LaunchedEffect
+    // 1. 生命周期暂停/恢复 + 退出取消旋转
+    DisposableEffect(lifecycleOwner, component, reduceMotion) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    component.resumeSession()
+                    component.syncPlayback(staticMode = reduceMotion, paused = false)
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    component.syncPlayback(staticMode = reduceMotion, paused = true)
+                    component.pauseSession()
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            component.cancelSpin()
+        }
+    }
 
-        val velocity = spinVelocity
-        val plan = component.planSpin(rotationAnim.value + dragOffset) ?: return@LaunchedEffect
+    // 2. 轻度重力/陀螺仪倾角监听：让 3D 金属外圈与指针投影随手持微倾自然流动
+    DisposableEffect(context, lifecycleOwner, reduceMotion) {
+        if (reduceMotion) return@DisposableEffect onDispose {}
+        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
+            ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (sensorManager == null || sensor == null) return@DisposableEffect onDispose {}
 
-        rotationAnim.snapTo(rotationAnim.value + dragOffset)
-        dragOffset = 0f
+        var smoothX = 0f
+        var smoothY = 0f
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                val nx = (event.values[0] / 9.81f).coerceIn(-1f, 1f)
+                val ny = (event.values[1] / 9.81f).coerceIn(-1f, 1f)
+                smoothX += (nx - smoothX) * 0.09f
+                smoothY += (ny - smoothY) * 0.09f
+                component.syncTilt(smoothX * 0.72f, (smoothY - 0.5f) * 0.72f)
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> sensorManager.registerListener(
+                    listener,
+                    sensor,
+                    SensorManager.SENSOR_DELAY_UI
+                )
+                Lifecycle.Event.ON_PAUSE -> sensorManager.unregisterListener(listener)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            sensorManager.unregisterListener(listener)
+        }
+    }
 
-        val boost = (abs(velocity) / 1000f).coerceIn(0f, 2f)
-        val extraTurns = (boost * 3).toInt()
-        val targetRotation = plan.targetRotation + extraTurns * 360f
-        val durationMillis = (plan.durationMillis * (1f + boost * 0.3f)).toInt()
-
-        isAnimating = true
-        selectedIndex = null
-        component.startSpinning(durationMillis)
-
-        rotationAnim.animateTo(
-            targetValue = targetRotation,
-            animationSpec = tween(
-                durationMillis = durationMillis,
-                easing = DecisionWheelSpinComponent.SPIN_EASING
-            )
+    // 3. 100% 同步当前 App 主题配色至 3D 着色器
+    LaunchedEffect(colorScheme, isDark) {
+        component.syncTheme(
+            primary = colorScheme.primary,
+            secondary = colorScheme.secondary,
+            tertiary = colorScheme.tertiary,
+            surface = colorScheme.surfaceContainer,
+            onSurface = colorScheme.onSurface,
+            isDark = isDark,
         )
-
-        isAnimating = false
-        component.setRotation(targetRotation)
-        selectedIndex = plan.winnerIndex
-        AppToastHost.showConfetti()
-        component.onSpinSettled(plan.winnerIndex)
     }
 
-    // ─── 按加权扇区边界触发过扇区 tick 触觉 ────────────────────────────────
-    val hapticsEnabled = settings.hapticsEnabled
-    val latestIsAnimating by rememberUpdatedState(isAnimating)
-    val latestRanges by rememberUpdatedState(sectorRanges)
-    LaunchedEffect(hapticsEnabled) {
-        var lastSector = Int.MIN_VALUE
-        snapshotFlow { rotationAnim.value }.collect { value ->
-            val ranges = latestRanges
-            if (!latestIsAnimating || !hapticsEnabled || ranges.isEmpty()) {
-                lastSector = Int.MIN_VALUE
-                return@collect
-            }
-            val pointerAngle = ((360f - (value % 360f)) + 360f) % 360f
-            val idx = findWheelSectorIndex(ranges, pointerAngle)
-            if (lastSector != Int.MIN_VALUE && idx != lastSector) {
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            }
-            lastSector = idx
-        }
-    }
-
-    fun requestSpin(flingVelocity: Float = 0f) {
-        if (isAnimating || uiState.isSpinning) return
-        if (uiState.activeCount < 2) return
-        spinVelocity = flingVelocity
-        spinNonce++
-    }
-
-    val themePrimary = MaterialTheme.colorScheme.primaryContainer
-    val firstItemColor = options.firstOrNull()?.color ?: themePrimary
-    val (pointerColor, centerButtonColor) = remember(firstItemColor) {
-        ColorGenerator.splitComplementaryPair(firstItemColor)
-    }
-    val pointerContentColor = remember(pointerColor) { ColorGenerator.contentColorFor(pointerColor) }
-    val centerButtonContentColor = remember(centerButtonColor) { ColorGenerator.contentColorFor(centerButtonColor) }
-
-    BaseScreen(
-        title = stringResource(R.string.decision_wheel_title),
-        onGoBack = component::goBack,
-        actions = {
-            GlassIconButton(onClick = component::openWheelList) {
-                Icon(
-                    imageVector = Icons.Outlined.LineChangeCircle,
-                    contentDescription = stringResource(R.string.switch_wheel),
-                )
-            }
-        }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = AppTheme.dimens.pageHorizontal)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // 可点标题胶囊：点一下秒切其他转盘，不必退回大厅
-            GlassCard(
-                onClick = { if (uiState.wheels.isNotEmpty()) showQuickSwitch = true },
-                shape = OneBoxDesignSystem.chipShape,
-                style = OneBoxDesignSystem.sectionGlassStyle,
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = wheel?.title?.ifBlank { null } ?: stringResource(R.string.my_wheels),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (uiState.wheels.size > 1) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineArrowDropDown,
-                            contentDescription = stringResource(R.string.switch_wheel),
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            if (options.size >= 2) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.82f)
-                        .widthIn(max = 400.dp)
-                        .aspectRatio(1f)
-                        .wheelDrag(
-                            enabled = !isAnimating && !uiState.isSpinning,
-                            onDelta = { delta -> dragOffset += delta },
-                            onDragEnd = { velocity ->
-                                component.setRotation(rotationAnim.value + dragOffset)
-                                if (abs(velocity) > 260f) requestSpin(velocity)
-                            }
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DecisionWheelCanvas(
-                        items = wheelItems,
-                        rotation = displayRotation,
-                        selectedIndex = selectedIndex,
-                        highlightAlpha = if (selectedIndex != null) 0.18f else 0f,
-                        pulse = segmentPulse.value,
-                        onSegmentClick = { index ->
-                            if (!isAnimating && !uiState.isSpinning) {
-                                selectedIndex = index
-                                scope.launch {
-                                    segmentPulse.snapTo(0f)
-                                    segmentPulse.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow))
-                                    segmentPulse.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-
-                    DecisionWheelPointer(
-                        color = pointerColor,
-                        markerColor = pointerContentColor,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .offset(y = (-8).dp)
-                    )
-
-                    if (!isAnimating && !uiState.isSpinning) {
-                        DecisionWheelSpinButton(
-                            onClick = { requestSpin() },
-                            containerColor = centerButtonColor,
-                            contentColor = centerButtonContentColor,
-                            modifier = Modifier.size(80.dp)
-                        )
-                    }
-                }
-            } else {
-                GlassCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    shape = OneBoxDesignSystem.sectionCardShape,
-                    style = OneBoxDesignSystem.sectionGlassStyle,
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (wheel == null) R.string.no_wheels
-                                else R.string.delete_option_min_two_tip
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OneSecondaryButton(
-                    text = stringResource(R.string.edit_options),
-                    onClick = component::openEditor,
-                    enabled = wheel != null,
-                    leadingIcon = Icons.Outlined.Edit,
-                )
-            }
-
-            if (options.size >= 2 && uiState.activeCount < 2) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(
-                        if (uiState.activeCount == 0) R.string.all_options_drawn
-                        else R.string.not_enough_active_options
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            val removedCount = options.count { !it.enabled }
-            if (removedCount > 0 && settings.removeOnSpin) {
-                Spacer(modifier = Modifier.height(8.dp))
-                RemovedOptionsBar(
-                    removedCount = removedCount,
-                    onRestoreAll = component::restoreRemovedOptions
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OptionsPreview(
+    // 4. 选项 / 权重 / 主题变化时异步烘焙 1024×1024 高分盘面与动态加权销钉
+    LaunchedEffect(wheel?.id, options, isDark, removedSectorBaseColor) {
+        inspectedIndex = null
+        if (options.size >= 2) {
+            component.syncDialTextureAndPegs(
                 options = options,
-                selectedIndex = selectedIndex,
-                onOptionClick = { selectedIndex = it }
+                isDark = isDark,
+                removedBaseColor = removedSectorBaseColor,
             )
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
-    ResultDialog(
-        option = uiState.settledIndex?.let { options.getOrNull(it) },
-        visible = uiState.showResult,
-        remaining = uiState.activeCount,
-        removeOnSpin = settings.removeOnSpin,
-        onDismiss = component::dismissResult,
-        onCopy = { name ->
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            clipboard?.setPrimaryClip(ClipData.newPlainText("decision_wheel_result", name))
-            AppToastHost.showToast(copiedMsg)
-        },
-        onSpinAgain = { requestSpin() },
-        onRestoreAll = {
-            component.restoreRemovedOptions()
-            component.dismissResult()
+    fun requestSpin(flingVelocityDegSec: Float = 0f) {
+        if (uiState.isSpinning || uiState.activeCount < 2) return
+        inspectedIndex = null
+        scope.launch {
+            component.syncHubPress(1f)
+            delay(95L)
+            component.syncHubPress(0f)
         }
-    )
+        component.triggerSpin(flingVelocityDegSec)
+    }
+
+    fun copyResult(text: String) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        clipboard?.setPrimaryClip(ClipData.newPlainText("decision_wheel_result", text))
+        AppToastHost.showToast(copiedMsg)
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isSplitLayout = maxWidth >= 720.dp || (maxWidth > maxHeight * 1.10f && maxWidth >= 600.dp)
+        val heroCenterX = if (isSplitLayout) 0.31f else 0.50f
+        val heroCenterYFromBottom = if (isSplitLayout) 0.50f else 0.54f
+        val heroScale = if (isSplitLayout) 1.00f else 0.99f
+
+        LaunchedEffect(heroCenterX, heroCenterYFromBottom, heroScale, settings.viewMode, reduceMotion) {
+            val mode = settings.viewMode
+            component.syncLayout(
+                heroCenterX = heroCenterX,
+                heroCenterYFromBottom = heroCenterYFromBottom,
+                heroScale = heroScale,
+                pitchRad = mode.pitchRad,
+                yawRad = 0f,
+                depthFactor = mode.depthFactor,
+            )
+        }
+
+        BaseScreen(
+            title = stringResource(R.string.decision_wheel_title),
+            onGoBack = component::goBack,
+            supportGlassEffect = true,
+            showNavigationBarsPadding = false,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+                navigationIconContentColor = colorScheme.onSurface,
+                titleContentColor = colorScheme.onSurface,
+                actionIconContentColor = colorScheme.onSurface,
+            ),
+            actions = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    GlassIconButton(onClick = component::toggleSound) {
+                        Icon(
+                            imageVector = if (settings.soundEnabled) {
+                                Icons.Outlined.LineVolumeUp
+                            } else {
+                                Icons.Outlined.LineVolumeOff
+                            },
+                            contentDescription = stringResource(R.string.settings_sound),
+                        )
+                    }
+                    if (!isSplitLayout) {
+                        GlassIconButton(onClick = { showHistorySheet = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineHistory,
+                                contentDescription = stringResource(R.string.history),
+                            )
+                        }
+                    }
+                    GlassIconButton(onClick = { showSettingsSheet = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineSettings,
+                            contentDescription = stringResource(R.string.wheel_settings),
+                        )
+                    }
+                }
+            },
+            // 全屏透明 3D 舞台直接叠加在 App 当前主题/壁纸背景之上
+            background = {
+                if (options.size >= 2) {
+                    GameSurface(
+                        controller = stageController,
+                        translucent = true,
+                        handleTouchInView = false,
+                        onSnapshot = component::onStageSnapshot,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        ) {
+            if (options.size < 2) {
+                EmptyWheelNotice(
+                    hasWheel = wheel != null,
+                    onEdit = component::openEditor,
+                )
+            } else if (isSplitLayout) {
+                LandscapeSplitStage(
+                    uiState = uiState,
+                    settings = settings,
+                    history = history,
+                    options = options,
+                    switchableEntries = allSwitchableEntries,
+                    sectorRanges = sectorRanges,
+                    isDark = isDark,
+                    heroCenterX = heroCenterX,
+                    heroCenterYFromBottom = heroCenterYFromBottom,
+                    heroScale = heroScale,
+                    inspectedIndex = inspectedIndex,
+                    rotationProvider = { component.rotationDeg },
+                    onSpin = ::requestSpin,
+                    onDragDelta = component::sendDragDelta,
+                    onOrbit3D = component::orbit3D,
+                    onResetPerspective = {
+                        component.resetViewPerspective(heroCenterX, heroCenterYFromBottom, heroScale)
+                    },
+                    onTapSector = { idx ->
+                        inspectedIndex = if (inspectedIndex == idx) null else idx
+                        component.highlightSector(inspectedIndex)
+                    },
+                    onCopyResult = ::copyResult,
+                    onDismissResult = component::dismissResult,
+                    onRestoreAll = component::restoreRemovedOptions,
+                    onOpenEditor = component::openEditor,
+                    onSelectEntry = { entry ->
+                        when {
+                            entry.wheelId != null -> component.switchWheel(entry.wheelId)
+                            entry.template != null -> component.selectTemplate(entry.template)
+                        }
+                    },
+                    onOpenWheelList = component::openWheelList,
+                    onAdjustWeight = component::adjustOptionWeight,
+                    onSetOptionEnabled = component::setOptionEnabled,
+                    onToggleRemoveOnSpin = component::toggleRemoveOnSpin,
+                    onDeleteHistory = component::deleteHistory,
+                    onCycleViewMode = component::cycleViewMode,
+                )
+            } else {
+                PortraitStageOverlay(
+                    uiState = uiState,
+                    settings = settings,
+                    options = options,
+                    sectorRanges = sectorRanges,
+                    isDark = isDark,
+                    heroCenterX = heroCenterX,
+                    heroCenterYFromBottom = heroCenterYFromBottom,
+                    heroScale = heroScale,
+                    inspectedIndex = inspectedIndex,
+                    rotationProvider = { component.rotationDeg },
+                    onOpenQuickSwitch = { if (allSwitchableEntries.isNotEmpty()) showQuickSwitch = true },
+                    onSpin = ::requestSpin,
+                    onDragDelta = component::sendDragDelta,
+                    onOrbit3D = component::orbit3D,
+                    onResetPerspective = {
+                        component.resetViewPerspective(heroCenterX, heroCenterYFromBottom, heroScale)
+                    },
+                    onTapSector = { idx ->
+                        inspectedIndex = if (inspectedIndex == idx) null else idx
+                        component.highlightSector(inspectedIndex)
+                    },
+                    onCopyResult = ::copyResult,
+                    onDismissResult = component::dismissResult,
+                    onRestoreAll = component::restoreRemovedOptions,
+                    onOpenEditor = component::openEditor,
+                    onCycleViewMode = component::cycleViewMode,
+                )
+            }
+        }
+    }
 
     QuickSwitchWheelSheet(
         visible = showQuickSwitch,
-        wheels = uiState.wheels,
-        currentWheelId = wheel?.id,
+        entries = allSwitchableEntries,
         onDismiss = { showQuickSwitch = false },
-        onSelect = { id ->
-            component.switchWheel(id)
+        onSelect = { entry ->
+            when {
+                entry.wheelId != null -> component.switchWheel(entry.wheelId)
+                entry.template != null -> component.selectTemplate(entry.template)
+            }
             showQuickSwitch = false
         },
         onManageAll = {
@@ -459,17 +521,1190 @@ fun DecisionWheelSpinScreen(
             component.openWheelList()
         }
     )
+
+    EnhancedModalBottomSheet(
+        visible = showHistorySheet,
+        onDismiss = { if (!it) showHistorySheet = false },
+        title = stringResource(R.string.history),
+        sheetContent = {
+            DecisionWheelHistoryContent(
+                history = history,
+                wheels = uiState.wheels,
+                filterWheelId = wheel?.id,
+                onFilterChange = {},
+                onDeleteHistory = component::deleteHistory,
+                showFilterRow = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(420.dp)
+                    .navigationBarsPadding(),
+            )
+        }
+    )
+
+    EnhancedModalBottomSheet(
+        visible = showSettingsSheet,
+        onDismiss = { if (!it) showSettingsSheet = false },
+        title = stringResource(R.string.wheel_settings),
+        sheetContent = {
+            DecisionWheelSettingsContent(
+                settings = settings,
+                onUpdateSettings = component::updateSettings,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(horizontal = OneBoxDesignSystem.screenPadding),
+            )
+        }
+    )
+}
+
+@Composable
+private fun PortraitStageOverlay(
+    uiState: com.wanbaohe.decisionwheel.component.DecisionWheelSpinUiState,
+    settings: WheelSettings,
+    options: List<WheelOption>,
+    sectorRanges: List<com.wanbaohe.core.ui.widget.other.WheelSectorRange>,
+    isDark: Boolean,
+    heroCenterX: Float,
+    heroCenterYFromBottom: Float,
+    heroScale: Float,
+    inspectedIndex: Int?,
+    rotationProvider: () -> Float,
+    onOpenQuickSwitch: () -> Unit,
+    onSpin: (Float) -> Unit,
+    onDragDelta: (Float, Boolean) -> Unit,
+    onOrbit3D: (Float, Float) -> Unit,
+    onResetPerspective: () -> Unit,
+    onTapSector: (Int) -> Unit,
+    onCopyResult: (String) -> Unit,
+    onDismissResult: () -> Unit,
+    onRestoreAll: () -> Unit,
+    onOpenEditor: () -> Unit,
+    onCycleViewMode: () -> Unit,
+) {
+    val wheel = uiState.currentWheel
+    val colorScheme = MaterialTheme.colorScheme
+    val removedCount = remember(options) { options.count { !it.enabled } }
+    val totalEnabledWeight = remember(options) {
+        options.asSequence().filter { it.enabled }.sumOf { it.weight.toDouble() }.toFloat()
+    }
+    val settledOption = uiState.settledIndex?.let { options.getOrNull(it) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 3D 舞台交互手势层（盘内拨动转盘；3D/2.5D 下盘外拖动或双指拖动自由旋转视角，双击盘外复位）
+        Wheel3DGestureLayer(
+            enabled = !uiState.isSpinning,
+            canOrbit = settings.viewMode != WheelViewMode.MODE_2D,
+            heroCenterX = heroCenterX,
+            heroCenterYFromBottom = heroCenterYFromBottom,
+            heroScale = heroScale,
+            sectorRanges = sectorRanges,
+            rotationProvider = rotationProvider,
+            onTapHub = { onSpin(0f) },
+            onTapSector = onTapSector,
+            onDragDelta = onDragDelta,
+            onFlingSpin = onSpin,
+            onOrbit3D = onOrbit3D,
+            onResetPerspective = onResetPerspective,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .padding(horizontal = AppTheme.dimens.pageHorizontal),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // 顶部行：居中转盘切换胶囊 + 右侧单键循环 2D/2.5D/3D 切换按钮
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.align(Alignment.Center),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    GlassCard(
+                        onClick = onOpenQuickSwitch,
+                        shape = OneBoxDesignSystem.pillShape,
+                        style = GlassStyle.Regular,
+                        borderWidth = 0.dp,
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = wheel?.title?.ifBlank { null } ?: stringResource(R.string.my_wheels),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 190.dp),
+                            )
+                            Icon(
+                                imageVector = Icons.Outlined.LineArrowDropDown,
+                                contentDescription = stringResource(R.string.switch_wheel),
+                                modifier = Modifier.size(18.dp),
+                                tint = colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    if (settings.removeOnSpin && removedCount > 0) {
+                        GlassBadge(
+                            containerColor = colorScheme.secondaryContainer,
+                            contentColor = colorScheme.onSecondaryContainer,
+                            style = GlassStyle.Regular,
+                            borderWidth = 0.dp,
+                        ) {
+                            Text(
+                                text = "${uiState.activeCount}/${options.size}",
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
+
+                WheelViewModeCycleButton(
+                    mode = settings.viewMode,
+                    onClick = onCycleViewMode,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // 轻点某个扇区时的克制原位浮标（取代占满下半屏的 8 枚实色大药丸）
+            AnimatedVisibility(
+                visible = inspectedIndex != null && !uiState.showResult && !uiState.isSpinning,
+                enter = fadeIn() + slideInVertically { it / 3 },
+                exit = fadeOut(),
+            ) {
+                val opt = inspectedIndex?.let { options.getOrNull(it) }
+                if (opt != null) {
+                    val share = if (opt.enabled && totalEnabledWeight > 0f) {
+                        ((opt.weight / totalEnabledWeight) * 100f).roundToInt()
+                    } else null
+                    GlassSurface(
+                        shape = OneBoxDesignSystem.pillShape,
+                        style = GlassStyle.Thin,
+                        color = colorScheme.surfaceContainer,
+                        borderWidth = 0.dp,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (opt.enabled) ColorGenerator.harmonizeSectorForTheme(opt.color, isDark)
+                                        else colorScheme.onSurfaceVariant
+                                    )
+                            )
+                            Text(
+                                text = buildString {
+                                    append(opt.name)
+                                    if (share != null) append(" · $share%")
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colorScheme.onSurface,
+                                textDecoration = if (opt.enabled) null else TextDecoration.LineThrough,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 底部原位变形浮岛：空闲控制坞 <-> 原位结果揭晓玻璃卡（绝不遮死上方 3D 转盘！）
+            AnimatedContent(
+                targetState = uiState.showResult && settledOption != null,
+                transitionSpec = {
+                    (fadeIn() + slideInVertically { it / 4 }) togetherWith
+                        (fadeOut() + slideOutVertically { it / 4 })
+                },
+                modifier = Modifier
+                    .widthIn(max = 520.dp)
+                    .fillMaxWidth()
+                    .padding(bottom = 14.dp),
+                label = "portrait_bottom_dock",
+            ) { showingResult ->
+                if (showingResult && settledOption != null) {
+                    InPlaceResultGlassCard(
+                        option = settledOption,
+                        isDark = isDark,
+                        remaining = uiState.activeCount,
+                        removeOnSpin = settings.removeOnSpin,
+                        onCopy = { onCopyResult(settledOption.name) },
+                        onDismiss = onDismissResult,
+                        onSpinAgain = { onSpin(0f) },
+                        onRestoreAll = {
+                            onRestoreAll()
+                            onDismissResult()
+                        },
+                    )
+                } else {
+                    PortraitControlDock(
+                        isSpinning = uiState.isSpinning,
+                        canSpin = uiState.activeCount >= 2,
+                        removedCount = removedCount,
+                        removeOnSpin = settings.removeOnSpin,
+                        onSpin = { onSpin(0f) },
+                        onOpenEditor = onOpenEditor,
+                        onOpenSwitch = onOpenQuickSwitch,
+                        onRestoreAll = onRestoreAll,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LandscapeSplitStage(
+    uiState: com.wanbaohe.decisionwheel.component.DecisionWheelSpinUiState,
+    settings: WheelSettings,
+    history: List<WheelHistoryEntity>,
+    options: List<WheelOption>,
+    switchableEntries: List<SwitchableWheelEntry>,
+    sectorRanges: List<com.wanbaohe.core.ui.widget.other.WheelSectorRange>,
+    isDark: Boolean,
+    heroCenterX: Float,
+    heroCenterYFromBottom: Float,
+    heroScale: Float,
+    inspectedIndex: Int?,
+    rotationProvider: () -> Float,
+    onSpin: (Float) -> Unit,
+    onDragDelta: (Float, Boolean) -> Unit,
+    onOrbit3D: (Float, Float) -> Unit,
+    onResetPerspective: () -> Unit,
+    onTapSector: (Int) -> Unit,
+    onCopyResult: (String) -> Unit,
+    onDismissResult: () -> Unit,
+    onRestoreAll: () -> Unit,
+    onOpenEditor: () -> Unit,
+    onSelectEntry: (SwitchableWheelEntry) -> Unit,
+    onOpenWheelList: () -> Unit,
+    onAdjustWeight: (String, Float) -> Unit,
+    onSetOptionEnabled: (String, Boolean) -> Unit,
+    onToggleRemoveOnSpin: () -> Unit,
+    onDeleteHistory: (Long) -> Unit,
+    onCycleViewMode: () -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val wheel = uiState.currentWheel
+    val settledOption = uiState.settledIndex?.let { options.getOrNull(it) }
+    var cockpitTab by remember { mutableStateOf(PadCockpitTab.OPTIONS) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 全屏交互层（右侧控制舱会拦截自身区域事件，左侧自然留给 3D 转盘手势）
+        Wheel3DGestureLayer(
+            enabled = !uiState.isSpinning,
+            canOrbit = settings.viewMode != WheelViewMode.MODE_2D,
+            heroCenterX = heroCenterX,
+            heroCenterYFromBottom = heroCenterYFromBottom,
+            heroScale = heroScale,
+            sectorRanges = sectorRanges,
+            rotationProvider = rotationProvider,
+            onTapHub = { onSpin(0f) },
+            onTapSector = onTapSector,
+            onDragDelta = onDragDelta,
+            onFlingSpin = onSpin,
+            onOrbit3D = onOrbit3D,
+            onResetPerspective = onResetPerspective,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .padding(
+                    start = AppTheme.dimens.pageHorizontal,
+                    end = AppTheme.dimens.pageHorizontal,
+                    top = 4.dp,
+                    bottom = 16.dp,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            // 左侧开放 3D 舞台区：右上单键 2D/2.5D/3D 切换 + 底部原位结果卡
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            ) {
+                WheelViewModeCycleButton(
+                    mode = settings.viewMode,
+                    onClick = onCycleViewMode,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 4.dp),
+                )
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = uiState.showResult && settledOption != null,
+                    enter = fadeIn() + slideInVertically { it / 3 },
+                    exit = fadeOut() + slideOutVertically { it / 3 },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = 420.dp)
+                        .fillMaxWidth(),
+                ) {
+                    if (settledOption != null) {
+                        InPlaceResultGlassCard(
+                            option = settledOption,
+                            isDark = isDark,
+                            remaining = uiState.activeCount,
+                            removeOnSpin = settings.removeOnSpin,
+                            onCopy = { onCopyResult(settledOption.name) },
+                            onDismiss = onDismissResult,
+                            onSpinAgain = { onSpin(0f) },
+                            onRestoreAll = {
+                                onRestoreAll()
+                                onDismissResult()
+                            },
+                        )
+                    }
+                }
+            }
+
+            // 右侧通透玻璃协同控制舱（Pad 横屏零跳转体验）
+            GlassSurface(
+                style = GlassStyle.Regular,
+                shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                color = colorScheme.surfaceContainer,
+                borderWidth = 0.dp,
+                modifier = Modifier
+                    .width(376.dp)
+                    .fillMaxHeight(),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = wheel?.title?.ifBlank { null } ?: stringResource(R.string.my_wheels),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = stringResource(R.string.options_count, options.size),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            GlassIconButton(onClick = onOpenEditor) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = stringResource(R.string.edit_options),
+                                )
+                            }
+                            OnePrimaryButton(
+                                text = stringResource(R.string.start),
+                                leadingIcon = Icons.Outlined.LinePlay,
+                                enabled = !uiState.isSpinning && uiState.activeCount >= 2,
+                                onClick = { onSpin(0f) },
+                            )
+                        }
+                    }
+
+                    GlassSegmentedButtonRow(
+                        options = PadCockpitTab.entries,
+                        selectedOption = cockpitTab,
+                        onOptionSelected = { cockpitTab = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        rowBorderWidth = 0.dp,
+                        buttonBorderWidth = 0.dp,
+                        label = { tab ->
+                            Text(
+                                text = when (tab) {
+                                    PadCockpitTab.OPTIONS -> stringResource(R.string.options_list)
+                                    PadCockpitTab.WHEELS -> stringResource(R.string.my_wheels)
+                                    PadCockpitTab.HISTORY -> stringResource(R.string.history)
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                    )
+
+                    when (cockpitTab) {
+                        PadCockpitTab.OPTIONS -> {
+                            PadLiveOptionsPanel(
+                                options = options,
+                                highlightedIndex = uiState.settledIndex ?: inspectedIndex,
+                                isDark = isDark,
+                                removeOnSpin = settings.removeOnSpin,
+                                activeCount = uiState.activeCount,
+                                onAdjustWeight = onAdjustWeight,
+                                onSetOptionEnabled = onSetOptionEnabled,
+                                onToggleRemoveOnSpin = onToggleRemoveOnSpin,
+                                onRestoreAll = onRestoreAll,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                            )
+                        }
+
+                        PadCockpitTab.WHEELS -> {
+                            PadWheelListPanel(
+                                entries = switchableEntries,
+                                onSelect = onSelectEntry,
+                                onManageAll = onOpenWheelList,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                            )
+                        }
+
+                        PadCockpitTab.HISTORY -> {
+                            DecisionWheelHistoryContent(
+                                history = history,
+                                wheels = uiState.wheels,
+                                filterWheelId = wheel?.id,
+                                onFilterChange = {},
+                                onDeleteHistory = onDeleteHistory,
+                                showFilterRow = false,
+                                contentPadding = PaddingValues(vertical = 4.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PadLiveOptionsPanel(
+    options: List<WheelOption>,
+    highlightedIndex: Int?,
+    isDark: Boolean,
+    removeOnSpin: Boolean,
+    activeCount: Int,
+    onAdjustWeight: (String, Float) -> Unit,
+    onSetOptionEnabled: (String, Boolean) -> Unit,
+    onToggleRemoveOnSpin: () -> Unit,
+    onRestoreAll: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val totalEnabledWeight = remember(options) {
+        options.asSequence().filter { it.enabled }.sumOf { it.weight.toDouble() }.toFloat()
+    }
+    val removedCount = remember(options) { options.count { !it.enabled } }
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val listState = rememberLazyListState()
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LazyColumn(
+            state = listState,
+            cacheWindow = cacheWindow,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            itemsIndexed(
+                items = options,
+                key = { _, opt -> opt.id },
+                contentType = { _, _ -> "pad_option" }
+            ) { index, opt ->
+                val isHighlighted = highlightedIndex == index
+                val share = if (opt.enabled && totalEnabledWeight > 0f) {
+                    ((opt.weight / totalEnabledWeight) * 100f).roundToInt()
+                } else null
+                val dotColor = if (opt.enabled) {
+                    ColorGenerator.harmonizeSectorForTheme(opt.color, isDark)
+                } else {
+                    colorScheme.onSurfaceVariant
+                }
+
+                GlassSurface(
+                    shape = OneBoxDesignSystem.listRowShape,
+                    style = if (isHighlighted) GlassStyle.Medium else GlassStyle.Thin,
+                    color = if (isHighlighted) colorScheme.primaryContainer else colorScheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(11.dp)
+                                .clip(CircleShape)
+                                .background(dotColor)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = opt.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isHighlighted) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                                textDecoration = if (opt.enabled) null else TextDecoration.LineThrough,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (share != null) {
+                                Text(
+                                    text = "$share%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isHighlighted) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+
+                        if (!opt.enabled) {
+                            GlassTextButton(
+                                onClick = { onSetOptionEnabled(opt.id, true) },
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.restore_all_action),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
+                        } else {
+                            // 实时调权：点一下左侧 3D 盘面与金属销钉同步重算
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .alpha(if (opt.weight > 0.5f) 1f else DisabledAlpha)
+                                        .clickable(
+                                            enabled = opt.weight > 0.5f,
+                                            role = Role.Button,
+                                            onClick = { onAdjustWeight(opt.id, -0.5f) },
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.LineMinus,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = if (isHighlighted) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                                    )
+                                }
+                                Text(
+                                    text = opt.weight.trimWeight(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (isHighlighted) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                                    modifier = Modifier.widthIn(min = 24.dp),
+                                    textAlign = TextAlign.Center,
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .alpha(if (opt.weight < 10f) 1f else DisabledAlpha)
+                                        .clickable(
+                                            enabled = opt.weight < 10f,
+                                            role = Role.Button,
+                                            onClick = { onAdjustWeight(opt.id, 0.5f) },
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Add,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = if (isHighlighted) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 底部规则快捷条：抽后移除 + 一键恢复
+        GlassSurface(
+            shape = OneBoxDesignSystem.listRowShape,
+            style = GlassStyle.Thin,
+            color = colorScheme.surfaceContainer,
+            borderWidth = 0.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_remove_on_spin),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colorScheme.onSurface,
+                    )
+                    if (removeOnSpin && removedCount > 0) {
+                        Text(
+                            text = stringResource(R.string.remaining_options, activeCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (removeOnSpin && removedCount > 0) {
+                    GlassTextButton(
+                        onClick = onRestoreAll,
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.restore_all_action),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+                GlassSwitch(
+                    checked = removeOnSpin,
+                    onCheckedChange = { onToggleRemoveOnSpin() },
+                    colors = AppTheme.colors.switchColors(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PadWheelListPanel(
+    entries: List<SwitchableWheelEntry>,
+    onSelect: (SwitchableWheelEntry) -> Unit,
+    onManageAll: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
+    val listState = rememberLazyListState()
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LazyColumn(
+            state = listState,
+            cacheWindow = cacheWindow,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            itemsIndexed(
+                items = entries,
+                key = { _, item -> item.key },
+                contentType = { _, _ -> "pad_wheel" }
+            ) { _, item ->
+                val isCurrent = item.isCurrent
+                GlassCard(
+                    onClick = { onSelect(item) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = OneBoxDesignSystem.listRowShape,
+                    style = if (isCurrent) GlassStyle.Medium else GlassStyle.Thin,
+                    borderWidth = 0.dp,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isCurrent) colorScheme.primaryContainer else colorScheme.surfaceContainer
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        PrecisionMiniWheelPreview(
+                            colors = item.colors,
+                            size = 38.dp,
+                            centerIcon = item.icon,
+                            centerBgColor = colorScheme.surfaceContainerHigh,
+                            centerIconTint = colorScheme.onSurface,
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = item.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isCurrent) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = stringResource(R.string.options_count, item.optionCount),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isCurrent) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (isCurrent) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        OneSecondaryButton(
+            text = stringResource(R.string.hub_manage_wheels),
+            onClick = onManageAll,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun PortraitControlDock(
+    isSpinning: Boolean,
+    canSpin: Boolean,
+    removedCount: Int,
+    removeOnSpin: Boolean,
+    onSpin: () -> Unit,
+    onOpenEditor: () -> Unit,
+    onOpenSwitch: () -> Unit,
+    onRestoreAll: () -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    GlassSurface(
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+        style = GlassStyle.Regular,
+        color = colorScheme.surfaceContainer,
+        borderWidth = 0.dp,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (!canSpin && removeOnSpin && removedCount > 0) {
+                Text(
+                    text = stringResource(R.string.not_enough_active_options),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onErrorContainer,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassIconButton(onClick = onOpenSwitch) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineChangeCircle,
+                        contentDescription = stringResource(R.string.switch_wheel),
+                    )
+                }
+
+                OneSecondaryButton(
+                    text = stringResource(R.string.edit_options),
+                    leadingIcon = Icons.Outlined.Edit,
+                    onClick = onOpenEditor,
+                    modifier = Modifier.weight(1f),
+                )
+
+                if (!canSpin && removeOnSpin && removedCount > 0) {
+                    OnePrimaryButton(
+                        text = stringResource(R.string.restore_all_action),
+                        leadingIcon = Icons.Outlined.Refresh,
+                        onClick = onRestoreAll,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    OnePrimaryButton(
+                        text = stringResource(R.string.start),
+                        leadingIcon = Icons.Outlined.LinePlay,
+                        enabled = !isSpinning && canSpin,
+                        onClick = onSpin,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InPlaceResultGlassCard(
+    option: WheelOption,
+    isDark: Boolean,
+    remaining: Int,
+    removeOnSpin: Boolean,
+    onCopy: () -> Unit,
+    onDismiss: () -> Unit,
+    onSpinAgain: () -> Unit,
+    onRestoreAll: () -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val harmonized = remember(option.color, isDark) {
+        ColorGenerator.harmonizeSectorForTheme(option.color, isDark)
+    }
+    val needsRestore = removeOnSpin && remaining < 2
+
+    GlassSurface(
+        shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+        style = GlassStyle.Medium,
+        color = colorScheme.surfaceContainer,
+        borderWidth = 0.dp,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .background(harmonized)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.result_is),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = option.name,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (removeOnSpin) {
+                        Text(
+                            text = if (needsRestore) {
+                                stringResource(
+                                    if (remaining == 0) R.string.all_options_drawn
+                                    else R.string.not_enough_active_options
+                                )
+                            } else {
+                                stringResource(R.string.remaining_options, remaining)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                GlassIconButton(onClick = onCopy) {
+                    Icon(
+                        imageVector = Icons.Outlined.ContentCopy,
+                        contentDescription = stringResource(R.string.copy_result),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OneSecondaryButton(
+                    text = stringResource(R.string.close),
+                    leadingIcon = Icons.Outlined.LineClose,
+                    onClick = onDismiss,
+                )
+                OneBoxPillButton(
+                    text = stringResource(
+                        if (needsRestore) R.string.restore_all_action
+                        else R.string.spin_again_action
+                    ),
+                    onClick = if (needsRestore) onRestoreAll else onSpinAgain,
+                    containerColor = colorScheme.primaryContainer,
+                    contentColor = colorScheme.onPrimaryContainer,
+                    leadingIcon = {
+                        OneBoxButtonIcon(
+                            imageVector = Icons.Outlined.Refresh,
+                            tint = colorScheme.onPrimaryContainer,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Wheel3DGestureLayer(
+    enabled: Boolean,
+    canOrbit: Boolean,
+    heroCenterX: Float,
+    heroCenterYFromBottom: Float,
+    heroScale: Float,
+    sectorRanges: List<com.wanbaohe.core.ui.widget.other.WheelSectorRange>,
+    rotationProvider: () -> Float,
+    onTapHub: () -> Unit,
+    onTapSector: (Int) -> Unit,
+    onDragDelta: (Float, Boolean) -> Unit,
+    onFlingSpin: (Float) -> Unit,
+    onOrbit3D: (Float, Float) -> Unit,
+    onResetPerspective: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val latestEnabled by rememberUpdatedState(enabled)
+    val latestCanOrbit by rememberUpdatedState(canOrbit)
+    val latestRanges by rememberUpdatedState(sectorRanges)
+    val latestOnTapHub by rememberUpdatedState(onTapHub)
+    val latestOnTapSector by rememberUpdatedState(onTapSector)
+    val latestOnDragDelta by rememberUpdatedState(onDragDelta)
+    val latestOnFlingSpin by rememberUpdatedState(onFlingSpin)
+    val latestOnOrbit3D by rememberUpdatedState(onOrbit3D)
+    val latestOnResetPerspective by rememberUpdatedState(onResetPerspective)
+
+    SoundEffectOnInteraction(enabled = false) {
+        Box(
+            modifier = modifier
+                .pointerInput(heroCenterX, heroCenterYFromBottom, heroScale) {
+                    detectTapGestures(
+                        onDoubleTap = { tap ->
+                            if (!latestCanOrbit) return@detectTapGestures
+                            val cx = size.width * heroCenterX
+                            val cy = size.height * (1f - heroCenterYFromBottom)
+                            val wheelRadius = min(size.width, size.height) * 0.485f * heroScale
+                            val dx = tap.x - cx
+                            val dy = tap.y - cy
+                            if (sqrt(dx * dx + dy * dy) > wheelRadius * 0.30f) {
+                                latestOnResetPerspective()
+                            }
+                        },
+                        onTap = { tap ->
+                            if (!latestEnabled) return@detectTapGestures
+                            val cx = size.width * heroCenterX
+                            val cy = size.height * (1f - heroCenterYFromBottom)
+                            val wheelRadius = min(size.width, size.height) * 0.485f * heroScale
+                            val dx = tap.x - cx
+                            val dy = tap.y - cy
+                            val dist = sqrt(dx * dx + dy * dy)
+                            if (dist <= wheelRadius * 0.24f) {
+                                latestOnTapHub()
+                                return@detectTapGestures
+                            }
+                            if (dist <= wheelRadius * 1.02f && latestRanges.isNotEmpty()) {
+                                var deg = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
+                                if (deg < 0f) deg += 360f
+                                val adjusted = (deg + 90f - (rotationProvider() % 360f) + 360f) % 360f
+                                val idx = findWheelSectorIndex(latestRanges, adjusted)
+                                if (idx >= 0) latestOnTapSector(idx)
+                            }
+                        }
+                    )
+                }
+                // 双指任意区域拖拽自由旋转 3D/2.5D 视角（即使旋转中也支持实时检视！）
+                .pointerInput(heroCenterX, heroCenterYFromBottom, heroScale) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val event = awaitPointerEvent()
+                            val activeCount = event.changes.count { it.pressed }
+                            if (activeCount >= 2 && latestCanOrbit) {
+                                val pan = event.calculatePan()
+                                if (pan != Offset.Zero) {
+                                    event.changes.forEach { it.consume() }
+                                    val w = size.width.coerceAtLeast(1).toFloat()
+                                    val h = size.height.coerceAtLeast(1).toFloat()
+                                    latestOnOrbit3D(
+                                        -(pan.x / w) * 2.6f,
+                                        (pan.y / h) * 2.2f,
+                                    )
+                                }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                }
+                // 单指手势：盘内拨动转盘，3D/2.5D 下盘外拖动平滑旋转视角
+                .pointerInput(heroCenterX, heroCenterYFromBottom, heroScale) {
+                    var lastAngle: Float? = null
+                    var lastTime = 0L
+                    var velocity = 0f
+                    var isOrbitDrag = false
+
+                    fun angleOf(pt: Offset): Float {
+                        val cx = size.width * heroCenterX
+                        val cy = size.height * (1f - heroCenterYFromBottom)
+                        return Math.toDegrees(atan2((pt.y - cy).toDouble(), (pt.x - cx).toDouble())).toFloat()
+                    }
+
+                    detectDragGestures(
+                        onDragStart = { start ->
+                            val cx = size.width * heroCenterX
+                            val cy = size.height * (1f - heroCenterYFromBottom)
+                            val wheelRadius = min(size.width, size.height) * 0.485f * heroScale
+                            val dist = sqrt((start.x - cx) * (start.x - cx) + (start.y - cy) * (start.y - cy))
+                            // 盘外起手（或在旋转中）直接进入 3D 视角手势旋转；盘内起手则拨动转盘
+                            isOrbitDrag = latestCanOrbit && (dist > wheelRadius * 0.96f || !latestEnabled)
+                            if (!isOrbitDrag && latestEnabled) {
+                                lastAngle = angleOf(start)
+                                lastTime = System.currentTimeMillis()
+                                velocity = 0f
+                            } else {
+                                lastAngle = null
+                            }
+                        },
+                        onDragEnd = {
+                            if (!isOrbitDrag && latestEnabled) {
+                                latestOnDragDelta(0f, false)
+                                if (abs(velocity) > 220f) {
+                                    latestOnFlingSpin(velocity)
+                                }
+                            }
+                            lastAngle = null
+                            isOrbitDrag = false
+                        },
+                        onDragCancel = {
+                            if (!isOrbitDrag) latestOnDragDelta(0f, false)
+                            lastAngle = null
+                            isOrbitDrag = false
+                        },
+                        onDrag = { change, dragAmount ->
+                            if (isOrbitDrag) {
+                                change.consume()
+                                val w = size.width.coerceAtLeast(1).toFloat()
+                                val h = size.height.coerceAtLeast(1).toFloat()
+                                latestOnOrbit3D(
+                                    -(dragAmount.x / w) * 2.6f,
+                                    (dragAmount.y / h) * 2.2f,
+                                )
+                                return@detectDragGestures
+                            }
+                            if (!latestEnabled) return@detectDragGestures
+                            change.consume()
+                            val angle = angleOf(change.position)
+                            val prev = lastAngle
+                            if (prev != null) {
+                                var delta = angle - prev
+                                if (delta > 180f) delta -= 360f
+                                if (delta < -180f) delta += 360f
+
+                                val now = System.currentTimeMillis()
+                                val dt = (now - lastTime).coerceAtLeast(1L)
+                                velocity = velocity * 0.6f + (delta / dt) * 1000f * 0.4f
+                                lastTime = now
+                                latestOnDragDelta(delta, true)
+                            }
+                            lastAngle = angle
+                        }
+                    )
+                }
+        )
+    }
+}
+
+@Composable
+private fun EmptyWheelNotice(
+    hasWheel: Boolean,
+    onEdit: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .padding(AppTheme.dimens.pageHorizontal),
+        contentAlignment = Alignment.Center,
+    ) {
+        GlassCard(
+            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+            shape = OneBoxDesignSystem.sectionCardShape,
+            style = OneBoxDesignSystem.sectionGlassStyle,
+            borderWidth = 0.dp,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (!hasWheel) R.string.no_wheels
+                        else R.string.delete_option_min_two_tip
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                if (hasWheel) {
+                    OnePrimaryButton(
+                        text = stringResource(R.string.edit_options),
+                        leadingIcon = Icons.Outlined.Edit,
+                        onClick = onEdit,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
 private fun QuickSwitchWheelSheet(
     visible: Boolean,
-    wheels: List<DecisionWheel>,
-    currentWheelId: String?,
+    entries: List<SwitchableWheelEntry>,
     onDismiss: () -> Unit,
-    onSelect: (String) -> Unit,
+    onSelect: (SwitchableWheelEntry) -> Unit,
     onManageAll: () -> Unit
 ) {
+    val colorScheme = MaterialTheme.colorScheme
     EnhancedModalBottomSheet(
         visible = visible,
         onDismiss = { if (!it) onDismiss() },
@@ -484,20 +1719,22 @@ private fun QuickSwitchWheelSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
                     .padding(horizontal = OneBoxDesignSystem.screenPadding, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                wheels.forEach { item ->
-                    val isCurrent = item.id == currentWheelId
+                entries.forEach { item ->
+                    val isCurrent = item.isCurrent
                     GlassCard(
-                        onClick = { onSelect(item.id) },
+                        onClick = { onSelect(item) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = OneBoxDesignSystem.listRowShape,
-                        style = OneBoxDesignSystem.sectionGlassStyle,
+                        style = if (isCurrent) GlassStyle.Medium else OneBoxDesignSystem.sectionGlassStyle,
+                        borderWidth = 0.dp,
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (isCurrent) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceContainer
+                            containerColor = if (isCurrent) colorScheme.primaryContainer
+                            else colorScheme.surfaceContainer
                         )
                     ) {
                         Row(
@@ -505,27 +1742,35 @@ private fun QuickSwitchWheelSheet(
                                 .fillMaxWidth()
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            PrecisionMiniWheelPreview(
+                                colors = item.colors,
+                                size = 40.dp,
+                                centerIcon = item.icon,
+                                centerBgColor = colorScheme.surfaceContainerHigh,
+                                centerIconTint = colorScheme.onSurface,
+                            )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = item.title,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Medium,
+                                    color = if (isCurrent) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = stringResource(R.string.options_count, item.options.size),
+                                    text = stringResource(R.string.options_count, item.optionCount),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isCurrent) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant
                                 )
                             }
                             if (isCurrent) {
                                 Icon(
                                     imageVector = Icons.Outlined.Check,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    tint = colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -537,269 +1782,51 @@ private fun QuickSwitchWheelSheet(
     )
 }
 
+/**
+ * 右侧单键循环切换按钮：轻点一次依次在 2D -> 2.5D -> 3D 间平滑切换。
+ */
 @Composable
-private fun ResultDialog(
-    option: WheelOption?,
-    visible: Boolean,
-    remaining: Int,
-    removeOnSpin: Boolean,
-    onDismiss: () -> Unit,
-    onCopy: (String) -> Unit,
-    onSpinAgain: () -> Unit,
-    onRestoreAll: () -> Unit
+private fun WheelViewModeCycleButton(
+    mode: WheelViewMode,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    BasicEnhancedAlertDialog(
-        visible = visible && option != null,
-        onDismissRequest = onDismiss
-    ) {
-        if (option == null) return@BasicEnhancedAlertDialog
-        val optionTextColor = remember(option.color) { ColorGenerator.contentColorFor(option.color) }
-        val needsRestore = removeOnSpin && remaining < 2
-
-        Surface(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 24.dp)
-                .fillMaxWidth(),
-            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-            color = AppTheme.colors.getContainerSurfaceColor(),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.result_is),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Surface(
-                    shape = ThemeCorners(16.dp),
-                    color = option.color,
-                    tonalElevation = 0.dp,
-                    shadowElevation = 0.dp
-                ) {
-                    Text(
-                        text = option.name,
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = optionTextColor,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp)
-                    )
-                }
-
-                if (removeOnSpin) {
-                    Text(
-                        text = if (needsRestore) {
-                            stringResource(
-                                if (remaining == 0) R.string.all_options_drawn
-                                else R.string.not_enough_active_options
-                            )
-                        } else {
-                            stringResource(R.string.remaining_options, remaining)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    GlassIconButton(onClick = { onCopy(option.name) }) {
-                        Icon(
-                            imageVector = Icons.Outlined.ContentCopy,
-                            contentDescription = stringResource(R.string.copy_result),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
-                    OneSecondaryButton(
-                        text = stringResource(R.string.close),
-                        leadingIcon = Icons.Outlined.LineClose,
-                        onClick = onDismiss,
-                    )
-
-                    OneBoxPillButton(
-                        text = stringResource(
-                            if (needsRestore) R.string.restore_all_action
-                            else R.string.spin_again_action
-                        ),
-                        onClick = if (needsRestore) onRestoreAll else onSpinAgain,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        leadingIcon = {
-                            OneBoxButtonIcon(
-                                imageVector = Icons.Outlined.Refresh,
-                            )
-                        },
-                    )
-                }
+    val colorScheme = MaterialTheme.colorScheme
+    GlassCard(
+        onClick = onClick,
+        shape = OneBoxDesignSystem.pillShape,
+        style = GlassStyle.Regular,
+        borderWidth = 0.dp,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (mode == WheelViewMode.MODE_2D) {
+                colorScheme.surfaceContainer
+            } else {
+                colorScheme.primaryContainer
             }
-        }
-    }
-}
-
-@Composable
-private fun RemovedOptionsBar(
-    removedCount: Int,
-    onRestoreAll: () -> Unit
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(R.string.removed_options_count, removedCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        GlassTextButton(
-            onClick = onRestoreAll,
-            contentPadding = PaddingValues(horizontal = 10.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.restore_all_action),
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
-    }
-}
-
-private fun Modifier.wheelDrag(
-    enabled: Boolean,
-    onDelta: (Float) -> Unit,
-    onDragEnd: (Float) -> Unit
-): Modifier = pointerInput(enabled) {
-    if (!enabled) return@pointerInput
-
-    val center = Offset(size.width / 2f, size.height / 2f)
-
-    fun angleOf(point: Offset): Float =
-        Math.toDegrees(
-            atan2(
-                (point.y - center.y).toDouble(),
-                (point.x - center.x).toDouble()
-            )
-        ).toFloat()
-
-    var lastAngle: Float? = null
-    var lastTime = 0L
-    var velocity = 0f
-
-    detectDragGestures(
-        onDragStart = { offset ->
-            lastAngle = angleOf(offset)
-            lastTime = System.currentTimeMillis()
-            velocity = 0f
-        },
-        onDragEnd = {
-            onDragEnd(velocity)
-            lastAngle = null
-        },
-        onDragCancel = { lastAngle = null },
-        onDrag = { change, _ ->
-            val angle = angleOf(change.position)
-            val previous = lastAngle
-            if (previous != null) {
-                var delta = angle - previous
-                if (delta > 180f) delta -= 360f
-                if (delta < -180f) delta += 360f
-
-                val now = System.currentTimeMillis()
-                val dt = (now - lastTime).coerceAtLeast(1)
-                velocity = velocity * 0.6f + (delta / dt) * 1000f * 0.4f
-                lastTime = now
-
-                onDelta(delta)
-            }
-            lastAngle = angle
-        }
-    )
-}
-
-private val removedOptionColor = Color(0xFF9E9E9E)
-
-@Composable
-private fun OptionsPreview(
-    options: List<WheelOption>,
-    selectedIndex: Int?,
-    onOptionClick: (Int) -> Unit
-) {
-    FlexBox(
-        modifier = Modifier.fillMaxWidth(0.85f),
-        config = {
-            wrap(FlexWrap.Wrap)
-            columnGap(8.dp)
-            justifyContent(FlexJustifyContent.Center)
-            rowGap(8.dp)
-        },
-    ) {
-        options.forEachIndexed { index, option ->
-            OptionChip(
-                option = option,
-                isSelected = selectedIndex == index,
-                onClick = { onOptionClick(index) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun OptionChip(
-    option: WheelOption,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val baseColor = if (option.enabled) option.color else removedOptionColor
-    val background by animateColorAsState(
-        targetValue = if (isSelected) baseColor else baseColor.copy(alpha = 0.92f),
-        animationSpec = tween(durationMillis = 200),
-        label = "option_chip_bg"
-    )
-    val contentColor = ColorGenerator.contentColorFor(background)
-    val scale by animateFloatAsState(
-        targetValue = if (isSelected) 1.06f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "option_chip_scale"
-    )
-
-    Surface(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clickable(
-                onClick = onClick,
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ),
-        shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
-        color = background,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        ),
+        modifier = modifier,
     ) {
         Box(
+            modifier = Modifier
+                .widthIn(min = 52.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 14.dp)
         ) {
             Text(
-                text = option.name + if (option.weight != 1f) " ×${option.weight.trim()}" else "",
-                color = contentColor.copy(alpha = if (option.enabled) 1f else 0.65f),
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                textDecoration = if (option.enabled) null else TextDecoration.LineThrough
+                text = mode.label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (mode == WheelViewMode.MODE_2D) {
+                    colorScheme.onSurface
+                } else {
+                    colorScheme.onPrimaryContainer
+                },
+                maxLines = 1,
             )
         }
     }
 }
 
-private fun Float.trim(): String =
+private fun Float.trimWeight(): String =
     if (this % 1f == 0f) toInt().toString() else String.format(Locale.US, "%.1f", this)

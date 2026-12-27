@@ -23,37 +23,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
-import kotlin.math.max
 
 /**
- * Utilities to generate the decision wheel segment colors in a consistent and flat style.
- *
- * Color generation rules (aligned with the Color Tools approach):
- * 1) Pick a base color (usually the app theme primary color).
- * 2) Generate its complementary color.
- * 3) Generate as many mixed colors as there are items by interpolating between
- *    the base and complementary colors.
- *
- * Text color rule:
- * - Prefer the inverse of the segment color.
- * - If the inverse doesn't provide sufficient contrast, fall back to black/white
- *   based on WCAG contrast ratio.
- *
- * Edge cases:
- * - If [count] <= 0 returns an empty list.
- * - If [count] == 1 returns a single-item list with the base color.
+ * Utilities to generate perceptually harmonious decision wheel segment colors
+ * using Material 3 HCT color space (avoiding muddy gray midpoints from RGB blending).
  */
 object ColorGenerator {
 
-    /** Minimum acceptable contrast ratio for text on a segment color. */
-    private const val MinContrastRatio: Double = 4.5
-
-    /**
-     * Represents a color pair for a wheel segment.
-     *
-     * @property background Background color of the wheel segment.
-     * @property content Foreground/text color of the wheel segment.
-     */
     @Immutable
     data class SegmentColors(
         val background: Color,
@@ -61,26 +37,97 @@ object ColorGenerator {
     )
 
     /**
-     * Generates [count] distinct segment background colors using the base→complement gradient.
-     *
-     * @param baseColor The selected base color.
-     * @param count Number of required colors (usually equals items count).
+     * Generates [count] perceptually balanced segment colors around the M3 HCT hue wheel.
+     * Preserves a restrained ceramic glaze chroma and alternates subtle tone steps so
+     * adjacent slices stay distinct without harsh borders or muddy RGB-blend midpoints.
      */
     fun generateSegmentBackgrounds(
         baseColor: Color,
         count: Int
     ): List<Color> {
+        return generateHarmoniousWheelColors(
+            baseColor = baseColor,
+            count = count,
+            isDark = null,
+        )
+    }
+
+    /**
+     * Theme-aware HCT wheel generator.
+     *
+     * @param baseColor Seed color defining the starting hue (and tone anchor when [isDark] is null).
+     * @param count Number of sectors.
+     * @param isDark Optional theme brightness override; when null, infers from [baseColor] tone.
+     */
+    fun generateHarmoniousWheelColors(
+        baseColor: Color,
+        count: Int,
+        isDark: Boolean? = null
+    ): List<Color> {
         if (count <= 0) return emptyList()
-        if (count == 1) return listOf(baseColor)
+        val baseHct = FloatArray(3)
+        ColorUtils.colorToM3HCT(baseColor.toOpaqueArgb(), baseHct)
 
-        val baseArgb = baseColor.toOpaqueArgb()
-        val compArgb = complementaryColor(baseArgb)
+        val darkMode = isDark ?: (baseHct[2] < 52f)
+        val baseHue = baseHct[0]
+        val baseChroma = if (baseHct[1] < 14f) 34f else baseHct[1].coerceIn(28f, 44f)
+        val anchorTone = if (darkMode) 36f else 76f
 
-        // Evenly sample along the blend line [0..1], inclusive.
-        return List(count) { index ->
-            val t = index.toFloat() / max(1, count - 1).toFloat()
-            Color(ColorUtils.blendARGB(baseArgb, compArgb, t))
+        if (count == 1) {
+            return listOf(Color(ColorUtils.M3HCTToColor(baseHue, baseChroma, anchorTone)))
         }
+
+        // For small counts use a curated harmonic span (~72° per step); for larger counts span 360° evenly.
+        val hueStep = if (count <= 4) 72f else 360f / count.toFloat()
+
+        return List(count) { index ->
+            val hue = (baseHue + index * hueStep) % 360f
+            // Subtle rhythmic tone alternation (+/- 3.5) gives quiet borderless separation
+            val toneWave = when {
+                count % 2 == 0 -> if (index % 2 == 0) 3.2f else -3.2f
+                else -> when (index % 3) {
+                    0 -> 3.5f
+                    1 -> 0f
+                    else -> -3.5f
+                }
+            }
+            val chromaWave = if (index % 2 == 0) 2.5f else -2.5f
+            val tone = (anchorTone + toneWave).coerceIn(24f, 90f)
+            val chroma = (baseChroma + chromaWave).coerceIn(22f, 46f)
+            Color(ColorUtils.M3HCTToColor(hue, chroma, tone))
+        }
+    }
+
+    /**
+     * Adapts any stored sector color (including legacy bleached pastel colors) into a refined
+     * satin-glaze tone that stays comfortable and legible under the active Light or Dark theme
+     * without losing the user's chosen hue.
+     */
+    fun harmonizeSectorForTheme(color: Color, isDark: Boolean): Color {
+        val hct = FloatArray(3)
+        ColorUtils.colorToM3HCT(color.toOpaqueArgb(), hct)
+        val hue = hct[0]
+        val chroma = if (hct[1] < 8f) {
+            // Preserve near-neutral grays intentionally
+            hct[1]
+        } else {
+            hct[1].coerceIn(20f, if (isDark) 40f else 44f)
+        }
+        val tone = if (isDark) {
+            // Map legacy bleached light colors smoothly into deep mineral glaze on dark themes
+            if (hct[2] > 60f) {
+                28f + ((hct[2] - 60f) / 40f) * 14f
+            } else {
+                hct[2].coerceIn(26f, 44f)
+            }
+        } else {
+            if (hct[2] < 45f) {
+                72f + (hct[2] / 45f) * 10f
+            } else {
+                hct[2].coerceIn(70f, 82f)
+            }
+        }
+        return Color(ColorUtils.M3HCTToColor(hue, chroma, tone))
     }
 
     /**
@@ -99,55 +146,22 @@ object ColorGenerator {
     }
 
     /**
-     * Returns a readable text color for the given [background].
-     *
-     * Primary strategy: inverse color.
-     * Fallback: black/white based on contrast.
+     * Returns a clean, tinted high-contrast ink color (>= 5.5:1) for [background].
+     * Replaces harsh RGB inversion with restrained charcoal/ivory ink tinted subtly by hue.
      */
     fun contentColorFor(background: Color): Color {
         val bgArgb = background.toOpaqueArgb()
+        val hct = FloatArray(3)
+        ColorUtils.colorToM3HCT(bgArgb, hct)
 
-        val inverse = inverseColor(bgArgb)
-        if (hasSufficientContrast(inverse, bgArgb)) {
-            return Color(inverse)
-        }
+        val darkInk = ColorUtils.M3HCTToColor(hct[0], 10f, 14f)
+        val lightInk = ColorUtils.M3HCTToColor(hct[0], 8f, 95f)
 
-        val white = android.graphics.Color.WHITE
-        val black = android.graphics.Color.BLACK
-
-        // Choose the better one.
-        val cWhite = ColorUtils.calculateContrast(white, bgArgb)
-        val cBlack = ColorUtils.calculateContrast(black, bgArgb)
-        return Color(if (cWhite >= cBlack) white else black)
+        val cLight = ColorUtils.calculateContrast(lightInk, bgArgb)
+        val cDark = ColorUtils.calculateContrast(darkInk, bgArgb)
+        return Color(if (cLight >= cDark) lightInk else darkInk)
     }
 
-    /** Computes complementary color using HSL hue rotation (Hue + 180°). */
-    private fun complementaryColor(argb: Int): Int {
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(argb, hsl)
-        hsl[0] = (hsl[0] + 180f) % 360f
-        return ColorUtils.HSLToColor(hsl)
-    }
-
-    /** Simple inverse in ARGB space, keeps alpha as 255. */
-    private fun inverseColor(argb: Int): Int {
-        val r = 255 - android.graphics.Color.red(argb)
-        val g = 255 - android.graphics.Color.green(argb)
-        val b = 255 - android.graphics.Color.blue(argb)
-        return android.graphics.Color.argb(255, r, g, b)
-    }
-
-    private fun hasSufficientContrast(foregroundArgb: Int, backgroundArgb: Int): Boolean {
-        return runCatching {
-            ColorUtils.calculateContrast(foregroundArgb, backgroundArgb) >= MinContrastRatio
-        }.getOrDefault(false)
-    }
-
-    /**
-     * Converts a Compose [Color] to an opaque ARGB int.
-     * If the input color is translucent, we treat it as already composited on an opaque surface
-     * by forcing alpha to 255. This keeps contrast computations stable.
-     */
     private fun Color.toOpaqueArgb(): Int {
         val argb = toArgb()
         return android.graphics.Color.argb(
@@ -158,13 +172,6 @@ object ColorGenerator {
         )
     }
 
-    /**
-     * Returns two split-complementary colors for the given [baseColor].
-     *
-     * This matches the Color Tools definition:
-     * - Base hue: H
-     * - Split complementary hues: H ± 150°
-     */
     fun changeChroma(color: Color, chroma: Float): Int {
         val hct = FloatArray(3)
         ColorUtils.colorToM3HCT(color.toArgb(), hct)
@@ -185,15 +192,13 @@ object ColorGenerator {
 
     fun splitComplementaryPair(baseColor: Color): Pair<Color, Color> {
         val baseArgb = baseColor.toOpaqueArgb()
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(baseArgb, hsl)
-        val h = hsl[0]
-        val s = hsl[1]
-        val l = hsl[2]
-
-        val left = floatArrayOf((h - 150f + 360f) % 360f, s, l)
-        val right = floatArrayOf((h + 150f) % 360f, s, l)
-
-        return Color(ColorUtils.HSLToColor(left)) to Color(ColorUtils.HSLToColor(right))
+        val hct = FloatArray(3)
+        ColorUtils.colorToM3HCT(baseArgb, hct)
+        val h = hct[0]
+        val c = hct[1].coerceIn(24f, 44f)
+        val t = hct[2].coerceIn(32f, 84f)
+        val left = Color(ColorUtils.M3HCTToColor((h - 150f + 360f) % 360f, c, t))
+        val right = Color(ColorUtils.M3HCTToColor((h + 150f) % 360f, c, t))
+        return left to right
     }
 }

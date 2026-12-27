@@ -40,6 +40,7 @@ dependencies {
     api(projects.feature.common)
     api(projects.feature.settings)
     api(projects.feature.webview)
+    implementation(projects.feature.engineAndroid)
     /**
      * mmkv
      */

@@ -193,4 +193,5 @@
     <string name="discard_action">Скасувати</string>
     <string name="batch_add_hint">Введіть назви варіантів; для додавання кількох використовуйте новий рядок або кому</string>
     <string name="add_and_continue">Додати й далі</string>
+    <string name="wheel_settings_view_mode">Режим відображення</string>
 </resources>

@@ -244,6 +244,7 @@ private:
         graph.addPass(std::make_unique<BrowserStage3DPass>());
         graph.addPass(std::make_unique<Blessing3DPass>());
         graph.addPass(std::make_unique<MysteryBox3DPass>());
+        graph.addPass(std::make_unique<DecisionWheel3DPass>());
         graph.addPass(std::make_unique<SDFBatchPass>());
         graph.addPass(std::make_unique<ParticlePass>());
         graph.addPass(std::make_unique<PostProcessPass>(true));

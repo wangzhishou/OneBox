@@ -24,6 +24,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,10 +33,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,35 +45,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.com.color.ColorGenerator
 import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
-import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
-import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.other.DecisionWheel
 import com.wanbaohe.core.ui.widget.other.DecisionWheelItem
-import com.wanbaohe.com.color.ColorGenerator
-import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.wanbaohe.core.ui.widget.system.OneBoxButtonIcon
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxPillButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 /**
  * 决策转盘弹窗。
- *
- * 弹窗内嵌入 [DecisionWheel] 转盘组件，用户点击开始后转盘旋转，
- * 旋转停止后在弹窗内展示选中的结果。
- *
- * @param visible 是否显示弹窗
- * @param items 决策项目文本列表（至少2项）
- * @param title 弹窗标题，默认空
- * @param onDismissRequest 弹窗关闭请求回调
- * @param onItemSelected 旋转停止后回调，参数为选中的项目文本
- * @param spinDurationMillis 旋转动画时长（毫秒），默认 4000
  */
 @Composable
 fun DecisionWheelDialog(
@@ -90,10 +85,11 @@ fun DecisionWheelDialog(
     var selectedItem by remember { mutableStateOf<DecisionWheelItem?>(null) }
     var isSpinning by remember { mutableStateOf(false) }
 
-    // 自动生成颜色
-    val baseColor = MaterialTheme.colorScheme.primaryContainer
-    val wheelItems = remember(items, baseColor) {
-        val colors = ColorGenerator.generateSegmentBackgrounds(baseColor, items.size)
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val baseColor = colorScheme.primary
+    val wheelItems = remember(items, baseColor, isDark) {
+        val colors = ColorGenerator.generateHarmoniousWheelColors(baseColor, items.size, isDark)
         items.mapIndexed { index, label ->
             DecisionWheelItem(
                 label = label,
@@ -139,7 +135,6 @@ fun DecisionWheelDialog(
                 )
             }
 
-            // 转盘区域
             AnimatedVisibility(
                 visible = !showResult,
                 enter = fadeIn() + scaleIn(),
@@ -160,47 +155,54 @@ fun DecisionWheelDialog(
                 )
             }
 
-            // 结果展示
             AnimatedVisibility(
                 visible = showResult && selectedItem != null,
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut()
             ) {
                 selectedItem?.let { item ->
-                    val contentColor = remember(item.color) {
-                        ColorGenerator.contentColorFor(item.color)
-                    }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.result_is),
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = colorScheme.onSurfaceVariant
                         )
 
-                        Surface(
-                            shape = ThemeCorners(16.dp),
-                            color = item.color,
-                            tonalElevation = 0.dp,
-                            shadowElevation = 0.dp
+                        GlassSurface(
+                            shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                            style = GlassStyle.Medium,
+                            color = colorScheme.primaryContainer,
+                            borderWidth = 0.dp
                         ) {
-                            Text(
-                                text = item.label,
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = contentColor,
-                                modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .clip(CircleShape)
+                                        .background(item.color)
+                                )
+                                Text(
+                                    text = item.label,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colorScheme.onPrimaryContainer,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                     }
                 }
             }
 
-            // 按钮区域
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
@@ -212,11 +214,11 @@ fun DecisionWheelDialog(
                             showResult = false
                             selectedItem = null
                         },
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        containerColor = colorScheme.secondaryContainer,
+                        contentColor = colorScheme.onSecondaryContainer,
                         leadingIcon = {
                             OneBoxButtonIcon(
-                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Refresh,
+                                imageVector = Icons.Outlined.Refresh,
                             )
                         }
                     )
@@ -224,6 +226,7 @@ fun DecisionWheelDialog(
 
                 OneSecondaryButton(
                     text = stringResource(R.string.close),
+                    leadingIcon = Icons.Outlined.LineClose,
                     onClick = onDismissRequest,
                     enabled = !isSpinning
                 )

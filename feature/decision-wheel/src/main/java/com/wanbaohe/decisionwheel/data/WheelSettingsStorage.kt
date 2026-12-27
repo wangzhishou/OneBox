@@ -21,6 +21,7 @@ package com.wanbaohe.decisionwheel.data
 
 import com.tencent.mmkv.MMKV
 import com.wanbaohe.decisionwheel.component.WheelSettings
+import com.wanbaohe.decisionwheel.component.WheelViewMode
 
 /**
  * 转盘设置与上次使用转盘的轻量持久化（MMKV）。
@@ -31,22 +32,30 @@ object WheelSettingsStorage {
     private const val KEY_SOUND = "sound_enabled"
     private const val KEY_HAPTICS = "haptics_enabled"
     private const val KEY_REMOVE_ON_SPIN = "remove_on_spin"
+    private const val KEY_VIEW_MODE = "view_mode"
     private const val KEY_LAST_WHEEL_ID = "last_wheel_id"
 
     private val mmkv: MMKV get() = MMKV.mmkvWithID("decision_wheel")
 
-    fun load(): WheelSettings = WheelSettings(
-        spinDurationMillis = mmkv.decodeInt(KEY_DURATION, 4000).coerceIn(1500, 8000),
-        soundEnabled = mmkv.decodeBool(KEY_SOUND, true),
-        hapticsEnabled = mmkv.decodeBool(KEY_HAPTICS, true),
-        removeOnSpin = mmkv.decodeBool(KEY_REMOVE_ON_SPIN, false)
-    )
+    fun load(): WheelSettings {
+        val rawMode = mmkv.decodeString(KEY_VIEW_MODE, WheelViewMode.MODE_2_5D.name)
+        val viewMode = WheelViewMode.entries.firstOrNull { it.name == rawMode }
+            ?: WheelViewMode.MODE_2_5D
+        return WheelSettings(
+            spinDurationMillis = mmkv.decodeInt(KEY_DURATION, 4000).coerceIn(1500, 8000),
+            soundEnabled = mmkv.decodeBool(KEY_SOUND, true),
+            hapticsEnabled = mmkv.decodeBool(KEY_HAPTICS, true),
+            removeOnSpin = mmkv.decodeBool(KEY_REMOVE_ON_SPIN, false),
+            viewMode = viewMode,
+        )
+    }
 
     fun save(settings: WheelSettings) {
         mmkv.encode(KEY_DURATION, settings.spinDurationMillis.coerceIn(1500, 8000))
         mmkv.encode(KEY_SOUND, settings.soundEnabled)
         mmkv.encode(KEY_HAPTICS, settings.hapticsEnabled)
         mmkv.encode(KEY_REMOVE_ON_SPIN, settings.removeOnSpin)
+        mmkv.encode(KEY_VIEW_MODE, settings.viewMode.name)
     }
 
     fun loadLastWheelId(): String? = mmkv.decodeString(KEY_LAST_WHEEL_ID, null)?.takeIf { it.isNotBlank() }

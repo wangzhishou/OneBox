@@ -19,6 +19,7 @@
 #include "GlBrowserStageRenderer.hpp"
 #include "GlBlessingRenderer.hpp"
 #include "GlMysteryBoxRenderer.hpp"
+#include "GlDecisionWheelRenderer.hpp"
 #include "GlZodiacRenderer.hpp"
 #include "onebox/renderer/RenderGraph.hpp"
 
@@ -49,6 +50,7 @@ public:
     void drawBrowserStage3D(const BrowserStage3DScene& scene) override;
     void drawBlessing3D(const Blessing3DScene& scene) override;
     void drawMysteryBox3D(const MysteryBox3DScene& scene) override;
+    void drawDecisionWheel3D(const DecisionWheel3DScene& scene) override;
     void drawSdfBatch(const std::vector<SdfInstance>& instances) override;
     void drawParticles(const std::vector<SdfInstance>& instances) override;
     void postProcess(bool bloomEnabled) override;
@@ -146,6 +148,7 @@ private:
     GlBrowserStageRenderer browserStageRenderer_;
     GlBlessingRenderer blessingRenderer_;
     GlMysteryBoxRenderer mysteryBoxRenderer_;
+    GlDecisionWheelRenderer decisionWheelRenderer_;
     Vec2 cameraOffset_{};
     float toneMappingExposure_ = 1.12F;
     float bloomStrength_ = 1.0F;

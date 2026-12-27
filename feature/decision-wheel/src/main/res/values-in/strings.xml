@@ -219,4 +219,5 @@
     <string name="discard_action">Discard</string>
     <string name="batch_add_hint">One option per line (or comma-separated) to add in batch</string>
     <string name="add_and_continue">Add &amp; next</string>
+    <string name="wheel_settings_view_mode">Tampilan roda</string>
 </resources>

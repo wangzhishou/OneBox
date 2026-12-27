@@ -244,4 +244,5 @@
     <string name="discard_action">放弃</string>
     <string name="batch_add_hint">输入选项名称，换行或逗号可一次添加多个</string>
     <string name="add_and_continue">继续添加</string>
+    <string name="wheel_settings_view_mode">转盘视角</string>
 </resources>

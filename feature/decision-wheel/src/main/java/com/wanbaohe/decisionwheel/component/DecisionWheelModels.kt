@@ -68,6 +68,22 @@ data class SpinPlan(
 )
 
 /**
+ * 转盘视图维度模式：
+ * - [MODE_2D]：纯粹正视平面（无透视倾角、无立体厚度）；
+ * - [MODE_2_5D]：轻倾微立体（约 21° 微俯 + 轻盈厚度）；
+ * - [MODE_3D]：沉浸斜角立体（约 39° 俯视 + 完整盘体厚度与流动高光）。
+ */
+enum class WheelViewMode(
+    val label: String,
+    val pitchRad: Float,
+    val depthFactor: Float,
+) {
+    MODE_2D("2D", 0.0f, 0.0f),
+    MODE_2_5D("2.5D", 0.36f, 0.55f),
+    MODE_3D("3D", 0.68f, 1.0f),
+}
+
+/**
  * 转盘模块的本地设置。
  */
 @Immutable
@@ -75,7 +91,8 @@ data class WheelSettings(
     val spinDurationMillis: Int = 4000,
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
-    val removeOnSpin: Boolean = false
+    val removeOnSpin: Boolean = false,
+    val viewMode: WheelViewMode = WheelViewMode.MODE_2_5D,
 )
 
 /**

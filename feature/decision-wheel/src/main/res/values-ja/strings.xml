@@ -219,4 +219,5 @@
     <string name="discard_action">破棄</string>
     <string name="batch_add_hint">1行に1項目（またはカンマ区切り）でまとめて追加</string>
     <string name="add_and_continue">追加して次へ</string>
+    <string name="wheel_settings_view_mode">ルーレット表示</string>
 </resources>

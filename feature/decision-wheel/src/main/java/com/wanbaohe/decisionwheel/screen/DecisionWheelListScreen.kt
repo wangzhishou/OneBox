@@ -42,6 +42,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.luminance
+import com.wanbaohe.com.color.ColorGenerator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -83,11 +86,21 @@ fun DecisionWheelListScreen(
     val currentId = router.spinComponent.uiState.collectAsState().value.currentWheel?.id
     var pendingDelete by remember { mutableStateOf<DecisionWheel?>(null) }
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
-    val listState = rememberLazyListState(cacheWindow = cacheWindow)
+    val listState = rememberLazyListState()
+
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
 
     BaseScreen(
         title = stringResource(R.string.my_wheels),
         onGoBack = router::navigateBack,
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            navigationIconContentColor = colorScheme.onSurface,
+            titleContentColor = colorScheme.onSurface,
+            actionIconContentColor = colorScheme.onSurface,
+        ),
         actions = {
             GlassIconButton(onClick = router::createWheel) {
                 Icon(
@@ -111,6 +124,7 @@ fun DecisionWheelListScreen(
         } else {
             LazyColumn(
                 state = listState,
+                cacheWindow = cacheWindow,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     horizontal = OneBoxDesignSystem.screenPadding,
@@ -203,12 +217,14 @@ private fun WheelRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val fallback = MaterialTheme.colorScheme.primaryContainer
+                    val isDarkRow = MaterialTheme.colorScheme.surface.luminance() < 0.5f
                     wheel.options.take(6).forEach { option ->
+                        val raw = option.color.takeIf { it != Color.Unspecified } ?: fallback
                         Box(
                             modifier = Modifier
-                                .size(16.dp)
+                                .size(14.dp)
                                 .clip(ThemeCorners(4.dp))
-                                .background(option.color.takeIf { it != Color.Unspecified } ?: fallback)
+                                .background(ColorGenerator.harmonizeSectorForTheme(raw, isDarkRow))
                         )
                     }
                     Text(

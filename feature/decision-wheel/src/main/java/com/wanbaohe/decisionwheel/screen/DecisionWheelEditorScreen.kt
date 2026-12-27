@@ -26,6 +26,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
@@ -33,7 +34,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,6 +44,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,6 +62,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.luminance
+import com.wanbaohe.core.ui.widget.other.DecisionWheelCanvas
+import com.wanbaohe.core.ui.widget.other.DecisionWheelItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -121,18 +129,18 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private val SINGLE_OPTION_SWATCHES = listOf(
-    Color(0xFFA3F6F6),
-    Color(0xFFF5A3F6),
-    Color(0xFFD8F6A3),
-    Color(0xFFF6D0A3),
-    Color(0xFFA3B7F6),
-    Color(0xFFFFB3BA),
-    Color(0xFFBAFFC9),
-    Color(0xFFFFDFBA),
-    Color(0xFFBAE1FF),
-    Color(0xFFE2C6FF),
-    Color(0xFFFFF2A6),
-    Color(0xFFC8E6C9)
+    Color(0xFF5A8FB8),
+    Color(0xFF4D9A8D),
+    Color(0xFF7B9B63),
+    Color(0xFFC49253),
+    Color(0xFFC8725E),
+    Color(0xFFB7688A),
+    Color(0xFF8A72B8),
+    Color(0xFF5E74B6),
+    Color(0xFF4F94A8),
+    Color(0xFF9C8B5C),
+    Color(0xFFA66B6B),
+    Color(0xFF6B8A7A)
 )
 
 @Composable
@@ -149,7 +157,7 @@ fun DecisionWheelEditorScreen(
     val removedTip = stringResource(R.string.option_removed)
 
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
-    val listState = rememberLazyListState(cacheWindow = cacheWindow)
+    val listState = rememberLazyListState()
 
     val titleState = rememberTextFieldState(initialText = uiState.title)
     LaunchedEffect(uiState.loading) {
@@ -183,10 +191,30 @@ fun DecisionWheelEditorScreen(
         showDiscardConfirm = true
     }
 
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val previewWheelItems = remember(uiState.options) {
+        uiState.options.map {
+            DecisionWheelItem(
+                label = it.name,
+                color = it.color,
+                enabled = it.enabled,
+                weight = it.weight
+            )
+        }
+    }
+
     BaseScreen(
         title = stringResource(R.string.edit_wheel),
         onGoBack = ::requestBack,
         consumeImeInsets = true,
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            navigationIconContentColor = colorScheme.onSurface,
+            titleContentColor = colorScheme.onSurface,
+            actionIconContentColor = colorScheme.onSurface,
+        ),
         actions = {
             GlassIconButton(
                 onClick = component::save,
@@ -206,108 +234,175 @@ fun DecisionWheelEditorScreen(
             )
         }
     ) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = OneBoxDesignSystem.screenPadding),
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing)
+                .padding(horizontal = OneBoxDesignSystem.screenPadding)
         ) {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
+            val isSplitEditor = maxWidth >= 720.dp && maxWidth > maxHeight * 1.05f
 
-            Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
-                OneBoxSectionHeader(title = stringResource(R.string.wheel_title))
-                OneBoxOutlinedTextField(
-                    state = titleState,
-                    placeholder = { Text(stringResource(R.string.wheel_title)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                )
-            }
+            val editorListColumn: @Composable (Modifier) -> Unit = { colModifier ->
+                Column(
+                    modifier = colModifier,
+                    verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing)
+                ) {
+                    Spacer(modifier = Modifier.height(OneBoxDesignSystem.microSpacing))
 
-            OneBoxSectionHeader(
-                title = stringResource(R.string.options_list_count, uiState.options.size),
-                trailing = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (removedCount > 0) {
-                            GlassTextButton(
-                                onClick = component::restoreAllOptions,
-                                contentPadding = PaddingValues(horizontal = 8.dp),
+                    Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
+                        OneBoxSectionHeader(title = stringResource(R.string.wheel_title))
+                        OneBoxOutlinedTextField(
+                            state = titleState,
+                            placeholder = { Text(stringResource(R.string.wheel_title)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                        )
+                    }
+
+                    // 手机竖屏：紧凑的实时权重色带预览
+                    if (!isSplitEditor && uiState.options.isNotEmpty() && totalEnabledWeight > 0f) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(OneBoxDesignSystem.pillShape)
+                                .background(colorScheme.surfaceContainerHigh),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            uiState.options.forEach { opt ->
+                                if (opt.enabled && opt.weight > 0f) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(opt.weight)
+                                            .fillMaxHeight()
+                                            .clip(OneBoxDesignSystem.pillShape)
+                                            .background(ColorGenerator.harmonizeSectorForTheme(opt.color, isDark))
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    OneBoxSectionHeader(
+                        title = stringResource(R.string.options_list_count, uiState.options.size),
+                        trailing = {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(
-                                    text = stringResource(R.string.restore_all_action),
-                                    style = MaterialTheme.typography.labelLarge,
+                                if (removedCount > 0) {
+                                    GlassTextButton(
+                                        onClick = component::restoreAllOptions,
+                                        contentPadding = PaddingValues(horizontal = 8.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.restore_all_action),
+                                            style = MaterialTheme.typography.labelLarge,
+                                        )
+                                    }
+                                }
+                                OneSecondaryButton(
+                                    text = stringResource(R.string.palette_scheme),
+                                    onClick = { showPaletteSheet = true },
+                                    leadingIcon = Icons.Outlined.LineTheme,
                                 )
                             }
                         }
-                        OneSecondaryButton(
-                            text = stringResource(R.string.palette_scheme),
-                            onClick = { showPaletteSheet = true },
-                            leadingIcon = Icons.Outlined.LineTheme,
-                        )
-                    }
-                }
-            )
-
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = PaddingValues(bottom = OneBoxDesignSystem.itemSpacing),
-                verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
-            ) {
-                itemsIndexed(
-                    items = uiState.options,
-                    key = { _, option -> option.id },
-                    contentType = { _, _ -> "option_row" }
-                ) { index, option ->
-                    val sharePercent = if (option.enabled && totalEnabledWeight > 0f) {
-                        ((option.weight / totalEnabledWeight) * 100f).roundToInt()
-                    } else null
-
-                    OptionEditRow(
-                        option = option,
-                        sharePercent = sharePercent,
-                        canDelete = uiState.options.size > 2,
-                        canMoveUp = index > 0,
-                        canMoveDown = index < uiState.options.lastIndex,
-                        onColorClick = { colorEditingOption = option },
-                        onRename = { component.renameOption(option.id, it) },
-                        onWeightChange = { component.setWeight(option.id, it) },
-                        onDelete = {
-                            if (component.removeOption(option.id)) {
-                                undoMessage = removedTip.format(option.name)
-                            }
-                        },
-                        onMoveUp = { component.moveOption(index, index - 1) },
-                        onMoveDown = { component.moveOption(index, index + 1) },
-                        onRestore = { component.setOptionEnabled(option.id, true) },
-                        modifier = Modifier.animateItem(
-                            fadeInSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        ),
                     )
+
+                    LazyColumn(
+                        state = listState,
+                        cacheWindow = cacheWindow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentPadding = PaddingValues(bottom = OneBoxDesignSystem.itemSpacing),
+                        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.blockSpacing)
+                    ) {
+                        itemsIndexed(
+                            items = uiState.options,
+                            key = { _, option -> option.id },
+                            contentType = { _, _ -> "option_row" }
+                        ) { index, option ->
+                            val sharePercent = if (option.enabled && totalEnabledWeight > 0f) {
+                                ((option.weight / totalEnabledWeight) * 100f).roundToInt()
+                            } else null
+
+                            OptionEditRow(
+                                option = option,
+                                sharePercent = sharePercent,
+                                canDelete = uiState.options.size > 2,
+                                canMoveUp = index > 0,
+                                canMoveDown = index < uiState.options.lastIndex,
+                                onColorClick = { colorEditingOption = option },
+                                onRename = { component.renameOption(option.id, it) },
+                                onWeightChange = { component.setWeight(option.id, it) },
+                                onDelete = {
+                                    if (component.removeOption(option.id)) {
+                                        undoMessage = removedTip.format(option.name)
+                                    }
+                                },
+                                onMoveUp = { component.moveOption(index, index - 1) },
+                                onMoveDown = { component.moveOption(index, index + 1) },
+                                onRestore = { component.setOptionEnabled(option.id, true) },
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                                    placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                    fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                                ),
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = undoMessage != null) {
+                        Box(modifier = Modifier.padding(bottom = OneBoxDesignSystem.compactSpacing)) {
+                            UndoBar(
+                                text = undoMessage.orEmpty(),
+                                onUndo = {
+                                    component.undoRemove()
+                                    undoMessage = null
+                                },
+                                onDismiss = {
+                                    component.consumeUndo()
+                                    undoMessage = null
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
-            AnimatedVisibility(visible = undoMessage != null) {
-                Box(modifier = Modifier.padding(bottom = OneBoxDesignSystem.compactSpacing)) {
-                    UndoBar(
-                        text = undoMessage.orEmpty(),
-                        onUndo = {
-                            component.undoRemove()
-                            undoMessage = null
-                        },
-                        onDismiss = {
-                            component.consumeUndo()
-                            undoMessage = null
+            if (isSplitEditor) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(0.42f)
+                            .fillMaxHeight()
+                            .padding(vertical = 16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (previewWheelItems.size >= 2) {
+                            DecisionWheelCanvas(
+                                items = previewWheelItems,
+                                rotation = 0f,
+                                modifier = Modifier
+                                    .widthIn(max = 360.dp)
+                                    .fillMaxWidth(0.92f)
+                                    .aspectRatio(1f)
+                            )
                         }
+                    }
+                    editorListColumn(
+                        Modifier
+                            .weight(0.58f)
+                            .fillMaxHeight()
                     )
                 }
+            } else {
+                editorListColumn(Modifier.fillMaxSize())
             }
         }
     }

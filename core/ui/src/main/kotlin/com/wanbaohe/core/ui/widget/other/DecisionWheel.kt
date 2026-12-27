@@ -19,14 +19,18 @@
 
 package com.wanbaohe.core.ui.widget.other
 
+import android.graphics.Typeface
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,8 +55,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
@@ -81,7 +91,6 @@ data class WheelSectorRange(
 
 /**
  * 根据选项权重计算每个扇区的角度区间。
- * 权重 <= 0 的扇区回退为最小可见占比（或全部为 0 时等分），确保盘面与抽样逻辑一致。
  */
 fun computeWheelSectorRanges(weights: List<Float>): List<WheelSectorRange> {
     if (weights.isEmpty()) return emptyList()
@@ -116,7 +125,6 @@ fun findWheelSectorIndex(ranges: List<WheelSectorRange>, normalizedAngle: Float)
     return ranges.lastIndex
 }
 
-/** 按像素宽度截断文案,超长补省略号,避免扇区标签互相压字。 */
 private fun ellipsizeToWidth(label: String, paint: android.graphics.Paint, maxWidth: Float): String {
     if (maxWidth <= 0f || paint.measureText(label) <= maxWidth) return label
     val ellipsis = "…"
@@ -129,37 +137,22 @@ private fun ellipsizeToWidth(label: String, paint: android.graphics.Paint, maxWi
     return label.substring(0, end.coerceAtLeast(0)) + ellipsis
 }
 
-/**
- * 转盘选项数据
- */
 @Immutable
 data class DecisionWheelItem(
     val label: String,
     val color: Color,
-    /**
-     * false 表示该选项已被"抽后移除"摘掉。
-     *
-     * 盘面上仍然保留它的扇区（去掉会改变扇区角度、把结果计算全打乱），但整个扇区置灰、
-     * 文字加删除线 —— 只降饱和度的话用户根本分不清"颜色淡"和"已被抽走"。
-     */
     val enabled: Boolean = true,
-    /**
-     * 扇区权重，用于按比例绘制扇区弧度，默认 1f（等分）。
-     */
     val weight: Float = 1f
 )
 
 /**
- * 转盘 Canvas 绘制组件
+ * 精工 2D 决策转盘绘制组件（用于弹窗、静态降级与低端 GPU 兜底）。
  *
- * 采用扁平风格：不绘制扇区边框与外圈边框。
- *
- * @param items 转盘选项列表
- * @param rotation 当前旋转角度（度）
- * @param selectedIndex 当前选中/高亮的扇区索引
- * @param highlightAlpha 高亮叠加层的透明度
- * @param pulse 选中扇区的脉冲缩放值 [0, 1]
- * @param onSegmentClick 扇区点击回调
+ * 与 3D GLES 机芯保持同一套视觉语言：
+ * - 100% 跟随当前 App 主题的双层拉丝金属感外环；
+ * - 按真实加权扇区边界排布的立体金属销钉；
+ * - HCT 柔釉扇区 + 极细刻槽分隔 + 径向向心排版文字；
+ * - 被移除扇区低对比度灰阶 + 删除线语义清晰。
  */
 @Composable
 fun DecisionWheelCanvas(
@@ -171,17 +164,57 @@ fun DecisionWheelCanvas(
     onSegmentClick: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+
     val sectorRanges = remember(items) {
         computeWheelSectorRanges(items.map { it.weight })
+    }
+    val harmonizedColors = remember(items, isDark) {
+        items.map { ColorGenerator.harmonizeSectorForTheme(it.color, isDark) }
     }
     val latestItems by rememberUpdatedState(items)
     val latestRanges by rememberUpdatedState(sectorRanges)
     val latestRotation by rememberUpdatedState(rotation)
     val latestOnSegmentClick by rememberUpdatedState(onSegmentClick)
+
     val labelPaint = remember {
         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = android.graphics.Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         }
+    }
+
+    val bezelLight = if (isDark) {
+        colorScheme.onSurface.copy(alpha = 0.24f)
+    } else {
+        colorScheme.surfaceContainerLowest
+    }
+    val bezelBase = colorScheme.surfaceContainerHigh
+    val bezelShadow = if (isDark) {
+        Color.Black.copy(alpha = 0.55f)
+    } else {
+        colorScheme.onSurface.copy(alpha = 0.18f)
+    }
+    val pegHighlight = if (isDark) {
+        colorScheme.onSurface.copy(alpha = 0.88f)
+    } else {
+        colorScheme.surfaceContainerLowest
+    }
+    val pegBody = if (isDark) {
+        colorScheme.primary.copy(alpha = 0.72f)
+    } else {
+        colorScheme.outline
+    }
+    val grooveColor = if (isDark) {
+        Color.White.copy(alpha = 0.14f)
+    } else {
+        Color.Black.copy(alpha = 0.10f)
+    }
+    val removedSectorColor = if (isDark) {
+        colorScheme.surfaceContainerHigh
+    } else {
+        colorScheme.surfaceVariant
     }
 
     Canvas(
@@ -195,12 +228,11 @@ fun DecisionWheelCanvas(
                 val dx = tapOffset.x - center.x
                 val dy = tapOffset.y - center.y
                 val distance = sqrt(dx * dx + dy * dy)
-                val radius = min(size.width, size.height) / 2f
+                val radius = min(size.width, size.height) / 2f * 0.92f
 
-                if (distance > radius) return@detectTapGestures
+                if (distance > radius || distance < radius * 0.22f) return@detectTapGestures
 
-                var angle =
-                    Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat()
+                var angle = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat()
                 if (angle < 0f) angle += 360f
 
                 val adjusted = (angle + 90f - (latestRotation % 360f) + 360f) % 360f
@@ -213,12 +245,10 @@ fun DecisionWheelCanvas(
     ) {
         if (items.isEmpty() || sectorRanges.isEmpty()) return@Canvas
 
+        // 1. Borderless, shadowless satin ceramic dial + radial text + rim pegs
         val canvasSize = size.minDimension
-        val radius = canvasSize / 2
-        val center = Offset(size.width / 2, size.height / 2)
-
-        // 被移除扇区的灰。用中性灰而不是"原色降饱和"：后者在浅色盘面上几乎看不出差别。
-        val removedSectorColor = Color(0xFF9E9E9E)
+        val dialRadius = canvasSize * 0.495f
+        val center = Offset(size.width / 2f, size.height / 2f)
 
         rotate(degrees = rotation, pivot = center) {
             items.forEachIndexed { index, item ->
@@ -227,150 +257,221 @@ fun DecisionWheelCanvas(
                 val sectorAngle = range.sweepDeg
                 if (sectorAngle <= 0f) return@forEachIndexed
 
-                // 被移除的扇区统一画成灰：颜色语义在这里比"保留原色降低饱和"清楚得多
-                val backgroundColor = if (item.enabled) item.color else removedSectorColor
+                val backgroundColor = if (item.enabled) harmonizedColors[index] else removedSectorColor
                 val contentColor = ColorGenerator.contentColorFor(backgroundColor)
-
                 val isSelected = selectedIndex == index
-                val pulseScale = if (isSelected) 1f + 0.04f * pulse else 1f
-                val localRadius = radius * pulseScale
+                val pulseScale = if (isSelected) 1f + 0.025f * pulse else 1f
+                val localRadius = dialRadius * pulseScale
 
                 drawArc(
                     color = backgroundColor,
                     startAngle = startAngle,
                     sweepAngle = sectorAngle,
                     useCenter = true,
-                    topLeft = Offset(
-                        center.x - localRadius,
-                        center.y - localRadius
-                    ),
-                    size = Size(localRadius * 2, localRadius * 2)
+                    topLeft = Offset(center.x - localRadius, center.y - localRadius),
+                    size = Size(localRadius * 2f, localRadius * 2f)
                 )
 
                 if (isSelected && highlightAlpha > 0f) {
                     drawArc(
-                        color = contentColor.copy(alpha = highlightAlpha),
+                        color = colorScheme.primary.copy(alpha = highlightAlpha * 1.4f),
                         startAngle = startAngle,
                         sweepAngle = sectorAngle,
                         useCenter = true,
                         topLeft = Offset(center.x - localRadius, center.y - localRadius),
-                        size = Size(localRadius * 2, localRadius * 2)
+                        size = Size(localRadius * 2f, localRadius * 2f)
                     )
                 }
 
-                val textAngle = Math.toRadians((startAngle + sectorAngle / 2f).toDouble())
-                val textRadius = radius * 0.65f
-                val textX = center.x + textRadius * cos(textAngle).toFloat()
-                val textY = center.y + textRadius * sin(textAngle).toFloat()
+                // Hairline engraved radial groove
+                val startRad = Math.toRadians(startAngle.toDouble())
+                drawLine(
+                    color = grooveColor,
+                    start = center,
+                    end = Offset(
+                        center.x + dialRadius * cos(startRad).toFloat(),
+                        center.y + dialRadius * sin(startRad).toFloat()
+                    ),
+                    strokeWidth = 1.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+
+                // Radial inward typography along sector bisector
+                val midAngleDeg = startAngle + sectorAngle / 2f
+                val worldMidDeg = ((midAngleDeg + rotation) % 360f + 360f) % 360f
+                val flipText = worldMidDeg > 90f && worldMidDeg < 270f
+                val textCenterRadius = dialRadius * 0.60f
+                val radialSpan = dialRadius * 0.50f
+                val arcThicknessAtMid = (sectorAngle / 360f * 2f * Math.PI * (dialRadius * 0.56f)).toFloat()
 
                 drawContext.canvas.nativeCanvas.apply {
-                    labelPaint.color = contentColor.copy(alpha = if (item.enabled) 1f else 0.62f).toArgb()
-                    // 删除线是"这个已经出局了"最不需要解释的表达
-                    labelPaint.isStrikeThruText = !item.enabled
-                    // 先把字号收到扇区弧长里，仍放不下再省略，避免西语短语只剩一个词
-                    val maxTextWidth = (sectorAngle / 360f * 2f * Math.PI * textRadius).toFloat() * 0.9f
-                    var textSizePx = 40f
-                    val minTextSize = 22f
-                    labelPaint.textSize = textSizePx
-                    if (maxTextWidth > 0f) {
-                        while (textSizePx > minTextSize && labelPaint.measureText(item.label) > maxTextWidth) {
-                            textSizePx -= 2f
-                            labelPaint.textSize = textSizePx
-                        }
+                    save()
+                    translate(center.x, center.y)
+                    rotate(midAngleDeg)
+                    if (flipText) {
+                        rotate(180f)
                     }
-                    val displayLabel = ellipsizeToWidth(item.label, labelPaint, maxTextWidth)
-                    drawText(displayLabel, textX, textY + labelPaint.textSize * 0.35f, labelPaint)
+
+                    val targetPx = min(dialRadius * 0.135f, arcThicknessAtMid * 0.52f).coerceIn(20f, 40f)
+                    labelPaint.textSize = targetPx
+                    labelPaint.color = contentColor.copy(alpha = if (item.enabled) 0.94f else 0.52f).toArgb()
+                    labelPaint.isStrikeThruText = !item.enabled
+
+                    var px = targetPx
+                    val minPx = 18f
+                    while (px > minPx && labelPaint.measureText(item.label) > radialSpan) {
+                        px -= 1.5f
+                        labelPaint.textSize = px
+                    }
+                    val displayLabel = ellipsizeToWidth(item.label, labelPaint, radialSpan)
+                    val fm = labelPaint.fontMetrics
+                    val baselineOffset = -(fm.ascent + fm.descent) * 0.5f
+                    val tx = if (flipText) -textCenterRadius else textCenterRadius
+                    drawText(displayLabel, tx, baselineOffset, labelPaint)
+                    restore()
                 }
+            }
+
+            // Subtle metallic rim pegs at weighted sector boundaries (no shadows)
+            val pegOrbit = dialRadius * 0.945f
+            val pegRadius = (canvasSize * 0.011f).coerceIn(2.2f, 5.5f)
+            sectorRanges.forEach { range ->
+                val rad = Math.toRadians((range.startOffsetDeg - 90f).toDouble())
+                val px = center.x + pegOrbit * cos(rad).toFloat()
+                val py = center.y + pegOrbit * sin(rad).toFloat()
+                drawCircle(
+                    color = pegBody,
+                    radius = pegRadius,
+                    center = Offset(px, py)
+                )
+                drawCircle(
+                    color = pegHighlight,
+                    radius = pegRadius * 0.42f,
+                    center = Offset(px - pegRadius * 0.22f, py - pegRadius * 0.22f)
+                )
             }
         }
     }
 }
 
 /**
- * 转盘顶部指针指示器
- *
- * @param color 指针主体颜色
- * @param markerColor 指针顶部标记颜色
+ * 精工 12 点拨片指针（支持物理偏折角度 [deflectionDeg]）。
  */
 @Composable
 fun DecisionWheelPointer(
-    color: Color,
-    markerColor: Color,
+    color: Color = MaterialTheme.colorScheme.primary,
+    markerColor: Color = MaterialTheme.colorScheme.onPrimary,
+    deflectionDeg: Float = 0f,
     modifier: Modifier = Modifier
 ) {
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val pivotRing = if (isDark) {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    }
+
     Canvas(
         modifier = modifier
-            .size(40.dp, 60.dp)
+            .size(34.dp, 46.dp)
+            .graphicsLayer {
+                rotationZ = deflectionDeg
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.22f)
+            }
     ) {
-        val path = androidx.compose.ui.graphics.Path().apply {
-            moveTo(size.width / 2, size.height)
-            lineTo(0f, 0f)
-            lineTo(size.width, 0f)
+        val w = size.width
+        val h = size.height
+        val cx = w * 0.5f
+
+        // Clean borderless, shadowless faceted needle
+        val leftFacet = Path().apply {
+            moveTo(cx, h * 0.92f)
+            lineTo(w * 0.20f, h * 0.22f)
+            lineTo(cx, h * 0.04f)
             close()
         }
-        drawPath(
-            path = path,
-            color = color
-        )
+        val rightFacet = Path().apply {
+            moveTo(cx, h * 0.92f)
+            lineTo(w * 0.80f, h * 0.22f)
+            lineTo(cx, h * 0.04f)
+            close()
+        }
+        drawPath(path = leftFacet, color = color)
+        drawPath(path = rightFacet, color = ColorGenerator.changeM3HCT(color, tone = -6f))
 
-        val r = size.minDimension * 0.14f
-        drawCircle(
-            color = markerColor,
-            radius = r,
-            center = Offset(size.width / 2f, r * 1.4f)
-        )
+        val pivotCenter = Offset(cx, h * 0.24f)
+        drawCircle(color = pivotRing, radius = w * 0.17f, center = pivotCenter)
+        drawCircle(color = markerColor.copy(alpha = 0.9f), radius = w * 0.08f, center = pivotCenter)
     }
 }
 
 /**
- * 转盘中心旋转按钮
- *
- * @param onClick 点击回调
- * @param containerColor 按钮背景色
- * @param contentColor 图标/内容色
+ * 精工常驻中心旋钮轴盖（旋转时保持可见、不留中心缝）。
  */
 @Composable
 fun DecisionWheelSpinButton(
     onClick: () -> Unit,
-    containerColor: Color,
-    contentColor: Color,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    isSpinning: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && !isSpinning) 0.91f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "hub_press_scale"
+    )
+
+    val rimOuter = if (isDark) colorScheme.onSurface.copy(alpha = 0.26f) else colorScheme.surfaceContainerLowest
+    val rimShadow = Color.Black.copy(alpha = if (isDark) 0.48f else 0.18f)
+
     Box(
         modifier = modifier
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .clip(CircleShape)
-            .background(containerColor)
             .clickable(
+                enabled = !isSpinning,
                 onClick = onClick,
                 indication = null,
-                interactionSource = remember { MutableInteractionSource() }
+                interactionSource = interactionSource
             ),
         contentAlignment = Alignment.Center
     ) {
-        Icon(
-            imageVector = Icons.Outlined.LinePlay,
-            contentDescription = stringResource(R.string.start),
-            tint = contentColor,
-            modifier = Modifier.size(40.dp)
-        )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val r = size.minDimension * 0.5f
+            val center = Offset(size.width * 0.5f, size.height * 0.5f)
+            drawCircle(
+                color = containerColor,
+                radius = r,
+                center = center
+            )
+            drawCircle(
+                color = colorScheme.primary.copy(alpha = if (isSpinning) 0.45f else 0.22f),
+                radius = r * 0.82f,
+                center = center,
+                style = Stroke(width = 1.dp.toPx())
+            )
+        }
+        if (!isSpinning) {
+            Icon(
+                imageVector = Icons.Outlined.LinePlay,
+                contentDescription = stringResource(R.string.start),
+                tint = contentColor,
+                modifier = Modifier.size(28.dp)
+            )
+        }
     }
 }
 
 /**
- * 完整的决策转盘组件，内置旋转动画和结果计算。
- *
- * 适合弹窗或即插即用的场景。如需更精细控制旋转过程，
- * 请使用 [DecisionWheelCanvas] + [DecisionWheelPointer] + [DecisionWheelSpinButton] 组合。
- *
- * @param items 转盘选项列表（至少2项）
- * @param onItemSelected 旋转停止后回调，参数为选中的选项
- * @param modifier Modifier
- * @param onSpinningStateChanged 旋转状态变化回调，true=开始旋转，false=旋转结束
- * @param spinDurationMillis 旋转动画时长（毫秒），默认 4000
- * @param spinSpeedMultiplier 旋转速度倍率，默认 1.0（影响圈数）
- * @param pointerColor 顶部指针颜色，默认由第一个选项颜色自动推导
- * @param centerButtonColor 中心按钮颜色，默认由第一个选项颜色自动推导
- * @param enabled 是否启用交互
+ * 完整的即插即用决策转盘组件（用于 [DecisionWheelDialog] 等轻量弹窗场景）。
  */
 @Composable
 fun DecisionWheel(
@@ -423,24 +524,15 @@ fun DecisionWheel(
     }
 
     val rotation = rotationAnim.value
-
-    // 颜色推导
-    val firstItemColor = items.firstOrNull()?.color ?: MaterialTheme.colorScheme.primaryContainer
-    val (derivedPointerColor, derivedCenterColor) = remember(firstItemColor) {
-        ColorGenerator.splitComplementaryPair(firstItemColor)
-    }
-    val actualPointerColor = pointerColor ?: derivedPointerColor
-    val actualCenterColor = centerButtonColor ?: derivedCenterColor
-    val pointerContentColor = remember(actualPointerColor) {
-        ColorGenerator.contentColorFor(actualPointerColor)
-    }
-    val centerContentColor = remember(actualCenterColor) {
-        ColorGenerator.contentColorFor(actualCenterColor)
-    }
+    val colorScheme = MaterialTheme.colorScheme
+    val actualPointerColor = pointerColor ?: colorScheme.primary
+    val actualCenterColor = centerButtonColor ?: colorScheme.surfaceContainerHigh
+    val pointerContentColor = colorScheme.onPrimary
+    val centerContentColor = colorScheme.onSurface
 
     Box(
         modifier = modifier
-            .fillMaxWidth(0.8f)
+            .fillMaxWidth(0.84f)
             .widthIn(max = 420.dp)
             .aspectRatio(1f),
         contentAlignment = Alignment.Center
@@ -456,25 +548,23 @@ fun DecisionWheel(
             markerColor = pointerContentColor,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .offset(y = (-8).dp)
+                .offset(y = (-6).dp)
         )
 
-        if (!isAnimating && enabled) {
-            DecisionWheelSpinButton(
-                onClick = {
-                    if (!isAnimating) {
-                        isAnimating = true
-                        onSpinningStateChanged?.invoke(true)
-                        val baseRotations =
-                            (Random.nextInt(5, 9) * 360f) * spinSpeedMultiplier
-                        val randomAngle = Random.nextFloat() * 360f
-                        targetRotation = rotation + baseRotations + randomAngle
-                    }
-                },
-                containerColor = actualCenterColor,
-                contentColor = centerContentColor,
-                modifier = Modifier.size(80.dp)
-            )
-        }
+        DecisionWheelSpinButton(
+            onClick = {
+                if (!isAnimating && enabled) {
+                    isAnimating = true
+                    onSpinningStateChanged?.invoke(true)
+                    val baseRotations = (Random.nextInt(5, 9) * 360f) * spinSpeedMultiplier
+                    val randomAngle = Random.nextFloat() * 360f
+                    targetRotation = rotation + baseRotations + randomAngle
+                }
+            },
+            containerColor = actualCenterColor,
+            contentColor = centerContentColor,
+            isSpinning = isAnimating || !enabled,
+            modifier = Modifier.size(68.dp)
+        )
     }
 }

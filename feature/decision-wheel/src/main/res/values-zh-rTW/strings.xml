@@ -219,4 +219,5 @@
     <string name="discard_action">放棄</string>
     <string name="batch_add_hint">輸入選項名稱，換行或逗號可一次新增多個</string>
     <string name="add_and_continue">繼續新增</string>
+    <string name="wheel_settings_view_mode">轉盤視角</string>
 </resources>

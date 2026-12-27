@@ -193,4 +193,5 @@
     <string name="discard_action">Ignora</string>
     <string name="batch_add_hint">Inserisci i nomi delle opzioni: vai a capo o usa la virgola per aggiungerne più di una</string>
     <string name="add_and_continue">Aggiungi e continua</string>
+    <string name="wheel_settings_view_mode">Prospettiva ruota</string>
 </resources>

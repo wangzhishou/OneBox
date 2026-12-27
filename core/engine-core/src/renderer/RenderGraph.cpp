@@ -107,6 +107,12 @@ void MysteryBox3DPass::execute(const Registry& registry, RenderBackend& backend)
     backend.drawMysteryBox3D(scenes.front());
 }
 
+void DecisionWheel3DPass::execute(const Registry& registry, RenderBackend& backend) {
+    const auto& scenes = registry.pool<DecisionWheel3DScene>();
+    if (scenes.empty()) return;
+    backend.drawDecisionWheel3D(scenes.front());
+}
+
 void BoardGame3DPass::execute(const Registry& registry, RenderBackend& backend) {
     const auto& scenes = registry.pool<BoardGame3DScene>();
     if (scenes.empty()) return;
