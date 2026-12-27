@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stitch_start_title">이어 붙이기 모드 선택</string>
+    <string name="stitch_start_subtitle">먼저 레이아웃을 고른 뒤 이어 붙일 사진을 선택하세요</string>
+    <string name="stitch_start_pick_photos">사진 선택</string>
+    <string name="stitch_preset_dedup">긴 스크린샷</string>
+    <string name="stitch_preset_dedup_desc">스크린샷 간 겹치는 영역을 자동으로 감지해 제거합니다</string>
+    <string name="stitch_preset_vertical">세로 이어 붙이기</string>
+    <string name="stitch_preset_vertical_desc">사진을 위에서 아래로 쌓아 끊김 없는 긴 이미지로 만듭니다</string>
+    <string name="stitch_preset_horizontal">가로 이어 붙이기</string>
+    <string name="stitch_preset_horizontal_desc">사진을 나란히 배치해 파노라마나 비교 이미지를 만듭니다</string>
+    <string name="stitch_preset_grid">격자 콜라주</string>
+    <string name="stitch_preset_grid_desc">여러 사진을 정돈된 행과 열로 배치합니다</string>
+    <string name="stitch_tab_layout">레이아웃</string>
+    <string name="stitch_tab_style">스타일</string>
+    <string name="stitch_tab_images">이미지 (%1$d)</string>
+    <string name="stitch_auto_dedup">겹침 자동 제거</string>
+    <string name="stitch_auto_dedup_sub">겹치는 영역을 자동으로 맞추고 상태 표시줄을 잘라냅니다</string>
+    <string name="stitch_dedup_banner">동일한 너비의 스크린샷을 감지했습니다</string>
+    <string name="stitch_dedup_banner_action">겹침 자동 제거</string>
+    <string name="stitch_seam_title">이음새 %1$d 미세 조정</string>
+    <string name="stitch_seam_reset">이음새 초기화</string>
+    <string name="stitch_need_more_images">이어 붙이고 내보내려면 이미지를 한 장 더 추가하세요</string>
+    <string name="stitch_export_scale">출력 배율</string>
+</resources>
