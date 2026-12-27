@@ -2951,4 +2951,16 @@
     <string name="color_study_empty">보이는 색이 없습니다. 다른 이미지를 선택하세요.</string>
     <string name="color_study_lock">색상 잠금</string>
     <string name="color_study_restore">색상 다시 추출</string>
+    <string name="ai_model_tier_rapid">빠름</string>
+    <string name="ai_model_tier_flagship">플래그십</string>
+    <string name="pinball_screen_title">느긋한 핀볼</string>
+    <string name="pinball_screen_description">벽돌 벽을 부수고 공을 분열시켜 테마별 아이템을 찾아보세요.</string>
+    <string name="ai_workspace_select_title">작업 폴더</string>
+    <string name="ai_workspace_section_default">기본 작업 폴더</string>
+    <string name="ai_workspace_section_recent">최근 폴더</string>
+    <string name="ai_workspace_status_writable">쓰기 가능</string>
+    <string name="ai_workspace_status_read_only">읽기 전용</string>
+    <string name="ai_workspace_status_needs_permission">접근 권한 필요</string>
+    <string name="ai_workspace_open_file_browser">파일 브라우저 열기</string>
+    <string name="ai_workspace_pick_and_authorize">선택 및 권한 부여</string>
 </resources>

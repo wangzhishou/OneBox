@@ -150,4 +150,5 @@
     <string name="schedule_notification_channel_desc">할 일을 일정에 추가한 후 도착 시간 알림</string>
     <string name="schedule_notification_timed">시간이 되었습니다</string>
     <string name="schedule_notification_all_day">오늘 마감</string>
+    <string name="schedule_loading">일정을 불러오는 중…</string>
 </resources>

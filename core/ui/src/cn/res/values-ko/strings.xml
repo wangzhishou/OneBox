@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="express_screen_title">택배 조회</string>
+    <string name="express_screen_subtitle">배송 경로를 확인하고 로컬 택배를 관리하세요</string>
+</resources>

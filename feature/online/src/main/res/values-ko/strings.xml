@@ -62,4 +62,5 @@
     <string name="note_ai_prompt_condense">이 노트를 간결하게 하세요: 핵심 정보와 구조를 유지하고 중복되고 불필요한 표현을 삭제하세요. 핵심 사실을 잃지 마세요.</string>
     <string name="note_ai_prompt_checklist">이 노트에서 실행 가능한 할 일을 추출하여 Markdown 체크박스 목록(- [ ])으로 출력하세요. 각 항목은 하나의 동작이며, 원문에 시간이나 담당자가 있으면 함께 포함하세요. 「## 할 일」로 시작하고 할 일 목록만 출력하세요.</string>
     <string name="note_ai_prompt_summary">이 노트에 대해 2–4문장의 요약을 작성하세요. 「## 요약」으로 시작하고 요약 부분만 출력하세요.</string>
+    <string name="prompt_save_confirm_title">프롬프트 저장</string>
 </resources>
