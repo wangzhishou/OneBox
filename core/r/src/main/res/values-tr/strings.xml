@@ -1526,7 +1526,7 @@
     <string name="ai_execution_paused_friendly_summary">AI birden fazla araç çağrısı turu gerçekleştirdi ve bitirmek için daha fazla adıma ihtiyaç duyabilir. Oluşturulan içerik kaydedildi — devam edebilir veya durdurabilirsiniz.</string>
     <string name="ai_execution_action_continue_execution">Yürütmeye devam et</string>
     <string name="home_tab_tools">Uygulamalar</string>
-    <string name="home_tab_web_title">Web Siteleri</string>
+    <string name="home_tab_web_title">Web</string>
     <string name="auth_code_title">Erişim Doğrulaması</string>
     <string name="auth_code_settings_title">Parola Koruması</string>
     <string name="auth_code_settings_subtitle">Hassas işlemlerden önce kimliğinizi doğrulayın</string>
