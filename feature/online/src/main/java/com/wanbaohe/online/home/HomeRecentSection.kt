@@ -30,8 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
+import com.wanbaohe.core.ui.utils.navigation.Screen
 
-/** 「最近常用」分组标题：与分类分组共用同一 Header 与收起/展开交互。 */
+/** 「最近常用」分组标题：与分类分组共用同一 Header 与收起/展开交互，右侧箭头直达最近访问页。 */
 @Composable
 internal fun HomeRecentSectionHeader(
     expanded: Boolean,
@@ -39,12 +41,14 @@ internal fun HomeRecentSectionHeader(
     modifier: Modifier = Modifier,
     topPadding: Dp = 16.dp,
 ) {
+    val navigate = LocalOnNavigate.current
     HomeSectionHeader(
         title = stringResource(CoreR.string.home_recent_ribbon_title),
         expanded = expanded,
         modifier = modifier,
         onToggle = onToggle,
         topPadding = topPadding,
+        onMoreClick = { navigate(Screen.RecentActivity()) },
     )
 }
 

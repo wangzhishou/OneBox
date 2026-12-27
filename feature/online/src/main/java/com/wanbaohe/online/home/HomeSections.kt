@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +70,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLaunchEntry
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
@@ -651,6 +653,7 @@ internal fun HomeSectionHeader(
     modifier: Modifier,
     onToggle: () -> Unit,
     topPadding: Dp = 16.dp,
+    onMoreClick: (() -> Unit)? = null,
 ) {
     val rotation = animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
@@ -662,12 +665,11 @@ internal fun HomeSectionHeader(
         title = title,
         titleColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
-            .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
-            .semantics { heading() }
+            .padding(top = topPadding)
             .heightIn(min = 48.dp)
-            // 组间标题文字偏下（距上组卡片约 26dp、距本组卡片约 12dp）；首组顶距为 0，文字在触控带内居中
-            .padding(top = topPadding),
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
+            .semantics { heading() },
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -680,6 +682,19 @@ internal fun HomeSectionHeader(
                 modifier = Modifier.size(14.dp).graphicsLayer { rotationZ = rotation.value },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (onMoreClick != null) {
+                IconButton(
+                    onClick = onMoreClick,
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.LineKeyboardArrowRight,
+                        contentDescription = stringResource(R.string.recent_activity_title),
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
