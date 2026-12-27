@@ -120,9 +120,7 @@ private fun LayoutControls(editor: StudyEditor) {
             Layout.MAT -> CoreR.string.color_study_mat
         })
     }
-    Choices(CoreR.string.color_study_marks, study.marks, Marks.entries, {
-        editor.change(editor.study.copy(marks = it))
-    }) {
+    Choices(CoreR.string.color_study_marks, study.marks, Marks.entries, editor::setMarks) {
         stringResource(when (it) {
             Marks.HEX -> CoreR.string.color_study_hex
             Marks.DOT -> CoreR.string.color_study_dot

@@ -49,6 +49,22 @@ internal class StudyEditor(
     var resetVersion by mutableIntStateOf(0)
         private set
     private var update: Job? = null
+    private val defaultMarks = initial.marks.takeUnless { it == Marks.NONE } ?: Marks.HEX
+    private var visibleMarks = defaultMarks
+
+    fun setMarks(style: Marks) {
+        if (style != Marks.NONE) visibleMarks = style
+        study = study.copy(marks = style)
+    }
+
+    fun setMarksVisible(visible: Boolean) {
+        setMarks(if (visible) visibleMarks else Marks.NONE)
+    }
+
+    fun inheritMarks(previous: StudyEditor) {
+        visibleMarks = previous.visibleMarks
+        setMarks(previous.study.marks)
+    }
 
     fun select(index: Int) {
         selected = index
@@ -63,6 +79,7 @@ internal class StudyEditor(
         busy = false
         moving = null
         resetVersion++
+        visibleMarks = defaultMarks
         study = initial
         selected = -1
     }

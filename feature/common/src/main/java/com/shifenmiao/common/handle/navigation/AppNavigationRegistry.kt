@@ -213,6 +213,14 @@ object AppNavigationRegistry {
                 }
             ),
             staticScreen(
+                screen = Screen.PickColorFromImage(),
+                aliases = listOf("color_picker", "color_study", "图片取色", "取色器", "色图"),
+            ).copy(
+                screenBuilder = { params ->
+                    Screen.PickColorFromImage(uri = params.mediaUri())
+                }
+            ),
+            staticScreen(
                 screen = Screen.Crop(),
                 aliases = listOf("crop", "image_crop", "裁剪", "图片裁剪"),
             ).copy(

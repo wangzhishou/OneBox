@@ -60,7 +60,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal enum class PickColorTab { PICK, STUDY, HISTORY }
+internal enum class PickColorTab { STUDY, PICK, HISTORY }
 
 class PickColorFromImageComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -78,7 +78,7 @@ class PickColorFromImageComponent @AssistedInject internal constructor(
         private set
     internal var example by mutableStateOf<StudyEditor?>(null)
         private set
-    internal var tab by mutableStateOf(PickColorTab.PICK)
+    internal var tab by mutableStateOf(PickColorTab.STUDY)
         private set
     internal var color by mutableStateOf(Color.Unspecified)
         private set
@@ -95,7 +95,7 @@ class PickColorFromImageComponent @AssistedInject internal constructor(
 
     private val historyLock = Mutex()
     private var loadJob: Job? = null
-    private var beforeHistory = PickColorTab.PICK
+    private var beforeHistory = PickColorTab.STUDY
 
     init {
         historyAction { load() }
@@ -125,6 +125,7 @@ class PickColorFromImageComponent @AssistedInject internal constructor(
                     } else source.generate()
                     StudyEditor(source, study, componentScope, defaultDispatcher)
                 }
+                if (next != null) (editor ?: example)?.let(next::inheritMarks)
                 if (uri == null) example = next
                 else if (next == null) failed = true
                 else {
@@ -160,7 +161,6 @@ class PickColorFromImageComponent @AssistedInject internal constructor(
     internal fun useExample() {
         editor = example ?: return
         example = null
-        tab = PickColorTab.STUDY
     }
 
     internal fun selectTab(next: PickColorTab) {
@@ -171,8 +171,8 @@ class PickColorFromImageComponent @AssistedInject internal constructor(
     internal fun back() {
         when (tab) {
             PickColorTab.HISTORY -> tab = beforeHistory
-            PickColorTab.STUDY -> tab = PickColorTab.PICK
-            PickColorTab.PICK -> onGoBack()
+            PickColorTab.PICK -> tab = PickColorTab.STUDY
+            PickColorTab.STUDY -> onGoBack()
         }
     }
 

@@ -220,7 +220,7 @@ internal class StudyRenderer(
             paint.color = Color.WHITE
             canvas.drawCircle(x, y, if (active) 33f else 20f, paint)
             paint.style = Paint.Style.FILL
-            if (study.marks == Marks.HEX || active) {
+            if (study.marks == Marks.HEX) {
                 val tag = marks[index]
                 if (locateTag(tag, x, y, if (point.hex.length == 7) 174f else 212f, index, selected, moving)) {
                     paint.color = Color.argb(207, 0, 0, 0)

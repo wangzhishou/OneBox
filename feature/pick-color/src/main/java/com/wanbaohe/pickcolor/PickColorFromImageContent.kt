@@ -62,6 +62,7 @@ import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.glass.*
 import com.wanbaohe.core.ui.widget.image.AutoFilePicker
+import com.wanbaohe.pickcolor.study.Marks
 import com.wanbaohe.pickcolor.study.StudyEditor
 import com.wanbaohe.pickcolor.ui.*
 import kotlinx.coroutines.delay
@@ -115,13 +116,14 @@ fun PickColorFromImageContent(component: PickColorFromImageComponent) {
                     showPanel = usable && expanded && !wide,
                     panelHeight = (maxHeight * .39f).coerceAtMost(364.dp),
                     onTab = { next ->
-                        if (editor == null && next == PickColorTab.STUDY && component.example != null) {
-                            component.useExample()
-                        } else if (next == tab && next != PickColorTab.HISTORY && usable && !wide) {
-                            expanded = !expanded
-                        } else {
-                            expanded = false
-                            component.selectTab(next)
+                        when {
+                            next != tab -> {
+                                expanded = false
+                                component.selectTab(next)
+                            }
+                            tab == PickColorTab.HISTORY -> Unit
+                            editor == null -> component.useExample()
+                            usable && !wide -> expanded = !expanded
                         }
                     },
                     onExport = { sheets.export = true },
@@ -156,12 +158,15 @@ fun PickColorFromImageContent(component: PickColorFromImageComponent) {
                             expanded = false
                             editor.reset()
                         }
+                    } else if (tab == PickColorTab.STUDY) {
+                        component.example?.let { MarkVisibilityButton(it) }
                     }
                 }
             ) {
                 if (editor == null) {
                     PickColorEmptyContent(
                         example = component.example,
+                        showStudy = tab == PickColorTab.STUDY,
                         recentColors = remember(component.history) { component.history.take(12) },
                         onExample = component::useExample,
                         onPickImage = picker::pickImage,
@@ -225,8 +230,15 @@ private fun EditorWorkspace(
         Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (!immersive && (!expanded || wide)) {
                 StageBar(
-                    study, !wide && available, available, pan, onPick, onChooseSource,
-                    { pan = !pan }, onToggle, onZoom
+                    studyEditor = editor.takeIf { study },
+                    showToggle = !wide && available,
+                    available = available,
+                    pan = pan,
+                    onPick = onPick,
+                    onChooseSource = onChooseSource,
+                    onPan = { pan = !pan },
+                    onToggle = onToggle,
+                    onZoom = onZoom,
                 )
                 Spacer(Modifier.height(8.dp))
             }
@@ -268,8 +280,23 @@ private fun EditorWorkspace(
 }
 
 @Composable
+private fun MarkVisibilityButton(editor: StudyEditor) {
+    val visible = editor.study.marks != Marks.NONE
+    GlassIconToggleButton(
+        checked = visible,
+        onCheckedChange = editor::setMarksVisible,
+        glassBorderWidth = 0.dp,
+    ) {
+        Icon(
+            if (visible) Icons.Outlined.LineVisibility else Icons.Outlined.LineVisibilityOff,
+            contentDescription = stringResource(CoreR.string.color_study_marks),
+        )
+    }
+}
+
+@Composable
 private fun StageBar(
-    study: Boolean,
+    studyEditor: StudyEditor?,
     showToggle: Boolean,
     available: Boolean,
     pan: Boolean,
@@ -289,13 +316,14 @@ private fun StageBar(
             Modifier.size(48.dp).combinedClickable(onClick = onPick, onLongClick = onChooseSource),
             contentAlignment = Alignment.Center
         ) { Icon(Icons.Outlined.LinePhotoLibrary, stringResource(R.string.pick_image_alt)) }
-        if (!study) PanModeButton(pan, onPan, contentDescription = stringResource(R.string.pick_color_pan_mode))
+        if (studyEditor == null) PanModeButton(pan, onPan, contentDescription = stringResource(R.string.pick_color_pan_mode))
         if (showToggle) {
             GlassIconButton(onClick = onToggle, showBackground = false) {
-                Icon(Icons.Outlined.LineTune, stringResource(if (study) R.string.layout else R.string.image_palette))
+                Icon(Icons.Outlined.LineTune, stringResource(if (studyEditor != null) R.string.layout else R.string.image_palette))
             }
         }
-        if (study && available) {
+        if (studyEditor != null && available) {
+            MarkVisibilityButton(studyEditor)
             GlassIconButton(onClick = onZoom, showBackground = false) {
                 Icon(Icons.Outlined.LineZoomIn, stringResource(R.string.zoom))
             }
@@ -315,8 +343,8 @@ private fun PickerBottomBar(
     val editor = component.editor
     val tab = component.tab
     val tabs = listOf(
-        GlassEditorTab(PickColorTab.PICK.name, stringResource(R.string.pick_color_tab_pick), Icons.Outlined.LinePickColor),
         GlassEditorTab(PickColorTab.STUDY.name, stringResource(CoreR.string.color_study_tab), Icons.Outlined.LinePaletteTools),
+        GlassEditorTab(PickColorTab.PICK.name, stringResource(R.string.pick_color_tab_pick), Icons.Outlined.LinePickColor),
         GlassEditorTab(PickColorTab.HISTORY.name, stringResource(R.string.pick_color_tab_history), Icons.Outlined.LineHistory),
     )
     GlassEditorBottomChrome(
