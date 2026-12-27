@@ -16,12 +16,20 @@
 
 package com.wanbaohe.online.home
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
+import com.shifenmiao.theme.AppTheme
 
 /** 「最近常用」分组标题：与分类分组共用同一 Header 与收起/展开交互。 */
 @Composable
@@ -40,3 +48,26 @@ internal fun HomeRecentSectionHeader(
     )
 }
 
+/** 多列模式下的横滑卡片区（最近常用）：固定列宽，逐项复用下方标准卡片。 */
+@Composable
+internal fun HomeHorizontalCardsRow(
+    items: List<ItemWithCategoriesAndStats>,
+    cardWidth: Dp,
+    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (items.isEmpty()) return
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
+        contentPadding = PaddingValues(end = 4.dp),
+    ) {
+        itemsIndexed(
+            items = items,
+            key = { _, row -> "${row.item.id}" },
+            contentType = { _, _ -> "horizontal_card" },
+        ) { index, row ->
+            content(index, row, Modifier.width(cardWidth))
+        }
+    }
+}

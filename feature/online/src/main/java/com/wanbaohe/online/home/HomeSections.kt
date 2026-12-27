@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -78,7 +80,10 @@ import com.wanbaohe.ads.rememberInlineAdsGate
 import com.wanbaohe.ads.selectBottomAdSlotIndices
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.system.OneBoxListItem
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
 import kotlinx.coroutines.delay
 
 internal class HomeAction(
@@ -326,7 +331,20 @@ internal fun HomeSectionGrid(
                                         }
                                     }
                                 }
-                                ItemListStyle.Grid, ItemListStyle.Columns -> items(
+                                ItemListStyle.Columns -> item(
+                                    key = "home_recent_columns_${listType.id}",
+                                    contentType = "home_recent_columns",
+                                    span = { GridItemSpan(maxLineSpan) },
+                                ) {
+                                    Box(modifier = catalogItemAnimation()) {
+                                        HomeHorizontalCardsRow(
+                                            items = recentItems,
+                                            cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
+                                            content = content,
+                                        )
+                                    }
+                                }
+                                ItemListStyle.Grid -> items(
                                     count = recentItems.size,
                                     key = { "home_recent_item_${recentItems[it].item.id}" },
                                     contentType = { "home_recent_grid_item" },
@@ -419,7 +437,10 @@ private fun findAnchorIndex(
         if (anchorKey == recentHeaderKey) return idx
         idx++
         if ("home_recent" !in collapsed) {
-            idx += if (style == ItemListStyle.Capsule) 1 else recentCount
+            idx += when (style) {
+                ItemListStyle.Capsule, ItemListStyle.Columns -> 1
+                ItemListStyle.Grid -> recentCount
+            }
         }
     }
     val batch = if (style == ItemListStyle.Capsule) 24 else 1
@@ -437,7 +458,7 @@ private fun findAnchorIndex(
         if (anchorKey == "home_actions") return idx
         idx++
         if ("home_actions" !in collapsed) {
-            idx += if (style == ItemListStyle.Capsule) 1 else actionsCount
+            idx += if (style == ItemListStyle.Grid) actionsCount else 1
         }
     }
     if (hasAds && END_OF_LIST_AD_SLOT_KEY in adSlotKeys) {
@@ -547,8 +568,8 @@ private fun LazyGridScope.homeSections(
             )
         }
         if (actionsExpanded) {
-            if (style == ItemListStyle.Capsule) {
-                item(
+            when (style) {
+                ItemListStyle.Capsule -> item(
                     key = "home_actions_capsule",
                     contentType = "home_actions_capsule",
                     span = { GridItemSpan(maxLineSpan) },
@@ -566,8 +587,36 @@ private fun LazyGridScope.homeSections(
                         }
                     }
                 }
-            } else {
-                items(count = actions.size, key = { "home_action_${actions[it].title}" }) { index ->
+                ItemListStyle.Columns -> item(
+                    key = "home_actions_columns",
+                    contentType = "home_actions_columns",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    OneBoxSectionCard(
+                        modifier = catalogItemAnimation(),
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.Top,
+                    ) {
+                        actions.forEachIndexed { index, action ->
+                            OneBoxListItem(
+                                onClick = action.onClick,
+                                headlineContent = {
+                                    Text(
+                                        text = stringResource(action.title),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                leadingContent = {
+                                    OneBoxThemedIconBadge(icon = action.icon(), themeIndex = index)
+                                },
+                            )
+                        }
+                    }
+                }
+                ItemListStyle.Grid -> items(count = actions.size, key = { "home_action_${actions[it].title}" }) { index ->
                     val action = actions[index]
                     CompactSetting(
                         title = stringResource(action.title),
