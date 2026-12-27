@@ -48,7 +48,8 @@ data class CameraCaptureRequest(
     val outputUri: Uri,
     val initialAspectRatio: CameraAspectRatio = CameraAspectRatio.ORIGINAL,
     val editingEnabled: Boolean = true,
-    val jpegQuality: Int = 95
+    val jpegQuality: Int = 95,
+    val galleryEnabled: Boolean = true,
 ) {
     init {
         require(jpegQuality in 1..100)
@@ -63,6 +64,7 @@ class CameraCaptureContract : ActivityResultContract<CameraCaptureRequest, Uri?>
             putExtra(EXTRA_ASPECT_RATIO, input.initialAspectRatio.name)
             putExtra(EXTRA_EDITING_ENABLED, input.editingEnabled)
             putExtra(EXTRA_JPEG_QUALITY, input.jpegQuality)
+            putExtra(EXTRA_GALLERY_ENABLED, input.galleryEnabled)
         }
     }
 
@@ -77,6 +79,7 @@ class CameraCaptureContract : ActivityResultContract<CameraCaptureRequest, Uri?>
         private const val EXTRA_ASPECT_RATIO = "camera_aspect_ratio"
         private const val EXTRA_EDITING_ENABLED = "camera_editing_enabled"
         private const val EXTRA_JPEG_QUALITY = "camera_jpeg_quality"
+        private const val EXTRA_GALLERY_ENABLED = "camera_gallery_enabled"
         private const val EXTRA_RESULT_URI = "camera_result_uri"
 
         fun requestFrom(intent: Intent): CameraCaptureRequest? {
@@ -88,7 +91,8 @@ class CameraCaptureContract : ActivityResultContract<CameraCaptureRequest, Uri?>
                 outputUri = outputUri,
                 initialAspectRatio = ratio,
                 editingEnabled = intent.getBooleanExtra(EXTRA_EDITING_ENABLED, true),
-                jpegQuality = intent.getIntExtra(EXTRA_JPEG_QUALITY, 95).coerceIn(1, 100)
+                jpegQuality = intent.getIntExtra(EXTRA_JPEG_QUALITY, 95).coerceIn(1, 100),
+                galleryEnabled = intent.getBooleanExtra(EXTRA_GALLERY_ENABLED, true),
             )
         }
 

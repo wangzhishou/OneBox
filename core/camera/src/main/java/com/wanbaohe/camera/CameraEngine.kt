@@ -20,12 +20,18 @@
 package com.wanbaohe.camera
 
 import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
+import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.view.LifecycleCameraController
+import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -44,18 +50,60 @@ internal class CameraEngine(context: Context) {
         imageCaptureFlashMode = ImageCapture.FLASH_MODE_OFF
         isPinchToZoomEnabled = true
         isTapToFocusEnabled = true
+        isAutoRotationEnabled = true
+    }
+
+    var zoomRatio: Float by mutableFloatStateOf(1f)
+        private set
+
+    private var zoomObserverLifecycle: LifecycleOwner? = null
+    private val zoomObserver = androidx.lifecycle.Observer<androidx.camera.core.ZoomState> { state ->
+        zoomRatio = state?.zoomRatio ?: 1f
     }
 
     fun bind(lifecycleOwner: LifecycleOwner) {
         controller.bindToLifecycle(lifecycleOwner)
+        if (zoomObserverLifecycle !== lifecycleOwner) {
+            zoomObserverLifecycle?.let { controller.zoomState.removeObserver(zoomObserver) }
+            controller.zoomState.observe(lifecycleOwner, zoomObserver)
+            zoomObserverLifecycle = lifecycleOwner
+        }
     }
 
     fun unbind() {
         controller.unbind()
     }
 
+    fun dispose() {
+        zoomObserverLifecycle?.let { controller.zoomState.removeObserver(zoomObserver) }
+        zoomObserverLifecycle = null
+        runCatching { controller.unbind() }
+    }
+
     fun setFlashMode(mode: Int) {
         controller.imageCaptureFlashMode = mode
+    }
+
+    fun applyZoomRatio(ratio: Float) {
+        runCatching { controller.setZoomRatio(ratio) }
+    }
+
+    fun resetZoom() = applyZoomRatio(1f)
+
+    val hasCameraInfo: Boolean
+        get() = runCatching { controller.cameraInfo != null }.getOrDefault(false)
+
+    @OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
+    fun sensorAspectRatio(isLandscape: Boolean): Float {
+        val info = runCatching { controller.cameraInfo }.getOrNull() ?: return if (isLandscape) 4f / 3f else 3f / 4f
+        val rect = runCatching {
+            Camera2CameraInfo.from(info).getCameraCharacteristic(
+                CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE,
+            )
+        }.getOrNull() ?: return if (isLandscape) 4f / 3f else 3f / 4f
+        val shortEdge = minOf(rect.width(), rect.height()).toFloat().coerceAtLeast(1f)
+        val longEdge = maxOf(rect.width(), rect.height()).toFloat()
+        return if (isLandscape) longEdge / shortEdge else shortEdge / longEdge
     }
 
     fun selectCamera(useFrontCamera: Boolean): Boolean {
@@ -65,6 +113,7 @@ internal class CameraEngine(context: Context) {
             CameraSelector.DEFAULT_BACK_CAMERA
         }
         if (!runCatching { controller.hasCamera(selector) }.getOrDefault(false)) return false
+        runCatching { resetZoom() }
         controller.cameraSelector = selector
         return true
     }
@@ -73,7 +122,7 @@ internal class CameraEngine(context: Context) {
         target: File,
         useFrontCamera: Boolean,
         onSaved: () -> Unit,
-        onError: (ImageCaptureException) -> Unit
+        onError: (ImageCaptureException) -> Unit,
     ) {
         val metadata = ImageCapture.Metadata().apply {
             isReversedHorizontal = useFrontCamera
@@ -92,7 +141,7 @@ internal class CameraEngine(context: Context) {
                 override fun onError(exception: ImageCaptureException) {
                     onError(exception)
                 }
-            }
+            },
         )
     }
 }
@@ -100,9 +149,8 @@ internal class CameraEngine(context: Context) {
 @Composable
 internal fun CameraPreview(
     engine: CameraEngine,
-    aspectRatio: CameraAspectRatio,
     onError: (Throwable) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -114,16 +162,14 @@ internal fun CameraPreview(
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            androidx.camera.view.PreviewView(context).apply {
+            PreviewView(context).apply {
+                implementationMode = PreviewView.ImplementationMode.PERFORMANCE
+                scaleType = PreviewView.ScaleType.FILL_CENTER
                 controller = engine.controller
             }
         },
         update = { previewView ->
-            previewView.scaleType = if (aspectRatio == CameraAspectRatio.ORIGINAL) {
-                androidx.camera.view.PreviewView.ScaleType.FIT_CENTER
-            } else {
-                androidx.camera.view.PreviewView.ScaleType.FILL_CENTER
-            }
-        }
+            previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
+        },
     )
 }
