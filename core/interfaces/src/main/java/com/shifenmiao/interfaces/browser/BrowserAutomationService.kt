@@ -64,10 +64,17 @@ interface BrowserAutomationService {
     suspend fun createTab(url: String = ""): BrowserActionResult
     suspend fun closeTab(tabId: String): BrowserActionResult
 
-    // ===== 截图 =====
+    // ===== 截图与导出 =====
 
     /** 截取当前页面并返回 Base64 PNG 字符串 */
     suspend fun captureScreenshot(): String?
+
+    /** 将当前打开的网页无头导出为本地 PNG 长图或矢量 PDF 文件。 */
+    suspend fun exportCurrentPage(
+        format: BrowserExportFormat,
+        fullPage: Boolean = true,
+        fileName: String? = null,
+    ): BrowserExportResult
 
     // ===== 快照 =====
 
@@ -101,6 +108,13 @@ interface BrowserController {
 
     /** 截取 WebView 位图并返回 Base64 PNG（可能在后台线程） */
     suspend fun captureScreenshotBase64(): String?
+
+    /** 将当前网页导出为本地 PNG 或 PDF 文件（无头落盘，不弹系统打印对话框）。 */
+    suspend fun exportCurrentPage(
+        format: BrowserExportFormat,
+        fullPage: Boolean = true,
+        fileName: String? = null,
+    ): BrowserExportResult
 }
 
 // ===== 数据类 =====
@@ -139,3 +153,30 @@ data class BrowserSnapshot(
     val tabs: List<BrowserTabInfo>,
     val textPreview: String
 )
+
+enum class BrowserExportFormat(val extension: String, val mimeType: String) {
+    PNG("png", "image/png"),
+    PDF("pdf", "application/pdf"),
+}
+
+data class BrowserExportResult(
+    val success: Boolean,
+    val format: BrowserExportFormat,
+    val filePath: String = "",
+    val fileUri: String = "",
+    val fileName: String = "",
+    val sizeBytes: Long = 0L,
+    val url: String = "",
+    val title: String = "",
+    val width: Int = 0,
+    val height: Int = 0,
+    val errorMessage: String? = null,
+) {
+    companion object {
+        fun failure(format: BrowserExportFormat, message: String) = BrowserExportResult(
+            success = false,
+            format = format,
+            errorMessage = message,
+        )
+    }
+}

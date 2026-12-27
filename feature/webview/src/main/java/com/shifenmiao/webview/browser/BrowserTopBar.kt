@@ -200,7 +200,7 @@ fun BrowserTopBar(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             BrowserTabCountIconButton(
-                                tabCount = state.tabs.size,
+                                tabCount = state.openedTabCount,
                                 selected = false,
                                 onClick = onOpenTabs,
                             )
@@ -290,7 +290,7 @@ fun BrowserTopBar(
                             state = state,
                             isSearchFocused = isSearchFocused,
                             showInlineReload = isTabHost && !isSearchFocused && !state.isHomePage,
-                            enableSwipeTabGesture = isTabHost && !isSearchFocused && state.tabs.size > 1,
+                            enableSwipeTabGesture = isTabHost && !isSearchFocused && state.openedTabCount > 1,
                             onSearchFocusChange = onSearchFocusChange,
                             onSubmit = onSubmit,
                             onReload = onReload,
@@ -326,7 +326,7 @@ fun BrowserTopBar(
                                 }
                             }
                             BrowserTabCountIconButton(
-                                tabCount = state.tabs.size,
+                                tabCount = state.openedTabCount,
                                 selected = state.selectedPage == BrowserState.BrowserPage.Tabs,
                                 onClick = onOpenTabs,
                                 buttonSize = 40.dp,
@@ -504,7 +504,7 @@ fun BrowserPadTopChrome(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        state.tabs.forEach { tab ->
+                        state.openedTabs.forEach { tab ->
                             val isActive = tab.id == state.activeTabId &&
                                 state.selectedPage == BrowserState.BrowserPage.Home
                             GlassSurface(
@@ -737,7 +737,7 @@ private fun OpticalAddressCapsule(
             .height(44.dp)
             .then(
                 if (enableSwipeTabGesture) {
-                    Modifier.pointerInput(state.tabs.size) {
+                    Modifier.pointerInput(state.openedTabCount) {
                         detectHorizontalDragGestures(
                             onDragEnd = {
                                 when {

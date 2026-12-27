@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">Blokir Semua</string>
     <string name="ai_chat_agent_compact_subtitle">Jalankan alat OneBox otomatis untuk tugas, catatan, dan berkas</string>
     <string name="ai_chat_chat_compact_subtitle">Tanya jawab langsung, menulis, dan curah pendapat</string>
+    <string name="agent_tool_browser_export_page_title">Ekspor Halaman Web</string>
+    <string name="agent_tool_browser_export_page_summary">Ekspor halaman browser saat ini sebagai gambar PNG atau dokumen PDF lokal</string>
+    <string name="agent_tool_browser_export_page_param_format">Format ekspor: png atau pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">Tangkap seluruh halaman saat mengekspor PNG (default true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">Nama file kustom opsional</string>
+    <string name="agent_tool_browser_export_page_invalid_format">Format ekspor tidak didukung: %1$s (gunakan png atau pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">Gagal mengekspor halaman web saat ini</string>
 </resources>

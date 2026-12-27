@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">حظر الكل</string>
     <string name="ai_chat_agent_compact_subtitle">تخطيط وتشغيل أدوات OneBox تلقائياً للمهام والسجلات والملفات</string>
     <string name="ai_chat_chat_compact_subtitle">أسئلة مباشرة، كتابة، وعصف ذهني</string>
+    <string name="agent_tool_browser_export_page_title">تصدير صفحة الويب</string>
+    <string name="agent_tool_browser_export_page_summary">تصدير صفحة المتصفح الحالية كصورة PNG أو مستند PDF محلي</string>
+    <string name="agent_tool_browser_export_page_param_format">تنسيق التصدير: png أو pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">التقاط الصفحة الكاملة عند التصدير بصيغة PNG (الافتراضي true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">اسم ملف مخصص اختياري</string>
+    <string name="agent_tool_browser_export_page_invalid_format">تنسيق تصدير غير مدعوم: %1$s (استخدم png أو pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">فشل تصدير صفحة الويب الحالية</string>
 </resources>

@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">이 페이지에 대해 AI에게 묻기</string>
     <string name="browser_ask_ai_prompt_prefix">이 웹페이지의 내용을 요약하고 설명해 주세요:</string>
+    <string name="browser_external_app_prompt_named">이 페이지에서 %1$s 앱을 열려고 합니다</string>
+    <string name="browser_external_app_prompt_generic">이 페이지에서 외부 앱을 열려고 합니다</string>
+    <string name="browser_external_app_open">열기</string>
+    <string name="browser_external_app_not_installed">이 링크를 열 수 있는 앱이 설치되어 있지 않습니다</string>
+    <string name="browser_site_directory">사이트 디렉터리</string>
+    <string name="browser_sites_tab">사이트</string>
+    <string name="browser_no_catalog_sites">등록된 사이트가 없습니다</string>
 </resources>

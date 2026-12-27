@@ -47,6 +47,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
@@ -70,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
+import com.shifenmiao.interfaces.bookmark.SiteDirectoryEntry
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -77,6 +79,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -95,6 +98,7 @@ fun BrowserHomePage(
     onSearchActivate: () -> Unit,
     onCycleSearchEngine: () -> Unit,
     onSiteClick: (String) -> Unit,
+    onCatalogSiteClick: (SiteDirectoryEntry) -> Unit = { if (it.url.isNotBlank()) onSiteClick(it.url) },
     onOpenBookmarks: (initialSegment: Int) -> Unit,
     onStageTapRipple: (normX: Float, normYFromBottom: Float) -> Unit,
     onPlaySound: (BrowserSoundCue) -> Unit,
@@ -328,10 +332,13 @@ fun BrowserHomePage(
 
                 // 最近收藏与常访轻量沉淀带
                 val recentBookmarks = remember(state.bookmarks) { state.bookmarks.take(4) }
-                val recentHistory = remember(state.history) { state.history.take(4) }
+                val recentHistory = remember(state.history) {
+                    val seen = HashSet<String>()
+                    state.history.filter { seen.add(it.url.canonicalHistoryKey()) }.take(4)
+                }
 
                 if (recentBookmarks.isNotEmpty() || recentHistory.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(34.dp))
+                    Spacer(modifier = Modifier.height(30.dp))
                     RecentShortcutsStrip(
                         bookmarks = recentBookmarks,
                         history = recentHistory,
@@ -343,6 +350,24 @@ fun BrowserHomePage(
                         onOpenAll = { segment ->
                             onPlaySound(BrowserSoundCue.TAP)
                             onOpenBookmarks(segment)
+                        },
+                    )
+                }
+
+                // 复用首页「网址」Tab 的全量网址导航（云端精选 + 本地网址同源同步）
+                if (state.catalogSites.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(28.dp))
+                    SiteDirectoryPreviewSection(
+                        sites = state.catalogSites,
+                        isWideLayout = isWideLayout,
+                        onSiteClick = { entry ->
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onPlaySound(BrowserSoundCue.TAP)
+                            onCatalogSiteClick(entry)
+                        },
+                        onOpenAll = {
+                            onPlaySound(BrowserSoundCue.TAP)
+                            onOpenBookmarks(1)
                         },
                     )
                 }
@@ -451,7 +476,7 @@ private fun RecentShortcutsStrip(
                 color = scheme.onPrimaryContainer,
                 modifier = Modifier
                     .clip(ThemeCorners(10.dp))
-                    .clickable { onOpenAll(if (showingBookmarks) 0 else 1) }
+                    .clickable { onOpenAll(if (showingBookmarks) 0 else 2) }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
@@ -571,6 +596,199 @@ private fun RecentPillCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * 复用首页「网址」Tab 数据的浏览器网址导航区：
+ * 支持按分类快速切换，以克制的双列（宽屏三列）紧凑玻璃卡片呈现，点击直达对应网页或离线快照。
+ */
+@Composable
+private fun SiteDirectoryPreviewSection(
+    sites: List<SiteDirectoryEntry>,
+    isWideLayout: Boolean,
+    onSiteClick: (SiteDirectoryEntry) -> Unit,
+    onOpenAll: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val categories = remember(sites) {
+        sites.mapNotNull { it.categoryName.takeIf { name -> name.isNotBlank() } }.distinct()
+    }
+    var selectedCategory by remember(categories) { mutableStateOf<String?>(null) }
+    val filteredSites = remember(sites, selectedCategory) {
+        val base = if (selectedCategory == null) {
+            sites
+        } else {
+            sites.filter { it.categoryName == selectedCategory }
+        }
+        base.take(if (isWideLayout) 6 else 6)
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineTravelExplore,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.browser_site_directory),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = stringResource(R.string.browser_view_all),
+                style = MaterialTheme.typography.labelMedium,
+                color = scheme.onPrimaryContainer,
+                modifier = Modifier
+                    .clip(ThemeCorners(10.dp))
+                    .clickable(onClick = onOpenAll)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+
+        if (categories.size > 1) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CategoryFilterChip(
+                    label = stringResource(R.string.browser_view_all),
+                    selected = selectedCategory == null,
+                    onClick = { selectedCategory = null },
+                )
+                categories.forEach { cat ->
+                    CategoryFilterChip(
+                        label = cat,
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = cat },
+                    )
+                }
+            }
+        }
+
+        val cols = if (isWideLayout) 3 else 2
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            filteredSites.chunked(cols).forEach { rowEntries ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    rowEntries.forEach { entry ->
+                        SiteDirectoryCompactCard(
+                            entry = entry,
+                            onClick = { onSiteClick(entry) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(cols - rowEntries.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryFilterChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    GlassSurface(
+        modifier = Modifier
+            .clip(ThemeCorners(50))
+            .clickable(onClick = onClick),
+        shape = ThemeCorners(50),
+        style = if (selected) GlassStyle.Medium else GlassStyle.Thin,
+        color = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
+        borderWidth = 0.dp,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+        )
+    }
+}
+
+@Composable
+private fun SiteDirectoryCompactCard(
+    entry: SiteDirectoryEntry,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val subtitle = entry.description.ifBlank { entry.url.extractDisplayHost() }
+    GlassSurface(
+        modifier = modifier
+            .clip(ThemeCorners(16.dp))
+            .clickable(onClick = onClick),
+        shape = ThemeCorners(16.dp),
+        style = GlassStyle.Regular,
+        color = scheme.surfaceContainer,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            SiteMonogramBadge(
+                url = entry.url,
+                faviconUrl = entry.url.toFaviconUrl(),
+                title = entry.title,
+                iconName = entry.iconName,
+                containerSize = 36.dp,
+                iconSize = 18.dp,
+                cornerRadius = 11.dp,
+                style = GlassStyle.Thin,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = entry.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

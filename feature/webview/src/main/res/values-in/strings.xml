@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Tanya AI tentang halaman ini</string>
     <string name="browser_ask_ai_prompt_prefix">Ringkas dan jelaskan halaman web ini:</string>
+    <string name="browser_external_app_prompt_named">Halaman ini ingin membuka %1$s</string>
+    <string name="browser_external_app_prompt_generic">Halaman ini ingin membuka aplikasi eksternal</string>
+    <string name="browser_external_app_open">Buka</string>
+    <string name="browser_external_app_not_installed">Tidak ada aplikasi untuk membuka tautan ini</string>
+    <string name="browser_site_directory">Direktori situs</string>
+    <string name="browser_sites_tab">Situs</string>
+    <string name="browser_no_catalog_sites">Belum ada situs</string>
 </resources>

@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Tanungin ang AI tungkol sa pahinang ito</string>
     <string name="browser_ask_ai_prompt_prefix">Pakibuod at ipaliwanag ang webpage na ito:</string>
+    <string name="browser_external_app_prompt_named">Gustong buksan ng page na ito ang %1$s</string>
+    <string name="browser_external_app_prompt_generic">Gustong buksan ng page na ito ang isang external app</string>
+    <string name="browser_external_app_open">Buksan</string>
+    <string name="browser_external_app_not_installed">Walang nahanap na app para sa link na ito</string>
+    <string name="browser_site_directory">Direktoryo ng site</string>
+    <string name="browser_sites_tab">Mga site</string>
+    <string name="browser_no_catalog_sites">Wala pang mga site</string>
 </resources>

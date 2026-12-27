@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Bu sayfa hakkında YZ\'ye sor</string>
     <string name="browser_ask_ai_prompt_prefix">Lütfen bu web sayfasını özetle ve açıkla:</string>
+    <string name="browser_external_app_prompt_named">Bu sayfa %1$s uygulamasını açmak istiyor</string>
+    <string name="browser_external_app_prompt_generic">Bu sayfa harici bir uygulama açmak istiyor</string>
+    <string name="browser_external_app_open">Aç</string>
+    <string name="browser_external_app_not_installed">Bu bağlantıyı açabilecek uygulama bulunamadı</string>
+    <string name="browser_site_directory">Site dizini</string>
+    <string name="browser_sites_tab">Siteler</string>
+    <string name="browser_no_catalog_sites">Henüz site yok</string>
 </resources>

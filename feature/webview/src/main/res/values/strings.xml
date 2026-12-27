@@ -151,4 +151,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Ask AI about this page</string>
     <string name="browser_ask_ai_prompt_prefix">Please summarize and explain this web page:</string>
+    <string name="browser_external_app_prompt_named">This page wants to open %1$s</string>
+    <string name="browser_external_app_prompt_generic">This page wants to open an external app</string>
+    <string name="browser_external_app_open">Open</string>
+    <string name="browser_external_app_not_installed">No app found to handle this link</string>
+    <string name="browser_site_directory">Site directory</string>
+    <string name="browser_sites_tab">Sites</string>
+    <string name="browser_no_catalog_sites">No curated sites yet</string>
 </resources>

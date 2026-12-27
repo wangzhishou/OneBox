@@ -21,6 +21,7 @@ package com.shifenmiao.ai.agent.tool.builtin
 
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.shifenmiao.ai.agent.tool.builtin.browser.BrowserExecuteJsTool
+import com.shifenmiao.ai.agent.tool.builtin.browser.BrowserExportPageTool
 import com.shifenmiao.ai.agent.tool.builtin.browser.BrowserNavigateTool
 import com.shifenmiao.ai.agent.tool.builtin.browser.BrowserReadPageTool
 import com.shifenmiao.ai.agent.tool.builtin.browser.BrowserScreenshotTool
@@ -365,6 +366,11 @@ object BuiltinToolModule {
     @IntoMap
     @StringKey("browser_screenshot")
     fun provideBrowserScreenshotTool(tool: BrowserScreenshotTool): AgentTool = tool
+
+    @Provides
+    @IntoMap
+    @StringKey("browser_export_page")
+    fun provideBrowserExportPageTool(tool: BrowserExportPageTool): AgentTool = tool
 
     // ========== AI 引擎/模型管理工具 ==========
 

@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">모두 차단</string>
     <string name="ai_chat_agent_compact_subtitle">OneBox 도구를 자동 실행해 기록, 조회, 파일 작업을 처리합니다</string>
     <string name="ai_chat_chat_compact_subtitle">빠른 질의응답, 글쓰기, 브레인스토밍</string>
+    <string name="agent_tool_browser_export_page_title">웹페이지 내보내기</string>
+    <string name="agent_tool_browser_export_page_summary">현재 브라우저 페이지를 로컬 PNG 이미지 또는 PDF 문서로 내보냅니다</string>
+    <string name="agent_tool_browser_export_page_param_format">내보내기 형식: png 또는 pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">PNG 내보내기 시 전체 스크롤 페이지 캡처 여부(기본값 true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">선택적 사용자 지정 파일 이름</string>
+    <string name="agent_tool_browser_export_page_invalid_format">지원하지 않는 형식입니다: %1$s (png 또는 pdf 사용)</string>
+    <string name="agent_tool_browser_export_page_failed">현재 웹페이지 내보내기에 실패했습니다</string>
 </resources>

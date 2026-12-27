@@ -1145,5 +1145,17 @@
         <item>Turn this Markdown summary with formulas and a Mermaid flowchart into a long card image</item>
         <item>List available stationery papers and format this book excerpt into a text card</item>
     </string-array>
-</resources>
 
+    <string-array name="agent_tool_browser_export_page_keywords">
+        <item>export webpage</item>
+        <item>save page as pdf</item>
+        <item>save page as png</item>
+        <item>webpage pdf</item>
+        <item>full page png</item>
+    </string-array>
+
+    <string-array name="agent_tool_browser_export_page_examples">
+        <item>Export the current webpage as PDF</item>
+        <item>Save the current webpage as a PNG image</item>
+    </string-array>
+</resources>

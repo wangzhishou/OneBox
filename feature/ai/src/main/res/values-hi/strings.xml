@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">सभी ब्लॉक</string>
     <string name="ai_chat_agent_compact_subtitle">कार्यों, रिकॉर्ड और फ़ाइलों के लिए OneBox टूल्स स्वतः चलाएँ</string>
     <string name="ai_chat_chat_compact_subtitle">सीधे प्रश्नोत्तर, लेखन और विचार-मंथन</string>
+    <string name="agent_tool_browser_export_page_title">वेबपेज निर्यात करें</string>
+    <string name="agent_tool_browser_export_page_summary">वर्तमान ब्राउज़र पेज को स्थानीय PNG छवि या PDF दस्तावेज़ के रूप में निर्यात करें</string>
+    <string name="agent_tool_browser_export_page_param_format">निर्यात प्रारूप: png या pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">PNG निर्यात करते समय पूरा स्क्रॉल करने योग्य पेज कैप्चर करें (डिफ़ॉल्ट true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">वैकल्पिक कस्टम फ़ाइल नाम</string>
+    <string name="agent_tool_browser_export_page_invalid_format">असमर्थित निर्यात प्रारूप: %1$s (png या pdf का उपयोग करें)</string>
+    <string name="agent_tool_browser_export_page_failed">वर्तमान वेबपेज निर्यात करने में विफल</string>
 </resources>

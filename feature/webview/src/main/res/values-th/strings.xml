@@ -117,4 +117,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">ถาม AI เกี่ยวกับหน้านี้</string>
     <string name="browser_ask_ai_prompt_prefix">โปรดสรุปและอธิบายหน้าเว็บนี้:</string>
+    <string name="browser_external_app_prompt_named">หน้านี้ต้องการเปิด %1$s</string>
+    <string name="browser_external_app_prompt_generic">หน้านี้ต้องการเปิดแอปภายนอก</string>
+    <string name="browser_external_app_open">เปิด</string>
+    <string name="browser_external_app_not_installed">ไม่พบแอปที่รองรับลิงก์นี้</string>
+    <string name="browser_site_directory">รวมเว็บไซต์</string>
+    <string name="browser_sites_tab">เว็บไซต์</string>
+    <string name="browser_no_catalog_sites">ยังไม่มีเว็บไซต์</string>
 </resources>

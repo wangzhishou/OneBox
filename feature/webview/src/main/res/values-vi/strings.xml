@@ -136,4 +136,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Hỏi AI về trang này</string>
     <string name="browser_ask_ai_prompt_prefix">Hãy tóm tắt và giải thích trang web này:</string>
+    <string name="browser_external_app_prompt_named">Trang này muốn mở %1$s</string>
+    <string name="browser_external_app_prompt_generic">Trang này muốn mở ứng dụng bên ngoài</string>
+    <string name="browser_external_app_open">Mở</string>
+    <string name="browser_external_app_not_installed">Không tìm thấy ứng dụng hỗ trợ liên kết này</string>
+    <string name="browser_site_directory">Danh mục trang web</string>
+    <string name="browser_sites_tab">Trang web</string>
+    <string name="browser_no_catalog_sites">Chưa có trang web nào</string>
 </resources>

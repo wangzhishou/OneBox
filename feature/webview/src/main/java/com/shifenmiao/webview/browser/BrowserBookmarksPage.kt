@@ -59,17 +59,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.category.CategoryManagementDialog
 import com.shifenmiao.common.components.category.ManageableItem
+import com.shifenmiao.interfaces.bookmark.SiteDirectoryEntry
 import com.shifenmiao.model.Source
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDeleteOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
@@ -102,7 +105,7 @@ fun BrowserBookmarksPage(
 ) {
     val state by component.state.collectAsState()
     val scheme = MaterialTheme.colorScheme
-    var selectedSegment by remember(initialSegment) { mutableIntStateOf(initialSegment.coerceIn(0, 1)) }
+    var selectedSegment by remember(initialSegment) { mutableIntStateOf(initialSegment.coerceIn(0, 2)) }
     var showFolderManager by remember { mutableStateOf(false) }
     val showClearHistoryDialog = remember { mutableStateOf(false) }
     val filterState = rememberTextFieldState()
@@ -157,16 +160,21 @@ fun BrowserBookmarksPage(
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
-            // 复用项目共享带弹性滑块的 GlassSegmentedButtonRow
-            val segmentOptions = listOf(0, 1)
+            // 复用项目共享带弹性滑块的 GlassSegmentedButtonRow（书签 / 首页网址库 / 历史）
+            val segmentOptions = listOf(0, 1, 2)
             GlassSegmentedButtonRow(
                 options = segmentOptions,
                 selectedOption = selectedSegment,
                 onOptionSelected = { selectedSegment = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { idx ->
+                    val labelRes = when (idx) {
+                        0 -> R.string.browser_bookmarks
+                        1 -> R.string.browser_sites_tab
+                        else -> R.string.browser_history
+                    }
                     Text(
-                        text = stringResource(if (idx == 0) R.string.browser_bookmarks else R.string.browser_history),
+                        text = stringResource(labelRes),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -241,7 +249,27 @@ fun BrowserBookmarksPage(
                     },
                     onDelete = { component.removeBookmark(it) },
                 )
-                1 -> HistoryList(
+                1 -> CatalogSitesList(
+                    sites = state.catalogSites,
+                    bookmarkedUrls = remember(state.bookmarks) {
+                        state.bookmarks.map { it.url.canonicalHistoryKey() }.toHashSet()
+                    },
+                    query = filterQuery,
+                    onOpenSite = { entry ->
+                        component.openCatalogSite(entry)
+                        onNavigateFinished()
+                    },
+                    onToggleBookmark = { entry ->
+                        val key = entry.url.canonicalHistoryKey()
+                        val existing = state.bookmarks.firstOrNull { it.url.canonicalHistoryKey() == key }
+                        if (existing != null) {
+                            component.removeBookmark(existing.id)
+                        } else if (entry.url.isNotBlank()) {
+                            component.addBookmark(entry.url, entry.title)
+                        }
+                    },
+                )
+                else -> HistoryList(
                     history = state.history,
                     query = filterQuery,
                     onClick = { url ->
@@ -326,6 +354,139 @@ private fun BookmarksList(
                         item = bookmark,
                         onClick = { onClick(bookmark.url) },
                         onDelete = { onDelete(bookmark.id) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CatalogSitesList(
+    sites: List<SiteDirectoryEntry>,
+    bookmarkedUrls: Set<String>,
+    query: String,
+    onOpenSite: (SiteDirectoryEntry) -> Unit,
+    onToggleBookmark: (SiteDirectoryEntry) -> Unit,
+) {
+    val uncategorizedLabel = stringResource(R.string.browser_uncategorized)
+    val filtered = remember(sites, query) {
+        if (query.isBlank()) {
+            sites
+        } else {
+            sites.filter { site ->
+                site.title.lowercase().contains(query) ||
+                    site.description.lowercase().contains(query) ||
+                    site.url.lowercase().contains(query) ||
+                    site.categoryName.lowercase().contains(query)
+            }
+        }
+    }
+
+    if (filtered.isEmpty()) {
+        EmptyStateView(
+            icon = Icons.Outlined.LineTravelExplore,
+            title = stringResource(if (query.isBlank()) R.string.browser_no_catalog_sites else R.string.browser_no_matches),
+        )
+    } else {
+        val grouped = remember(filtered, uncategorizedLabel) {
+            filtered.groupBy { it.categoryName.ifBlank { uncategorizedLabel } }
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(bottom = 96.dp),
+        ) {
+            grouped.forEach { (category, entries) ->
+                item(key = "cat_hdr_$category", contentType = "header") {
+                    Text(
+                        text = category,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                    )
+                }
+                items(
+                    items = entries,
+                    key = { "site_${it.itemId}" },
+                    contentType = { "catalog_site_row" },
+                ) { site ->
+                    val isSaved = site.url.isNotBlank() && site.url.canonicalHistoryKey() in bookmarkedUrls
+                    CatalogSiteItemRow(
+                        entry = site,
+                        isBookmarked = isSaved,
+                        onClick = { onOpenSite(site) },
+                        onToggleBookmark = { onToggleBookmark(site) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CatalogSiteItemRow(
+    entry: SiteDirectoryEntry,
+    isBookmarked: Boolean,
+    onClick: () -> Unit,
+    onToggleBookmark: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val subtitle = entry.description.ifBlank { entry.url.extractDisplayHost().ifBlank { entry.url } }
+    GlassSurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ThemeCorners(16.dp))
+            .clickable(onClick = onClick),
+        shape = ThemeCorners(16.dp),
+        style = GlassStyle.Regular,
+        color = scheme.surfaceContainer,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SiteMonogramBadge(
+                url = entry.url,
+                faviconUrl = entry.url.toFaviconUrl(),
+                title = entry.title,
+                iconName = entry.iconName,
+                containerSize = 38.dp,
+                iconSize = 18.dp,
+                cornerRadius = 12.dp,
+                style = GlassStyle.Thin,
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = entry.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (entry.url.isNotBlank()) {
+                GlassIconButton(onClick = onToggleBookmark, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        imageVector = if (isBookmarked) Icons.Outlined.LineBookmark else Icons.Outlined.LineBookmarkBorder,
+                        contentDescription = stringResource(
+                            if (isBookmarked) R.string.browser_remove_bookmark else R.string.browser_add_bookmark
+                        ),
+                        modifier = Modifier.size(18.dp),
+                        tint = if (isBookmarked) scheme.primary else scheme.onSurfaceVariant,
                     )
                 }
             }

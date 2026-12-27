@@ -30,7 +30,10 @@ data class BrowserTab(
     val favicon: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     val isActive: Boolean = false
-)
+) {
+    val isBlankTab: Boolean
+        get() = url.isBlank() || url == "about:blank"
+}
 
 @Serializable
 data class BookmarkFolder(
@@ -225,6 +228,30 @@ fun String.extractDisplayHost(): String {
 }
 
 fun String.isSecureHttps(): Boolean = startsWith("https://", ignoreCase = true)
+
+/**
+ * 历史记录去重规范化键：统一域名大小写、忽略 `www.` 前缀差异、去掉根路径尾斜杠与 fragment，
+ * 并合并搜索引擎主页的无意义重定向参数（如 `google.com/?gws_rd=ssl`），避免历史列表出现成对重复站点。
+ */
+fun String.canonicalHistoryKey(): String {
+    val trimmed = trim()
+    if (trimmed.isBlank()) return ""
+    return try {
+        val parsed = URL(trimmed)
+        val host = parsed.host.lowercase().removePrefix("www.")
+        val rawPath = parsed.path.orEmpty().trimEnd('/')
+        val query = parsed.query.orEmpty()
+        val isTrivialRootRedirect = rawPath.isEmpty() &&
+            (query.startsWith("gws_rd=") || query.startsWith("gfe_rd="))
+        if (query.isEmpty() || isTrivialRootRedirect) {
+            "$host$rawPath"
+        } else {
+            "$host$rawPath?$query"
+        }
+    } catch (_: Exception) {
+        trimmed.trimEnd('/').lowercase()
+    }
+}
 
 fun String.monogramChar(): String {
     val host = extractDisplayHost().ifBlank { trim() }

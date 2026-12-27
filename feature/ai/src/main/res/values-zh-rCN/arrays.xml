@@ -1116,4 +1116,19 @@
         <item>把这段带公式和流程图的 Markdown 总结生成一张长图卡片</item>
         <item>看看有哪些可用信纸，然后帮我把这段书摘做成图文卡片</item>
     </string-array>
+
+    <string-array name="agent_tool_browser_export_page_keywords">
+        <item>导出网页</item>
+        <item>网页转PDF</item>
+        <item>网页导PNG</item>
+        <item>保存网页</item>
+        <item>长图</item>
+        <item>export pdf</item>
+        <item>export png</item>
+    </string-array>
+
+    <string-array name="agent_tool_browser_export_page_examples">
+        <item>把当前网页导出为 PDF</item>
+        <item>把当前网页保存为长图 PNG</item>
+    </string-array>
 </resources>

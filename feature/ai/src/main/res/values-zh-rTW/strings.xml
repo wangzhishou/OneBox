@@ -1097,4 +1097,11 @@
     <string name="ai_tools_block_group">全部停用</string>
     <string name="ai_chat_agent_compact_subtitle">自動呼叫萬寶盒工具，幫你記錄、查資料與處理檔案</string>
     <string name="ai_chat_chat_compact_subtitle">直接對話問答、潤飾文案與腦力激盪</string>
+    <string name="agent_tool_browser_export_page_title">匯出目前網頁</string>
+    <string name="agent_tool_browser_export_page_summary">將目前瀏覽器網頁靜默匯出為本機 PNG 長圖或 PDF 文件</string>
+    <string name="agent_tool_browser_export_page_param_format">匯出格式：png（無損圖片）或 pdf（向量文件）</string>
+    <string name="agent_tool_browser_export_page_param_full_page">匯出 PNG 時是否擷取完整長頁（預設 true）</string>
+    <string name="agent_tool_browser_export_page_param_file_name">選填的自訂輸出檔案名稱</string>
+    <string name="agent_tool_browser_export_page_invalid_format">不支援的匯出格式：%1$s（僅支援 png 或 pdf）</string>
+    <string name="agent_tool_browser_export_page_failed">匯出目前網頁失敗</string>
 </resources>

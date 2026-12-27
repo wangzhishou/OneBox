@@ -116,6 +116,7 @@ fun BrowserTabsPage(
     component: BrowserComponent,
     isWideLayout: Boolean,
     isTabHost: Boolean = false,
+    onStartNewTabSearch: () -> Unit = { component.addTab() },
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsState()
@@ -125,6 +126,7 @@ fun BrowserTabsPage(
 
     var showCloseAllConfirm by remember { mutableStateOf(false) }
     val use3dDeck = state.settings.tabViewMode == TabViewMode.DECK_3D
+    val visibleTabs = state.openedTabs
 
     // 4 秒后自动收起撤销关闭条
     LaunchedEffect(state.lastClosedTab?.id) {
@@ -156,18 +158,20 @@ fun BrowserTabsPage(
                             style = MaterialTheme.typography.titleLarge,
                             color = scheme.onSurface,
                         )
-                        GlassSurface(
-                            shape = ThemeCorners(50),
-                            style = GlassStyle.Medium,
-                            color = scheme.primaryContainer,
-                            borderWidth = 0.dp,
-                        ) {
-                            Text(
-                                text = state.tabs.size.toString(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = scheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                            )
+                        if (visibleTabs.isNotEmpty()) {
+                            GlassSurface(
+                                shape = ThemeCorners(50),
+                                style = GlassStyle.Medium,
+                                color = scheme.primaryContainer,
+                                borderWidth = 0.dp,
+                            ) {
+                                Text(
+                                    text = visibleTabs.size.toString(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = scheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                )
+                            }
                         }
                     }
 
@@ -179,22 +183,22 @@ fun BrowserTabsPage(
                             rowGap(6.dp)
                         },
                     ) {
-                        GlassIconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                component.toggleTabViewMode()
-                            },
-                            modifier = Modifier.size(44.dp),
-                        ) {
-                            Icon(
-                                imageVector = if (use3dDeck) Icons.Outlined.LineGridOn else Icons.Outlined.LineFilterFrames,
-                                contentDescription = stringResource(
-                                    if (use3dDeck) R.string.browser_tabs_view_grid else R.string.browser_tabs_view_3d
-                                ),
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        if (state.tabs.size > 1 || state.tabs.any { it.url.isNotBlank() }) {
+                        if (visibleTabs.isNotEmpty()) {
+                            GlassIconButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    component.toggleTabViewMode()
+                                },
+                                modifier = Modifier.size(44.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (use3dDeck) Icons.Outlined.LineGridOn else Icons.Outlined.LineFilterFrames,
+                                    contentDescription = stringResource(
+                                        if (use3dDeck) R.string.browser_tabs_view_grid else R.string.browser_tabs_view_3d
+                                    ),
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                             GlassTonalButton(
                                 onClick = { showCloseAllConfirm = true },
                             ) {
@@ -213,7 +217,7 @@ fun BrowserTabsPage(
                         GlassTonalButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                component.addTab()
+                                onStartNewTabSearch()
                             },
                         ) {
                             Icon(
@@ -230,13 +234,13 @@ fun BrowserTabsPage(
                     }
                 }
 
-                // 主舞台：OpenGL ES 3.0 3D 玻璃画廊 或 多列缩略图网格
+                // 主舞台：仅展示已打开网页的有效标签；无打开网页时呈干净空态，不再显示空白占位卡
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    if (state.tabs.isEmpty()) {
-                        EmptyTabsView(onAddTab = { component.addTab() })
+                    if (visibleTabs.isEmpty()) {
+                        EmptyTabsView(onAddTab = onStartNewTabSearch)
                     } else if (use3dDeck) {
                         Spatial3DTabDeck(
-                            tabs = state.tabs,
+                            tabs = visibleTabs,
                             activeTabId = state.activeTabId,
                             thumbnailRevision = state.thumbnailRevision,
                             isWideLayout = isWideLayout,
@@ -245,7 +249,7 @@ fun BrowserTabsPage(
                         )
                     } else {
                         TabThumbnailGrid(
-                            tabs = state.tabs,
+                            tabs = visibleTabs,
                             activeTabId = state.activeTabId,
                             thumbnailRevision = state.thumbnailRevision,
                             component = component,

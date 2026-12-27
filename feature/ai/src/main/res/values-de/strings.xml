@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">Alle sperren</string>
     <string name="ai_chat_agent_compact_subtitle">OneBox-Tools automatisch für Aufgaben, Einträge &amp; Dateien nutzen</string>
     <string name="ai_chat_chat_compact_subtitle">Direkte Fragen, Texte und Ideenfindung</string>
+    <string name="agent_tool_browser_export_page_title">Webseite exportieren</string>
+    <string name="agent_tool_browser_export_page_summary">Aktuelle Browser-Seite als lokales PNG-Bild oder PDF-Dokument exportieren</string>
+    <string name="agent_tool_browser_export_page_param_format">Exportformat: png (verlustfreies Bild) oder pdf (Vektordokument)</string>
+    <string name="agent_tool_browser_export_page_param_full_page">Ob beim PNG-Export die gesamte scrollbare Seite erfasst wird (Standard true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">Optionaler benutzerdefinierter Dateiname</string>
+    <string name="agent_tool_browser_export_page_invalid_format">Nicht unterstütztes Exportformat: %1$s (png oder pdf verwenden)</string>
+    <string name="agent_tool_browser_export_page_failed">Export der aktuellen Webseite fehlgeschlagen</string>
 </resources>

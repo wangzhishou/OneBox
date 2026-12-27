@@ -39,6 +39,12 @@ interface UrlBookmarkService {
     /** 观察全部网址收藏（含分类 id 与快照标记），按创建时间倒序。 */
     fun observeBookmarks(): Flow<List<UrlBookmark>>
 
+    /**
+     * 观察首页「网址」全量目录（云端精选 + 本地自建/收藏），
+     * 与首页「网址」Tab 共享同一 Room 数据源、可见性过滤与分类排序。
+     */
+    fun observeCatalogSites(): Flow<List<SiteDirectoryEntry>>
+
     /** 一次性读取全部网址收藏。 */
     suspend fun listBookmarks(): List<UrlBookmark>
 
@@ -100,4 +106,20 @@ data class UrlBookmarkCategory(
     val name: String,
     val canEdit: Boolean,
     val isLocal: Boolean,
+)
+
+/**
+ * 首页「网址」与浏览器共享的网址目录条目（涵盖云端精选与本地网址）。
+ */
+data class SiteDirectoryEntry(
+    val itemId: Long,
+    val url: String,
+    val title: String,
+    val description: String,
+    val iconName: String?,
+    val categoryId: Long,
+    val categoryName: String,
+    val isLocal: Boolean,
+    val hasSnapshot: Boolean,
+    val isPinned: Boolean = false,
 )

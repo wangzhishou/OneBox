@@ -20,6 +20,7 @@
 package com.shifenmiao.webview.browser.bookmark
 
 import androidx.room.withTransaction
+import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.database.activity.ActivityLogRecorder
@@ -28,6 +29,7 @@ import com.shifenmiao.database.item.entity.ItemCategoryCrossRef
 import com.shifenmiao.database.item.entity.ItemEntity
 import com.shifenmiao.database.item.entity.ItemUserState
 import com.shifenmiao.database.item.entity.ItemWithCategories
+import com.shifenmiao.interfaces.bookmark.SiteDirectoryEntry
 import com.shifenmiao.interfaces.bookmark.UrlBookmark
 import com.shifenmiao.interfaces.bookmark.UrlBookmarkCategory
 import com.shifenmiao.interfaces.bookmark.UrlBookmarkService
@@ -79,6 +81,11 @@ class UrlBookmarkServiceImpl @Inject constructor(
             .onStart { ensureMigrated() }
             .map { rows -> rows.toUrlBookmarks() }
 
+    override fun observeCatalogSites(): Flow<List<SiteDirectoryEntry>> =
+        itemDao.observeHomeCatalog(ListItemType.HTML.id)
+            .onStart { ensureMigrated() }
+            .map { rows -> rows.toSiteDirectoryEntries() }
+
     override suspend fun listBookmarks(): List<UrlBookmark> {
         ensureMigrated()
         return itemDao.getItemsByListTypeAndSource(ListItemType.HTML.id, Source.LOCAL)
@@ -116,6 +123,50 @@ class UrlBookmarkServiceImpl @Inject constructor(
                 hasSnapshot = row.item.id in snapshotItemIds,
             )
         }
+    }
+
+    /** 首页「网址」全量目录投影：与 HomeCatalogRepository 保持同源可见性过滤与分类排序。 */
+    private suspend fun List<ItemWithCategories>.toSiteDirectoryEntries(): List<SiteDirectoryEntry> {
+        val visible = filter { row ->
+            BaseUtils.isShowByIdString(row.item.miniProgramId) &&
+                !BaseUtils.isHiddenId(row.item.id)
+        }
+        if (visible.isEmpty()) return emptyList()
+        val snapshotItemIds = itemDataDao.getLinkedItemIds(visible.map { it.item.id }).toSet()
+        val categoryComparator = compareBy<Category> { it.sortOrder <= 0 }
+            .thenBy { it.sortOrder }
+            .thenByDescending { it.updatedAt }
+            .thenBy { it.id }
+
+        val entriesWithCat = visible.mapNotNull { row ->
+            val hasSnapshot = row.item.id in snapshotItemIds
+            val url = row.item.url.trim()
+            if (url.isBlank() && !hasSnapshot) return@mapNotNull null
+            val primaryCategory = row.categories.minWithOrNull(categoryComparator)
+            primaryCategory to SiteDirectoryEntry(
+                itemId = row.item.id.toLong(),
+                url = url,
+                title = row.item.title.ifBlank { url },
+                description = row.item.description.trim(),
+                iconName = row.item.iconName?.takeIf { it.isNotBlank() },
+                categoryId = primaryCategory?.id?.toLong() ?: 0L,
+                categoryName = primaryCategory?.name.orEmpty(),
+                isLocal = row.item.source == Source.LOCAL,
+                hasSnapshot = hasSnapshot,
+                isPinned = row.userState?.isPinned == true,
+            )
+        }
+
+        // 先按分类排序，再保持 SQL 原有置顶/推荐/更新时间顺序
+        return entriesWithCat
+            .sortedWith(
+                compareBy<Pair<Category?, SiteDirectoryEntry>> { it.first == null }
+                    .thenBy { (it.first?.sortOrder ?: 0) <= 0 }
+                    .thenBy { it.first?.sortOrder ?: 0 }
+                    .thenByDescending { it.first?.updatedAt ?: 0L }
+                    .thenBy { it.first?.id ?: Int.MAX_VALUE }
+            )
+            .map { it.second }
     }
 
     // ── 收藏写入 ────────────────────────────────────────────────────────

@@ -19,6 +19,8 @@
 
 package com.shifenmiao.webview.browser
 
+import com.shifenmiao.interfaces.bookmark.SiteDirectoryEntry
+import com.wanbaohe.webview.browser.ExternalAppRequest
 import com.wanbaohe.webview.browser.reader.ReaderArticle
 
 data class FindInPageState(
@@ -41,6 +43,8 @@ data class BrowserState(
     val activeTabId: String? = null,
     val bookmarks: List<BookmarkItem> = emptyList(),
     val bookmarkFolders: List<BookmarkFolder> = emptyList(),
+    /** 与首页「网址」Tab 同源共享的全量网址目录（云端精选 + 本地网址）。 */
+    val catalogSites: List<SiteDirectoryEntry> = emptyList(),
     val history: List<HistoryItem> = emptyList(),
     val settings: BrowserSettings = BrowserSettings(),
     /**
@@ -54,6 +58,8 @@ data class BrowserState(
     val findInPage: FindInPageState = FindInPageState(),
     val isDesktopSiteOverride: Boolean = false,
     val lastClosedTab: BrowserTab? = null,
+    /** 被拦截的外部 App deeplink 跳转确认请求（底部克制悬浮提示层展示）。 */
+    val pendingExternalAppRequest: ExternalAppRequest? = null,
     val thumbnailRevision: Long = 0L,
     val isPadSidebarOpen: Boolean = false,
 ) {
@@ -62,6 +68,13 @@ data class BrowserState(
 
     val isHomePage: Boolean
         get() = currentUrl.isBlank() || currentUrl == "about:blank"
+
+    /** 仅统计实际打开了网页的有效标签，空起始页占位不计入标签数。 */
+    val openedTabs: List<BrowserTab>
+        get() = tabs.filterNot { it.isBlankTab }
+
+    val openedTabCount: Int
+        get() = openedTabs.size
 
     /** 收藏查看器：底栏显示编辑入口而不是主页。 */
     val isBookmarkViewer: Boolean

@@ -1272,4 +1272,11 @@
     <string name="ai_tools_block_group">Block All</string>
     <string name="ai_chat_agent_compact_subtitle">Auto-plan &amp; run OneBox tools for tasks, records, and files</string>
     <string name="ai_chat_chat_compact_subtitle">Direct Q&amp;A, writing, and brainstorming</string>
+    <string name="agent_tool_browser_export_page_title">Export Webpage</string>
+    <string name="agent_tool_browser_export_page_summary">Export the current browser page as a local PNG image or PDF document</string>
+    <string name="agent_tool_browser_export_page_param_format">Export format: png (lossless image) or pdf (vector document)</string>
+    <string name="agent_tool_browser_export_page_param_full_page">Whether to capture the full scrollable page when exporting PNG (default true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">Optional custom output file name</string>
+    <string name="agent_tool_browser_export_page_invalid_format">Unsupported export format: %1$s (use png or pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">Failed to export the current webpage</string>
 </resources>

@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">I-block Lahat</string>
     <string name="ai_chat_agent_compact_subtitle">Awtomatikong patakbuhin ang OneBox tools para sa mga gawain, tala, at file</string>
     <string name="ai_chat_chat_compact_subtitle">Direktang tanong-sagot, pagsusulat, at brainstorming</string>
+    <string name="agent_tool_browser_export_page_title">I-export ang Webpage</string>
+    <string name="agent_tool_browser_export_page_summary">I-export ang kasalukuyang page ng browser bilang lokal na PNG o PDF file</string>
+    <string name="agent_tool_browser_export_page_param_format">Format ng export: png o pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">Kung kukunan ang buong page kapag nag-export ng PNG (default true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">Opsyonal na custom na pangalan ng file</string>
+    <string name="agent_tool_browser_export_page_invalid_format">Hindi suportadong format ng export: %1$s (gamitin ang png o pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">Nabigo ang pag-export ng kasalukuyang webpage</string>
 </resources>

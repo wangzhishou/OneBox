@@ -23,6 +23,7 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.print.PrintDocumentAdapter
+import android.print.SilentPdfPrinter
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.webkit.WebSettingsCompat
@@ -30,6 +31,7 @@ import androidx.webkit.WebViewFeature
 import com.shifenmiao.webview.utils.Utils
 import com.shifenmiao.webview.utils.WebViewExportUtils
 import com.wanbaohe.webview.browser.stage.BrowserThumbnailStore
+import java.io.File
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -116,7 +118,14 @@ class AndroidWebViewNavigator : WebViewNavigator {
     override suspend fun captureBitmap(): Bitmap? {
         val webView = webViewRef?.get() ?: return null
         return withContext(Dispatchers.Main.immediate) {
-            WebViewExportUtils.captureWebViewToBitmap(webView)
+            runCatching { WebViewExportUtils.captureWebViewToBitmap(webView) }.getOrNull()
+        }
+    }
+
+    override suspend fun captureFullPageBitmap(): Bitmap? {
+        val webView = webViewRef?.get() ?: return null
+        return withContext(Dispatchers.Main.immediate) {
+            runCatching { WebViewExportUtils.captureWebViewFullPageBitmap(webView) }.getOrNull()
         }
     }
 
@@ -144,6 +153,14 @@ class AndroidWebViewNavigator : WebViewNavigator {
 
     override fun createPrintDocumentAdapter(jobName: String): PrintDocumentAdapter? {
         return webViewRef?.get()?.createPrintDocumentAdapter(jobName)
+    }
+
+    override suspend fun exportSilentPdf(jobName: String, outputFile: File): File? {
+        val webView = webViewRef?.get() ?: return null
+        return withContext(Dispatchers.Main.immediate) {
+            val adapter = webView.createPrintDocumentAdapter(jobName)
+            SilentPdfPrinter.printToFile(adapter, outputFile)
+        }
     }
 
     override fun applySettings(

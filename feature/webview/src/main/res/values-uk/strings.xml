@@ -117,4 +117,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Запитати ШІ про цю сторінку</string>
     <string name="browser_ask_ai_prompt_prefix">Будь ласка, підсумуйте та поясніть цю вебсторінку:</string>
+    <string name="browser_external_app_prompt_named">Сторінка хоче відкрити «%1$s»</string>
+    <string name="browser_external_app_prompt_generic">Сторінка хоче відкрити зовнішній застосунок</string>
+    <string name="browser_external_app_open">Відкрити</string>
+    <string name="browser_external_app_not_installed">Не знайдено застосунок для цього посилання</string>
+    <string name="browser_site_directory">Каталог сайтів</string>
+    <string name="browser_sites_tab">Сайти</string>
+    <string name="browser_no_catalog_sites">Поки немає сайтів</string>
 </resources>

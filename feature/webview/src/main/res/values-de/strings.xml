@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">KI zu dieser Seite fragen</string>
     <string name="browser_ask_ai_prompt_prefix">Bitte fasse diese Webseite zusammen und erkläre sie:</string>
+    <string name="browser_external_app_prompt_named">Diese Seite möchte %1$s öffnen</string>
+    <string name="browser_external_app_prompt_generic">Diese Seite möchte eine externe App öffnen</string>
+    <string name="browser_external_app_open">Öffnen</string>
+    <string name="browser_external_app_not_installed">Keine App für diesen Link gefunden</string>
+    <string name="browser_site_directory">Websites</string>
+    <string name="browser_sites_tab">Websites</string>
+    <string name="browser_no_catalog_sites">Noch keine Websites vorhanden</string>
 </resources>

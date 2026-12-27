@@ -22,6 +22,8 @@ package com.shifenmiao.webview.browser
 import com.shifenmiao.interfaces.browser.BrowserActionResult
 import com.shifenmiao.interfaces.browser.BrowserAutomationService
 import com.shifenmiao.interfaces.browser.BrowserController
+import com.shifenmiao.interfaces.browser.BrowserExportFormat
+import com.shifenmiao.interfaces.browser.BrowserExportResult
 import com.shifenmiao.interfaces.browser.BrowserPageInfo
 import com.shifenmiao.interfaces.browser.BrowserSnapshot
 import com.shifenmiao.interfaces.browser.BrowserTabInfo
@@ -173,11 +175,28 @@ class BrowserAutomationServiceImpl @Inject constructor() : BrowserAutomationServ
         }
     }
 
-    // ===== 截图 =====
+    // ===== 截图与导出 =====
 
     override suspend fun captureScreenshot(): String? {
         val ctrl = controller ?: return null
         return ctrl.captureScreenshotBase64()
+    }
+
+    override suspend fun exportCurrentPage(
+        format: BrowserExportFormat,
+        fullPage: Boolean,
+        fileName: String?,
+    ): BrowserExportResult {
+        val ctrl = controller
+            ?: return BrowserExportResult.failure(
+                format = format,
+                message = "浏览器当前不可用，请先打开内置浏览器页面",
+            )
+        return ctrl.exportCurrentPage(
+            format = format,
+            fullPage = fullPage,
+            fileName = fileName,
+        )
     }
 
     // ===== 快照 =====

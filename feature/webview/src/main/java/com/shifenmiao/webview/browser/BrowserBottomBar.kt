@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexJustifyContent
 import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -397,13 +398,14 @@ fun BrowserMoreSheet(
                 }
             }
 
-            // 3. 底排：导出与资料库（FlexBox 右对齐组合）
+            // 3. 底排：导出与资料库（紧凑尺寸 + FlexBox 右对齐组合，常规手机一排容纳，窄屏/大字号自动换行）
+            val compactBtnPadding = PaddingValues(horizontal = 11.dp, vertical = 8.dp)
             FlexBox(
                 modifier = Modifier.fillMaxWidth(),
                 config = {
                     wrap(FlexWrap.Wrap)
                     justifyContent(FlexJustifyContent.End)
-                    columnGap(8.dp)
+                    columnGap(6.dp)
                     rowGap(8.dp)
                 },
             ) {
@@ -413,20 +415,32 @@ fun BrowserMoreSheet(
                             onDismiss()
                             onExportPng()
                         },
+                        contentPadding = compactBtnPadding,
                     ) {
-                        Icon(Icons.Outlined.LineImage, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.browser_export_png))
+                        Icon(Icons.Outlined.LineImage, null, Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.browser_export_png),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                     GlassTonalButton(
                         onClick = {
                             onDismiss()
                             onExportPdf()
                         },
+                        contentPadding = compactBtnPadding,
                     ) {
-                        Icon(Icons.Outlined.LinePdf, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.browser_export_pdf))
+                        Icon(Icons.Outlined.LinePdf, null, Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.browser_export_pdf),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
                 GlassTonalButton(
@@ -434,20 +448,32 @@ fun BrowserMoreSheet(
                         onDismiss()
                         onBookmarks()
                     },
+                    contentPadding = compactBtnPadding,
                 ) {
-                    Icon(Icons.Outlined.LineBookmark, null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.browser_bookmarks_history))
+                    Icon(Icons.Outlined.LineBookmark, null, Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.browser_bookmarks_history),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
                 GlassTonalButton(
                     onClick = {
                         onDismiss()
                         onSettings()
                     },
+                    contentPadding = compactBtnPadding,
                 ) {
-                    Icon(Icons.Outlined.LineSettings, null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.browser_settings))
+                    Icon(Icons.Outlined.LineSettings, null, Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.browser_settings),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
 

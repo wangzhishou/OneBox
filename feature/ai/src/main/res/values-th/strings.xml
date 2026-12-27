@@ -1083,4 +1083,11 @@
     <string name="editor_history_unknown">ไม่มีการรายงานการใช้โทเค็น</string>
     <string name="editor_history_note_edit">แก้ไขบันทึก</string>
     <string name="editor_history_prompt_edit">แก้ไขพรอมต์</string>
+    <string name="agent_tool_browser_export_page_title">ส่งออกหน้าเว็บ</string>
+    <string name="agent_tool_browser_export_page_summary">ส่งออกหน้าเบราว์เซอร์ปัจจุบันเป็นภาพ PNG หรือเอกสาร PDF ในเครื่อง</string>
+    <string name="agent_tool_browser_export_page_param_format">รูปแบบการส่งออก: png หรือ pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">จับภาพทั้งหน้าเมื่อส่งออกเป็น PNG หรือไม่ (ค่าเริ่มต้น true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">ชื่อไฟล์ที่กำหนดเอง (ไม่บังคับ)</string>
+    <string name="agent_tool_browser_export_page_invalid_format">ไม่รองรับรูปแบบการส่งออก: %1$s (ใช้ png หรือ pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">ส่งออกหน้าเว็บปัจจุบันไม่สำเร็จ</string>
 </resources>

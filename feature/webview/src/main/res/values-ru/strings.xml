@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Спросить ИИ об этой странице</string>
     <string name="browser_ask_ai_prompt_prefix">Пожалуйста, кратко перескажите и объясните эту веб-страницу:</string>
+    <string name="browser_external_app_prompt_named">Страница запрашивает открытие «%1$s»</string>
+    <string name="browser_external_app_prompt_generic">Страница запрашивает открытие внешнего приложения</string>
+    <string name="browser_external_app_open">Открыть</string>
+    <string name="browser_external_app_not_installed">Не найдено приложение для этой ссылки</string>
+    <string name="browser_site_directory">Каталог сайтов</string>
+    <string name="browser_sites_tab">Сайты</string>
+    <string name="browser_no_catalog_sites">Пока нет сайтов</string>
 </resources>

@@ -22,6 +22,7 @@ package com.shifenmiao.webview.browser
 import android.graphics.Bitmap
 import android.print.PrintDocumentAdapter
 import android.webkit.WebView
+import java.io.File
 
 interface WebViewNavigator {
     /**
@@ -47,8 +48,10 @@ interface WebViewNavigator {
     fun canGoBack(): Boolean
     fun canGoForward(): Boolean
     suspend fun captureBitmap(): Bitmap?
+    suspend fun captureFullPageBitmap(): Bitmap?
     suspend fun captureViewportThumbnail(): Bitmap?
     fun createPrintDocumentAdapter(jobName: String): PrintDocumentAdapter?
+    suspend fun exportSilentPdf(jobName: String, outputFile: File): File?
     fun evaluateJavascript(script: String, callback: (String?) -> Unit)
     fun applySettings(settings: BrowserSettings, desktopOverride: Boolean = false, isAppDark: Boolean = false)
     fun findAllAsync(query: String, onResult: (activeOrdinal: Int, total: Int) -> Unit)

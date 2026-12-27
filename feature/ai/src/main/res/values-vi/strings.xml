@@ -1092,4 +1092,11 @@
     <string name="ai_tools_block_group">Chặn tất cả</string>
     <string name="ai_chat_agent_compact_subtitle">Tự động chạy công cụ OneBox cho công việc, ghi chép và tệp tin</string>
     <string name="ai_chat_chat_compact_subtitle">Hỏi đáp trực tiếp, viết nội dung và lên ý tưởng</string>
+    <string name="agent_tool_browser_export_page_title">Xuất trang web</string>
+    <string name="agent_tool_browser_export_page_summary">Xuất trang trình duyệt hiện tại thành tệp ảnh PNG hoặc tài liệu PDF cục bộ</string>
+    <string name="agent_tool_browser_export_page_param_format">Định dạng xuất: png hoặc pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">Chụp toàn bộ trang khi xuất PNG hay không (mặc định true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">Tên tệp tùy chỉnh (tùy chọn)</string>
+    <string name="agent_tool_browser_export_page_invalid_format">Định dạng xuất không được hỗ trợ: %1$s (dùng png hoặc pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">Không thể xuất trang web hiện tại</string>
 </resources>

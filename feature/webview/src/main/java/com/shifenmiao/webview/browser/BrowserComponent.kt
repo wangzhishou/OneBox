@@ -36,13 +36,18 @@ import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
 import com.shifenmiao.base.utils.ImageUtils
 import com.shifenmiao.database.AppDatabase
+import com.shifenmiao.database.activity.ActivityLogRecorder
 import com.shifenmiao.database.data_draft.DataDraftHelper
+import com.shifenmiao.interfaces.bookmark.SiteDirectoryEntry
 import com.shifenmiao.interfaces.bookmark.UrlBookmark
 import com.shifenmiao.interfaces.bookmark.UrlBookmarkService
 import com.shifenmiao.interfaces.browser.BrowserAutomationService
 import com.shifenmiao.interfaces.browser.BrowserController
+import com.shifenmiao.interfaces.browser.BrowserExportFormat
+import com.shifenmiao.interfaces.browser.BrowserExportResult
 import com.shifenmiao.interfaces.browser.BrowserTabInfo
 import com.shifenmiao.model.ListItemType
+import com.shifenmiao.model.activity.ActivityCategory
 import com.shifenmiao.model.event.AppEventBus
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageShareProvider
@@ -52,9 +57,13 @@ import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
 import com.shifenmiao.webview.R
 import com.shifenmiao.webview.common.WebViewPool
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.engine.android.EngineController
+import com.wanbaohe.webview.browser.ExternalAppInterceptor
+import com.wanbaohe.webview.browser.ExternalAppRequest
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
 import com.wanbaohe.webview.browser.audio.BrowserStageSound
 import com.wanbaohe.webview.browser.reader.BrowserReaderExtractor
@@ -70,6 +79,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -93,6 +104,8 @@ class BrowserComponent @AssistedInject internal constructor(
     private val dataDraftHelper: DataDraftHelper,
     private val shareProvider: ImageShareProvider<Bitmap>,
     val thumbnailStore: BrowserThumbnailStore,
+    private val storageRegistry: AppStorageRegistry,
+    private val activityLogRecorder: ActivityLogRecorder,
     appDatabase: AppDatabase,
     @ApplicationContext private val applicationContext: Context,
 ) : BaseComponent(dispatchersHolder, componentContext), BrowserController {
@@ -122,6 +135,7 @@ class BrowserComponent @AssistedInject internal constructor(
     private var isInitialBookmarkLoaded = false
 
     private var isFirstLifecycleStart = true
+    private val dismissedExternalSchemesForPage = mutableSetOf<String>()
 
     private val _state = MutableStateFlow(
         BrowserState(
@@ -145,6 +159,7 @@ class BrowserComponent @AssistedInject internal constructor(
             )
         }
         observeUrlBookmarks()
+        observeCatalogSites()
         observeBookmarkCategories()
         observeBookmarkChanges()
         automationService.attach(this)
@@ -289,6 +304,24 @@ class BrowserComponent @AssistedInject internal constructor(
             bookmarkService.observeBookmarks().collect { bookmarks ->
                 _state.update { it.copy(bookmarks = bookmarks.map(::toBookmarkItem)) }
             }
+        }
+    }
+
+    /** 订阅首页「网址」全量目录（云端精选 + 本地网址），供起始页、搜索建议与资料库无缝复用。 */
+    private fun observeCatalogSites() {
+        componentScope.launch {
+            bookmarkService.observeCatalogSites().collect { sites ->
+                _state.update { it.copy(catalogSites = sites) }
+            }
+        }
+    }
+
+    /** 打开首页网址目录中的一条站点：带离线快照时走收藏查看器，否则直接加载网页。 */
+    fun openCatalogSite(entry: SiteDirectoryEntry) {
+        if (entry.hasSnapshot) {
+            openBookmark(itemId = entry.itemId.toInt(), asNewTab = false, showSnapshot = true)
+        } else if (entry.url.isNotBlank()) {
+            loadUrl(entry.url)
         }
     }
 
@@ -570,6 +603,7 @@ class BrowserComponent @AssistedInject internal constructor(
         val normalized = normalizeUrl(url, _state.value.settings.currentSearchEngine)
         // 手动输入/跳转即离开收藏快照语义与阅读模式：底栏恢复浏览器形态
         navigator.clearFindMatches()
+        dismissedExternalSchemesForPage.clear()
         _state.update {
             it.copy(
                 currentUrl = normalized,
@@ -580,6 +614,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 isReaderLoading = false,
                 readerArticle = null,
                 findInPage = FindInPageState(),
+                pendingExternalAppRequest = null,
             )
         }
         getInitializedStageController()?.let { BrowserStageProtocol.triggerFocusPulse(it, 1f) }
@@ -590,6 +625,7 @@ class BrowserComponent @AssistedInject internal constructor(
     fun goHome() {
         captureActiveTabThumbnail()
         navigator.clearFindMatches()
+        dismissedExternalSchemesForPage.clear()
         val activeId = _state.value.activeTabId
         _state.update { s ->
             s.copy(
@@ -603,6 +639,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 isReaderModeActive = false,
                 readerArticle = null,
                 findInPage = FindInPageState(),
+                pendingExternalAppRequest = null,
                 tabs = s.tabs.map { if (it.id == activeId) it.copy(url = "", title = "", favicon = "") else it },
             )
         }
@@ -616,7 +653,43 @@ class BrowserComponent @AssistedInject internal constructor(
     override fun stopLoading() = navigator.stopLoading()
 
     fun onPageStarted(url: String?) {
-        _state.update { it.copy(isLoading = true, progress = 0f) }
+        if (!url.isNullOrBlank() && url != _state.value.currentUrl) {
+            dismissedExternalSchemesForPage.clear()
+        }
+        _state.update { it.copy(isLoading = true, progress = 0f, pendingExternalAppRequest = null) }
+    }
+
+    /** WebView 拦截到非 Web 外部协议时，在页面底部克制提示，绝不静默强跳或落入报错页。 */
+    fun onExternalAppLinkIntercepted(request: ExternalAppRequest) {
+        val scheme = request.scheme.lowercase()
+        if (scheme in dismissedExternalSchemesForPage) return
+        val current = _state.value.pendingExternalAppRequest
+        if (current != null && current.scheme.equals(scheme, ignoreCase = true)) return
+        _state.update { it.copy(pendingExternalAppRequest = request) }
+    }
+
+    fun confirmOpenExternalApp(context: Context) {
+        val request = _state.value.pendingExternalAppRequest ?: return
+        _state.update { it.copy(pendingExternalAppRequest = null) }
+        val launched = ExternalAppInterceptor.launch(context, request)
+        if (!launched) {
+            val fallback = request.fallbackUrl
+            if (!fallback.isNullOrBlank()) {
+                loadUrl(fallback)
+            } else {
+                AppToastHost.showToast(
+                    applicationContext.getString(R.string.browser_external_app_not_installed)
+                )
+            }
+        }
+    }
+
+    fun dismissExternalAppPrompt(rememberForPage: Boolean = true) {
+        val current = _state.value.pendingExternalAppRequest ?: return
+        if (rememberForPage) {
+            dismissedExternalSchemesForPage.add(current.scheme.lowercase())
+        }
+        _state.update { it.copy(pendingExternalAppRequest = null) }
     }
 
     fun onPageCommitVisible(url: String?) {
@@ -659,6 +732,30 @@ class BrowserComponent @AssistedInject internal constructor(
 
     override fun addTab(url: String, title: String): String {
         captureActiveTabThumbnail()
+        dismissedExternalSchemesForPage.clear()
+        // 新建空白标签时，若池中已存在空起始页占位，直接复用避免堆出多个无意义的空标签
+        if (url.isBlank()) {
+            val existingBlank = _state.value.tabs.firstOrNull { it.isBlankTab }
+            if (existingBlank != null) {
+                _state.update { s ->
+                    s.copy(
+                        tabs = s.tabs.map { it.copy(isActive = it.id == existingBlank.id) },
+                        activeTabId = existingBlank.id,
+                        currentUrl = "",
+                        currentTitle = "",
+                        currentFaviconUrl = "",
+                        isReaderModeActive = false,
+                        readerArticle = null,
+                        findInPage = FindInPageState(),
+                        pendingExternalAppRequest = null,
+                        selectedPage = BrowserState.BrowserPage.Home,
+                    )
+                }
+                navigator.loadUrl("about:blank")
+                persistTabs()
+                return existingBlank.id
+            }
+        }
         val id = uuid()
         val newTab = BrowserTab(
             id = id,
@@ -676,6 +773,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 isReaderModeActive = false,
                 readerArticle = null,
                 findInPage = FindInPageState(),
+                pendingExternalAppRequest = null,
                 selectedPage = BrowserState.BrowserPage.Home,
             )
         }
@@ -724,9 +822,10 @@ class BrowserComponent @AssistedInject internal constructor(
                 currentUrl = newUrl,
                 currentTitle = newTitle,
                 currentFaviconUrl = if (newUrl.isNotBlank()) newUrl.toFaviconUrl() else "",
-                lastClosedTab = removed.takeIf { t -> t.url.isNotBlank() },
+                lastClosedTab = removed.takeIf { t -> !t.isBlankTab },
                 isReaderModeActive = false,
                 readerArticle = null,
+                pendingExternalAppRequest = null,
             )
         }
         persistTabs()
@@ -761,6 +860,7 @@ class BrowserComponent @AssistedInject internal constructor(
     override fun switchTab(tabId: String) {
         if (_state.value.activeTabId == tabId) return
         captureActiveTabThumbnail()
+        dismissedExternalSchemesForPage.clear()
 
         _state.update { s ->
             s.copy(
@@ -769,6 +869,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 isReaderModeActive = false,
                 readerArticle = null,
                 findInPage = FindInPageState(),
+                pendingExternalAppRequest = null,
             )
         }
         val tab = _state.value.tabs.find { it.id == tabId }
@@ -787,7 +888,7 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     fun switchAdjacentTab(delta: Int): Boolean {
-        val tabs = _state.value.tabs
+        val tabs = _state.value.openedTabs
         if (tabs.size <= 1) return false
         val idx = tabs.indexOfFirst { it.id == _state.value.activeTabId }.coerceAtLeast(0)
         val nextIdx = (idx + delta).coerceIn(0, tabs.lastIndex)
@@ -812,6 +913,7 @@ class BrowserComponent @AssistedInject internal constructor(
                 lastClosedTab = null,
                 isReaderModeActive = false,
                 readerArticle = null,
+                pendingExternalAppRequest = null,
                 thumbnailRevision = thumbnailStore.revision,
             )
         }
@@ -1159,7 +1261,7 @@ class BrowserComponent @AssistedInject internal constructor(
     override fun canGoForward(): Boolean = _state.value.canGoForward
     override fun isLoading(): Boolean = _state.value.isLoading
 
-    override fun getTabs(): List<BrowserTabInfo> = _state.value.tabs.map { tab ->
+    override fun getTabs(): List<BrowserTabInfo> = _state.value.openedTabs.map { tab ->
         BrowserTabInfo(
             id = tab.id,
             url = tab.url,
@@ -1180,6 +1282,166 @@ class BrowserComponent @AssistedInject internal constructor(
                 bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
                 Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
             }.getOrNull()
+        }
+    }
+
+    override suspend fun exportCurrentPage(
+        format: BrowserExportFormat,
+        fullPage: Boolean,
+        fileName: String?,
+    ): BrowserExportResult {
+        val currentState = _state.value
+        if (currentState.isHomePage) {
+            return BrowserExportResult.failure(
+                format = format,
+                message = applicationContext.getString(R.string.browser_share_unavailable),
+            )
+        }
+        val exportDir = File(storageRegistry.dir(StorageDirectory.WORKSPACE_ROOT), "browser_exports").apply {
+            mkdirs()
+        }
+        val baseName = fileName
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.removeSuffix(".${format.extension}")
+            ?.removeSuffix(".${format.extension.uppercase()}")
+            ?.replace("[\\\\/:*?\"<>|]".toRegex(), "_")
+            ?.take(60)
+            ?.ifBlank { null }
+            ?: getExportFileName()
+        val targetFile = resolveUniqueExportFile(exportDir, "$baseName.${format.extension}")
+        val pageUrl = currentState.currentUrl
+        val pageTitle = currentState.currentTitle.ifBlank { pageUrl.extractDisplayHost() }
+
+        return when (format) {
+            BrowserExportFormat.PNG -> {
+                val bitmap = (if (fullPage) navigator.captureFullPageBitmap() else navigator.captureBitmap())
+                    ?: return BrowserExportResult.failure(
+                        format = format,
+                        message = applicationContext.getString(R.string.webview_capture_not_ready),
+                    )
+                val width = bitmap.width
+                val height = bitmap.height
+                val writeResult = withContext(ioDispatcher) {
+                    runCatching {
+                        FileOutputStream(targetFile).use { out ->
+                            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                                error("Failed to encode PNG bitmap")
+                            }
+                        }
+                    }.also {
+                        bitmap.recycle()
+                    }
+                }
+                writeResult.fold(
+                    onSuccess = {
+                        val fileUri = Uri.fromFile(targetFile).toString()
+                        recordBrowserExportLog(
+                            format = format,
+                            file = targetFile,
+                            fileUri = fileUri,
+                            pageTitle = pageTitle,
+                        )
+                        BrowserExportResult(
+                            success = true,
+                            format = format,
+                            filePath = targetFile.absolutePath,
+                            fileUri = fileUri,
+                            fileName = targetFile.name,
+                            sizeBytes = targetFile.length(),
+                            url = pageUrl,
+                            title = pageTitle,
+                            width = width,
+                            height = height,
+                        )
+                    },
+                    onFailure = { err ->
+                        runCatching { if (targetFile.exists()) targetFile.delete() }.getOrNull()
+                        BrowserExportResult.failure(
+                            format = format,
+                            message = err.message ?: "PNG export failed",
+                        )
+                    },
+                )
+            }
+
+            BrowserExportFormat.PDF -> {
+                val pdfResult = runCatching {
+                    navigator.exportSilentPdf(jobName = baseName, outputFile = targetFile)
+                        ?: error(applicationContext.getString(R.string.webview_pdf_export_failed))
+                }
+                pdfResult.fold(
+                    onSuccess = { file ->
+                        val fileUri = Uri.fromFile(file).toString()
+                        recordBrowserExportLog(
+                            format = format,
+                            file = file,
+                            fileUri = fileUri,
+                            pageTitle = pageTitle,
+                        )
+                        BrowserExportResult(
+                            success = true,
+                            format = format,
+                            filePath = file.absolutePath,
+                            fileUri = fileUri,
+                            fileName = file.name,
+                            sizeBytes = file.length(),
+                            url = pageUrl,
+                            title = pageTitle,
+                        )
+                    },
+                    onFailure = { err ->
+                        runCatching { if (targetFile.exists()) targetFile.delete() }.getOrNull()
+                        BrowserExportResult.failure(
+                            format = format,
+                            message = err.message ?: applicationContext.getString(R.string.webview_pdf_export_failed),
+                        )
+                    },
+                )
+            }
+        }
+    }
+
+    private fun resolveUniqueExportFile(dir: File, fileName: String): File {
+        var candidate = File(dir, fileName)
+        if (!candidate.exists()) return candidate
+        val dot = fileName.lastIndexOf('.')
+        val stem = if (dot > 0) fileName.substring(0, dot) else fileName
+        val ext = if (dot > 0) fileName.substring(dot) else ""
+        var index = 1
+        while (candidate.exists()) {
+            candidate = File(dir, "${stem}_$index$ext")
+            index++
+        }
+        return candidate
+    }
+
+    private suspend fun recordBrowserExportLog(
+        format: BrowserExportFormat,
+        file: File,
+        fileUri: String,
+        pageTitle: String,
+    ) {
+        try {
+            val payload = org.json.JSONObject().apply {
+                put("fileUri", fileUri)
+                put("fileName", file.name)
+                put("savePath", file.parentFile?.absolutePath.orEmpty())
+                put("format", format.extension)
+            }.toString()
+            activityLogRecorder.record(
+                category = ActivityCategory.FILE_CONVERT,
+                title = file.name,
+                appTitle = pageTitle.ifBlank { file.name },
+                description = applicationContext.getString(
+                    if (format == BrowserExportFormat.PDF) R.string.browser_export_pdf else R.string.browser_export_png
+                ),
+                screenRoute = "web_browser",
+                payload = payload,
+                thumbnailUri = if (format == BrowserExportFormat.PNG) fileUri else null,
+                dedupKey = "browser_export_${format.extension}_${System.currentTimeMillis()}_${file.name.hashCode()}",
+            )
+        } catch (_: Throwable) {
         }
     }
 

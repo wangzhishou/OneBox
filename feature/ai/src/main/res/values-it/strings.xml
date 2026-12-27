@@ -1083,4 +1083,11 @@
     <string name="editor_history_unknown">Utilizzo dei token non segnalato</string>
     <string name="editor_history_note_edit">Modifica nota</string>
     <string name="editor_history_prompt_edit">Modifica prompt</string>
+    <string name="agent_tool_browser_export_page_title">Esporta pagina web</string>
+    <string name="agent_tool_browser_export_page_summary">Esporta la pagina corrente del browser come immagine PNG o documento PDF locale</string>
+    <string name="agent_tool_browser_export_page_param_format">Formato di esportazione: png o pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">Acquisire l\'intera pagina scorrevole durante l\'esportazione PNG (predefinito true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">Nome file personalizzato facoltativo</string>
+    <string name="agent_tool_browser_export_page_invalid_format">Formato di esportazione non supportato: %1$s (usa png o pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">Impossibile esportare la pagina web corrente</string>
 </resources>

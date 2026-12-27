@@ -45,6 +45,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -95,10 +97,12 @@ import com.wanbaohe.core.ui.utils.helper.SaveSuccessNotifier
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.webview.browser.ExternalAppInterceptor
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
 import com.wanbaohe.webview.browser.stage.BrowserOpticalStageSurface
 import com.wanbaohe.webview.browser.stage.BrowserStageProtocol
 import com.wanbaohe.webview.browser.ui.BrowserReaderOverlay
+import com.wanbaohe.webview.browser.ui.ExternalAppPromptBar
 import com.wanbaohe.webview.browser.ui.FindInPageFloatingBar
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -201,9 +205,10 @@ fun BrowserScreen(
         }
     }
 
-    // 仅在 3D 标签画廊激活 OpenGL ES 3.0 舞台；起始页/书签/设置/网格标签保持 100% 透明，
-    // 让 App 主题渐变与自定义壁纸完整透出，同时实现 0% 常驻 GL GPU 占用。
+    // 仅在存在已打开网页标签且切入 3D 标签画廊时激活 OpenGL ES 3.0 舞台；
+    // 起始页/空标签/书签/设置/网格标签保持 100% 透明，0% 常驻 GL GPU 占用。
     val isStageActive = state.selectedPage == BrowserState.BrowserPage.Tabs &&
+        state.openedTabCount > 0 &&
         state.settings.tabViewMode == TabViewMode.DECK_3D &&
         !state.isReaderModeActive
     val stageMode = if (isStageActive) 1f else 0f
@@ -391,13 +396,14 @@ fun BrowserScreen(
                 }
 
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    // WebView 常驻：不放进 Crossfade 分支里，切去标签页/书签/设置时保持渲染状态与历史不丢
+                    // WebView 常驻：不放进 Crossfade 分支里，切去标签页/书签/设置/搜索聚焦时保持渲染状态与历史不丢
                     BrowserWebViewContent(
                         state = state,
                         component = component,
                         backgroundColor = backgroundColor,
                         isWideLayout = isWideLayout,
                         isTabHost = isTabHost,
+                        isSearchFocused = isSearchFocused,
                         onAddressUpdate = { url ->
                             if (!isSearchFocused && addressState.text.toString() != url) {
                                 addressState.setTextAndPlaceCursorAtEnd(url)
@@ -431,6 +437,7 @@ fun BrowserScreen(
                             currentSearchEngine = state.settings.currentSearchEngine,
                             history = state.history,
                             bookmarks = state.bookmarks,
+                            catalogSites = state.catalogSites,
                             onSearchEngineSelect = { engine ->
                                 component.playSound(BrowserSoundCue.TAP)
                                 component.updateSettings(state.settings.copy(searchEngineName = engine.name))
@@ -438,6 +445,11 @@ fun BrowserScreen(
                             onItemClick = { url ->
                                 component.playSound(BrowserSoundCue.TAP)
                                 component.loadUrl(url)
+                                dismissSearch()
+                            },
+                            onCatalogSiteClick = { entry ->
+                                component.playSound(BrowserSoundCue.TAP)
+                                component.openCatalogSite(entry)
                                 dismissSearch()
                             },
                             onDismiss = dismissSearch,
@@ -460,6 +472,14 @@ fun BrowserScreen(
                                             component = component,
                                             isWideLayout = isWideLayout,
                                             isTabHost = isTabHost,
+                                            onStartNewTabSearch = {
+                                                component.addTab()
+                                                isSearchFocused = true
+                                                try {
+                                                    addressFocusRequester.requestFocus()
+                                                } catch (_: Throwable) {
+                                                }
+                                            },
                                         )
                                         BrowserState.BrowserPage.Bookmarks -> BrowserBookmarksPage(
                                             component = component,
@@ -479,6 +499,23 @@ fun BrowserScreen(
                         }
                     }
 
+                    // 外部 App DeepLink 拦截轻提示层（百度/知乎等自动唤端不弹报错页，交由用户确认）
+                    val hasStandaloneDock = !isTabHost && !isWideLayout && !isSearchFocused &&
+                        !state.findInPage.isActive && !state.isReaderModeActive && !barsCollapsed
+                    ExternalAppPromptBar(
+                        request = if (!isSearchFocused && !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home && !state.findInPage.isActive) {
+                            state.pendingExternalAppRequest
+                        } else {
+                            null
+                        },
+                        onConfirm = { component.confirmOpenExternalApp(context) },
+                        onDismiss = { component.dismissExternalAppPrompt(rememberForPage = true) },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .then(if (!isTabHost && !isWideLayout) Modifier.navigationBarsPadding() else Modifier)
+                            .padding(bottom = if (hasStandaloneDock) 72.dp else 8.dp),
+                    )
+
                     // 页内查找悬浮胶囊
                     FindInPageFloatingBar(
                         state = state.findInPage,
@@ -494,7 +531,7 @@ fun BrowserScreen(
                         BrowserBottomBar(
                             canGoBack = state.canGoBack,
                             canGoForward = state.canGoForward,
-                            tabCount = state.tabs.size,
+                            tabCount = state.openedTabCount,
                             selectedPage = state.selectedPage,
                             isBookmarkViewer = state.isBookmarkViewer,
                             isCollapsed = barsCollapsed,
@@ -630,12 +667,16 @@ private fun BrowserWebViewContent(
     backgroundColor: Int,
     isWideLayout: Boolean,
     isTabHost: Boolean = false,
+    isSearchFocused: Boolean = false,
     onAddressUpdate: (String) -> Unit,
     onScrollDirectionChanged: (scrollingDown: Boolean) -> Unit,
     onSearchActivate: () -> Unit,
     onOpenBookmarks: (initialSegment: Int) -> Unit,
 ) {
-    val isWebLayerVisible = !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home
+    // 聚焦搜索时临时隐藏原生 WebView（实例保留不重载），防止 AndroidView 内容穿透半透明搜索建议面板
+    val isWebLayerVisible = !isSearchFocused &&
+        !state.isHomePage &&
+        state.selectedPage == BrowserState.BrowserPage.Home
     // 等内核 startUpWebView 完成后再挂载 WebView，避免与后台内核启动任务抢主线程/锁导致首帧绘制延迟；
     // 引擎已就绪（App 打开后空闲预热完成）时 StateFlow 初值即为 true，零额外等待。
     val isEngineReady by WebViewPool.engineReadyFlow.collectAsState()
@@ -711,7 +752,7 @@ private fun BrowserWebViewContent(
             )
         }
 
-        if (state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home) {
+        if (state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home && !isSearchFocused) {
             BrowserHomePage(
                 state = state,
                 isWideLayout = isWideLayout,
@@ -724,6 +765,7 @@ private fun BrowserWebViewContent(
                     component.updateSettings(state.settings.copy(searchEngineName = next.name))
                 },
                 onSiteClick = { url -> component.loadUrl(url) },
+                onCatalogSiteClick = { entry -> component.openCatalogSite(entry) },
                 onOpenBookmarks = onOpenBookmarks,
                 onStageTapRipple = { nx, nyBottom ->
                     component.getInitializedStageController()?.let {
@@ -785,15 +827,13 @@ private class BrowserWebViewClient(
     }
 
     private fun handleExternalUri(view: WebView?, uri: Uri): Boolean {
-        val scheme = uri.scheme?.lowercase() ?: return false
-        if (scheme == "http" || scheme == "https") return false
-        val context = view?.context ?: return false
-        return try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-            true
-        } catch (_: Exception) {
-            false
+        if (ExternalAppInterceptor.isWebHandledScheme(uri)) return false
+        val context = view?.context ?: return true
+        ExternalAppInterceptor.inspect(context, uri)?.let { request ->
+            component.onExternalAppLinkIntercepted(request)
         }
+        // 非标准 Web 协议一律拦截，杜绝 WebView 加载出现 ERR_UNKNOWN_URL_SCHEME 报错页
+        return true
     }
 
     override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {

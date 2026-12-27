@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">Запретить все</string>
     <string name="ai_chat_agent_compact_subtitle">Автозапуск инструментов OneBox для задач, записей и файлов</string>
     <string name="ai_chat_chat_compact_subtitle">Быстрые ответы, тексты и мозговой штурм</string>
+    <string name="agent_tool_browser_export_page_title">Экспорт веб-страницы</string>
+    <string name="agent_tool_browser_export_page_summary">Экспорт текущей страницы браузера в локальный файл PNG или PDF</string>
+    <string name="agent_tool_browser_export_page_param_format">Формат экспорта: png (без потерь) или pdf (векторный документ)</string>
+    <string name="agent_tool_browser_export_page_param_full_page">Захватывать всю прокручиваемую страницу при экспорте PNG (по умолчанию true)</string>
+    <string name="agent_tool_browser_export_page_param_file_name">Необязательное имя выходного файла</string>
+    <string name="agent_tool_browser_export_page_invalid_format">Неподдерживаемый формат экспорта: %1$s (используйте png или pdf)</string>
+    <string name="agent_tool_browser_export_page_failed">Не удалось экспортировать текущую веб-страницу</string>
 </resources>

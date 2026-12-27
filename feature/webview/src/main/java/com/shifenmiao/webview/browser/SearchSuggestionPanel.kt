@@ -50,6 +50,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.interfaces.bookmark.SiteDirectoryEntry
 import com.shifenmiao.theme.AppTheme
 import com.shifenmiao.webview.R
 import com.t8rin.imagetoolbox.core.resources.Icons
@@ -72,22 +73,24 @@ fun SearchSuggestionPanel(
     currentSearchEngine: SearchEngine,
     history: List<HistoryItem>,
     bookmarks: List<BookmarkItem>,
+    catalogSites: List<SiteDirectoryEntry> = emptyList(),
     onSearchEngineSelect: (SearchEngine) -> Unit,
     onItemClick: (String) -> Unit,
+    onCatalogSiteClick: (SiteDirectoryEntry) -> Unit = { if (it.url.isNotBlank()) onItemClick(it.url) },
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
     val pagePad = AppTheme.dimens.pageHorizontal
 
-    val (historyItems, bookmarkItems) = remember(query, history, bookmarks) {
+    val (historyItems, bookmarkItems, catalogItems) = remember(query, history, bookmarks, catalogSites) {
         val q = query.trim().lowercase()
         val historyMatches = if (q.isBlank()) {
-            history.take(10)
+            history.take(8)
         } else {
             history.filter {
                 it.title.lowercase().contains(q) || it.url.lowercase().contains(q)
-            }.take(10)
+            }.take(8)
         }
         val bookmarkMatches = if (q.isBlank()) {
             bookmarks.take(4)
@@ -96,7 +99,23 @@ fun SearchSuggestionPanel(
                 it.title.lowercase().contains(q) || it.url.lowercase().contains(q)
             }.take(6)
         }
-        historyMatches to bookmarkMatches
+        val bookmarkKeys = bookmarkMatches.map { it.url.canonicalHistoryKey() }.toHashSet()
+        val catalogMatches = if (q.isBlank()) {
+            catalogSites
+                .filter { it.url.isBlank() || it.url.canonicalHistoryKey() !in bookmarkKeys }
+                .take(4)
+        } else {
+            catalogSites.filter { site ->
+                (site.url.isBlank() || site.url.canonicalHistoryKey() !in bookmarkKeys) &&
+                    (
+                        site.title.lowercase().contains(q) ||
+                            site.description.lowercase().contains(q) ||
+                            site.url.lowercase().contains(q) ||
+                            site.categoryName.lowercase().contains(q)
+                        )
+            }.take(6)
+        }
+        Triple(historyMatches, bookmarkMatches, catalogMatches)
     }
 
     val trimmedQuery = query.trim()
@@ -233,6 +252,35 @@ fun SearchSuggestionPanel(
                     }
                 }
 
+                if (catalogItems.isNotEmpty()) {
+                    item(key = "section_catalog", contentType = "section") {
+                        SectionLabel(
+                            icon = Icons.Outlined.LineTravelExplore,
+                            text = stringResource(R.string.browser_site_directory),
+                        )
+                    }
+                    items(
+                        items = catalogItems,
+                        key = { "cat_${it.itemId}" },
+                        contentType = { "suggestion_row" },
+                    ) { site ->
+                        val host = site.url.extractDisplayHost()
+                        val subtitle = listOfNotNull(
+                            site.categoryName.takeIf { it.isNotBlank() },
+                            site.description.takeIf { it.isNotBlank() } ?: host.takeIf { it.isNotBlank() },
+                        ).joinToString(" · ")
+                        SuggestionItemRow(
+                            url = site.url,
+                            faviconUrl = site.url.toFaviconUrl(),
+                            iconName = site.iconName,
+                            title = site.title.ifEmpty { site.url },
+                            subtitle = subtitle.ifBlank { site.url },
+                            fullUrl = site.url,
+                            onClick = { onCatalogSiteClick(site) },
+                        )
+                    }
+                }
+
                 if (historyItems.isNotEmpty()) {
                     item(key = "section_history", contentType = "section") {
                         SectionLabel(
@@ -258,7 +306,7 @@ fun SearchSuggestionPanel(
                     }
                 }
 
-                if (bookmarkItems.isEmpty() && historyItems.isEmpty() && trimmedQuery.isBlank()) {
+                if (bookmarkItems.isEmpty() && catalogItems.isEmpty() && historyItems.isEmpty() && trimmedQuery.isBlank()) {
                     item(key = "empty_hint", contentType = "empty") {
                         Box(
                             modifier = Modifier
@@ -312,6 +360,7 @@ private fun SuggestionItemRow(
     subtitle: String,
     fullUrl: String,
     onClick: () -> Unit,
+    iconName: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
@@ -328,6 +377,7 @@ private fun SuggestionItemRow(
             url = url,
             faviconUrl = faviconUrl,
             title = title,
+            iconName = iconName,
             containerSize = 36.dp,
             iconSize = 18.dp,
             cornerRadius = 11.dp,
@@ -350,16 +400,18 @@ private fun SuggestionItemRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        GlassIconButton(
-            onClick = { Clipboard.copy(fullUrl) },
-            modifier = Modifier.size(44.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LineCopy,
-                contentDescription = stringResource(R.string.browser_copy_link),
-                modifier = Modifier.size(18.dp),
-                tint = scheme.onSurfaceVariant,
-            )
+        if (fullUrl.isNotBlank()) {
+            GlassIconButton(
+                onClick = { Clipboard.copy(fullUrl) },
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.LineCopy,
+                    contentDescription = stringResource(R.string.browser_copy_link),
+                    modifier = Modifier.size(18.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

@@ -37,6 +37,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.network)
     implementation(projects.core.base)
+    implementation(projects.core.utils)
     implementation(projects.core.theme)
     implementation(projects.libs.diagram)
     implementation(projects.libs.markdown)

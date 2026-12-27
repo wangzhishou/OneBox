@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">このページについてAIに質問</string>
     <string name="browser_ask_ai_prompt_prefix">このウェブページの内容を要約して解説してください：</string>
+    <string name="browser_external_app_prompt_named">このページが「%1$s」を開こうとしています</string>
+    <string name="browser_external_app_prompt_generic">外部アプリを開こうとしています</string>
+    <string name="browser_external_app_open">開く</string>
+    <string name="browser_external_app_not_installed">対応するアプリが見つかりません</string>
+    <string name="browser_site_directory">サイト一覧</string>
+    <string name="browser_sites_tab">サイト</string>
+    <string name="browser_no_catalog_sites">サイトはまだありません</string>
 </resources>

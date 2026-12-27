@@ -1095,4 +1095,11 @@
     <string name="ai_tools_block_group">すべて無効</string>
     <string name="ai_chat_agent_compact_subtitle">OneBox ツールを自動連携し、記録・調査・ファイル処理を実行</string>
     <string name="ai_chat_chat_compact_subtitle">シンプルな質問応答、文章作成、アイデア出し</string>
+    <string name="agent_tool_browser_export_page_title">Webページを書き出し</string>
+    <string name="agent_tool_browser_export_page_summary">現在のブラウザページをPNG画像またはPDFとして保存します</string>
+    <string name="agent_tool_browser_export_page_param_format">書き出し形式：png または pdf</string>
+    <string name="agent_tool_browser_export_page_param_full_page">PNG書き出し時にページ全体をキャプチャするか（既定 true）</string>
+    <string name="agent_tool_browser_export_page_param_file_name">任意の出力ファイル名</string>
+    <string name="agent_tool_browser_export_page_invalid_format">未対応の形式です: %1$s（png または pdf を指定してください）</string>
+    <string name="agent_tool_browser_export_page_failed">現在のWebページの書き出しに失敗しました</string>
 </resources>

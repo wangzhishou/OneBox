@@ -117,4 +117,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">Zapytaj AI o tę stronę</string>
     <string name="browser_ask_ai_prompt_prefix">Podsumuj i wyjaśnij tę stronę internetową:</string>
+    <string name="browser_external_app_prompt_named">Ta strona chce otworzyć %1$s</string>
+    <string name="browser_external_app_prompt_generic">Ta strona chce otworzyć zewnętrzną aplikację</string>
+    <string name="browser_external_app_open">Otwórz</string>
+    <string name="browser_external_app_not_installed">Nie znaleziono aplikacji dla tego linku</string>
+    <string name="browser_site_directory">Katalog stron</string>
+    <string name="browser_sites_tab">Strony</string>
+    <string name="browser_no_catalog_sites">Brak zapisanych stron</string>
 </resources>

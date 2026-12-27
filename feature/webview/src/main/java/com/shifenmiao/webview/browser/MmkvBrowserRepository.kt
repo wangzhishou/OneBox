@@ -85,15 +85,22 @@ class MmkvBrowserRepository @Inject constructor() : BrowserRepository {
     }
 
     override fun loadHistory(): List<HistoryItem> = synchronized(lock) {
-        cachedHistory ?: decodeListLocked<HistoryItem>(KEY_HISTORY).also { cachedHistory = it }
+        cachedHistory ?: deduplicateHistory(decodeListLocked<HistoryItem>(KEY_HISTORY)).also {
+            cachedHistory = it
+        }
     }
 
     override fun addHistory(item: HistoryItem, maxSize: Int) {
         synchronized(lock) {
             val current = cachedHistory ?: decodeListLocked<HistoryItem>(KEY_HISTORY)
+            val targetKey = item.url.canonicalHistoryKey()
             val next = ArrayList<HistoryItem>(current.size + 1).apply {
                 add(item)
-                current.forEach { if (it.url != item.url) add(it) }
+                val seen = HashSet<String>(current.size + 1).apply { add(targetKey) }
+                current.forEach { existing ->
+                    val key = existing.url.canonicalHistoryKey()
+                    if (seen.add(key)) add(existing)
+                }
                 if (size > maxSize) subList(maxSize, size).clear()
             }
             cachedHistory = next
@@ -101,6 +108,12 @@ class MmkvBrowserRepository @Inject constructor() : BrowserRepository {
             historyVersion++
         }
         scheduleFlush()
+    }
+
+    private fun deduplicateHistory(items: List<HistoryItem>): List<HistoryItem> {
+        if (items.size <= 1) return items
+        val seen = HashSet<String>(items.size)
+        return items.filter { seen.add(it.url.canonicalHistoryKey()) }
     }
 
     override fun saveHistory(history: List<HistoryItem>) {

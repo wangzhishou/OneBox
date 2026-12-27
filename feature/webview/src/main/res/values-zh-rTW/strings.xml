@@ -138,4 +138,11 @@
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="browser_ask_ai_page">問 AI 解讀此頁</string>
     <string name="browser_ask_ai_prompt_prefix">請總結並解讀以下網頁內容：</string>
+    <string name="browser_external_app_prompt_named">網頁請求開啟「%1$s」</string>
+    <string name="browser_external_app_prompt_generic">網頁請求開啟外部應用程式</string>
+    <string name="browser_external_app_open">開啟</string>
+    <string name="browser_external_app_not_installed">未安裝對應的外部應用程式</string>
+    <string name="browser_site_directory">網址導覽</string>
+    <string name="browser_sites_tab">網址</string>
+    <string name="browser_no_catalog_sites">尚無網址導覽</string>
 </resources>
