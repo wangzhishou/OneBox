@@ -72,13 +72,9 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-/** 外框水平总内边距（左右各 10dp），供各渠道控制器按内框可用宽度计算确定尺寸。 */
-internal const val INLINE_AD_FRAME_HORIZONTAL_INSET_DP = 20f
-
 /** 加载超时宽限：超时未回包先平滑切至自绘「虚位以待」卡片，避免弱网长时间空转骨架；后续就绪仍可无缝淡入。 */
 internal const val INLINE_AD_LOAD_FALLBACK_TIMEOUT_MS = 5_500L
 
-internal val InlineAdOuterShape = RoundedCornerShape(20.dp)
 internal val InlineAdInnerShape = RoundedCornerShape(14.dp)
 
 internal enum class InlineAdSlotPhase {
@@ -93,11 +89,11 @@ internal enum class InlineAdSlotPhase {
 }
 
 /**
- * 统一零跳动液态玻璃广告画框：
- * - 外层固定使用 `GlassStyle.Thin` + `surfaceContainer`，与主列表液态玻璃胶囊同宗同源；
- * - 中间广告槽锁定确定高度 [contentHeight]，在 [InlineAdSlotPhase.LOADING] / [InlineAdSlotPhase.READY] /
+ * 统一零跳动广告槽布局：
+ * - 广告槽与底部行动条铺满列表可用宽度，与上方卡片左右对齐；
+ * - 广告槽锁定确定高度 [contentHeight]，在 [InlineAdSlotPhase.LOADING] / [InlineAdSlotPhase.READY] /
  *   [InlineAdSlotPhase.FALLBACK] 三态之间只做原位淡入淡出，杜绝列表抖动；
- * - 底部间隔 10dp 挂载醒目的「任意打赏，永久免广告」行动条，物理隔离广告触控区。
+ * - 广告槽与「任意打赏，永久免广告」行动条间隔 10dp，物理隔离广告触控区。
  */
 @Composable
 internal fun InlineAdGlassFrame(
@@ -109,50 +105,41 @@ internal fun InlineAdGlassFrame(
     readyContent: @Composable () -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
-    GlassSurface(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        style = GlassStyle.Thin,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = InlineAdOuterShape,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .height(contentHeight),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(contentHeight),
+            AnimatedContent(
+                targetState = phase,
+                transitionSpec = {
+                    fadeIn(motion.defaultEffectsSpec()) togetherWith
+                        fadeOut(motion.fastEffectsSpec())
+                },
                 contentAlignment = Alignment.Center,
-            ) {
-                AnimatedContent(
-                    targetState = phase,
-                    transitionSpec = {
-                        fadeIn(motion.defaultEffectsSpec()) togetherWith
-                            fadeOut(motion.fastEffectsSpec())
-                    },
-                    contentAlignment = Alignment.Center,
-                    label = "InlineAdPhase",
-                ) { targetPhase ->
-                    when (targetPhase) {
-                        InlineAdSlotPhase.LOADING -> InlineAdLoadingSkeleton(
-                            format = format,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                label = "InlineAdPhase",
+            ) { targetPhase ->
+                when (targetPhase) {
+                    InlineAdSlotPhase.LOADING -> InlineAdLoadingSkeleton(
+                        format = format,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-                        InlineAdSlotPhase.READY -> readyContent()
+                    InlineAdSlotPhase.READY -> readyContent()
 
-                        InlineAdSlotPhase.FALLBACK -> InlineAdBusinessFallbackCard(
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
+                    InlineAdSlotPhase.FALLBACK -> InlineAdBusinessFallbackCard(
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
-            if (showVipPromo) {
-                InlineAdVipPromoFooter()
-            }
+        }
+        if (showVipPromo) {
+            InlineAdVipPromoFooter()
         }
     }
 }

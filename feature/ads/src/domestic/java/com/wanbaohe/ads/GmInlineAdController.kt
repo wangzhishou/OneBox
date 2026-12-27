@@ -183,7 +183,7 @@ class GmInlineAdController @Inject constructor(
     }
 
     private fun innerBannerWidthDp(requestWidthDp: Float): Float =
-        (requestWidthDp - INLINE_AD_FRAME_HORIZONTAL_INSET_DP)
+        requestWidthDp
             .coerceAtLeast(120f)
             .coerceAtMost(BANNER_TEMPLATE_WIDTH_DP)
 
@@ -351,13 +351,13 @@ class GmInlineAdController @Inject constructor(
             }
             val adContext: Context = activity ?: context
             val density = context.resources.displayMetrics.density
-            // Banner 代码位平台锁定 300*150 比例，按画框内可用宽度保持 2:1 确定尺寸；
+            // Banner 代码位平台锁定 300*150 比例，按广告位可用宽度保持 2:1 确定尺寸；
             // 信息流代码位开启优选模板，官方要求 express 高度传 0 让模板自适应高度。
             val bannerWidthDp = innerBannerWidthDp(request.widthDp)
             val expressWidthDp = if (request.format == InlineAdFormat.BANNER) {
                 bannerWidthDp
             } else {
-                (request.widthDp - INLINE_AD_FRAME_HORIZONTAL_INSET_DP).coerceAtLeast(120f)
+                request.widthDp.coerceAtLeast(120f)
             }
             val expressHeightDp = if (request.format == InlineAdFormat.BANNER) {
                 bannerWidthDp / BANNER_ASPECT_RATIO

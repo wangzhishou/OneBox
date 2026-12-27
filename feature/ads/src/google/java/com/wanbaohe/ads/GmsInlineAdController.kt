@@ -210,7 +210,7 @@ class GmsInlineAdController @Inject constructor(
     }
 
     private fun innerBannerWidthDp(requestWidthDp: Float): Float =
-        (requestWidthDp - INLINE_AD_FRAME_HORIZONTAL_INSET_DP).coerceAtLeast(120f)
+        requestWidthDp.coerceAtLeast(120f)
 
     private fun bannerAdSize(bannerContext: Context, requestWidthDp: Float): AdSize {
         val widthDp = innerBannerWidthDp(requestWidthDp).roundToInt().coerceAtLeast(120)
