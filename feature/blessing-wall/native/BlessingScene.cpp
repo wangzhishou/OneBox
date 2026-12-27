@@ -12,8 +12,10 @@
 namespace onebox::blessing {
 namespace {
 
+constexpr float kPi = 3.14159265359F;
 constexpr float kTwoPi = 6.28318530718F;
 constexpr float kDefaultPitchRad = 0.18F;
+constexpr std::size_t kIncenseAmbientSlots = 12;
 
 enum class BlessingCommand : std::uint32_t {
     // int32 archetype (0..3), float[3] accentRgb, optional int32 artifactId (-1..7)
@@ -44,6 +46,11 @@ Rgb mixRgb(const Rgb& a, const Rgb& b, float t) {
     };
 }
 
+float smoothstep01(float from, float to, float x) {
+    const float t = std::clamp((x - from) / std::max(1e-5F, to - from), 0.0F, 1.0F);
+    return t * t * (3.0F - 2.0F * t);
+}
+
 float hash01(std::uint32_t x) {
     x ^= x >> 16U;
     x *= 0x7FEB352DU;
@@ -65,6 +72,15 @@ struct ParticleSim {
     float baseSize = 0.018F;
     float kind = 0.0F;
     float tintMix = 0.0F;
+    // Incense smoke puff lifecycle (used when artifactId == 1)
+    float age = -1.0F;        // < 0 inactive or pre-launch delay; >= 0 active
+    float delay = 0.0F;       // staggered launch delay in seconds
+    float maxAge = 2.4F;
+    float endSize = 0.095F;
+    float swayAmp = 0.055F;
+    float swayFreq = 2.4F;
+    float peakAlpha = 0.65F;
+    bool isBurst = false;
 };
 
 struct RippleSim {
@@ -123,13 +139,158 @@ struct BlessingState {
     bool themeInitialized = false;
 
     std::size_t nextRipple = 0;
+    std::size_t nextSmokeBurstSlot = kIncenseAmbientSlots;
+    std::uint32_t smokeSeed = 1337U;
     std::array<RippleSim, Blessing3DScene::kMaxRipples> ripples{};
     std::array<ParticleSim, Blessing3DScene::kMaxParticles> particles{};
 };
 
+// Project a 3D point on the Incense burner (ARTIFACT_ID == 1) into focus-normalized offsets
+// relative to heroCenter: uv.x = heroCenterX + dxFocus * (focus / aspect), uv.y = heroCenterY + dyFocus * focus.
+void projectIncenseModelPoint(
+    float mx,
+    float my,
+    float mz,
+    float yawRad,
+    float pitchDelta,
+    float& outDxFocus,
+    float& outDyFocus
+) {
+    // Inverse of shader's invYaw = rot2(-uYaw), invPitch = rot2(-uPitch)
+    const float cy = std::cos(yawRad);
+    const float sy = std::sin(yawRad);
+    const float wx = mx * cy + mz * sy;
+    const float wz0 = -mx * sy + mz * cy;
+
+    const float cp = std::cos(pitchDelta);
+    const float sp = std::sin(pitchDelta);
+    const float wy = my * cp + wz0 * sp;
+    const float wz = -my * sp + wz0 * cp;
+
+    // Camera for ARTIFACT_ID == 1: roW = (0, 0.88, 3.65), target = (0, 0, 0), lensScale = 0.246
+    constexpr float kCamY = 0.88F;
+    constexpr float kCamZ = 3.65F;
+    constexpr float kFwY = -0.23438F;
+    constexpr float kFwZ = -0.97214F;
+    constexpr float kUpY = 0.97214F;
+    constexpr float kUpZ = -0.23438F;
+    constexpr float kLensScale = 0.246F;
+
+    const float rx = wx;
+    const float ry = wy - kCamY;
+    const float rz = wz - kCamZ;
+    const float depth = std::max(0.5F, ry * kFwY + rz * kFwZ);
+    const float projScale = 0.5F / (depth * kLensScale);
+    outDxFocus = rx * projScale;
+    outDyFocus = (ry * kUpY + rz * kUpZ) * projScale;
+}
+
+void initIncenseAmbientPuff(BlessingState& st, ParticleSim& p, std::size_t idx, float initialAgeFrac) {
+    const std::uint32_t s = ++st.smokeSeed * 7919U + static_cast<std::uint32_t>(idx) * 293U;
+    const int stick = static_cast<int>(idx % 3);
+    const float ox = (static_cast<float>(stick) - 1.0F) * 0.125F;
+    float sx = 0.0F;
+    float sy = 0.0F;
+    projectIncenseModelPoint(ox, 0.615F, 0.0F, st.yawRad, st.pitchRad - kDefaultPitchRad, sx, sy);
+
+    p.isBurst = false;
+    p.kind = 3.0F;
+    p.delay = 0.0F;
+    p.maxAge = 2.6F + hash01(s + 1U) * 1.4F;
+    p.age = initialAgeFrac * p.maxAge;
+    p.x = sx + (hash01(s + 2U) - 0.5F) * 0.015F;
+    p.y = sy + p.age * 0.18F;
+    p.vx = (hash01(s + 3U) - 0.5F) * 0.032F;
+    p.vy = 0.16F + hash01(s + 4U) * 0.07F;
+    p.depth = 0.45F + hash01(s + 5U) * 0.50F;
+    p.phase = hash01(s + 6U) * kTwoPi;
+    p.rot = hash01(s + 7U) * kTwoPi;
+    p.spin = (hash01(s + 8U) - 0.5F) * 0.55F;
+    p.baseSize = 0.030F + hash01(s + 9U) * 0.016F;
+    p.endSize = 0.115F + hash01(s + 10U) * 0.045F;
+    p.swayAmp = 0.036F + hash01(s + 11U) * 0.028F;
+    p.swayFreq = 1.8F + hash01(s + 12U) * 1.1F;
+    p.peakAlpha = 0.32F + hash01(s + 13U) * 0.16F;
+    p.tintMix = hash01(s + 14U);
+}
+
+void spawnIncenseSmokeBurst(BlessingState& st, float strength) {
+    const int count = strength > 1.35F ? 20 : 14;
+    const float pitchDelta = st.pitchRad - kDefaultPitchRad;
+    for (int i = 0; i < count; ++i) {
+        auto& p = st.particles[st.nextSmokeBurstSlot];
+        st.nextSmokeBurstSlot += 1;
+        if (st.nextSmokeBurstSlot >= st.particles.size()) {
+            st.nextSmokeBurstSlot = kIncenseAmbientSlots;
+        }
+        const std::uint32_t s = ++st.smokeSeed * 4999U + static_cast<std::uint32_t>(i) * 353U;
+        const bool fromCenserRim = (i >= count - 4);
+
+        float mx = 0.0F;
+        float my = 0.615F;
+        float mz = 0.0F;
+        if (fromCenserRim) {
+            // Warm curling smoke wafting directly out of the censer rim & ash bowl
+            const float ang = hash01(s + 1U) * kTwoPi;
+            const float rad = 0.12F + hash01(s + 2U) * 0.18F;
+            mx = std::cos(ang) * rad;
+            mz = std::sin(ang) * rad;
+            my = 0.06F + hash01(s + 3U) * 0.08F;
+        } else {
+            // Lush billowing plumes rising from the 3 burning incense tips
+            const int stick = i % 3;
+            mx = (static_cast<float>(stick) - 1.0F) * 0.125F + (hash01(s + 1U) - 0.5F) * 0.025F;
+            my = 0.605F + hash01(s + 2U) * 0.045F;
+            mz = (hash01(s + 3U) - 0.5F) * 0.025F;
+        }
+
+        float sx = 0.0F;
+        float sy = 0.0F;
+        projectIncenseModelPoint(mx, my, mz, st.yawRad, pitchDelta, sx, sy);
+
+        p.isBurst = true;
+        p.kind = 3.0F;
+        // Stagger launch slightly so a single click creates a continuous curling smoke ribbon
+        p.delay = (static_cast<float>(i) / static_cast<float>(count)) * 0.36F + hash01(s + 4U) * 0.05F;
+        p.age = 0.0F;
+        p.maxAge = 2.05F + hash01(s + 5U) * 1.15F;
+        p.x = sx;
+        p.y = sy;
+        p.vx = (hash01(s + 6U) - 0.5F) * (fromCenserRim ? 0.14F : 0.095F);
+        p.vy = (fromCenserRim ? 0.25F : 0.34F) + hash01(s + 7U) * 0.16F * std::clamp(strength, 0.85F, 1.4F);
+        p.depth = 0.50F + hash01(s + 8U) * 0.50F;
+        p.phase = hash01(s + 9U) * kTwoPi;
+        p.rot = hash01(s + 10U) * kTwoPi;
+        p.spin = (hash01(s + 11U) - 0.5F) * 0.95F;
+        p.baseSize = (fromCenserRim ? 0.055F : 0.038F) + hash01(s + 12U) * 0.022F;
+        p.endSize = (fromCenserRim ? 0.20F : 0.165F) + hash01(s + 13U) * 0.065F;
+        p.swayAmp = 0.055F + hash01(s + 14U) * 0.048F;
+        p.swayFreq = 2.1F + hash01(s + 15U) * 1.4F;
+        p.peakAlpha = (fromCenserRim ? 0.56F : 0.78F) * std::clamp(0.85F + strength * 0.20F, 0.85F, 1.20F);
+        p.tintMix = hash01(s + 16U);
+    }
+}
+
 void seedParticles(BlessingState& st, int archetype) {
+    if (archetype == 2) {
+        st.nextSmokeBurstSlot = kIncenseAmbientSlots;
+        for (std::size_t i = 0; i < st.particles.size(); ++i) {
+            auto& p = st.particles[i];
+            if (i < kIncenseAmbientSlots) {
+                initIncenseAmbientPuff(st, p, i, static_cast<float>(i) / static_cast<float>(kIncenseAmbientSlots));
+            } else {
+                p = {};
+                p.kind = 3.0F;
+                p.age = -1.0F;
+                p.isBurst = true;
+            }
+        }
+        return;
+    }
+
     for (std::size_t i = 0; i < st.particles.size(); ++i) {
         auto& p = st.particles[i];
+        p = {};
         const auto s = static_cast<std::uint32_t>(i * 7919U + static_cast<std::uint32_t>(archetype) * 1013U + 2026U);
         p.x = hash01(s + 1U);
         p.y = hash01(s + 2U);
@@ -139,13 +300,7 @@ void seedParticles(BlessingState& st, int archetype) {
         p.spin = (hash01(s + 6U) - 0.5F) * 0.65F;
         p.tintMix = hash01(s + 7U);
 
-        if (archetype == 2) {
-            p.x = 0.22F + hash01(s + 8U) * 0.56F;
-            p.vx = (hash01(s + 9U) - 0.5F) * 0.014F;
-            p.vy = 0.032F + p.depth * 0.035F;
-            p.baseSize = 0.010F + p.depth * 0.022F;
-            p.kind = (i % 3 == 0) ? 3.0F : 0.0F;
-        } else if (archetype == 1) {
+        if (archetype == 1) {
             p.vx = (hash01(s + 9U) - 0.5F) * 0.016F;
             p.vy = 0.018F + p.depth * 0.022F;
             p.baseSize = 0.011F + p.depth * 0.017F;
@@ -175,10 +330,24 @@ void spawnRipple(BlessingState& st, float nx, float ny, float strength) {
 
     // Trigger 3D artifact tap timeline & tactile yaw nudge
     st.tapElapsed = 0.0F;
-    st.tapDuration = (st.artifactId == 0) ? 0.38F : 0.72F;
+    if (st.artifactId == 0) {
+        st.tapDuration = 0.38F;
+    } else if (st.artifactId == 1) {
+        st.tapDuration = 0.90F;
+    } else {
+        st.tapDuration = 0.72F;
+    }
+
     if (st.artifactId >= 0) {
         const float offCenter = (r.x - 0.5F);
-        st.yawVelocity += std::clamp(offCenter * 2.2F, -1.1F, 1.1F) * r.strength;
+        const float yawScale = (st.artifactId == 1) ? 0.55F : 2.2F;
+        st.yawVelocity += std::clamp(offCenter * yawScale, -1.1F, 1.1F) * r.strength;
+    }
+
+    // Incense burner: spawn rising curling smoke bursts from the sticks & censer mouth (no outward ring blow)
+    if (st.artifactId == 1 || st.archetype == 2) {
+        spawnIncenseSmokeBurst(st, r.strength);
+        return;
     }
 
     for (auto& p : st.particles) {
@@ -206,7 +375,9 @@ void syncSceneData(const BlessingState& st, Blessing3DScene& scene) {
     scene.tapProgress = (st.tapElapsed >= 0.0F && st.tapDuration > 0.01F)
         ? std::clamp(st.tapElapsed / st.tapDuration, 0.0F, 1.0F)
         : 0.0F;
+
     scene.squash = st.squash;
+
     scene.heroCenterX = st.heroCenterX;
     scene.heroCenterY = st.heroCenterY;
     scene.heroRadius = st.heroRadius;
@@ -228,12 +399,42 @@ void syncSceneData(const BlessingState& st, Blessing3DScene& scene) {
         scene.ripples[i] = {r.x, r.y, r.age, r.strength};
     }
 
-    scene.particleCount = st.staticMode
-        ? 0U
-        : static_cast<std::uint32_t>(Blessing3DScene::kMaxParticles);
+    if (st.staticMode) {
+        scene.particleCount = 0U;
+        return;
+    }
+
+    if (st.archetype == 2) {
+        std::uint32_t outIdx = 0U;
+        for (std::size_t i = 0; i < Blessing3DScene::kMaxParticles; ++i) {
+            const auto& p = st.particles[i];
+            if (p.age < 0.0F || p.delay > 0.0F) continue;
+            const float lifeFrac = std::clamp(p.age / std::max(0.1F, p.maxAge), 0.0F, 1.0F);
+            const float fadeIn = smoothstep01(0.0F, 0.14F, lifeFrac);
+            const float fadeOut = 1.0F - smoothstep01(0.32F, 1.0F, lifeFrac);
+            const float alpha = fadeIn * fadeOut * p.peakAlpha;
+            if (alpha <= 0.004F) continue;
+            const float expand = std::pow(lifeFrac, 0.72F);
+            const float curSize = p.baseSize + (p.endSize - p.baseSize) * expand;
+            scene.particles[outIdx++] = {
+                p.x,
+                p.y,
+                p.depth,
+                curSize,
+                p.rot,
+                alpha,
+                3.0F,
+                lifeFrac,
+            };
+        }
+        scene.particleCount = outIdx;
+        return;
+    }
+
+    scene.particleCount = static_cast<std::uint32_t>(Blessing3DScene::kMaxParticles);
     for (std::size_t i = 0; i < Blessing3DScene::kMaxParticles; ++i) {
         const auto& p = st.particles[i];
-        const float edgeFade = std::sin(std::clamp(p.y, 0.0F, 1.0F) * 3.14159265F);
+        const float edgeFade = std::sin(std::clamp(p.y, 0.0F, 1.0F) * kPi);
         const float twinkle = 0.72F + 0.28F * std::sin(st.time * 1.4F + p.phase);
         scene.particles[i] = {
             p.x,
@@ -292,7 +493,7 @@ public:
             st.heroCenterY += (st.targetHeroCenterY - st.heroCenterY) * smoothFast;
             st.heroRadius += (st.targetHeroRadius - st.heroRadius) * smoothFast;
             st.chargeLevel += (st.targetChargeLevel - st.chargeLevel) * (1.0F - std::exp(-stepDt * 12.0F));
-            st.pulseGlow = std::max(0.0F, st.pulseGlow - stepDt * 1.45F);
+            st.pulseGlow = std::max(0.0F, st.pulseGlow - stepDt * (st.artifactId == 1 ? 0.95F : 1.45F));
 
             if (st.archetypeBlend < 1.0F) {
                 st.archetypeBlend = std::min(1.0F, st.archetypeBlend + stepDt * 2.4F);
@@ -308,11 +509,12 @@ public:
                 } else {
                     tapActive = true;
                     const float p = st.tapElapsed / st.tapDuration;
-                    // Woodblock hits at p=0.22; other vessels bounce right on tap
+                    // Woodblock hits at p=0.20; Incense settles calmly; other vessels bounce softly
                     const float impactStart = (st.artifactId == 0) ? 0.20F : 0.02F;
+                    const float amp = (st.artifactId == 1) ? 0.022F : 0.11F;
                     if (p > impactStart) {
                         const float t = (p - impactStart) / (1.0F - impactStart);
-                        st.squash = -std::sin(t * 6.2831853F) * (1.0F - t) * (1.0F - t) * 0.11F;
+                        st.squash = -std::sin(t * kTwoPi) * (1.0F - t) * (1.0F - t) * amp;
                     } else {
                         st.squash = 0.0F;
                     }
@@ -330,10 +532,9 @@ public:
                 // Gentle idle turntable sway when not dragging
                 if (st.orbitCooldown <= 0.0F && std::abs(st.yawVelocity) < 0.08F && !st.staticMode) {
                     const float targetYaw = std::sin(st.time * 0.65F) * 0.18F;
-                    // Shortest angular pull back toward hero front pose
-                    float diff = std::fmod(targetYaw - st.yawRad + 3.14159265F, kTwoPi);
+                    float diff = std::fmod(targetYaw - st.yawRad + kPi, kTwoPi);
                     if (diff < 0.0F) diff += kTwoPi;
-                    diff -= 3.14159265F;
+                    diff -= kPi;
                     st.yawRad += diff * (1.0F - std::exp(-stepDt * 1.6F));
                 }
                 if (st.orbitCooldown <= 0.0F) {
@@ -349,11 +550,12 @@ public:
             st.accent = mixRgb(st.accent, st.targetAccent, smoothTheme);
             st.isDark += (st.targetIsDark - st.isDark) * smoothTheme;
 
+            const float rippleMaxAge = (st.artifactId == 1) ? 2.65F : 1.65F;
             bool hasActiveRipple = false;
             for (auto& r : st.ripples) {
                 if (r.age >= 0.0F) {
                     r.age += stepDt;
-                    if (r.age > 1.65F) {
+                    if (r.age > rippleMaxAge) {
                         r.age = -1.0F;
                         r.strength = 0.0F;
                     } else {
@@ -362,37 +564,76 @@ public:
                 }
             }
 
+            bool hasActiveSmokeBurst = false;
             if (!st.staticMode) {
-                const float chargePull = st.chargeLevel * 0.24F;
-                for (auto& p : st.particles) {
-                    const float sway = std::sin(st.time * (0.75F + p.depth * 0.45F) + p.phase) * 0.012F;
-                    if (chargePull > 0.01F) {
-                        const float dx = st.heroCenterX - p.x;
-                        const float dy = st.heroCenterY - p.y;
-                        p.x += dx * chargePull * stepDt * 2.2F;
-                        p.y += dy * chargePull * stepDt * 2.2F;
+                if (st.archetype == 2) {
+                    // Incense curling smoke puffs (ambient wisps + tap-triggered billowing plumes)
+                    for (std::size_t i = 0; i < st.particles.size(); ++i) {
+                        auto& p = st.particles[i];
+                        if (p.isBurst) {
+                            if (p.age < 0.0F) continue;
+                            if (p.delay > 0.0F) {
+                                p.delay = std::max(0.0F, p.delay - stepDt);
+                                hasActiveSmokeBurst = true;
+                                continue;
+                            }
+                            p.age += stepDt;
+                            if (p.age >= p.maxAge) {
+                                p.age = -1.0F;
+                                continue;
+                            }
+                            hasActiveSmokeBurst = true;
+                            const float life = p.age / std::max(0.1F, p.maxAge);
+                            const float curl = std::sin(p.age * p.swayFreq + p.phase) * p.swayAmp * (0.45F + 0.85F * life);
+                            p.x += (p.vx + curl) * stepDt;
+                            p.y += p.vy * stepDt;
+                            p.vx *= std::exp(-stepDt * 1.45F);
+                            const float buoyantTarget = 0.13F + 0.06F * p.depth;
+                            p.vy += (buoyantTarget - p.vy) * (1.0F - std::exp(-stepDt * 1.35F));
+                            p.rot += p.spin * stepDt;
+                        } else {
+                            p.age += stepDt;
+                            if (p.age >= p.maxAge) {
+                                initIncenseAmbientPuff(st, p, i, 0.0F);
+                            } else {
+                                const float life = p.age / std::max(0.1F, p.maxAge);
+                                const float curl = std::sin(p.age * p.swayFreq + p.phase) * p.swayAmp * (0.35F + 0.75F * life);
+                                p.x += (p.vx + curl) * stepDt;
+                                p.y += p.vy * stepDt;
+                                p.vx *= std::exp(-stepDt * 1.2F);
+                                p.rot += p.spin * stepDt;
+                            }
+                        }
                     }
-                    p.x += (p.vx + sway) * stepDt;
-                    p.y += p.vy * stepDt;
-                    p.vx *= std::exp(-stepDt * 1.8F);
-                    const float targetVy = (st.archetype == 2)
-                        ? (0.032F + p.depth * 0.032F)
-                        : (0.015F + p.depth * 0.020F);
-                    p.vy += (targetVy - p.vy) * (1.0F - std::exp(-stepDt * 2.2F));
-                    p.rot += p.spin * stepDt;
+                } else {
+                    const float chargePull = st.chargeLevel * 0.24F;
+                    for (auto& p : st.particles) {
+                        const float sway = std::sin(st.time * (0.75F + p.depth * 0.45F) + p.phase) * 0.012F;
+                        if (chargePull > 0.01F) {
+                            const float dx = st.heroCenterX - p.x;
+                            const float dy = st.heroCenterY - p.y;
+                            p.x += dx * chargePull * stepDt * 2.2F;
+                            p.y += dy * chargePull * stepDt * 2.2F;
+                        }
+                        p.x += (p.vx + sway) * stepDt;
+                        p.y += p.vy * stepDt;
+                        p.vx *= std::exp(-stepDt * 1.8F);
+                        const float targetVy = 0.015F + p.depth * 0.020F;
+                        p.vy += (targetVy - p.vy) * (1.0F - std::exp(-stepDt * 2.2F));
+                        p.rot += p.spin * stepDt;
 
-                    if (p.y > 1.06F) {
-                        p.y = -0.05F;
-                        p.x = (st.archetype == 2)
-                            ? (0.28F + std::fmod(p.x * 1.37F + 0.19F, 0.44F))
-                            : std::fmod(p.x + 0.37F, 1.0F);
+                        if (p.y > 1.06F) {
+                            p.y = -0.05F;
+                            p.x = std::fmod(p.x + 0.37F, 1.0F);
+                        }
+                        if (p.x < -0.05F) p.x += 1.10F;
+                        if (p.x > 1.05F) p.x -= 1.10F;
                     }
-                    if (p.x < -0.05F) p.x += 1.10F;
-                    if (p.x > 1.05F) p.x -= 1.10F;
                 }
             }
 
             const bool highMotion = hasActiveRipple
+                || hasActiveSmokeBurst
                 || tapActive
                 || st.orbitCooldown > 0.0F
                 || std::abs(st.yawVelocity) > 0.05F
@@ -462,17 +703,23 @@ public:
                 const int nextArtifact = (size >= 20) ? std::clamp(readInt(16), -1, 7) : -1;
                 if (nextArtifact != st.artifactId) {
                     st.artifactId = nextArtifact;
-                    st.yawRad = -0.32F; // Gentle hero entrance sweep
-                    st.yawVelocity = 0.75F;
+                    st.yawRad = -0.26F; // Gentle hero entrance sweep
+                    st.yawVelocity = 0.65F;
                     st.pitchRad = kDefaultPitchRad;
                     st.tapElapsed = -1.0F;
                     st.squash = 0.0F;
+                    for (auto& r : st.ripples) {
+                        r.age = -1.0F;
+                        r.strength = 0.0F;
+                    }
                 }
                 if (nextArch != st.archetype) {
                     st.prevArchetype = st.archetype;
                     st.archetype = nextArch;
                     st.archetypeBlend = 0.0F;
                     seedParticles(st, nextArch);
+                } else if (nextArtifact == 1) {
+                    seedParticles(st, 2);
                 }
                 if (!st.themeInitialized) {
                     st.accent = st.targetAccent;

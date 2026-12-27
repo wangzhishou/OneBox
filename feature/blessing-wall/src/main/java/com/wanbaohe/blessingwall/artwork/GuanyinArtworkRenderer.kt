@@ -31,7 +31,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/** 缩略图沿用 SVG 原色，详情页以浮雕明暗区分浅色衣饰和背景。 */
+/** 观音矢量原画渲染器：舞台与缩略图均以原生 SVG 路径直出原色细节，舞台叠加柔和外投影与背光氛围。 */
 object GuanyinArtworkRenderer : BlessingArtworkRenderer {
     override val type: BlessingType = BlessingType.GUANYIN
 
@@ -43,8 +43,10 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
         interactive: Boolean,
     ) {
         val useGlBackdrop = LocalBlessingUseGlBackdrop.current
+        val isDark = colorScheme.surface.luminance() < 0.5f
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_guanyin)
-        val relief = rememberSvgRelief(svgDoc, colorScheme)
+        val vectorTilt = LocalBlessingVectorTilt.current
+        val stageLayers = rememberVectorStageLayers(R.raw.blessing_guanyin, svgDoc, isDark)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -59,9 +61,8 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
-                val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val drawFigure = cachedFigure(svgDoc, relief, targetLeft, targetTop, s)
+                val shapes = svgDoc?.buildCachedShapes(targetLeft, targetTop, s, s).orEmpty()
 
                 val haloCenter = Offset(cx, targetTop + s * 0.44f)
                 val basePivot = Offset(cx, targetTop + s * 0.82f)
@@ -83,12 +84,12 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
                     val floatY = sin(idle) * s * 0.007f - tapEnv * s * 0.013f
                     val gentleScale = 1f + tapEnv * 0.032f
 
+                    drawCircle(
+                        brush = robeBackplate,
+                        radius = s * 0.48f,
+                        center = haloCenter,
+                    )
                     if (!useGlBackdrop) {
-                        drawCircle(
-                            brush = robeBackplate,
-                            radius = s * 0.48f,
-                            center = haloCenter,
-                        )
                         drawCircle(
                             color = goldSoft.copy(alpha = (if (isDark) 0.20f else 0.24f) + tapEnv * 0.16f),
                             radius = s * (0.355f + 0.004f * sin(idle)),
@@ -104,10 +105,19 @@ object GuanyinArtworkRenderer : BlessingArtworkRenderer {
                         )
                     }
 
-                    // 2. SVG 细腻观音主体
+                    // 2. SVG 细腻观音主体（原生矢量直出 + 柔和外投影）
                     translate(top = floatY) {
                         scale(scale = gentleScale, pivot = basePivot) {
-                            drawFigure()
+                            drawVectorStageFigure(
+                                shapes = shapes,
+                                layers = stageLayers,
+                                targetLeft = targetLeft,
+                                targetTop = targetTop,
+                                figureSize = s,
+                                showShadow = useGlBackdrop,
+                                tiltXDeg = vectorTilt?.effectiveRotX(useGlBackdrop && interactive) ?: 0f,
+                                tiltYDeg = vectorTilt?.effectiveRotY(useGlBackdrop && interactive) ?: 0f,
+                            )
                         }
                     }
 

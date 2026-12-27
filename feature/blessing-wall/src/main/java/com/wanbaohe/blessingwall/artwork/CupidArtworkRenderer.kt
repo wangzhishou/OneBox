@@ -57,8 +57,10 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
         interactive: Boolean,
     ) {
         val useGlBackdrop = LocalBlessingUseGlBackdrop.current
+        val isDark = colorScheme.surface.luminance() < 0.5f
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_cupid)
-        val relief = rememberSvgRelief(svgDoc, colorScheme)
+        val vectorTilt = LocalBlessingVectorTilt.current
+        val stageLayers = rememberVectorStageLayers(R.raw.blessing_cupid, svgDoc, isDark)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -73,9 +75,8 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
-                val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val drawFigure = cachedFigure(svgDoc, relief, targetLeft, targetTop, s)
+                val shapes = svgDoc?.buildCachedShapes(targetLeft, targetTop, s, s).orEmpty()
 
                 val centerPivot = Offset(cx, cy)
                 val bowTipOrigin = Offset(targetLeft + s * 0.82f, targetTop + s * 0.44f)
@@ -134,7 +135,16 @@ object CupidArtworkRenderer : BlessingArtworkRenderer {
                     translate(left = -pullFactor * s * 0.025f, top = floatY) {
                         rotate(degrees = tiltDeg, pivot = centerPivot) {
                             scale(scale = cupidScale, pivot = centerPivot) {
-                                drawFigure()
+                                drawVectorStageFigure(
+                                    shapes = shapes,
+                                    layers = stageLayers,
+                                    targetLeft = targetLeft,
+                                    targetTop = targetTop,
+                                    figureSize = s,
+                                    showShadow = useGlBackdrop,
+                                    tiltXDeg = vectorTilt?.effectiveRotX(useGlBackdrop && interactive) ?: 0f,
+                                    tiltYDeg = vectorTilt?.effectiveRotY(useGlBackdrop && interactive) ?: 0f,
+                                )
                             }
                         }
                     }

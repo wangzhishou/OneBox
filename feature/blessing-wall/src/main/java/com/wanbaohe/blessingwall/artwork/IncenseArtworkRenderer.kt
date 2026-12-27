@@ -89,38 +89,21 @@ object IncenseArtworkRenderer : BlessingArtworkRenderer {
                 val earStroke = Stroke(width = (s * 0.030f).coerceAtLeast(5f), cap = StrokeCap.Round)
                 val lotusStroke = Stroke(width = (s * 0.0085f).coerceAtLeast(1.8f), cap = StrokeCap.Round)
                 val smokeStroke = Stroke(width = (s * 0.015f).coerceAtLeast(2.8f), cap = StrokeCap.Round)
-                val rippleStroke = Stroke(width = (s * 0.008f).coerceAtLeast(1.8f))
 
                 onDrawBehind {
                     val idle = sampler.idlePhase
                     val tap = sampler.tapProgress
                     val tapEnv = if (tap > 0f) sin(tap * PI).toFloat() else 0f
 
-                    // 1. 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛
+                    // 1. 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛（点击仅增烟雾升腾，不扩散光圈）
                     if (!useGlBackdrop) {
                         drawSanctuaryAlcove(
                             center = Offset(cx, cy - s * 0.04f),
                             radius = min(size.width, size.height) * 0.44f,
                             tint = Color(0xFFC89B5B),
                             isDark = isDark,
-                            alphaScale = 0.85f + 0.15f * sin(idle) + tapEnv * 0.18f,
+                            alphaScale = 0.85f + 0.15f * sin(idle),
                         )
-                    }
-
-                    // 2. 无 GLES 舞台时由 Canvas 补绘涟漪
-                    if (!useGlBackdrop && tap > 0f) {
-                        repeat(2) { idx ->
-                            val phase = (tap * 1.25f - idx * 0.22f).coerceIn(0f, 1f)
-                            if (phase > 0f && phase < 1f) {
-                                val alpha = (1f - phase) * (1f - phase) * 0.52f
-                                drawCircle(
-                                    color = flameGold.copy(alpha = alpha),
-                                    radius = s * (0.16f + phase * 0.56f),
-                                    center = Offset(cx, cy - s * 0.14f),
-                                    style = rippleStroke,
-                                )
-                            }
-                        }
                     }
 
                     // 3. 底部投影

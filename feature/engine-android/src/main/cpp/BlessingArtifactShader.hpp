@@ -159,6 +159,9 @@ float sdOctahedron(vec3 p, float s) {
 uniform vec4 uPrimary;
 uniform vec4 uSecondary;
 uniform vec4 uTertiary;
+#if ARTIFACT_ID == 1
+uniform vec4 uRipples[4]; // .z = tap smoke surge age (0..2.65s), .w = strength
+#endif
 
 #if ARTIFACT_ID == 0
 const vec3 fishCenter = vec3(-0.075, 0.038, 0.0);
@@ -617,7 +620,8 @@ vec3 shadeArtifact(vec3 p, vec3 N, vec3 V, float matId, float ao, float shadow) 
         metal = 1.0 - smoothstep(0.009, 0.014, abs(p.y - 0.098));
         gloss = 0.14;
     } else if (matId == MAT_EMBER) {
-        return mix(vec3(1.0, 0.27, 0.035), vec3(1.0, 0.88, 0.21), facing * facing + 0.07 * sin(6.0 * uTime));
+        float flare = clamp(facing * facing + 0.08 * sin(6.5 * uTime) + uPulse * 0.48, 0.0, 1.0);
+        return mix(vec3(1.0, 0.28, 0.04), vec3(1.0, 0.94, 0.42), flare);
     } else if (matId == MAT_ASH) {
         base = mix(vec3(0.76, 0.65, 0.52), bounce, 0.33);
         gloss = 0.0;
@@ -827,30 +831,123 @@ void main() {
     ro /= stretch;
     rd = normalize(rd / stretch);
 
-    // 球体快速早退（未命中器物包围球时直接只输出柔和接触阴影或 discard）
+    // 球体快速早退（未命中器物包围球时直接只输出柔和接触阴影或烟缕）
     vec3 sCol = mix(vec3(0.28, 0.24, 0.22), vec3(0.02, 0.02, 0.04), uIsDark);
+    float smokeFrontAlpha = 0.0;
+    vec3 smokeFrontCol = vec3(0.0);
+    float smokeBackAlpha = 0.0;
+    vec3 smokeBackCol = vec3(0.0);
 #if ARTIFACT_ID == 1
-    // Three very light plumes in object space so they follow the glowing tips on orbit.
+    // 3D 檀香袅袅青烟（模型空间，旋转香炉时烟缕跟随三柱燃香；点击时香头与炉口涌出舒卷浓烟！）
+    vec3 smokeBaseCol = mix(
+        mix(vec3(0.54, 0.50, 0.48), dye(uSecondary.rgb, 0.48), 0.16),
+        mix(vec3(0.90, 0.87, 0.82), dye(uSecondary.rgb, 0.84), 0.18),
+        uIsDark
+    );
+    vec3 emberWarmCol = vec3(1.00, 0.74, 0.42);
+    float smokeDepthMin = 1e5;
+    float smokeAcc = 0.0;
+    float smokeWarmAcc = 0.0;
+
+    // 1) 三柱香持续袅袅升腾的立体细烟（高度自然延展至 h = 0.72，柔化消散无截断）
     for (int i = ZERO; i < 3; ++i) {
-        vec3 tip = vec3((float(i) - 1.0) * 0.125, 0.605, 0.0);
-        vec3 v = ro + rd * dot(tip - ro, rd) - tip;
+        float fi = float(i);
+        vec3 tip = vec3((fi - 1.0) * 0.125, 0.605, 0.0);
+        float tP = dot(tip - ro, rd);
+        vec3 v = ro + rd * tP - tip;
         float h = v.y;
-        if (h > 0.0 && h < 0.275) {
-            float width = 0.008 + h * 0.071;
-            float curl = h * 0.114 * sin(h * 26.0 - 2.0 * uTime + float(i));
-            float dist = length(v.xz - vec2(curl, 0.0)) / width;
-            float plume = 0.38 * exp(-dist * dist) * (1.0 - smoothstep(0.03, 0.275, h));
-            shadowAlpha = max(shadowAlpha, plume);
-            sCol = dye(uSecondary.rgb, mix(0.40, 0.83, uIsDark));
+        if (h > -0.01 && h < 0.74) {
+            float nh = clamp(h / 0.74, 0.0, 1.0);
+            float width = 0.011 + h * (0.088 + 0.024 * uPulse);
+            float ph = h * 15.0 - 2.1 * uTime + fi * 1.9;
+            float curlX = h * (0.115 * sin(ph) + 0.048 * sin(ph * 1.73 + 1.1));
+            float curlZ = h * (0.075 * cos(ph * 0.92 + 0.7));
+            float d = length(v.xz - vec2(curlX, curlZ)) / width;
+            float fade = smoothstep(-0.01, 0.035, h) * (1.0 - smoothstep(0.24, 0.74, h));
+            float plume = (0.34 + 0.18 * uPulse) * exp(-d * d * 1.35) * fade;
+            if (plume > 0.002) {
+                smokeAcc += plume * (1.0 - smokeAcc * 0.68);
+                smokeWarmAcc += plume * (1.0 - smoothstep(0.0, 0.12, h)) * (0.32 + 0.45 * uPulse);
+                smokeDepthMin = min(smokeDepthMin, tP);
+            }
         }
     }
+
+    // 2) 点击触发的 4 槽位舒卷涌烟波（三柱香头浓烟翻涌 + 香炉口氤氲檀烟缠绕上升）
+    for (int k = ZERO; k < 4; ++k) {
+        vec4 rip = uRipples[k];
+        if (rip.z < 0.0 || rip.z > 2.65) continue;
+        float age = rip.z;
+        float life = clamp(age / 2.65, 0.0, 1.0);
+        float env = smoothstep(0.0, 0.09, life) * (1.0 - smoothstep(0.40, 1.0, life));
+        float str = clamp(rip.w, 0.75, 1.55);
+        float fk = float(k);
+
+        // 2a. 三柱燃香头涌出的舒卷烟团（沿螺旋曲线加速上浮并缓缓蓬松散开）
+        for (int i = ZERO; i < 3; ++i) {
+            float fi = float(i);
+            float lag = fi * 0.055;
+            float aLoc = max(0.0, age - lag);
+            float rise = aLoc * 0.34 + 0.025;
+            float swayPh = aLoc * 3.1 + fi * 2.1 + fk * 1.7;
+            vec3 puffCenter = vec3(
+                (fi - 1.0) * 0.125 + sin(swayPh) * (0.045 + rise * 0.19),
+                0.605 + rise,
+                cos(swayPh * 0.85) * (0.030 + rise * 0.12)
+            );
+            float tP = dot(puffCenter - ro, rd);
+            vec3 diff = (ro + rd * tP) - puffCenter;
+            // 纵向拉长呈袅袅云团，边缘带柔和波纹扰动
+            float rad = 0.045 + life * 0.155;
+            vec3 warped = diff;
+            warped.x += sin(diff.y * 18.0 - uTime * 2.6 + fi) * rad * 0.24;
+            warped.y *= 0.68;
+            float d = length(warped) / rad;
+            float puff = 0.56 * env * str * exp(-d * d * 1.55);
+            if (puff > 0.002) {
+                smokeAcc += puff * (1.0 - smokeAcc * 0.62);
+                smokeWarmAcc += puff * (1.0 - smoothstep(0.0, 0.22, rise)) * 0.42;
+                smokeDepthMin = min(smokeDepthMin, tP);
+            }
+        }
+
+        // 2b. 香炉口香灰面氤氲升起的缠绕檀烟（环绕三柱香缓缓升腾）
+        float rimRise = age * 0.24;
+        float rimPh = age * 2.4 + fk * 2.3;
+        vec3 rimCenter = vec3(
+            sin(rimPh) * (0.095 + rimRise * 0.12),
+            0.12 + rimRise,
+            cos(rimPh * 0.9) * 0.075
+        );
+        float tR = dot(rimCenter - ro, rd);
+        vec3 rDiff = (ro + rd * tR) - rimCenter;
+        float rimRad = 0.135 + life * 0.175;
+        rDiff.x += cos(rDiff.y * 14.0 - uTime * 2.2 + fk) * rimRad * 0.22;
+        rDiff.y *= 0.72;
+        float rdNorm = length(rDiff) / rimRad;
+        float rimPuff = 0.34 * env * str * exp(-rdNorm * rdNorm * 1.65);
+        if (rimPuff > 0.002) {
+            smokeAcc += rimPuff * (1.0 - smokeAcc * 0.65);
+            smokeDepthMin = min(smokeDepthMin, tR);
+        }
+    }
+
+    float smokeFinalA = clamp(smokeAcc, 0.0, mix(0.74, 0.84, uIsDark));
+    vec3 smokeFinalCol = mix(smokeBaseCol, emberWarmCol, clamp(smokeWarmAcc * 0.55, 0.0, 0.45));
+    // 默认放于背景层；若命中香炉且烟点在更前方，稍后提升到前景层实现真 3D 环绕
+    smokeBackAlpha = smokeFinalA;
+    smokeBackCol = smokeFinalCol;
 #endif
     float b = dot(ro, rd);
     float c = dot(ro, ro) - bound * bound;
     float disc = b * b - c;
     if (disc < 0.0) {
-        if (shadowAlpha > 0.005) {
-            fragColor = vec4(sCol * shadowAlpha, shadowAlpha);
+        vec3 bgRgb = sCol * shadowAlpha;
+        float bgA = shadowAlpha;
+        bgRgb = smokeBackCol * smokeBackAlpha + bgRgb * (1.0 - smokeBackAlpha);
+        bgA = smokeBackAlpha + bgA * (1.0 - smokeBackAlpha);
+        if (bgA > 0.004) {
+            fragColor = vec4(min(bgRgb, vec3(bgA)), clamp(bgA, 0.0, 1.0));
             return;
         }
         discard;
@@ -891,8 +988,12 @@ void main() {
     if (!found) {
         coverage = escaped ? (1.0 - smoothstep(0.30, 1.35, nearest)) : (1.0 - smoothstep(3.5, 7.5, nearest));
         if (coverage < 0.02) {
-            if (shadowAlpha > 0.005) {
-                fragColor = vec4(sCol * shadowAlpha, shadowAlpha);
+            vec3 bgRgb = sCol * shadowAlpha;
+            float bgA = shadowAlpha;
+            bgRgb = smokeBackCol * smokeBackAlpha + bgRgb * (1.0 - smokeBackAlpha);
+            bgA = smokeBackAlpha + bgA * (1.0 - smokeBackAlpha);
+            if (bgA > 0.004) {
+                fragColor = vec4(min(bgRgb, vec3(bgA)), clamp(bgA, 0.0, 1.0));
                 return;
             }
             discard;
@@ -900,6 +1001,14 @@ void main() {
         t = tNearest;
         hit = hitNearest;
     }
+
+#if ARTIFACT_ID == 1
+    if (smokeBackAlpha > 0.002 && smokeDepthMin < t) {
+        smokeFrontAlpha = smokeBackAlpha;
+        smokeFrontCol = smokeBackCol;
+        smokeBackAlpha = 0.0;
+    }
+#endif
 
     vec3 localPos = ro + rd * t;
     vec3 nLocal = calcNormal(localPos);
@@ -922,9 +1031,17 @@ void main() {
 
     vec3 shaded = shadeArtifact(localPos, N, -rdW, hit.y, ao, vis);
 
-    // 与地面接触阴影做 Premultiplied Alpha 融合
-    vec3 outRgb = shaded * coverage + sCol * shadowAlpha * (1.0 - coverage);
-    float outA = coverage + shadowAlpha * (1.0 - coverage);
+    // Premultiplied Alpha 层次合成：地面阴影 → 背面烟缕 → 器物本体 → 前景烟缕
+    vec3 underRgb = sCol * shadowAlpha;
+    float underA = shadowAlpha;
+    underRgb = smokeBackCol * smokeBackAlpha + underRgb * (1.0 - smokeBackAlpha);
+    underA = smokeBackAlpha + underA * (1.0 - smokeBackAlpha);
+
+    vec3 outRgb = shaded * coverage + underRgb * (1.0 - coverage);
+    float outA = coverage + underA * (1.0 - coverage);
+
+    outRgb = smokeFrontCol * smokeFrontAlpha + outRgb * (1.0 - smokeFrontAlpha);
+    outA = smokeFrontAlpha + outA * (1.0 - smokeFrontAlpha);
     fragColor = vec4(min(outRgb, vec3(outA)), clamp(outA, 0.0, 1.0));
 }
 )";

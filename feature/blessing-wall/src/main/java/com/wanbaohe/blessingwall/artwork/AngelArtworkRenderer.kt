@@ -35,7 +35,7 @@ import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
 
-/** 缩略图沿用 SVG 原色，详情页以浮雕明暗区分浅色衣饰和背景。 */
+/** 守护天使矢量原画渲染器：原生 SVG 路径直出，辅以封闭羽翼内腔象牙白背衬与舞台柔和外投影。 */
 object AngelArtworkRenderer : BlessingArtworkRenderer {
     override val type: BlessingType = BlessingType.ANGEL
 
@@ -47,8 +47,10 @@ object AngelArtworkRenderer : BlessingArtworkRenderer {
         interactive: Boolean,
     ) {
         val useGlBackdrop = LocalBlessingUseGlBackdrop.current
+        val isDark = colorScheme.surface.luminance() < 0.5f
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_angel)
-        val relief = rememberSvgRelief(svgDoc, colorScheme, fillWhiteInlays = true)
+        val vectorTilt = LocalBlessingVectorTilt.current
+        val stageLayers = rememberVectorStageLayers(R.raw.blessing_angel, svgDoc, isDark, fillInlays = true)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -63,9 +65,8 @@ object AngelArtworkRenderer : BlessingArtworkRenderer {
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
-                val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val drawFigure = cachedFigure(svgDoc, relief, targetLeft, targetTop, s)
+                val shapes = svgDoc?.buildCachedShapes(targetLeft, targetTop, s, s).orEmpty()
 
                 val centerPivot = Offset(cx, cy)
                 val haloGold = Color(0xFFD9B262)
@@ -87,12 +88,12 @@ object AngelArtworkRenderer : BlessingArtworkRenderer {
                     val swayDeg = sin(idle * 0.85f) * 1.6f
                     val angelScale = 1f + tapEnv * 0.030f
 
+                    drawCircle(
+                        brush = wingBackplate,
+                        radius = s * 0.48f,
+                        center = Offset(cx, cy - s * 0.02f),
+                    )
                     if (!useGlBackdrop) {
-                        drawCircle(
-                            brush = wingBackplate,
-                            radius = s * 0.48f,
-                            center = Offset(cx, cy - s * 0.02f),
-                        )
                         drawCircle(
                             color = haloGold.copy(alpha = (if (isDark) 0.18f else 0.22f) + tapEnv * 0.14f),
                             radius = s * (0.36f + 0.004f * sin(idle)),
@@ -111,7 +112,16 @@ object AngelArtworkRenderer : BlessingArtworkRenderer {
                     translate(top = floatY) {
                         rotate(degrees = swayDeg, pivot = centerPivot) {
                             scale(scale = angelScale, pivot = centerPivot) {
-                                drawFigure()
+                                drawVectorStageFigure(
+                                    shapes = shapes,
+                                    layers = stageLayers,
+                                    targetLeft = targetLeft,
+                                    targetTop = targetTop,
+                                    figureSize = s,
+                                    showShadow = useGlBackdrop,
+                                    tiltXDeg = vectorTilt?.effectiveRotX(useGlBackdrop && interactive) ?: 0f,
+                                    tiltYDeg = vectorTilt?.effectiveRotY(useGlBackdrop && interactive) ?: 0f,
+                                )
                             }
                         }
                     }

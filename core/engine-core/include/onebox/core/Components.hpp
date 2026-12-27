@@ -1137,6 +1137,7 @@ struct Blessing3DScene {
     std::array<float, 4> accentColor{0.88F, 0.68F, 0.30F, 1.0F};
 
     // (normX, normY from bottom, ageSec < 0 inactive, strength)
+    // Note: for artifactId == 1 (Incense), ripple slots drive 3D rising smoke surges instead of rings.
     std::array<std::array<float, 4>, kMaxRipples> ripples{};
     std::uint32_t particleCount = 0;
     std::array<BlessingParticle3D, kMaxParticles> particles{};

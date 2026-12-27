@@ -58,8 +58,10 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
         interactive: Boolean,
     ) {
         val useGlBackdrop = LocalBlessingUseGlBackdrop.current
+        val isDark = colorScheme.surface.luminance() < 0.5f
         val svgDoc = rememberParsedSvgDocument(R.raw.blessing_wealth_god)
-        val relief = rememberSvgRelief(svgDoc, colorScheme)
+        val vectorTilt = LocalBlessingVectorTilt.current
+        val stageLayers = rememberVectorStageLayers(R.raw.blessing_wealth_god, svgDoc, isDark)
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -74,9 +76,8 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                 val cy = size.height * 0.44f
                 val targetLeft = cx - s * 0.5f
                 val targetTop = cy - s * 0.5f
-                val isDark = colorScheme.surface.luminance() < 0.5f
 
-                val drawFigure = cachedFigure(svgDoc, relief, targetLeft, targetTop, s)
+                val shapes = svgDoc?.buildCachedShapes(targetLeft, targetTop, s, s).orEmpty()
 
                 val basePivot = Offset(cx, targetTop + s * 0.88f)
                 val ingotCenter = Offset(cx, targetTop + s * 0.65f)
@@ -134,7 +135,16 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                     translate(top = floatY) {
                         rotate(degrees = swayDeg, pivot = basePivot) {
                             scale(scaleX = scaleX, scaleY = scaleY, pivot = basePivot) {
-                                drawFigure()
+                                drawVectorStageFigure(
+                                    shapes = shapes,
+                                    layers = stageLayers,
+                                    targetLeft = targetLeft,
+                                    targetTop = targetTop,
+                                    figureSize = s,
+                                    showShadow = useGlBackdrop,
+                                    tiltXDeg = vectorTilt?.effectiveRotX(useGlBackdrop && interactive) ?: 0f,
+                                    tiltYDeg = vectorTilt?.effectiveRotY(useGlBackdrop && interactive) ?: 0f,
+                                )
 
                                 // 5. 点击时在元宝位置亮起暖金光晕与闪烁星芒
                                 if (tapEnv > 0.05f) {

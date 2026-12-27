@@ -88,6 +88,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -125,6 +126,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.blessingwall.R
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
+import com.wanbaohe.blessingwall.artwork.rememberBlessingVectorTilt
+import com.wanbaohe.blessingwall.artwork.LocalBlessingVectorTilt
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkThumbnail
 import com.wanbaohe.blessingwall.artwork.LocalBlessingUseGlBackdrop
@@ -1307,6 +1310,7 @@ private fun BlessingInteractiveCanvas(
     var chargeProgress by remember(type) { mutableFloatStateOf(0f) }
 
     val artworkPulse = remember(type) { Animatable(1f) }
+    val vectorTilt = rememberBlessingVectorTilt(type)
     val counterPulse = remember(type) { Animatable(1f) }
     val ritualProgress = ((count % BlessingWallComponent.GRAND_CYCLE).toFloat() / BlessingWallComponent.GRAND_CYCLE.toFloat())
         .let { if (count > 0 && it == 0f) 1f else it }
@@ -1436,21 +1440,33 @@ private fun BlessingInteractiveCanvas(
                                     dragged = true
                                     chargeJob?.cancel()
                                     chargeProgress = 0f
+                                    if (!is3DArtifact) vectorTilt.onDragStart()
                                 }
-                                if (dragged && is3DArtifact) {
+                                if (dragged) {
                                     change.consume()
-                                    component.orbitStage(
-                                        deltaYawRad = (delta.x / minDim) * 4.4f,
-                                        deltaPitchRad = (delta.y / minDim) * 2.4f,
-                                    )
+                                    if (is3DArtifact) {
+                                        component.orbitStage(
+                                            deltaYawRad = (delta.x / minDim) * 4.4f,
+                                            deltaPitchRad = (delta.y / minDim) * 2.4f,
+                                        )
+                                    } else {
+                                        vectorTilt.onDragBy(
+                                            deltaYawDeg = (delta.x / minDim) * 95f,
+                                            deltaPitchDeg = (delta.y / minDim) * 78f,
+                                        )
+                                    }
                                 }
                             }
                         }
 
                         chargeJob?.cancel()
                         chargeProgress = 0f
+                        if (dragged && !is3DArtifact) {
+                            vectorTilt.onDragEnd()
+                        }
                         if (!dragged && !channeled && !readOnly) {
                             fireBlessing(normX, normY, isChannel = false)
+                            if (!is3DArtifact) vectorTilt.onTapKick()
                         }
                     }
                 },
@@ -1507,9 +1523,12 @@ private fun BlessingInteractiveCanvas(
                 )
             }
 
-            // Layer 2b: 人物主题（观音/财神/天使/丘比特）走精修矢量主体；8 枚器物主题由 GLES 3.0 3D SDF 直接立体渲染
+            // Layer 2b: 人物主题（观音/财神/天使/丘比特）叠加高保真矢量主体；8 枚器物主题由 GLES 3.0 3D SDF 直接立体渲染
             if (!is3DArtifact && renderer != null) {
-                CompositionLocalProvider(LocalBlessingUseGlBackdrop provides true) {
+                CompositionLocalProvider(
+                    LocalBlessingUseGlBackdrop provides true,
+                    LocalBlessingVectorTilt provides vectorTilt,
+                ) {
                     BlessingArtworkCanvas(
                         renderer = renderer,
                         interactionTrigger = interactionTrigger,
@@ -1520,6 +1539,10 @@ private fun BlessingInteractiveCanvas(
                                 val s = artworkPulse.value * (1f + chargeProgress * 0.045f)
                                 scaleX = s
                                 scaleY = s
+                                rotationX = vectorTilt.effectiveRotX(!readOnly)
+                                rotationY = vectorTilt.effectiveRotY(!readOnly)
+                                cameraDistance = 13f * density
+                                transformOrigin = TransformOrigin(0.5f, 0.44f)
                             },
                     )
                 }

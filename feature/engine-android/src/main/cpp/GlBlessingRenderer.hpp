@@ -12,9 +12,9 @@ namespace onebox::android {
  * 祈福墙 2.5D 静室光影 + 8 枚纯代码 3D SDF 器物 OpenGL ES 3.0 渲染器（懒加载、零贴图、1.2M 像素钳位）。
  *
  * 管线（标准 Premultiplied Alpha 透明叠加）：
- *   Pass 1: 透明舞台上的主题柔光与触点涟漪
+ *   Pass 1: 透明舞台上的主题柔光与触点涟漪（上香模式抑制扩散光圈，交由檀烟涌动表现反馈）
  *   Pass 2: 当 artifactId ∈ [0..7] 时，按需懒编译特化 3D SDF 器物着色器，渲染 PBR 立体雕塑 + 接触阴影
- *   Pass 3: GPU 实例化 56 枚景深灵光粒子（散景光斑 / 莲瓣 / 四角星芒 / 檀烟微絮）
+ *   Pass 3: GPU 实例化 56 枚景深灵光粒子 / 上香舒卷檀烟团
  */
 class GlBlessingRenderer {
 public:
@@ -44,6 +44,8 @@ private:
         GLint secondaryLoc = -1;
         GLint tertiaryLoc = -1;
         GLint accentLoc = -1;
+        // Incense 3D smoke surge bursts (artifactId == 1)
+        GLint ripplesLoc = -1;
     };
 
     bool ensureInitialized();
@@ -70,6 +72,7 @@ private:
     GLint bdChargeLoc_ = -1;
     GLint bdPulseLoc_ = -1;
     GLint bdIsDarkLoc_ = -1;
+    GLint bdSuppressRipplesLoc_ = -1;
     GLint bdPrimaryLoc_ = -1;
     GLint bdTertiaryLoc_ = -1;
     GLint bdAccentLoc_ = -1;

@@ -37,7 +37,7 @@ internal object BlessingStageProtocol {
     private const val CMD_SET_PLAYBACK = 304
     private const val CMD_ORBIT_DELTA = 305
 
-    /** 0..7 = 纯代码 3D SDF 器物雕塑；-1 = 2D/SVG 人物主题（观音/财神/天使/丘比特）。 */
+    /** 0..7 = 纯代码 3D SDF 器物雕塑；-1 = 原生 SVG 矢量人物主题（观音/财神/天使/丘比特）。 */
     fun artifact3DIdFor(type: BlessingType): Int = when (type) {
         BlessingType.WOODEN_FISH -> 0
         BlessingType.INCENSE -> 1

@@ -97,6 +97,7 @@ uniform float uHeroRadius;
 uniform float uCharge;
 uniform float uPulse;
 uniform float uIsDark;
+uniform float uSuppressRipples;
 
 uniform vec4 uPrimary;
 uniform vec4 uTertiary;
@@ -120,27 +121,31 @@ void main() {
     vec2 uv = vUv;
     vec2 delta = vec2((uv.x - uHeroCenter.x) * aspect, uv.y - uHeroCenter.y);
     // A single low-opacity pool of reflected light. Leave the theme visible at the edges.
-    float radius = uHeroRadius * min(aspect, 0.54) * (1.0 + 0.12 * uPulse);
+    float pulseScale = uSuppressRipples > 0.5 ? 0.03 : 0.12;
+    float radius = uHeroRadius * min(aspect, 0.54) * (1.0 + pulseScale * uPulse);
     float falloff = exp(-dot(delta, delta) / max(0.00001, radius * radius));
     float accAlpha = falloff * (mix(0.10, 0.14, uIsDark) + 0.09 * uCharge);
     vec3 accColor = mix(uPrimary.rgb, uTertiary.rgb, 0.42) * accAlpha;
-    vec3 rippleCol = clampLuma(mix(uAccent.rgb, uPrimary.rgb, 0.75), mix(0.56, 0.78, uIsDark));
-    // 4-Slot Touch-Point Fluid Ripples (expands directly from user's fingertip!)
-    for (int i = 0; i < 4; ++i) {
-        vec4 rip = uRipples[i];
-        if (rip.z < 0.0) continue;
-        float t = clamp(rip.z / 1.45, 0.0, 1.0);
-        vec2 rd = vec2((uv.x - rip.x) * aspect, uv.y - rip.y);
-        float d = length(rd);
-        float radius1 = 0.03 + t * 0.58 * mix(0.85, 1.25, clamp(rip.w - 0.5, 0.0, 1.0));
-        float radius2 = max(0.0, radius1 - 0.085);
-        float env = (1.0 - t) * (1.0 - t) * smoothstep(0.0, 0.06, t);
-        float w = 0.014 + t * 0.026;
-        float r1 = exp(-pow(abs(d - radius1) / w, 2.0));
-        float r2 = exp(-pow(abs(d - radius2) / (w * 1.15), 2.0)) * 0.52;
-        float ripAlpha = (r1 + r2) * env * mix(0.32, 0.44, uIsDark) * clamp(rip.w, 0.5, 1.8);
-        accColor += rippleCol * ripAlpha;
-        accAlpha += ripAlpha;
+
+    // 4-Slot Touch-Point Fluid Ripples (suppressed for Incense where clicks emit rising smoke instead of halo rings!)
+    if (uSuppressRipples < 0.5) {
+        vec3 rippleCol = clampLuma(mix(uAccent.rgb, uPrimary.rgb, 0.75), mix(0.56, 0.78, uIsDark));
+        for (int i = 0; i < 4; ++i) {
+            vec4 rip = uRipples[i];
+            if (rip.z < 0.0) continue;
+            float t = clamp(rip.z / 1.45, 0.0, 1.0);
+            vec2 rd = vec2((uv.x - rip.x) * aspect, uv.y - rip.y);
+            float d = length(rd);
+            float radius1 = 0.03 + t * 0.58 * mix(0.85, 1.25, clamp(rip.w - 0.5, 0.0, 1.0));
+            float radius2 = max(0.0, radius1 - 0.085);
+            float env = (1.0 - t) * (1.0 - t) * smoothstep(0.0, 0.06, t);
+            float w = 0.014 + t * 0.026;
+            float r1 = exp(-pow(abs(d - radius1) / w, 2.0));
+            float r2 = exp(-pow(abs(d - radius2) / (w * 1.15), 2.0)) * 0.52;
+            float ripAlpha = (r1 + r2) * env * mix(0.32, 0.44, uIsDark) * clamp(rip.w, 0.5, 1.8);
+            accColor += rippleCol * ripAlpha;
+            accAlpha += ripAlpha;
+        }
     }
 
     // Clamp strictly for Premultiplied Alpha stability (rgb <= alpha <= 0.88)
@@ -150,13 +155,13 @@ void main() {
 }
 )";
 
-// ── Pass 2: GPU Instanced Procedural Bokeh / Lotus Petal / Starlight / Smoke Wisp Particles ──
+// ── Pass 2: GPU Instanced Procedural Bokeh / Lotus Petal / Starlight / Curling Smoke Wisp Particles ──
 constexpr const char* kBlessingParticleVert = R"(#version 300 es
 precision highp float;
 
 uniform vec2 uResolution;
 uniform vec4 uDataA[56]; // x, y, depth, size
-uniform vec4 uDataB[56]; // rotation, alpha, kind, tintMix
+uniform vec4 uDataB[56]; // rotation, alpha, kind, tintMix (or lifeFrac for incense smoke)
 
 out vec2 vLocal;
 out float vAlpha;
@@ -210,6 +215,34 @@ void main() {
     float r = length(p);
     if (r > 1.0) discard;
 
+    if (vKind >= 2.5) {
+        // 3: Multi-lobed swirling sandalwood incense smoke wisp (natural curling cloud, never a flat dot!)
+        float swirl = 0.65 * (1.0 - r);
+        float cs = cos(swirl);
+        float sn = sin(swirl);
+        vec2 q = vec2(p.x * cs - p.y * sn, p.x * sn + p.y * cs);
+        // Three softly offset wispy curl lobes
+        float lobe1 = exp(-dot(q - vec2(-0.18, 0.08), q - vec2(-0.18, 0.08)) * 4.6);
+        float lobe2 = exp(-dot(q - vec2(0.22, -0.10), q - vec2(0.22, -0.10)) * 5.2) * 0.82;
+        float lobe3 = exp(-dot(q - vec2(0.04, 0.24), q - vec2(0.04, 0.24)) * 5.8) * 0.68;
+        float core = exp(-r * r * 2.5) * 0.45;
+        float curlMod = 0.82 + 0.18 * sin(q.x * 5.2 + q.y * 4.4);
+        float wisp = clamp((lobe1 * 0.68 + lobe2 * 0.52 + lobe3 * 0.42 + core) * curlMod, 0.0, 1.0);
+        float edgeFade = 1.0 - smoothstep(0.55, 1.0, r);
+        float smokeAlpha = wisp * edgeFade * vAlpha * mix(0.68, 0.78, uIsDark);
+        if (smokeAlpha < 0.004) discard;
+
+        // Authentic sandalwood incense hue: clean warm smoky pearl-taupe in Light Mode, luminous silver-ivory in Dark Mode
+        vec3 lightSmoke = mix(vec3(0.54, 0.50, 0.47), vec3(0.66, 0.63, 0.61), vTintMix);
+        vec3 darkSmoke = mix(vec3(0.92, 0.88, 0.82), vec3(0.78, 0.80, 0.84), vTintMix);
+        // Subtle warm ember glow at the very birth of each smoke puff
+        float emberBirth = (1.0 - smoothstep(0.0, 0.28, vTintMix)) * 0.26;
+        vec3 col = mix(lightSmoke, darkSmoke, uIsDark);
+        col = mix(col, vec3(0.98, 0.76, 0.46), emberBirth);
+        fragColor = vec4(col * smokeAlpha, smokeAlpha);
+        return;
+    }
+
     float mask = 0.0;
     if (vKind < 0.5) {
         // 0: Soft glowing bokeh / golden dust mote
@@ -220,16 +253,13 @@ void main() {
         vec2 q = vec2(p.x * 1.55, p.y);
         float petal = length(q - vec2(0.0, 0.12 * (1.0 - abs(p.x))));
         mask = (1.0 - smoothstep(0.32, 0.92, petal)) * smoothstep(-0.95, -0.15, p.y);
-    } else if (vKind < 2.5) {
+    } else {
         // 2: Soft four-point starlight sparkle
         float ax = abs(p.x);
         float ay = abs(p.y);
         float spike = exp(-ax * 7.0 - ay * 1.9) + exp(-ay * 7.0 - ax * 1.9);
         float core = exp(-r * r * 9.0);
         mask = clamp(spike * 0.55 + core * 0.85, 0.0, 1.0) * (1.0 - smoothstep(0.75, 1.0, r));
-    } else {
-        // 3: Soft incense smoke wisp
-        mask = exp(-r * r * 2.8) * (1.0 - smoothstep(0.65, 1.0, r)) * 0.72;
     }
 
     float alpha = mask * vAlpha * mix(0.30, 0.62, uIsDark);
@@ -269,6 +299,7 @@ bool GlBlessingRenderer::ensureInitialized() {
     bdChargeLoc_ = glGetUniformLocation(backdropProgram_, "uCharge");
     bdPulseLoc_ = glGetUniformLocation(backdropProgram_, "uPulse");
     bdIsDarkLoc_ = glGetUniformLocation(backdropProgram_, "uIsDark");
+    bdSuppressRipplesLoc_ = glGetUniformLocation(backdropProgram_, "uSuppressRipples");
     bdPrimaryLoc_ = glGetUniformLocation(backdropProgram_, "uPrimary");
     bdTertiaryLoc_ = glGetUniformLocation(backdropProgram_, "uTertiary");
     bdAccentLoc_ = glGetUniformLocation(backdropProgram_, "uAccent");
@@ -334,6 +365,7 @@ GlBlessingRenderer::ArtifactProgram* GlBlessingRenderer::ensureArtifactProgram(i
     slot.secondaryLoc = glGetUniformLocation(slot.program, "uSecondary");
     slot.tertiaryLoc = glGetUniformLocation(slot.program, "uTertiary");
     slot.accentLoc = glGetUniformLocation(slot.program, "uAccent");
+    slot.ripplesLoc = glGetUniformLocation(slot.program, "uRipples");
     return &slot;
 }
 
@@ -359,18 +391,6 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
     glDisable(GL_CULL_FACE);
     glDisable(GL_BLEND);
 
-    // Pass 1: Sanctuary backdrop & halo alcove (Premultiplied Alpha)
-    glUseProgram(backdropProgram_);
-    glUniform2f(bdResolutionLoc_, static_cast<float>(renderW), static_cast<float>(renderH));
-    glUniform2f(bdHeroCenterLoc_, scene.heroCenterX, scene.heroCenterY);
-    glUniform1f(bdHeroRadiusLoc_, scene.heroRadius);
-    glUniform1f(bdChargeLoc_, scene.chargeLevel);
-    glUniform1f(bdPulseLoc_, scene.pulseGlow);
-    glUniform1f(bdIsDarkLoc_, scene.isDarkTheme);
-    glUniform4fv(bdPrimaryLoc_, 1, scene.primaryColor.data());
-    glUniform4fv(bdTertiaryLoc_, 1, scene.tertiaryColor.data());
-    glUniform4fv(bdAccentLoc_, 1, scene.accentColor.data());
-
     std::array<float, Blessing3DScene::kMaxRipples * 4> rippleData{};
     for (std::size_t i = 0; i < Blessing3DScene::kMaxRipples; ++i) {
         rippleData[i * 4 + 0] = scene.ripples[i][0];
@@ -378,12 +398,27 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
         rippleData[i * 4 + 2] = scene.ripples[i][2];
         rippleData[i * 4 + 3] = scene.ripples[i][3];
     }
+
+    // Pass 1: Sanctuary backdrop & halo alcove (Premultiplied Alpha)
+    // Suppress expanding light rings for Incense (artifactId == 1) so taps emit rising smoke instead of halo rings.
+    const float suppressRipples = (scene.artifactId == 1) ? 1.0F : 0.0F;
+    glUseProgram(backdropProgram_);
+    glUniform2f(bdResolutionLoc_, static_cast<float>(renderW), static_cast<float>(renderH));
+    glUniform2f(bdHeroCenterLoc_, scene.heroCenterX, scene.heroCenterY);
+    glUniform1f(bdHeroRadiusLoc_, scene.heroRadius);
+    glUniform1f(bdChargeLoc_, scene.chargeLevel);
+    glUniform1f(bdPulseLoc_, scene.pulseGlow);
+    glUniform1f(bdIsDarkLoc_, scene.isDarkTheme);
+    glUniform1f(bdSuppressRipplesLoc_, suppressRipples);
+    glUniform4fv(bdPrimaryLoc_, 1, scene.primaryColor.data());
+    glUniform4fv(bdTertiaryLoc_, 1, scene.tertiaryColor.data());
+    glUniform4fv(bdAccentLoc_, 1, scene.accentColor.data());
     glUniform4fv(bdRipplesLoc_, static_cast<GLsizei>(Blessing3DScene::kMaxRipples), rippleData.data());
 
     glBindVertexArray(emptyVao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    // Pass 2: Pure-code 3D SDF Sculpted Vessel Artifact (Premultiplied Alpha over Pass 1)
+    // Pass 2: Pure-code 3D SDF Sculpted Vessel (0..7)
     if (scene.artifactId >= 0 && scene.artifactId < kArtifactCount) {
         if (auto* art = ensureArtifactProgram(scene.artifactId)) {
             glEnable(GL_BLEND);
@@ -404,11 +439,14 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
             glUniform4fv(art->secondaryLoc, 1, scene.secondaryColor.data());
             glUniform4fv(art->tertiaryLoc, 1, scene.tertiaryColor.data());
             glUniform4fv(art->accentLoc, 1, scene.accentColor.data());
+            if (art->ripplesLoc >= 0) {
+                glUniform4fv(art->ripplesLoc, static_cast<GLsizei>(Blessing3DScene::kMaxRipples), rippleData.data());
+            }
             glDrawArrays(GL_TRIANGLES, 0, 3);
         }
     }
 
-    // Pass 3: Instanced particles (Premultiplied Alpha blend)
+    // Pass 3: Instanced particles / rising incense smoke wisps (Premultiplied Alpha blend)
     const GLsizei count = (scene.staticMode > 0.5F)
         ? 0
         : static_cast<GLsizei>(std::min<std::uint32_t>(scene.particleCount, Blessing3DScene::kMaxParticles));
@@ -426,22 +464,38 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
         std::array<float, Blessing3DScene::kMaxParticles * 4> dataB{};
         const float aspect = static_cast<float>(renderW) / static_cast<float>(renderH);
         const float focus = std::min(aspect, 0.54F);
+        const bool isIncenseStage = (scene.artifactId == 1 || scene.archetype == 2);
         for (GLsizei i = 0; i < count; ++i) {
             const auto& p = scene.particles[static_cast<std::size_t>(i)];
             const auto idx = static_cast<std::size_t>(i) * 4;
-            dataA[idx + 0] = p.x;
-            dataA[idx + 1] = p.y;
-            dataA[idx + 2] = p.depth;
-            dataA[idx + 3] = p.size * 0.5F * focus;
+            if (isIncenseStage && p.kind >= 2.5F) {
+                // Convert focus-normalized offsets anchored to the 3D censer into exact screen UVs
+                const float uvX = scene.heroCenterX + p.x * (focus / std::max(0.01F, aspect));
+                const float uvY = scene.heroCenterY + p.y * focus;
+                dataA[idx + 0] = uvX;
+                dataA[idx + 1] = uvY;
+                dataA[idx + 2] = p.depth;
+                dataA[idx + 3] = p.size * focus;
 
-            dataB[idx + 0] = p.rotation;
-            dataB[idx + 1] = p.alpha;
-            dataB[idx + 2] = p.kind;
-            dataB[idx + 3] = p.tintMix;
-            // Fine dust beyond the silhouette, leaving the grain and inlay unobstructed.
-            const float dx = (p.x - scene.heroCenterX) * aspect / focus;
-            const float dy = (p.y - scene.heroCenterY) / focus;
-            dataB[idx + 1] *= std::clamp((dx * dx + dy * dy - 0.18F) * 9.0F, 0.0F, 1.0F);
+                dataB[idx + 0] = p.rotation;
+                dataB[idx + 1] = p.alpha;
+                dataB[idx + 2] = p.kind;
+                dataB[idx + 3] = p.tintMix;
+            } else {
+                dataA[idx + 0] = p.x;
+                dataA[idx + 1] = p.y;
+                dataA[idx + 2] = p.depth;
+                dataA[idx + 3] = p.size * 0.5F * focus;
+
+                dataB[idx + 0] = p.rotation;
+                dataB[idx + 1] = p.alpha;
+                dataB[idx + 2] = p.kind;
+                dataB[idx + 3] = p.tintMix;
+                // Fine dust beyond the silhouette, leaving the grain and inlay unobstructed.
+                const float dx = (p.x - scene.heroCenterX) * aspect / focus;
+                const float dy = (p.y - scene.heroCenterY) / focus;
+                dataB[idx + 1] *= std::clamp((dx * dx + dy * dy - 0.18F) * 9.0F, 0.0F, 1.0F);
+            }
         }
         glUniform4fv(ptDataALoc_, count, dataA.data());
         glUniform4fv(ptDataBLoc_, count, dataB.data());
