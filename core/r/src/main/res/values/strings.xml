@@ -117,36 +117,29 @@
     <string name="ai_prompt_picker_create_ai_sub">Generate a prompt from your scenario with AI</string>
     <string name="ai_prompt_picker_create">Create Prompt</string>
     <string name="ai_duel_seed_start">Begin.</string>
-    <string name="ai_duel_first_turn_instruction">Please speak first. State your position directly without repeating the prompt or instructions.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Open Config</string>
     <string name="ai_duel_speaker_a">A</string>
     <string name="ai_duel_speaker_b">B</string>
     <string name="ai_duel_running_detail_format">Running · Round %1$d/%2$d · %3$s\'s turn</string>
-    <string name="ai_duel_continue">Please continue responding and advancing the conversation.</string>
     <string name="ai_duel_rounds">Rounds</string>
     <string name="ai_duel_increase_rounds">Increase rounds</string>
     <string name="ai_duel_decrease_rounds">Decrease rounds</string>
     <string name="ai_duel_model_label">Model</string>
     <string name="ai_duel_model_default">Tap to select model</string>
-    <string name="ai_duel_config_title">AI Chat Room</string>
     <string name="ai_duel_config_subtitle">Two AIs, one conversation. Pause or continue whenever you like.</string>
-    <string name="ai_duel_error_persona_required">Please set personas or prompts for both characters</string>
     <string name="ai_duel_error_model_not_selected">Please select models for both characters</string>
     <string name="ai_duel_error_stream_timeout">Response timed out. Please try again later.</string>
     <string name="ai_duel_sensitive_blocked">The input contains restricted content. Please revise and try again.</string>
     <string name="ai_duel_message_stopped">Stopped</string>
-    <string name="ai_duel_system_prompt">You are “%1$s”.\nYou are chatting with “%2$s”. Write only what you want to say; do not speak for the other side.</string>
-    <string name="ai_duel_default_persona_a">You are curious, like to ask follow-up questions, and are willing to share your own judgment.</string>
-    <string name="ai_duel_default_persona_b">You are calmer, like to hear the other side out first, and often use concrete examples to make your point.</string>
+    <string name="ai_duel_system_prompt">You are “%1$s” talking to “%2$s”. Speak only for yourself.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
-    <string name="ai_duel_wrap_up_instruction">Let’s stop here. Please wrap up naturally in one or two sentences.</string>
-    <string name="ai_duel_quick_start_subtitle">Two AIs, one conversation. Pause or continue whenever you like.</string>
-    <string name="ai_duel_scene_label">What should they talk about? (optional)</string>
+    <string name="ai_duel_wrap_up_instruction">Please wrap up naturally.</string>
+    <string name="ai_duel_scene_label">What should they talk about?</string>
     <string name="ai_duel_scene_hint">Leave blank and they’ll find their own topic.</string>
-    <string name="ai_duel_scene_prompt">Topic/scene for this chat: %1$s</string>
-    <string name="ai_duel_persona_optional_hint">Leave blank for the default persona.</string>
-    <string name="ai_duel_reset_persona">Reset</string>
+    <string name="ai_duel_scene_prompt">Topic: %1$s</string>
+    <string name="ai_duel_persona_optional_hint">Leave blank for no persona.</string>
+    <string name="ai_duel_reset_persona">Clear prompt</string>
     <string name="ai_duel_pause">Pause</string>
     <string name="ai_duel_resume">Continue</string>
     <string name="ai_duel_wrap_up">Wrap up</string>
@@ -157,11 +150,8 @@
     <string name="ai_duel_tokens_format">Session total %1$d tokens</string>
     <string name="ai_duel_batch_finished">That’s the batch. Continue whenever you’re ready.</string>
     <string name="ai_duel_paused_hint">Paused. Continue will pick up from the last finished turn.</string>
-    <string name="ai_duel_advanced">Advanced</string>
     <string name="ai_duel_edit_role">Edit</string>
-    <string name="ai_duel_done_editing">Done</string>
     <string name="ai_duel_max_rounds_hint">Each “Continue” adds this many rounds.</string>
-    <string name="ai_duel_default_persona_preview">Default: %1$s</string>
     <string name="ai_duel_running_detail">%1$d rounds so far · %2$s\'s turn</string>
     <string name="ai_duel_ended_hint">Wrapped up. You can keep going or start a new chat.</string>
 
@@ -2314,8 +2304,8 @@
     <string name="viewer_epub_part_unreadable">This part of the book could not be read.</string>
 
 
-    <!-- AI 聊天室:思考/回答的语言跟界面语言走 -->
-    <string name="ai_duel_language_instruction">Unless the conversation asks for another language, think and answer in %1$s — write your reasoning in %1$s as well.</string>
+    <string name="ai_duel_language_instruction">Default reply language: %1$s.</string>
+    <string name="ai_duel_context_language">Unless specified, follow the conversation or topic language. If unclear, use %1$s.</string>
 
     <string name="translator">Translate</string>
     <string name="translator_description">Translate text with cloud or on-device AI, voice input and camera OCR</string>
@@ -2338,6 +2328,11 @@
     <string name="ai_assistant_system_robot_title">Cross-App Floating Assistant</string>
     <string name="ai_assistant_system_robot_desc">Display over other apps (disables in-app assistant).</string>
     <string name="ai_assistant_system_robot_need_permission">Overlay permission required.</string>
+    <string name="avatar_preset_dialogue">Speech bubble</string>
+    <string name="avatar_preset_cat">Cat</string>
+    <string name="avatar_preset_robot">Robot</string>
+    <string name="avatar_preset_planet">Planet</string>
+    <string name="avatar_preset_sprout">Sprout</string>
     <string name="avatar_name_robot">OneBox Robot</string>
     <string name="avatar_name_cat">Starlight Cat</string>
     <string name="ai_whisper_mood_warm">Warm &amp; Healing</string>

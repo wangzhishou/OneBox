@@ -606,8 +606,8 @@ private fun MultiSelectIndicator(
  */
 private const val SEGMENT_INDICATOR_ID = "glass_segment_indicator"
 
-/** 单行默认最小高度：配合外层 2.dp×2 内边距后整行恰好 32.dp（与 GlassSwitch / GlassCustomSlider 齐平），多行文字或大字号自动增高。 */
-private val DefaultSegmentMinHeight = 28.dp
+/** 单行默认最小高度：内芯胶囊 32.dp（与 GlassSwitch / GlassCustomSlider 激活块齐平），配合外层 2.dp×2 槽边距后整行 36.dp；多行文字或大字号自动增高。 */
+private val DefaultSegmentMinHeight = 32.dp
 private val DefaultSegmentVerticalPadding = 3.dp
 
 @Composable

@@ -131,36 +131,29 @@
     <string name="ai_prompt_picker_create_ai_sub">根据场景智能生成提示词，省时省心更高效</string>
     <string name="ai_prompt_picker_create">创建提示词</string>
     <string name="ai_duel_seed_start">开始。</string>
-    <string name="ai_duel_first_turn_instruction">现在请你先发言，直接给出观点并展开，不要复述提示或引导语。</string>
     <string name="ai_duel_selected_prompt">提示词：%s</string>
     <string name="ai_duel_open_config">打开配置</string>
     <string name="ai_duel_speaker_a">A</string>
     <string name="ai_duel_speaker_b">B</string>
     <string name="ai_duel_running_detail_format">运行中 · 第 %1$d/%2$d 轮 · 轮到 %3$s</string>
-    <string name="ai_duel_continue">请继续回应并推进对话。</string>
     <string name="ai_duel_rounds">互动轮次</string>
     <string name="ai_duel_increase_rounds">增加回合数</string>
     <string name="ai_duel_decrease_rounds">减少回合数</string>
     <string name="ai_duel_model_label">模型</string>
     <string name="ai_duel_model_default">点击选择模型</string>
-    <string name="ai_duel_config_title">AI 聊天室</string>
     <string name="ai_duel_config_subtitle">两个 AI，一场对话。想停就停，随时继续。</string>
-    <string name="ai_duel_error_persona_required">请先填写两个角色的人设或提示词</string>
     <string name="ai_duel_error_model_not_selected">请先为两个角色选择模型</string>
     <string name="ai_duel_error_stream_timeout">响应超时，请稍后重试</string>
     <string name="ai_duel_sensitive_blocked">输入内容包含违规信息，请修改后重试</string>
     <string name="ai_duel_message_stopped">已停止</string>
-    <string name="ai_duel_system_prompt">你是「%1$s」。\n你正在和「%2$s」聊天。只写你要说的话，不要替对方发言。</string>
-    <string name="ai_duel_default_persona_a">你好奇、爱追问，也愿意说出自己的判断。</string>
-    <string name="ai_duel_default_persona_b">你沉稳一些，习惯先听完再回应，喜欢用具体的例子把话说明白。</string>
+    <string name="ai_duel_system_prompt">你是「%1$s」，与「%2$s」对话。只代表自己发言。</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
-    <string name="ai_duel_wrap_up_instruction">聊到这儿吧，请你用一两句话自然收尾。</string>
-    <string name="ai_duel_quick_start_subtitle">两个 AI，一场对话。想停就停，随时继续。</string>
-    <string name="ai_duel_scene_label">聊点什么？（可选）</string>
+    <string name="ai_duel_wrap_up_instruction">请自然收尾。</string>
+    <string name="ai_duel_scene_label">聊点什么？</string>
     <string name="ai_duel_scene_hint">不填就让他们自己找话题。</string>
-    <string name="ai_duel_scene_prompt">本次聊天的话题/场景：%1$s</string>
-    <string name="ai_duel_persona_optional_hint">不填就用默认人设。</string>
-    <string name="ai_duel_reset_persona">恢复默认</string>
+    <string name="ai_duel_scene_prompt">话题：%1$s</string>
+    <string name="ai_duel_persona_optional_hint">留空则不指定角色性格。</string>
+    <string name="ai_duel_reset_persona">清空提示词</string>
     <string name="ai_duel_pause">暂停</string>
     <string name="ai_duel_resume">继续聊</string>
     <string name="ai_duel_wrap_up">收尾</string>
@@ -171,11 +164,8 @@
     <string name="ai_duel_tokens_format">本场累计 %1$d tokens</string>
     <string name="ai_duel_batch_finished">这一批聊完了，想继续随时点。</string>
     <string name="ai_duel_paused_hint">已暂停，继续会从最后一句完整发言接着聊。</string>
-    <string name="ai_duel_advanced">高级设置</string>
     <string name="ai_duel_edit_role">编辑</string>
-    <string name="ai_duel_done_editing">完成</string>
     <string name="ai_duel_max_rounds_hint">每点一次“继续聊”，再聊这么多轮。</string>
-    <string name="ai_duel_default_persona_preview">默认：%1$s</string>
     <string name="ai_duel_running_detail">已聊 %1$d 轮 · 轮到 %2$s</string>
     <string name="ai_duel_ended_hint">已收尾，可以继续聊或开新对话。</string>
 
@@ -2278,8 +2268,8 @@
     <string name="viewer_epub_part_unreadable">这一部分内容读不出来。</string>
 
 
-    <!-- AI 聊天室:思考/回答的语言跟界面语言走 -->
-    <string name="ai_duel_language_instruction">除对话里另有要求外，请用%1$s思考和回答，思考过程也写成%1$s。</string>
+    <string name="ai_duel_language_instruction">默认用%1$s回复。</string>
+    <string name="ai_duel_context_language">未指定时沿用对话或话题的语言，无法判断时用%1$s。</string>
 
     <string name="translator">翻译</string>
     <string name="translator_description">支持云端与本地模型、语音输入和拍照取词的文本翻译</string>
@@ -2302,6 +2292,11 @@
     <string name="ai_assistant_system_robot_title">跨 App 全局悬浮助手</string>
     <string name="ai_assistant_system_robot_desc">在其他应用上方显示（开启后自动隐藏应用内助手）。</string>
     <string name="ai_assistant_system_robot_need_permission">需要系统悬浮窗权限。</string>
+    <string name="avatar_preset_dialogue">对话气泡</string>
+    <string name="avatar_preset_cat">小猫</string>
+    <string name="avatar_preset_robot">机器人</string>
+    <string name="avatar_preset_planet">行星</string>
+    <string name="avatar_preset_sprout">嫩芽</string>
     <string name="avatar_name_robot">OneBox 机器人</string>
     <string name="avatar_name_cat">星月小猫</string>
     <string name="ai_whisper_mood_warm">温暖治愈</string>

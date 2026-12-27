@@ -78,8 +78,11 @@ import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.resource.ResourceManager
 import com.t8rin.logger.makeLog
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.getSystemLocaleNativeName
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -96,7 +99,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -113,6 +115,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
     dispatchersHolder: DispatchersHolder,
     resourceManager: ResourceManager,
     private val appDatabase: AppDatabase,
+    private val storage: dagger.Lazy<AppStorageRegistry>,
     aiEngineManager: AIEngineManager,
     aiEngineCatalogManager: AIEngineCatalogManager,
     aiEngineSyncManager: AIEngineSyncManager,
@@ -159,6 +162,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
     )
 
     private companion object {
+        val legacyAvatarName = Regex("""avatar_(?:[ab]_)?[0-9]+\.jpg""")
         const val RENDER_THROTTLE_MS = 16L
         const val TYPEWRITER_CHAR_DELAY_MS = 18L
         const val TYPEWRITER_IDLE_POLL_MS = 6L
@@ -258,7 +262,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             if (entity != null) {
                 val conversation = ConversationEntity.toConversation(entity)
                 _conversation.value = conversation
-                AIDuelConfigCodec.decodeOrNull(conversation.prompt)?.let(_duelConfig::tryEmit)
+                restoreConfig(conversation.prompt)
             } else {
                 _conversation.value = _conversation.value.copy(
                     entryType = AIConversationEntryType.DUEL,
@@ -277,9 +281,21 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             entity?.let {
                 val conversation = ConversationEntity.toConversation(it)
                 _conversation.value = conversation
-                AIDuelConfigCodec.decodeOrNull(conversation.prompt)?.let(_duelConfig::tryEmit)
+                restoreConfig(conversation.prompt)
             }
         }
+    }
+
+    // Both restore paths run on ioDispatcher. Resolve only legacy filenames inside app storage.
+    private fun restoreConfig(prompt: String) {
+        val config = AIDuelConfigCodec.decodeOrNull(prompt) ?: return
+        fun avatar(value: String): String {
+            if (!value.startsWith('/')) return value
+            val name = value.substringAfterLast('/')
+            if (!legacyAvatarName.matches(name)) return ""
+            return storage.get().resolveExistingFile(StorageDirectory.DUEL_AVATARS, name)?.absolutePath.orEmpty()
+        }
+        _duelConfig.value = config.copy(avatarA = avatar(config.avatarA), avatarB = avatar(config.avatarB))
     }
 
     private suspend fun ensureDefaultEngines() {
@@ -303,19 +319,6 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             categoryDao.getAllCategories().collectLatest { categories ->
                 _promptCategories.value = listOf(defaultCategory) + categories
             }
-        }
-    }
-
-    private fun personaOrDefault(config: AIDuelConfig, speaker: DuelSpeaker): String {
-        val persona = if (speaker == DuelSpeaker.A) config.personaA else config.personaB
-        return persona.trim().ifBlank {
-            applicationContext.getString(
-                if (speaker == DuelSpeaker.A) {
-                    R.string.ai_duel_default_persona_a
-                } else {
-                    R.string.ai_duel_default_persona_b
-                }
-            )
         }
     }
 
@@ -876,6 +879,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
         sessionToken: Int = duelSessionToken,
     ) {
         val loopConversationId = _conversation.value.id
+        val systemLanguage = applicationContext.getSystemLocaleNativeName()
         var completedTurns = 0
 
         while (currentCoroutineContext().isActive && completedTurns < maxTurns) {
@@ -890,9 +894,10 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             }
             val config = _duelConfig.value
             val speaker = nextSpeaker()
+            val turnCount = currentTurnCount()
             _duelState.value = _duelState.value.copy(
                 phase = DuelPhase.RUNNING,
-                round = currentTurnCount() / 2,
+                round = turnCount / 2,
                 speaker = speaker,
                 errorMessage = "",
                 retryAvailable = false,
@@ -922,8 +927,15 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                 break
             }
 
+            // “开始”是程序生成的首轮消息，不能把它当作用户的语言偏好。
+            val languageRule = if (turnCount == 0 && config.scene.isBlank()) {
+                R.string.ai_duel_language_instruction
+            } else {
+                R.string.ai_duel_context_language
+            }
             val requestConversation = _conversation.value.copy(
                 prompt = buildRoundPrompt(
+                    languageInstruction = applicationContext.getString(languageRule, systemLanguage),
                     speaker = speaker,
                     config = config,
                     wrapUp = wrapUp,
@@ -1582,19 +1594,20 @@ class AIDuelChatComponent @AssistedInject internal constructor(
         return result
     }
 
-    // 每轮的 system prompt：身份 + 可选人设 + 一条“别替对方说话”的边界。
-    // 不再追加“亮观点/别寒暄/回应最有价值的一点”这类导演指令，形式交给双方自己长出来。
     private fun buildRoundPrompt(
+        languageInstruction: String,
         speaker: DuelSpeaker,
         config: AIDuelConfig,
         wrapUp: Boolean = false,
     ): String {
         val currentName = resolveSpeakerDisplayName(config, speaker)
         val opponentName = resolveSpeakerDisplayName(config, speaker.other())
-        val persona = personaOrDefault(config, speaker).trim()
+        val persona = (if (speaker == DuelSpeaker.A) config.personaA else config.personaB).trim()
 
         return buildString {
             append(getSystemInstruction(currentName, opponentName))
+            append('\n')
+            append(languageInstruction)
             if (persona.isNotBlank()) {
                 append("\n\n")
                 append(persona)
@@ -1604,29 +1617,11 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                 append("\n\n")
                 append(applicationContext.getString(R.string.ai_duel_scene_prompt, scene))
             }
-            // 思考和回答的语言跟着界面走：模型侧默认会混语言，一场对话里
-            // 中文思考块突然整段英文，在中文界面下非常割裂
-            append("\n\n")
-            append(getLanguageInstruction())
             if (wrapUp) {
                 append("\n\n")
                 append(getWrapUpInstruction())
             }
         }
-    }
-
-    /**
-     * 语言约束。
-     *
-     * 用当前界面语言的名字（"中文（简体）"、"Deutsch"）而不是写死"中文"：
-     * 换了 App 语言这条提示也要跟着换，否则英文界面下又会要求中文思考。
-     */
-    private fun getLanguageInstruction(): String {
-        val locale = applicationContext.resources.configuration.locales[0]
-        return applicationContext.getString(
-            R.string.ai_duel_language_instruction,
-            locale.getDisplayName(locale)
-        )
     }
 
     private fun resolveSpeakerDisplayName(config: AIDuelConfig, speaker: DuelSpeaker): String {

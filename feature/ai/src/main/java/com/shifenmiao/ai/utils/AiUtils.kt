@@ -209,7 +209,7 @@ object AiUtils {
                     role = RoleType.SYSTEM.value,
                     text = conversation.prompt +
                         RemoteConfigStorage.getRemoteConfig().aiPromptSuffix +
-                        buildSystemLanguageDirective()
+                        buildSystemLanguageDirective(conversation)
                 )
             )
         }
@@ -225,12 +225,9 @@ object AiUtils {
         return listMessage
     }
 
-    /**
-     * 在系统提示词尾部告知模型用户的系统语言环境, 使其默认按用户语言回复。
-     * 发送时拼装、不落库, 对历史会话同样生效。
-     * 文案统一维护在 [AiLanguagePrompt], 后台单轮提示词也复用同一份。
-     */
-    private fun buildSystemLanguageDirective(): String = AiLanguagePrompt.systemDirective()
+    // 互聊按话题与对话选择语言，避免通用的 App 语言要求覆盖本轮提示。
+    private fun buildSystemLanguageDirective(conversation: Conversation): String =
+        if (conversation.entryType == AIConversationEntryType.DUEL) "" else AiLanguagePrompt.systemDirective()
 
     /**
      * 向后兼容：旧代码仍可拿到 Chat Completions 风格消息列表，

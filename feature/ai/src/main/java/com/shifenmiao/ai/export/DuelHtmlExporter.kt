@@ -168,18 +168,14 @@ class DuelHtmlExporter {
             roleName = config.roleNameA,
             promptName = config.promptNameA,
             modelTitle = config.engineA?.model?.title.orEmpty(),
-            persona = config.personaA.ifBlank {
-                AppContext.getString(R.string.ai_duel_default_persona_a)
-            }
+            persona = config.personaA
         )
         val cardB = buildPromptCard(
             speaker = DuelSpeaker.B,
             roleName = config.roleNameB,
             promptName = config.promptNameB,
             modelTitle = config.engineB?.model?.title.orEmpty(),
-            persona = config.personaB.ifBlank {
-                AppContext.getString(R.string.ai_duel_default_persona_b)
-            }
+            persona = config.personaB
         )
         return """
             <section class="prompts-section">
@@ -204,23 +200,32 @@ class DuelHtmlExporter {
             )
         }
         val model = escapeHtml(modelTitle.ifBlank { "AI" })
-        val content = OneBoxMarkdownHtml.renderSafe(persona.trim())
-        val isLong = persona.trim().length > 120
-        val expandableClass = if (isLong) "prompt-text expandable" else "prompt-text"
-        val expandBtn = if (isLong) {
-            """<button class="expand-btn" data-target="prompt-${speaker.name}">展开更多</button>"""
-        } else ""
+        val body = if (persona.isBlank()) "" else buildPromptBody(speaker, persona.trim())
         return """
             <div class="prompt-card speaker-${speaker.name.lowercase()}">
                 <div class="prompt-card-header">
                     <div class="role-badge">${escapeHtml(displayName)}</div>
                     <div class="model-badge">$model</div>
                 </div>
-                <div class="$expandableClass" id="prompt-${speaker.name}" data-expanded="false">
-                    $content
-                </div>
-                $expandBtn
+                $body
             </div>
+        """.trimIndent()
+    }
+
+    private fun buildPromptBody(speaker: DuelSpeaker, persona: String): String {
+        val content = OneBoxMarkdownHtml.renderSafe(persona)
+        val isLong = persona.length > 120
+        val expandableClass = if (isLong) "prompt-text expandable" else "prompt-text"
+        val expandBtn = if (isLong) {
+            val expand = escapeHtml(AppContext.getString(R.string.expand))
+            val collapse = escapeHtml(AppContext.getString(R.string.create_ai_chat_prompt_collapse))
+            """<button class="expand-btn" data-target="prompt-${speaker.name}" data-collapse="$collapse">$expand</button>"""
+        } else ""
+        return """
+            <div class="$expandableClass" id="prompt-${speaker.name}" data-expanded="false">
+                $content
+            </div>
+            $expandBtn
         """.trimIndent()
     }
 
@@ -669,13 +674,14 @@ footer .notice { font-size: 0.8125rem; color: $onSurfaceVariant; opacity: 0.7; }
     private fun buildInlineScript(): String {
         return """
 document.querySelectorAll('.expand-btn').forEach(btn => {
+    const expandLabel = btn.textContent;
     btn.addEventListener('click', () => {
         const target = document.getElementById(btn.dataset.target);
         if (!target) return;
         const expanded = target.dataset.expanded === 'true';
         target.dataset.expanded = String(!expanded);
         target.classList.toggle('expanded', !expanded);
-        btn.textContent = expanded ? '展开更多' : '收起';
+        btn.textContent = expanded ? expandLabel : btn.dataset.collapse;
     });
 });
         """.trimIndent()

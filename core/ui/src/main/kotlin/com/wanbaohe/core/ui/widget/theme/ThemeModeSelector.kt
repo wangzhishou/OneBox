@@ -54,7 +54,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettingsSuggest
  * 早先弹窗和设置页各写了一遍，弹窗那份写死了 `height(40.dp)` 又给文字加了
  * 上下各 10dp 内边距，系统字号放大后文字只剩十几 dp 高，字形被压扁截断，
  * 和设置页那一行对不上。现在统一：
- * - 行高交给 [GlassSegmentedButtonRow] 自带的 `defaultMinSize`（单行整体 32.dp，与开关/滑杆齐平），
+ * - 行高交给 [GlassSegmentedButtonRow] 自带的 `defaultMinSize`（内芯 32.dp / 外槽 36.dp，与开关/滑杆视觉齐平），
  *   字号多大行就多高，不再把人挤扁；
  * - 分组标题颜色与其它设置分组一致（`onSurfaceVariant`）；
  * - 形状走组件默认，和「启动入口」「排版方式」保持同一套圆角。
