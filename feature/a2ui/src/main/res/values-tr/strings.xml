@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  ~
+  ~ You should have received a copy of the Apache License
+  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+  -->
+
+<resources>
+    <string name="a2wb_title">A2UI Çalışma Tezgâhı</string>
+    <string name="a2wb_run">Çalıştır</string>
+    <string name="a2wb_step">Adım</string>
+    <string name="a2wb_reset">Sıfırla</string>
+    <string name="a2wb_samples">Örnekler</string>
+    <string name="a2wb_history">Geçmiş</string>
+    <string name="a2wb_preview">Önizleme</string>
+    <string name="a2wb_source">Kaynak</string>
+    <string name="a2wb_format">Biçimle</string>
+    <string name="a2wb_copy">Kopyala</string>
+    <string name="a2wb_save">Anlık görüntüyü kaydet</string>
+    <string name="a2wb_source_label">A2UI JSON veya JSONL</string>
+    <string name="a2wb_progress">Gönderilen ileti: %1$d / %2$d</string>
+    <string name="a2wb_no_surface">Etkin yüzey yok. Kaynağı çalıştırın veya adım adım ilerleyin.</string>
+    <string name="a2wb_storage_error">Yerel geçmiş okunamadı veya kaydedilemedi.</string>
+    <string name="a2wb_input_error">Kaynak işlenemedi. JSON'u kontrol edin veya boyutunu küçültün.</string>
+    <string name="a2wb_form">Etkileşimli form</string>
+    <string name="a2wb_layout">Düzenler ve katmanlar</string>
+    <string name="a2wb_media">Çevrimdışı medya</string>
+    <string name="a2wb_lifecycle">Yüzey yaşam döngüsü</string>
+    <string name="a2wb_invalid">Bilinmeyen bileşen</string>
+    <string name="a2wb_first_update">İlk veri güncellemesi</string>
+    <string name="a2wb_second_update">İkinci veri güncellemesi</string>
+    <string name="a2wb_name">Ad</string>
+    <string name="a2wb_choice">Bir seçenek belirleyin</string>
+    <string name="a2wb_agree">Seçimi onayla</string>
+    <string name="a2wb_level">Seviye</string>
+    <string name="a2wb_date">Tarih</string>
+    <string name="a2wb_submit">Gönder</string>
+    <string name="a2wb_open_modal">İletişim kutusunu aç</string>
+    <string name="a2wb_media_blocked">Çalışma tezgâhında yalnızca paket içi medya kullanılabilir.</string>
+    <string name="a2wb_play_video">Videoyu oynat veya duraklat</string>
+    <string name="a2wb_play">Sesi oynat</string>
+    <string name="a2wb_pause">Duraklat</string>
+    <string name="a2wb_close">Kapat</string>
+    <string name="a2wb_clear_history">Geçmişi temizle</string>
+    <string name="a2wb_empty_history">Kayıtlı anlık görüntü yok.</string>
+    <string name="a2wb_rename">Yeniden adlandır</string>
+    <string name="a2wb_delete">Sil</string>
+    <string name="a2wb_confirm_delete">Kayıtlı anlık görüntüler silinsin mi?</string>
+    <string name="a2wb_snapshot_name">Anlık görüntü adı (isteğe bağlı)</string>
+    <string name="a2wb_event_count">Olaylar (%1$d)</string>
+    <string name="a2wb_events">Olaylar ve tanılama</string>
+    <string name="a2wb_empty_events">Henüz olay yok.</string>
+    <string name="a2wb_url_blocked">URL isteği engellendi: %1$s</string>
+    <string name="a2wb_return_draft">Taslağa dön</string>
+    <string name="a2wb_import">İçe aktar</string>
+    <string name="a2wb_export">Kaynağı dışa aktar</string>
+    <string name="a2wb_file_error">Kaynak dosyası okunamadı veya yazılamadı.</string>
+    <string name="a2wb_binding">Dinamik liste ve biçimlendirme</string>
+    <string name="a2wb_required">Bir ad girin.</string>
+    <string name="a2wb_versions">A2UI 0.9.1 · AndroidX 1.0.0-alpha02</string>
+</resources>
