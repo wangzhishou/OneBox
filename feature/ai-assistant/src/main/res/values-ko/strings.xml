@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant_hub_title">AI 어시스턴트 허브</string>
+    <string name="ai_assistant_tab_whisper">AI 속삭임</string>
+    <string name="ai_assistant_tab_settings">설정</string>
+    <string name="ai_assistant_robot_section_title">플로팅 어시스턴트</string>
+    <string name="ai_assistant_robot_section_desc">플로팅 AI 어시스턴트 표시 여부와 흔들어 깨우기 제스처를 관리합니다.</string>
+    <string name="ai_assistant_show_robot_title">플로팅 AI 어시스턴트 표시</string>
+    <string name="ai_assistant_show_robot_desc">홈 화면과 모든 페이지에서 대화형 플로팅 AI 어시스턴트를 표시합니다.</string>
+    <string name="ai_assistant_shake_wake_title">흔들어 AI 어시스턴트 깨우기</string>
+    <string name="ai_assistant_shake_wake_desc">휴대전화를 살짝 흔들어 AI 채팅 어시스턴트를 빠르게 불러옵니다.</string>
+    <string name="ai_assistant_toggle_section_title">대화 환경 설정</string>
+    <string name="ai_assistant_toggle_section_desc">AI 대화 경험의 자동 동작과 기능 환경설정을 관리합니다.</string>
+    <string name="ai_assistant_title_summary_toggle_title">대화 제목 자동 생성</string>
+    <string name="ai_assistant_title_summary_toggle_desc">첫 번째 질문과 답변이 저장되면 AI가 요약 제목을 자동으로 생성합니다. 끄면 기본 제목 또는 첫 메시지 제목이 유지됩니다.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">기본적으로 추론 과정 펼치기</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">AI 답변 안의 추론 내용을 기본으로 펼쳐 표시할지 여부입니다.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">기본적으로 프롬프트 펼치기</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">채팅 안의 프롬프트 내용을 기본으로 펼쳐 표시할지 여부입니다.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">기본적으로 도구 카드 펼치기</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">AI 답변 안의 도구 호출 결과 카드를 기본으로 펼쳐 표시할지 여부입니다.</string>
+    <string name="ai_assistant_agent_section_title">에이전트 실행</string>
+    <string name="ai_assistant_agent_section_desc">한 번의 Agent 자동 실행에서 허용되는 최대 연속 반복 횟수를 제어합니다. 한도에 도달한 뒤에도 채팅 화면에서 직접 이어서 진행할 수 있습니다.</string>
+    <string name="ai_assistant_max_iterations_title">최대 연속 반복 횟수</string>
+    <string name="ai_assistant_max_iterations_desc">한 번의 Agent 자동 실행에서 허용되는 최대 반복 횟수입니다. 설정 가능 범위는 %1$d–%2$d회입니다.</string>
+    <string name="ai_assistant_max_iterations_decrement">최대 반복 횟수 줄이기</string>
+    <string name="ai_assistant_max_iterations_increment">최대 반복 횟수 늘리기</string>
+    <string name="ai_assistant_context_compaction_toggle_title">스마트 컨텍스트 압축</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Agent 컨텍스트가 모델 한도에 가까워지면 이전 대화를 버리지 않고 AI가 요약한 개요로 대체합니다. 끄면 이전 메시지를 바로 잘라냅니다.</string>
+</resources>
