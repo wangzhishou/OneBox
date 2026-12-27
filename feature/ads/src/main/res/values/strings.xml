@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Donate any amount to remove ads forever</string>
+    <string name="inline_ad_sponsor_badge">Sponsored</string>
+    <string name="inline_ad_placeholder_title">Spot Available</string>
+    <string name="inline_ad_placeholder_subtitle">Brand partnership &amp; featured showcase</string>
+    <string name="inline_ad_contact_business">Business Inquiry</string>
 </resources>

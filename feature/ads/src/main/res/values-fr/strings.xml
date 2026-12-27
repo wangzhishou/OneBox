@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Don libre, sans pubs à vie</string>
+    <string name="inline_ad_sponsor_badge">Sponsorisé</string>
+    <string name="inline_ad_placeholder_title">Emplacement libre</string>
+    <string name="inline_ad_placeholder_subtitle">Partenariat de marque et mise en avant</string>
+    <string name="inline_ad_contact_business">Contact pro</string>
 </resources>

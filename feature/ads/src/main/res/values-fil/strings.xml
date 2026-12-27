@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Mag-donate ng anumang halaga para permanenteng walang ad</string>
+    <string name="inline_ad_sponsor_badge">Sponsor</string>
+    <string name="inline_ad_placeholder_title">Bukas ang Espasyo</string>
+    <string name="inline_ad_placeholder_subtitle">Pakikipagtulungan ng brand at tampok na puwesto</string>
+    <string name="inline_ad_contact_business">Makipag-ugnayan</string>
 </resources>

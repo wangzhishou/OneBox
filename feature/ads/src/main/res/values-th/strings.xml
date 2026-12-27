@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">สนับสนุนจำนวนใดก็ได้ ไร้โฆษณาตลอดไป</string>
+    <string name="inline_ad_sponsor_badge">ผู้สนับสนุน</string>
+    <string name="inline_ad_placeholder_title">พื้นที่ว่างรอคุณ</string>
+    <string name="inline_ad_placeholder_subtitle">ความร่วมมือแบรนด์และพื้นที่สปอนเซอร์</string>
+    <string name="inline_ad_contact_business">ติดต่อธุรกิจ</string>
 </resources>

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Ủng hộ bất kỳ số tiền nào, gỡ quảng cáo vĩnh viễn</string>
+    <string name="inline_ad_sponsor_badge">Tài trợ</string>
+    <string name="inline_ad_placeholder_title">Vị trí đang mở</string>
+    <string name="inline_ad_placeholder_subtitle">Hợp tác thương hiệu &amp; hiển thị tài trợ</string>
+    <string name="inline_ad_contact_business">Liên hệ hợp tác</string>
 </resources>

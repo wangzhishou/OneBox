@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">कोई भी राशि दान करें, हमेशा विज्ञापन मुक्त</string>
+    <string name="inline_ad_sponsor_badge">प्रायोजित</string>
+    <string name="inline_ad_placeholder_title">स्थान उपलब्ध</string>
+    <string name="inline_ad_placeholder_subtitle">ब्रांड साझेदारी और विशेष प्रायोजन</string>
+    <string name="inline_ad_contact_business">व्यापार संपर्क</string>
 </resources>

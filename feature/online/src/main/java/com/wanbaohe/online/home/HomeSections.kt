@@ -1,9 +1,15 @@
 package com.wanbaohe.online.home
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
@@ -24,15 +31,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,16 +72,14 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
-import com.wanbaohe.ads.InlineAdFormat
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.ads.InlineAdRequest
 import com.wanbaohe.ads.rememberInlineAdsGate
 import com.wanbaohe.ads.selectBottomAdSlotIndices
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.delay
 
 internal class HomeAction(
     @StringRes val title: Int,
@@ -121,8 +125,10 @@ internal fun rememberHomeActions(
 }
 
 /**
- * 首页统一分组容器：胶囊、图标网格、多列卡片共用同一个 [LazyVerticalGrid]、同一份收起状态与 Banner 广告位。
- * 切换展示形态时非胶囊项保持稳定 key，由 [Modifier.animateItem] 完成位移与淡入淡出过渡。
+ * 首页统一分组容器：胶囊、图标网格、多列卡片共用同一份收起状态与广告门控。
+ * - 网格 ↔ 多列在同一 [LazyVerticalGrid] 内保持逐项稳定 key，由 [Modifier.animateItem] 平滑重排；
+ * - 网格/多列 ↔ 胶囊因合批粒度（1 vs 24）不同，通过 [AnimatedContent] 做方向性微缩放淡入淡出，
+ *   并通过 [LocalSettingsState] 锁定退场视图样式、同步可见分组锚点，避免首项变形与重影叠盖。
  */
 @Composable
 internal fun HomeSectionGrid(
@@ -133,19 +139,27 @@ internal fun HomeSectionGrid(
     recentItems: List<ItemWithCategoriesAndStats> = emptyList(),
     content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
 ) {
-    val state = rememberLazyGridState()
+    val gridState = rememberLazyGridState()
+    val capsuleState = rememberLazyGridState()
+    val isCapsule = style == ItemListStyle.Capsule
+    var lastNonCapsuleStyle by remember {
+        mutableStateOf(if (isCapsule) ItemListStyle.Grid else style)
+    }
+    if (!isCapsule) {
+        lastNonCapsuleStyle = style
+    }
+    val activeState = if (isCapsule) capsuleState else gridState
     val hasRecent = recentItems.isNotEmpty()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
     val firstKey = sections.firstOrNull()?.key
     var previousKey by remember { mutableStateOf(firstKey) }
     SideEffect {
         // 贴顶时新出现的置顶组应直接可见，离开头部后由稳定 key 保持阅读位置。
-        if (previousKey != firstKey && !state.isScrollInProgress &&
-            state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
+        if (previousKey != firstKey && !activeState.isScrollInProgress &&
+            activeState.firstVisibleItemIndex == 0 && activeState.firstVisibleItemScrollOffset == 0
         ) {
-            state.requestScrollToItem(0)
+            activeState.requestScrollToItem(0)
         }
         previousKey = firstKey
     }
@@ -155,12 +169,9 @@ internal fun HomeSectionGrid(
     val adConfig = adGate.config
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val gap = AppTheme.dimens.contentGap
-        val gridSpec = itemGridSpec(style, maxWidth)
-        val columns = gridSpec.columnCount
         val width = (maxWidth - AppTheme.dimens.pageHorizontal * 2).coerceAtLeast(0.dp)
-        // 候选槽位 = 各展开分组之后 + 主列表最底部（快捷操作分组之后）；maxAds=1 落在最底部，
-        // 多条广告从底部往上按 interval 间隔取位，不拆组内任何批次或网格行。
-        val adSlotKeys = remember(sections, collapsed, adGate.enabled, adConfig) {
+        // 候选槽位按完整分组静态计算（不随个别分组折叠/展开重排），避免折叠某分类时广告位瞬移。
+        val adSlotKeys = remember(sections, adGate.enabled, adConfig) {
             if (!adGate.enabled || adConfig == null) {
                 emptySet()
             } else {
@@ -168,7 +179,7 @@ internal fun HomeSectionGrid(
                 val offsets = ArrayList<Int>()
                 var cumulative = 0
                 for (s in sections) {
-                    if (s.key in collapsed || s.items.isEmpty()) continue
+                    if (s.items.isEmpty()) continue
                     cumulative += s.items.size
                     keys.add("after_${s.key}")
                     offsets.add(cumulative)
@@ -179,18 +190,12 @@ internal fun HomeSectionGrid(
                 chosen.mapTo(mutableSetOf()) { keys[it] }
             }
         }
-        // 用户开始向下滑动、或列表本身较短接近底部时提前预加载 Banner，避免滑到底部才开始网络请求。
-        LaunchedEffect(adGate.enabled, adGate.controller, adGate.unitId, adSlotKeys, width.value) {
+        // 首屏绘制稳定后即静默预加载广告（避开冷启动首帧抢占），确保用户滑到广告槽前大概率已就绪。
+        LaunchedEffect(adGate.enabled, adGate.controller, adGate.format, adGate.unitId, adSlotKeys, width.value) {
             val controller = adGate.controller ?: return@LaunchedEffect
             val unitId = adGate.unitId ?: return@LaunchedEffect
             if (!adGate.enabled || adSlotKeys.isEmpty() || width.value <= 0f) return@LaunchedEffect
-            snapshotFlow {
-                val info = state.layoutInfo
-                val scrolled = state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0
-                val nearBottom = info.totalItemsCount > 0 && info.totalItemsCount <= info.visibleItemsInfo.size + 4
-                scrolled || nearBottom
-            }.first { it }
-            // 优先预加载末尾带自动滚出的 end_of_list 槽位，再补齐其余分组槽位。
+            delay(HOME_AD_PRELOAD_DELAY_MS)
             val preloadKeys = buildList(MAX_HOME_SECTION_PRELOAD) {
                 if (END_OF_LIST_AD_SLOT_KEY in adSlotKeys) add(END_OF_LIST_AD_SLOT_KEY)
                 for (key in adSlotKeys) {
@@ -198,11 +203,12 @@ internal fun HomeSectionGrid(
                     if (key != END_OF_LIST_AD_SLOT_KEY) add(key)
                 }
             }
+            val formatTag = adGate.format.name.lowercase()
             preloadKeys.forEach { slotKey ->
                 controller.preload(
                     request = InlineAdRequest(
-                        key = "home_banner_${listType.id}_${unitId}_$slotKey",
-                        format = InlineAdFormat.BANNER,
+                        key = "home_${formatTag}_${listType.id}_${unitId}_$slotKey",
+                        format = adGate.format,
                         unitId = unitId,
                         widthDp = width.value,
                         heightDp = 150f,
@@ -212,144 +218,253 @@ internal fun HomeSectionGrid(
                 )
             }
         }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            state = state,
-            cacheWindow = cacheWindow,
-            modifier = Modifier
-                .fillMaxSize()
-                .semantics { testTagsAsResourceId = true }
-                .testTag("home_catalog_${listType.id}"),
-            horizontalArrangement = Arrangement.spacedBy(gap),
-            // 垂直间距交给各内容行 top padding 与标题触控带内部留白控制，避免标题上下被叠加成等距
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-            contentPadding = itemGridContentPadding(),
-        ) {
-            if (hasRecent) {
-                val recentKey = "home_recent"
-                val recentExpanded = recentKey !in collapsed
-                item(
-                    key = "home_section_recent_header_${listType.id}",
-                    contentType = "section",
-                    span = { GridItemSpan(maxLineSpan) },
-                ) {
-                    HomeRecentSectionHeader(
-                        expanded = recentExpanded,
-                        modifier = catalogItemAnimation(),
-                        topPadding = 0.dp,
-                        onToggle = {
-                            collapsed = if (recentExpanded) collapsed + recentKey else collapsed - recentKey
-                        },
-                    )
+
+        // 在网格/多列与胶囊之间切换时，将目标列表对齐到当前可见分组标题，避免跳丢阅读位置。
+        var prevIsCapsule by remember { mutableStateOf(isCapsule) }
+        LaunchedEffect(isCapsule) {
+            if (prevIsCapsule != isCapsule) {
+                val outgoing = if (isCapsule) gridState else capsuleState
+                val incoming = if (isCapsule) capsuleState else gridState
+                val anchor = resolveVisibleAnchorKey(outgoing, listType, sections)
+                val targetIndex = findAnchorIndex(
+                    anchorKey = anchor,
+                    listType = listType,
+                    style = style,
+                    hasRecent = hasRecent,
+                    recentCount = recentItems.size,
+                    sections = sections,
+                    actionsCount = actions.size,
+                    collapsed = collapsed,
+                    adSlotKeys = adSlotKeys,
+                    hasAds = adGate.enabled && adGate.controller != null && adGate.unitId != null,
+                )
+                incoming.scrollToItem(targetIndex)
+                prevIsCapsule = isCapsule
+            }
+        }
+
+        val motion = MaterialTheme.motionScheme
+        val baseSettings = LocalSettingsState.current
+        AnimatedContent(
+            targetState = isCapsule,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                if (targetState) {
+                    // 网格/多列 -> 胶囊：旧卡片轻度收拢淡出，新胶囊微缩落位
+                    (fadeIn(motion.defaultEffectsSpec()) +
+                        scaleIn(initialScale = 1.03f, animationSpec = motion.defaultSpatialSpec()))
+                        .togetherWith(
+                            fadeOut(motion.fastEffectsSpec()) +
+                                scaleOut(targetScale = 0.96f, animationSpec = motion.fastSpatialSpec()),
+                        )
+                        .using(SizeTransform(clip = false))
+                } else {
+                    // 胶囊 -> 网格/多列：旧胶囊微扩淡出，新卡片轻盈舒展进入
+                    (fadeIn(motion.defaultEffectsSpec()) +
+                        scaleIn(initialScale = 0.96f, animationSpec = motion.defaultSpatialSpec()))
+                        .togetherWith(
+                            fadeOut(motion.fastEffectsSpec()) +
+                                scaleOut(targetScale = 1.03f, animationSpec = motion.fastSpatialSpec()),
+                        )
+                        .using(SizeTransform(clip = false))
                 }
-                if (recentExpanded) {
-                    when (style) {
-                        ItemListStyle.Capsule -> item(
-                            key = "home_recent_capsule_${listType.id}",
-                            contentType = "home_recent_capsule",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            Box(modifier = catalogItemAnimation()) {
-                                CompactItemGroup(count = recentItems.size) { index, _ ->
-                                    content(index, recentItems[index], Modifier)
-                                }
-                            }
-                        }
-                        ItemListStyle.Columns -> item(
-                            key = "home_recent_columns_${listType.id}",
-                            contentType = "home_recent_columns",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            Box(modifier = catalogItemAnimation()) {
-                                HomeHorizontalCardsRow(
-                                    items = recentItems,
-                                    cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
-                                    content = content,
-                                )
-                            }
-                        }
-                        ItemListStyle.Grid -> items(
-                            count = recentItems.size,
-                            key = { "home_recent_item_${recentItems[it].item.id}" },
-                            contentType = { "home_recent_grid_item" },
-                        ) { index ->
-                            Box(
-                                modifier = catalogItemAnimation()
-                                    .padding(top = if (index < columns) 0.dp else gap),
-                            ) {
-                                content(index, recentItems[index], Modifier.fillMaxWidth())
-                            }
-                        }
-                    }
+            },
+            label = "HomeCatalogStyleTransition",
+        ) { capsuleMode ->
+            val paneStyle = if (capsuleMode) ItemListStyle.Capsule else lastNonCapsuleStyle
+            val paneState = if (capsuleMode) capsuleState else gridState
+            val gridSpec = itemGridSpec(paneStyle, maxWidth)
+            val columns = gridSpec.columnCount
+            val scopedSettings = remember(baseSettings, paneStyle) {
+                if (baseSettings.itemListStyle == paneStyle) {
+                    baseSettings
+                } else {
+                    baseSettings.copy(itemListStyle = paneStyle)
                 }
             }
-            homeSections(
-                sections = sections,
-                actions = actions,
-                compactFirstHeader = !hasRecent,
-                style = style,
-                columns = columns,
-                gap = gap,
-                collapsed = collapsed,
-                adSlotKeys = adSlotKeys,
-                adContent = run {
-                    val controller = adGate.controller
-                    val unitId = adGate.unitId
-                    if (adGate.enabled && controller != null && unitId != null) {
-                        { slotKey: String ->
-                            controller.Render(
-                                request = InlineAdRequest(
-                                    key = "home_banner_${listType.id}_${unitId}_$slotKey",
-                                    format = InlineAdFormat.BANNER,
-                                    unitId = unitId,
-                                    widthDp = width.value,
-                                    heightDp = 150f,
-                                    showVipPromo = adGate.showVipPromo,
-                                ),
-                                modifier = Modifier.fillMaxWidth(),
-                                onAdReady = if (slotKey == END_OF_LIST_AD_SLOT_KEY) {
-                                    {
-                                        if (!state.canScrollForward && !state.isScrollInProgress) {
-                                            scope.launch {
-                                                val expanded = withTimeoutOrNull(1_000L) {
-                                                    snapshotFlow {
-                                                        state.isScrollInProgress || state.canScrollForward
-                                                    }.first { it }
-                                                } ?: false
-                                                if (!expanded || state.isScrollInProgress) return@launch
-                                                val userScrolledDuringSettle = withTimeoutOrNull(220L) {
-                                                    snapshotFlow { state.isScrollInProgress }.first { it }
-                                                } == true
-                                                if (userScrolledDuringSettle) return@launch
-                                                val info = state.layoutInfo
-                                                val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-                                                val stillNearBottom = info.totalItemsCount > 0 &&
-                                                    lastVisible >= info.totalItemsCount - 3
-                                                if (!state.isScrollInProgress && state.canScrollForward && stillNearBottom) {
-                                                    val revealPx = (info.viewportSize.height * 0.45f).coerceAtLeast(1f)
-                                                    state.animateScrollBy(revealPx)
-                                                }
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    null
+            CompositionLocalProvider(LocalSettingsState provides scopedSettings) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
+                    state = paneState,
+                    cacheWindow = cacheWindow,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .semantics { testTagsAsResourceId = true }
+                        .testTag("home_catalog_${listType.id}"),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                    // 垂直间距交给各内容行 top padding 与标题触控带内部留白控制，避免标题上下被叠加成等距
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    contentPadding = itemGridContentPadding(),
+                ) {
+                    if (hasRecent) {
+                        val recentKey = "home_recent"
+                        val recentExpanded = recentKey !in collapsed
+                        item(
+                            key = "home_section_recent_header_${listType.id}",
+                            contentType = "section",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            HomeRecentSectionHeader(
+                                expanded = recentExpanded,
+                                modifier = catalogItemAnimation(),
+                                topPadding = 0.dp,
+                                onToggle = {
+                                    collapsed = if (recentExpanded) collapsed + recentKey else collapsed - recentKey
                                 },
                             )
                         }
-                    } else {
-                        null
+                        if (recentExpanded) {
+                            when (paneStyle) {
+                                ItemListStyle.Capsule -> item(
+                                    key = "home_recent_capsule_${listType.id}",
+                                    contentType = "home_recent_capsule",
+                                    span = { GridItemSpan(maxLineSpan) },
+                                ) {
+                                    Box(modifier = catalogItemAnimation()) {
+                                        CompactItemGroup(count = recentItems.size) { index, _ ->
+                                            content(index, recentItems[index], Modifier)
+                                        }
+                                    }
+                                }
+                                ItemListStyle.Columns -> item(
+                                    key = "home_recent_columns_${listType.id}",
+                                    contentType = "home_recent_columns",
+                                    span = { GridItemSpan(maxLineSpan) },
+                                ) {
+                                    Box(modifier = catalogItemAnimation()) {
+                                        HomeHorizontalCardsRow(
+                                            items = recentItems,
+                                            cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
+                                            content = content,
+                                        )
+                                    }
+                                }
+                                ItemListStyle.Grid -> items(
+                                    count = recentItems.size,
+                                    key = { "home_recent_item_${recentItems[it].item.id}" },
+                                    contentType = { "home_recent_grid_item" },
+                                ) { index ->
+                                    Box(
+                                        modifier = catalogItemAnimation()
+                                            .padding(top = if (index < columns) 0.dp else gap),
+                                    ) {
+                                        content(index, recentItems[index], Modifier.fillMaxWidth())
+                                    }
+                                }
+                            }
+                        }
                     }
-                },
-                onToggle = { key -> collapsed = if (key in collapsed) collapsed - key else collapsed + key },
-                content = content,
-            )
+                    homeSections(
+                        sections = sections,
+                        actions = actions,
+                        compactFirstHeader = !hasRecent,
+                        style = paneStyle,
+                        columns = columns,
+                        gap = gap,
+                        collapsed = collapsed,
+                        adSlotKeys = adSlotKeys,
+                        adContent = run {
+                            val controller = adGate.controller
+                            val unitId = adGate.unitId
+                            val formatTag = adGate.format.name.lowercase()
+                            if (adGate.enabled && controller != null && unitId != null) {
+                                { slotKey: String ->
+                                    controller.Render(
+                                        request = InlineAdRequest(
+                                            key = "home_${formatTag}_${listType.id}_${unitId}_$slotKey",
+                                            format = adGate.format,
+                                            unitId = unitId,
+                                            widthDp = width.value,
+                                            heightDp = 150f,
+                                            showVipPromo = adGate.showVipPromo,
+                                        ),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            } else {
+                                null
+                            }
+                        },
+                        onToggle = { key -> collapsed = if (key in collapsed) collapsed - key else collapsed + key },
+                        content = content,
+                    )
+                }
+            }
         }
     }
 }
 
+private fun resolveVisibleAnchorKey(
+    state: LazyGridState,
+    listType: ListItemType,
+    sections: List<HomeSection>,
+): String? {
+    if (state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) return null
+    val key = state.layoutInfo.visibleItemsInfo.firstOrNull()?.key as? String ?: return null
+    val recentHeaderKey = "home_section_recent_header_${listType.id}"
+    if (key == recentHeaderKey || key.startsWith("home_recent_")) return recentHeaderKey
+    if (key == "home_actions" || key.startsWith("home_action")) return "home_actions"
+    if (key == "home_section_ad_$END_OF_LIST_AD_SLOT_KEY") return key
+    for (s in sections) {
+        if (key == s.key || key.startsWith("${s.key}_item_") || key == "home_section_ad_after_${s.key}") {
+            return s.key
+        }
+    }
+    return null
+}
+
+private fun findAnchorIndex(
+    anchorKey: String?,
+    listType: ListItemType,
+    style: ItemListStyle,
+    hasRecent: Boolean,
+    recentCount: Int,
+    sections: List<HomeSection>,
+    actionsCount: Int,
+    collapsed: List<String>,
+    adSlotKeys: Set<String>,
+    hasAds: Boolean,
+): Int {
+    if (anchorKey == null) return 0
+    var idx = 0
+    if (hasRecent) {
+        val recentHeaderKey = "home_section_recent_header_${listType.id}"
+        if (anchorKey == recentHeaderKey) return idx
+        idx++
+        if ("home_recent" !in collapsed) {
+            idx += when (style) {
+                ItemListStyle.Capsule, ItemListStyle.Columns -> 1
+                ItemListStyle.Grid -> recentCount
+            }
+        }
+    }
+    val batch = if (style == ItemListStyle.Capsule) 24 else 1
+    for (s in sections) {
+        val count = s.items.size
+        if (count == 0) continue
+        if (anchorKey == s.key) return idx
+        idx++
+        if (s.key !in collapsed) {
+            idx += (count + batch - 1) / batch
+            if (hasAds && "after_${s.key}" in adSlotKeys) idx++
+        }
+    }
+    if (actionsCount > 0) {
+        if (anchorKey == "home_actions") return idx
+        idx++
+        if ("home_actions" !in collapsed) {
+            idx += if (style == ItemListStyle.Capsule) 1 else actionsCount
+        }
+    }
+    if (hasAds && END_OF_LIST_AD_SLOT_KEY in adSlotKeys) {
+        if (anchorKey == "home_section_ad_$END_OF_LIST_AD_SLOT_KEY") return idx
+    }
+    return 0
+}
+
 private const val END_OF_LIST_AD_SLOT_KEY = "end_of_list"
 private const val MAX_HOME_SECTION_PRELOAD = 2
+private const val HOME_AD_PRELOAD_DELAY_MS = 450L
 
 @Composable
 private fun LazyGridItemScope.catalogItemAnimation(): Modifier {
@@ -426,10 +541,10 @@ private fun LazyGridScope.homeSections(
             if (slotKey in adSlotKeys && adContent != null) {
                 item(
                     key = "home_section_ad_$slotKey",
-                    contentType = "home_section_banner_ad",
+                    contentType = "home_section_inline_ad",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    Box(modifier = Modifier.padding(top = gap)) {
+                    Box(modifier = catalogItemAnimation().padding(top = gap + 4.dp)) {
                         adContent(slotKey)
                     }
                 }
@@ -474,7 +589,8 @@ private fun LazyGridScope.homeSections(
                         title = stringResource(action.title),
                         icon = action.icon(),
                         themeIndex = index,
-                        modifier = Modifier.padding(top = if (index < columns) 0.dp else gap),
+                        modifier = catalogItemAnimation()
+                            .padding(top = if (index < columns) 0.dp else gap),
                         onClick = action.onClick,
                     )
                 }
@@ -485,10 +601,10 @@ private fun LazyGridScope.homeSections(
     if (END_OF_LIST_AD_SLOT_KEY in adSlotKeys && adContent != null) {
         item(
             key = "home_section_ad_$END_OF_LIST_AD_SLOT_KEY",
-            contentType = "home_section_banner_ad",
+            contentType = "home_section_inline_ad",
             span = { GridItemSpan(maxLineSpan) },
         ) {
-            Box(modifier = Modifier.padding(top = gap)) {
+            Box(modifier = catalogItemAnimation().padding(top = gap + 4.dp, bottom = 12.dp)) {
                 adContent(END_OF_LIST_AD_SLOT_KEY)
             }
         }

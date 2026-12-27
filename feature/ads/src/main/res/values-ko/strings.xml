@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">원하는 금액 후원, 영구적 광고 제거</string>
+    <string name="inline_ad_sponsor_badge">스폰서</string>
+    <string name="inline_ad_placeholder_title">광고 자리 모집</string>
+    <string name="inline_ad_placeholder_subtitle">브랜드 제휴 및 전용 스폰서 노출</string>
+    <string name="inline_ad_contact_business">비즈니스 문의</string>
 </resources>

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Beliebige Spende, dauerhaft werbefrei</string>
+    <string name="inline_ad_sponsor_badge">Gesponsert</string>
+    <string name="inline_ad_placeholder_title">Platz verfügbar</string>
+    <string name="inline_ad_placeholder_subtitle">Markenkooperation &amp; exklusive Präsentation</string>
+    <string name="inline_ad_contact_business">Geschäftskontakt</string>
 </resources>

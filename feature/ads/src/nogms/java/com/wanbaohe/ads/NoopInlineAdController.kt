@@ -44,7 +44,6 @@ class NoopInlineAdController @Inject constructor() : InlineAdController {
     override fun Render(
         request: InlineAdRequest,
         modifier: Modifier,
-        onAdReady: (() -> Unit)?,
     ) = Unit
 }
 

@@ -187,7 +187,6 @@ fun rememberInlineAdsGate(
     }
     val canRequestAds by remember(adsConsent) { adsConsent.canRequestAdsFlow }
         .collectAsState(initial = adsConsent.canRequestAds())
-    val format = InlineAdFormat.BANNER
     val loginState = LocalLoginState.current
     val hasMembership = hasAdFreeMembership(loginState.vipLevel, loginState.totalRechargeAmount)
     val needsInlineAdsForUser = config?.vipFree == false || !hasMembership
@@ -212,21 +211,39 @@ fun rememberInlineAdsGate(
                 .inlineAdController()
         }
     }
-    val unitId = if (controller != null && config != null) {
-        val bucket = if (rolloutPercent in 1..99) inlineAdRolloutBucket(context) else 0
-        if (
+    val preferredFormat = controller?.preferredHomeFormat ?: InlineAdFormat.BANNER
+    val bucket = if (controller != null && config != null && rolloutPercent in 1..99) {
+        inlineAdRolloutBucket(context)
+    } else {
+        0
+    }
+    val resolvedPair: Pair<InlineAdFormat, String>? = if (controller != null && config != null) {
+        val preferredUnitId = if (
             isInlineAdsAllowed(
-                config, controller, listType, format, bucket,
+                config, controller, listType, preferredFormat, bucket,
                 loginState.vipLevel, loginState.totalRechargeAmount,
             )
         ) {
-            controller.unitIdFor(format, config)
+            controller.unitIdFor(preferredFormat, config)
         } else {
             null
+        }
+        when {
+            preferredUnitId != null -> preferredFormat to preferredUnitId
+            preferredFormat != InlineAdFormat.BANNER &&
+                isInlineAdsAllowed(
+                    config, controller, listType, InlineAdFormat.BANNER, bucket,
+                    loginState.vipLevel, loginState.totalRechargeAmount,
+                ) -> {
+                controller.unitIdFor(InlineAdFormat.BANNER, config)?.let { InlineAdFormat.BANNER to it }
+            }
+            else -> null
         }
     } else {
         null
     }
+    val format = resolvedPair?.first ?: preferredFormat
+    val unitId = resolvedPair?.second
     val enabled = unitId != null
 
     val lastController = remember { AtomicReference<InlineAdController?>(null) }

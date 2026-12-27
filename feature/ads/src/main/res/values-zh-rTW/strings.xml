@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">任意打賞，永久免廣告</string>
+    <string name="inline_ad_sponsor_badge">贊助位</string>
+    <string name="inline_ad_placeholder_title">虛位以待</string>
+    <string name="inline_ad_placeholder_subtitle">品牌合作與專屬贊助展示</string>
+    <string name="inline_ad_contact_business">聯絡商務</string>
 </resources>

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">好きな金額の投げ銭で、広告を永久になくせます</string>
+    <string name="inline_ad_sponsor_badge">スポンサー</string>
+    <string name="inline_ad_placeholder_title">広告枠募集中</string>
+    <string name="inline_ad_placeholder_subtitle">ブランド提携・スポンサー掲載のご案内</string>
+    <string name="inline_ad_contact_business">ビジネス相談</string>
 </resources>

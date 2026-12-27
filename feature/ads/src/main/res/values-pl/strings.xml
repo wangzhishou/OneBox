@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Przekaż dowolną kwotę, pozbądź się reklam na zawsze</string>
+    <string name="inline_ad_sponsor_badge">Sponsorowane</string>
+    <string name="inline_ad_placeholder_title">Miejsce dostępne</string>
+    <string name="inline_ad_placeholder_subtitle">Współpraca marek i wyróżniona prezentacja</string>
+    <string name="inline_ad_contact_business">Kontakt biznesowy</string>
 </resources>

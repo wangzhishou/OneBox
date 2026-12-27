@@ -19,35 +19,79 @@
 
 package com.wanbaohe.ads
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCoffee
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 
 /**
- * 广告素材外、紧贴卡片下方的小字入口（不属于 NativeAdView / GroMore express View，
- * 避免与广告 CTA 混淆或造成误触），点击直达打赏/会员页。
+ * 广告画框底部独立的「任意打赏，永久免广告」行动条。
+ *
+ * 与广告可点击区域在物理上保留清晰间距（由外层 [InlineAdGlassFrame] 控制 10dp 间隔），
+ * 既显著提升可发现性与触控热区，又避免误触广告素材。
  */
 @Composable
 internal fun InlineAdVipPromoFooter(modifier: Modifier = Modifier) {
     val onNavigate = LocalOnNavigate.current
-    Text(
-        text = stringResource(R.string.inline_ad_vip_free_promo),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
+    GlassSurface(
+        onClick = { onNavigate(Screen.BuyCoffee()) },
         modifier = modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button) { onNavigate(Screen.BuyCoffee()) }
-            .padding(top = 4.dp, bottom = 2.dp),
-    )
+            .heightIn(min = 40.dp),
+        shape = RoundedCornerShape(14.dp),
+        pressedShape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        style = GlassStyle.Regular,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.LineCoffee,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = stringResource(R.string.inline_ad_vip_free_promo),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = Icons.Outlined.LineChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
 }

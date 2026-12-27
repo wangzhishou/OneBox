@@ -31,24 +31,18 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -85,6 +79,9 @@ import kotlin.math.roundToInt
  *
  * 仅 src/domestic 编译。TTAdSdk 初始化与 feature/ad-watch 的 GmRewardedAdController 保持同一份配置
  * （appId + useMediation(true) + 敏感权限 customController），SDK init 幂等，谁先触发都可以完成初始化。
+ *
+ * 零跳动策略：Banner 按外框内宽精确计算 `min(width - 20dp, 300dp)` 与 2:1 高度提前占位，
+ * 并在 [InlineAdGlassFrame] 内精准裁切圆角；加载失败/无填充/超时/关闭时原位淡入「虚位以待 · 联系商务」卡片。
  *
  * 合规红线：未同意隐私协议前绝不调 TTAdSdk.init/start。
  */
@@ -184,6 +181,11 @@ class GmInlineAdController @Inject constructor(
         }.takeIf { it.isNotBlank() }
         return remote ?: fallback
     }
+
+    private fun innerBannerWidthDp(requestWidthDp: Float): Float =
+        (requestWidthDp - INLINE_AD_FRAME_HORIZONTAL_INSET_DP)
+            .coerceAtLeast(120f)
+            .coerceAtMost(BANNER_TEMPLATE_WIDTH_DP)
 
     private fun destroyHolder(holder: Holder) {
         if (holders[holder.key] === holder) holders.remove(holder.key)
@@ -349,9 +351,14 @@ class GmInlineAdController @Inject constructor(
             }
             val adContext: Context = activity ?: context
             val density = context.resources.displayMetrics.density
-            // Banner 代码位平台锁定 300*150 比例，express 尺寸保持 1:1 原生物理尺寸；
+            // Banner 代码位平台锁定 300*150 比例，按画框内可用宽度保持 2:1 确定尺寸；
             // 信息流代码位开启优选模板，官方要求 express 高度传 0 让模板自适应高度。
-            val bannerWidthDp = request.widthDp.coerceAtMost(BANNER_TEMPLATE_WIDTH_DP)
+            val bannerWidthDp = innerBannerWidthDp(request.widthDp)
+            val expressWidthDp = if (request.format == InlineAdFormat.BANNER) {
+                bannerWidthDp
+            } else {
+                (request.widthDp - INLINE_AD_FRAME_HORIZONTAL_INSET_DP).coerceAtLeast(120f)
+            }
             val expressHeightDp = if (request.format == InlineAdFormat.BANNER) {
                 bannerWidthDp / BANNER_ASPECT_RATIO
             } else {
@@ -360,10 +367,9 @@ class GmInlineAdController @Inject constructor(
             val imageHeightDp = if (request.format == InlineAdFormat.BANNER) {
                 expressHeightDp
             } else {
-                request.widthDp * 0.75f
+                expressWidthDp * 0.75f
             }
             val adNative = TTAdSdk.getAdManager().createAdNative(adContext)
-            val expressWidthDp = if (request.format == InlineAdFormat.BANNER) bannerWidthDp else request.widthDp
             val slot = AdSlot.Builder()
                 .setCodeId(request.unitId)
                 .setAdCount(1)
@@ -536,7 +542,11 @@ class GmInlineAdController @Inject constructor(
         val density = context.resources.displayMetrics.density
         val lp = if (holder.format == InlineAdFormat.BANNER) {
             val h = bannerWidthDp / BANNER_ASPECT_RATIO
-            FrameLayout.LayoutParams((bannerWidthDp * density).roundToInt(), (h * density).roundToInt(), Gravity.CENTER_HORIZONTAL)
+            FrameLayout.LayoutParams(
+                (bannerWidthDp * density).roundToInt(),
+                (h * density).roundToInt(),
+                Gravity.CENTER,
+            )
         } else {
             val h = view.layoutParams?.height?.takeIf { it > 0 } ?: ViewGroup.LayoutParams.WRAP_CONTENT
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h)
@@ -554,7 +564,6 @@ class GmInlineAdController @Inject constructor(
     override fun Render(
         request: InlineAdRequest,
         modifier: Modifier,
-        onAdReady: (() -> Unit)?,
     ) {
         val composeContext = LocalContext.current
         val activity = remember(composeContext) { findActivity(composeContext) }
@@ -584,39 +593,54 @@ class GmInlineAdController @Inject constructor(
         }
 
         val isReady = holder != null && holder.ready.value && !holder.closed.value
-        val initiallyReady = remember(holder) { holder?.ready?.value == true && holder.closed.value != true }
-        val visibleState = remember(holder) { MutableTransitionState(initialState = initiallyReady) }
-        visibleState.targetState = isReady
-
-        val latestOnAdReady = rememberUpdatedState(onAdReady)
-        LaunchedEffect(holder, isReady) {
-            if (!initiallyReady && isReady) {
-                latestOnAdReady.value?.invoke()
+        val isClosedOrFailed = holder == null || holder.closed.value || holder.failedAtMs.longValue > 0L
+        var loadTimedOut by remember(holder) { mutableStateOf(false) }
+        LaunchedEffect(holder, isReady, isClosedOrFailed) {
+            if (isReady || isClosedOrFailed) {
+                loadTimedOut = false
+            } else if (holder != null) {
+                delay(INLINE_AD_LOAD_FALLBACK_TIMEOUT_MS)
+                if (!holder.ready.value) loadTimedOut = true
             }
         }
 
-        if (holder == null || (!visibleState.currentState && !visibleState.targetState)) return
+        val phase = when {
+            isReady -> InlineAdSlotPhase.READY
+            isClosedOrFailed || loadTimedOut -> InlineAdSlotPhase.FALLBACK
+            else -> InlineAdSlotPhase.LOADING
+        }
 
-        val measuredHeight = holder.renderHeightDp.value
-        val sizedModifier = Modifier
-            .fillMaxWidth()
-            .let { if (measuredHeight > 0f) it.height(measuredHeight.dp) else it }
-            .clip(MaterialTheme.shapes.large)
-        val motionScheme = MaterialTheme.motionScheme
-        AnimatedVisibility(
-            visibleState = visibleState,
+        val bannerWidthDp = remember(request.widthDp) { innerBannerWidthDp(request.widthDp) }
+        val bannerHeightDp = remember(bannerWidthDp) { bannerWidthDp / BANNER_ASPECT_RATIO }
+        val contentHeightDp = if (request.format == InlineAdFormat.BANNER) {
+            bannerHeightDp
+        } else {
+            holder?.renderHeightDp?.value?.takeIf { it > 0f } ?: request.heightDp.coerceAtLeast(144f)
+        }
+
+        InlineAdGlassFrame(
+            phase = phase,
+            format = request.format,
+            contentHeight = contentHeightDp.dp,
+            showVipPromo = request.showVipPromo,
             modifier = modifier,
-            enter = fadeIn(motionScheme.defaultEffectsSpec()) +
-                expandVertically(motionScheme.defaultSpatialSpec()),
-            exit = fadeOut(motionScheme.fastEffectsSpec()) +
-                shrinkVertically(motionScheme.fastSpatialSpec()),
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            if (holder != null) {
+                val adModifier = if (request.format == InlineAdFormat.BANNER) {
+                    Modifier
+                        .width(bannerWidthDp.dp)
+                        .height(bannerHeightDp.dp)
+                        .clip(InlineAdInnerShape)
+                } else {
+                    Modifier
+                        .fillMaxSize()
+                        .clip(InlineAdInnerShape)
+                }
                 key(holder) {
                     AndroidView(
                         factory = { FrameLayout(it) },
                         onRelease = { wrapper -> wrapper.removeAllViews() },
-                        modifier = sizedModifier,
+                        modifier = adModifier,
                         update = { wrapper ->
                             if (holder.container.parent !== wrapper) {
                                 (holder.container.parent as? ViewGroup)?.removeView(holder.container)
@@ -632,7 +656,6 @@ class GmInlineAdController @Inject constructor(
                         },
                     )
                 }
-                if (request.showVipPromo) InlineAdVipPromoFooter()
             }
         }
     }

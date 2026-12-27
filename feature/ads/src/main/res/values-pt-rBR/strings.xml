@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Doe qualquer valor, sem anúncios definitivamente</string>
+    <string name="inline_ad_sponsor_badge">Patrocinado</string>
+    <string name="inline_ad_placeholder_title">Espaço disponível</string>
+    <string name="inline_ad_placeholder_subtitle">Parceria de marca e vitrine em destaque</string>
+    <string name="inline_ad_contact_business">Contato comercial</string>
 </resources>

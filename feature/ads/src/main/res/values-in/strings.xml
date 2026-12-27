@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="inline_ad_vip_free_promo">Donasi berapa pun, bebas iklan selamanya</string>
+    <string name="inline_ad_sponsor_badge">Sponsor</string>
+    <string name="inline_ad_placeholder_title">Slot Tersedia</string>
+    <string name="inline_ad_placeholder_subtitle">Kerja sama merek &amp; etalase eksklusif</string>
+    <string name="inline_ad_contact_business">Hubungi Bisnis</string>
 </resources>
