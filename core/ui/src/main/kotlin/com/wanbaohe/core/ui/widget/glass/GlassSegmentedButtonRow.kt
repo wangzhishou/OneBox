@@ -606,6 +606,10 @@ private fun MultiSelectIndicator(
  */
 private const val SEGMENT_INDICATOR_ID = "glass_segment_indicator"
 
+/** 单行默认最小高度：配合外层 2.5.dp×2 内边距后整行恰好 32.dp（与 GlassSwitch / GlassCustomSlider 齐平），多行文字或大字号自动增高。 */
+private val DefaultSegmentMinHeight = 27.dp
+private val DefaultSegmentVerticalPadding = 3.dp
+
 @Composable
 private fun GlassSegmentedButton(
     selected: Boolean,
@@ -642,7 +646,7 @@ private fun GlassSegmentedButton(
         Row(
             modifier =
                 modifier
-                    .defaultMinSize(minHeight = 40.dp)
+                    .defaultMinSize(minHeight = DefaultSegmentMinHeight)
                     .graphicsLayer {
                         scaleX = pressedScale
                         scaleY = pressedScale
@@ -666,7 +670,10 @@ private fun GlassSegmentedButton(
                         interactionSource = interactionSource,
                         indication = androidx.compose.foundation.LocalIndication.current,
                     )
-                    .padding(horizontal = contentHorizontalPadding),
+                    .padding(
+                        horizontal = contentHorizontalPadding,
+                        vertical = DefaultSegmentVerticalPadding,
+                    ),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -686,7 +693,7 @@ private fun GlassSegmentedButton(
 
     Box(
         modifier = modifier
-            .defaultMinSize(minHeight = 40.dp)
+            .defaultMinSize(minHeight = DefaultSegmentMinHeight)
             .graphicsLayer {
                 scaleX = pressedScale
                 scaleY = pressedScale
@@ -709,13 +716,17 @@ private fun GlassSegmentedButton(
                 onClick = onClick,
                 interactionSource = interactionSource,
                 indication = androidx.compose.foundation.LocalIndication.current,
-            )
+            ),
+        contentAlignment = Alignment.Center,
     ) {
         selectionLayer(this)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = contentHorizontalPadding),
+                .padding(
+                    horizontal = contentHorizontalPadding,
+                    vertical = DefaultSegmentVerticalPadding,
+                ),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

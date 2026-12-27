@@ -32,8 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.wanbaohe.core.ui.widget.glass.GlassCustomRangeSlider
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
+import com.wanbaohe.core.ui.widget.glass.GlassCustomSliderDefaults
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSliderColors
-import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSliderDefaults
 
 /**
  * 滑杆条目里用的滑杆。
@@ -66,7 +66,7 @@ fun EnhancedSlider(
         valueRange = valueRange,
         steps = steps,
         onValueChangeFinished = onValueChangeFinished,
-        colors = sliderColors?.toCustomSliderColors() ?: CustomSliderDefaults.colors(),
+        colors = sliderColors?.toCustomSliderColors() ?: GlassCustomSliderDefaults.colors(),
         interactionSource = interactionSource,
     )
 }
@@ -98,7 +98,7 @@ fun EnhancedRangeSlider(
         valueRange = valueRange,
         steps = steps,
         onValueChangeFinished = onValueChangeFinished,
-        colors = sliderColors?.toCustomSliderColors() ?: CustomSliderDefaults.colors(),
+        colors = sliderColors?.toCustomSliderColors() ?: GlassCustomSliderDefaults.colors(),
     )
 }
 

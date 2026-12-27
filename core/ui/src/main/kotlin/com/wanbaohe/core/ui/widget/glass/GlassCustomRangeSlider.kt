@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomRangeSlider
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomRangeSliderState
 import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSliderColors
-import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSliderDefaults
 
 /**
  * 毛玻璃风格的 [com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomRangeSlider]。
@@ -49,15 +48,15 @@ fun GlassCustomRangeSlider(
     @IntRange(from = 0)
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
-    colors: CustomSliderColors = CustomSliderDefaults.colors(),
+    colors: CustomSliderColors = GlassCustomSliderDefaults.colors(),
     trackStyle: GlassStyle = GlassStyle.Regular,
     activeTrackStyle: GlassStyle = GlassStyle.Regular,
-    thumbStyle: GlassStyle = GlassStyle.Medium,
+    thumbStyle: GlassStyle = GlassStyle.Regular,
     trackGlassColor: Color = Color.Unspecified,
     activeTrackGlassColor: Color = Color.Unspecified,
     startThumbGlassColor: Color = Color.Unspecified,
     endThumbGlassColor: Color = Color.Unspecified,
-    glassBorderWidth: Dp = 0.5.dp,
+    glassBorderWidth: Dp = 0.dp,
     trackHeight: Dp = GlassCustomSliderDefaults.TrackHeight,
     thumbSize: DpSize = GlassCustomSliderDefaults.ThumbSize,
 ) {
@@ -104,9 +103,12 @@ fun GlassCustomRangeSlider(
                 activeTrackStyle = activeTrackStyle,
                 trackGlassColor = trackGlassColor,
                 activeTrackGlassColor = activeTrackGlassColor,
+                thumbGlassColor = startThumbGlassColor.takeUnless { it == Color.Unspecified } ?: endThumbGlassColor,
                 glassBorderWidth = glassBorderWidth,
                 trackHeight = trackHeight,
                 edgeInset = thumbSize.width / 2 + GlassCustomSliderDefaults.TrackEdgeSpacing,
+                startInteractionSource = startInteractionSource,
+                endInteractionSource = endInteractionSource,
             )
         },
     )
@@ -120,7 +122,7 @@ fun GlassCustomRangeSlider(
     enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     onValueChangeFinished: (() -> Unit)? = null,
-    colors: CustomSliderColors = CustomSliderDefaults.colors(),
+    colors: CustomSliderColors = GlassCustomSliderDefaults.colors(),
     startInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     endInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     startThumb: @Composable (CustomRangeSliderState) -> Unit,
@@ -180,7 +182,7 @@ fun GlassCustomRangeSlider(
     state: CustomRangeSliderState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: CustomSliderColors = CustomSliderDefaults.colors(),
+    colors: CustomSliderColors = GlassCustomSliderDefaults.colors(),
     startInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     endInteractionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     startThumb: @Composable (CustomRangeSliderState) -> Unit = {
@@ -202,6 +204,8 @@ fun GlassCustomRangeSlider(
             rangeSliderState = rangeSliderState,
             colors = colors,
             enabled = enabled,
+            startInteractionSource = startInteractionSource,
+            endInteractionSource = endInteractionSource,
         )
     },
 ) {

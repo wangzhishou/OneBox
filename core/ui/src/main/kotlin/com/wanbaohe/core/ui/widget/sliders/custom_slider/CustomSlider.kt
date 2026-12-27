@@ -34,6 +34,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSizeIn
 import androidx.compose.foundation.progressSemantics
@@ -452,7 +453,20 @@ private fun Modifier.sliderTapModifier(
 ) = if (enabled) {
     pointerInput(state, interactionSource) {
         detectTapGestures(
-            onPress = { state.onPress(it) },
+            onPress = { pos ->
+                state.onPress(pos)
+                val press = PressInteraction.Press(pos)
+                interactionSource.tryEmit(press)
+                var released = false
+                try {
+                    released = tryAwaitRelease()
+                } finally {
+                    interactionSource.tryEmit(
+                        if (released) PressInteraction.Release(press)
+                        else PressInteraction.Cancel(press)
+                    )
+                }
+            },
             onTap = {
                 state.dispatchRawDelta(0f)
                 state.gestureEndAction()
