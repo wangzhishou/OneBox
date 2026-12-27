@@ -326,20 +326,7 @@ internal fun HomeSectionGrid(
                                         }
                                     }
                                 }
-                                ItemListStyle.Columns -> item(
-                                    key = "home_recent_columns_${listType.id}",
-                                    contentType = "home_recent_columns",
-                                    span = { GridItemSpan(maxLineSpan) },
-                                ) {
-                                    Box(modifier = catalogItemAnimation()) {
-                                        HomeHorizontalCardsRow(
-                                            items = recentItems,
-                                            cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
-                                            content = content,
-                                        )
-                                    }
-                                }
-                                ItemListStyle.Grid -> items(
+                                ItemListStyle.Grid, ItemListStyle.Columns -> items(
                                     count = recentItems.size,
                                     key = { "home_recent_item_${recentItems[it].item.id}" },
                                     contentType = { "home_recent_grid_item" },
@@ -432,10 +419,7 @@ private fun findAnchorIndex(
         if (anchorKey == recentHeaderKey) return idx
         idx++
         if ("home_recent" !in collapsed) {
-            idx += when (style) {
-                ItemListStyle.Capsule, ItemListStyle.Columns -> 1
-                ItemListStyle.Grid -> recentCount
-            }
+            idx += if (style == ItemListStyle.Capsule) 1 else recentCount
         }
     }
     val batch = if (style == ItemListStyle.Capsule) 24 else 1

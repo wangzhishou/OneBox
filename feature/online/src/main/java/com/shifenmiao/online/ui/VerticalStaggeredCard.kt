@@ -206,7 +206,6 @@ fun VerticalStaggeredCard(
         maxTitleLines = maxTitleLines,
         modifier = modifier,
         shape = shape,
-        actions = { cardActions(resolvedPalette) },
         palette = resolvedPalette,
         onClick = onClick,
         onLongClick = onLongClick,
