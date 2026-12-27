@@ -285,7 +285,7 @@
     <string name="tts_settings_cache_size_loading">Hesaplanıyor…</string>
     <string name="tts_settings_cache_size_value">%1$s</string>
     <string name="tts_settings_provider_openai">OpenAI Uyumlu</string>
-    <string name="tts_settings_provider_system">System TTS</string>
+    <string name="tts_settings_provider_system">Sistem TTS</string>
     <string name="tts_settings_provider_mimo">Xiaomi MiMo</string>
     <string name="auth_code_settings_title">Parola Koruması</string>
     <string name="auth_code_settings_subtitle">Hassas işlemlerden önce kimliğinizi doğrulayın</string>
@@ -499,4 +499,11 @@
     <string name="vibration_strength_off">Kapalı</string>
     <string name="vibration_strength_light">Hafif</string>
     <string name="vibration_strength_strong">Güçlü</string>
+    <string name="ai_engine_protocol_badge_openai">Uyumlu</string>
+    <string name="ai_engine_protocol_badge_local">Yerel</string>
+    <string name="ai_engine_protocol_badge_responses">Responses</string>
+    <string name="ai_engine_protocol_badge_anthropic">Anthropic</string>
+    <string name="ai_engine_protocol_badge_proxy">Proxy</string>
+    <string name="ai_engine_protocol_badge_jev">Jev</string>
+    <string name="ai_engine_protocol_badge_pikafish">Pikafish</string>
 </resources>

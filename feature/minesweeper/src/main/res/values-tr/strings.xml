@@ -30,7 +30,7 @@
     <string name="minesweeper_time">Süre</string>
     <string name="minesweeper_mines_left">Mayın</string>
     <string name="minesweeper_won">Temizlendi</string>
-    <string name="minesweeper_lost">Boom</string>
+    <string name="minesweeper_lost">Patladı!</string>
     <string name="minesweeper_play_again">Tekrar oyna</string>
     <string name="minesweeper_result_detail">%1$d sn</string>
     <string name="minesweeper_fullscreen">Tam ekran</string>

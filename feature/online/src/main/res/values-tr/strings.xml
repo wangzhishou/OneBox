@@ -62,4 +62,5 @@
     <string name="note_ai_prompt_condense">Bu notu sadeleştir: temel bilgileri ve yapıyı koru, tekrarları ve gereksiz ifadeleri kaldır; kilit gerçekleri kaybetme.</string>
     <string name="note_ai_prompt_checklist">Bu nottan uygulanabilir yapılacaklar çıkar ve Markdown onay kutusu listesi (- [ ]) olarak çıktı ver; her satırda bir eylem olsun, orijinalde zaman veya sorumlu kişi varsa onları da ekle. \"## Yapılacaklar\" ile başla, yalnızca yapılacaklar listesini çıktı ver.</string>
     <string name="note_ai_prompt_summary">Bu not için 2–4 cümlelik bir özet yaz, \"## Özet\" ile başla, yalnızca özet kısmını çıktı ver.</string>
+    <string name="prompt_save_confirm_title">İstemi kaydet</string>
 </resources>
