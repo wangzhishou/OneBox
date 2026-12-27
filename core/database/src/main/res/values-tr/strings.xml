@@ -36,7 +36,7 @@
     <!-- Habit tracker activity log entries -->
     <string name="activity_log_habit_app_title">Alışkanlık Takibi</string>
     <string name="activity_log_habit_created">Yeni alışkanlık: %1$s</string>
-    <string name="activity_log_habit_check_in">Check-in: %1$s</string>
+    <string name="activity_log_habit_check_in">İşaretleme: %1$s</string>
     <string name="sys_prompt_iching_title">I Ching Yorumu Sistem İstemi</string>
     <string name="sys_prompt_iching_desc">Bir soruyu, heksagramı ve değişen çizgileri yorumlamak için kullanılan sistem yönergeleri</string>
     <string name="sys_prompt_memory_global_title">Bellek Profili Yönergesi</string>

@@ -43,8 +43,8 @@
     <string name="demo_navigation_deeplink_example_theme_settings">Tema Ayarları</string>
     <string name="demo_navigation_deeplink_example_feedback">Geri Bildirim Listesi</string>
     <string name="demo_navigation_deeplink_example_create_feedback">Geri Bildirim Gönder</string>
-    <string name="demo_navigation_deeplink_example_poem">Open Chinese Poetry (specific poem)</string>
-    <string name="demo_navigation_deeplink_example_poem_search">Search poetry by keyword</string>
+    <string name="demo_navigation_deeplink_example_poem">Şiir Kitabını Aç (belirli şiir)</string>
+    <string name="demo_navigation_deeplink_example_poem_search">Şiirleri anahtar kelimeyle ara</string>
     <string name="demo_navigation_deeplink_example_open_file_picker">Dosya Seçiciyi Aç</string>
     <string name="demo_navigation_deeplink_example_pick_image">Görsel Seç</string>
     <string name="demo_navigation_deeplink_example_pick_multiple_files">Birden Fazla Dosya Seç</string>
@@ -103,7 +103,7 @@
     <string name="ai_prompt_picker_create">Prompt Oluştur</string>
     <string name="ai_duel_seed_start">Başla.</string>
     <string name="ai_duel_first_turn_instruction">Lütfen önce siz konuşun. Görüşünüzü promptu veya talimatları tekrarlamadan doğrudan belirtin.</string>
-    <string name="ai_duel_selected_prompt">Prompt: %s</string>
+    <string name="ai_duel_selected_prompt">İstem: %s</string>
     <string name="ai_duel_open_config">Yapılandırmayı Aç</string>
     <string name="ai_duel_speaker_a">A</string>
     <string name="ai_duel_speaker_b">B</string>
@@ -361,7 +361,7 @@
     <string name="pay_price">¥%s</string>
     <string name="unit">CNY</string>
     <string name="profile_user_info_title">Kişisel Bilgiler</string>
-    <string name="profile_user_info_avatar">Avatar</string>
+    <string name="profile_user_info_avatar">Profil Resmi</string>
     <string name="profile_user_info_exit">Çıkış Yap</string>
     <string name="profile_user_info_username">Kullanıcı Adı</string>
     <string name="profile_user_info_email">E-posta</string>
@@ -2962,4 +2962,16 @@
     <string name="color_study_empty">Görünür renk yok. Başka bir resim seçin.</string>
     <string name="color_study_lock">Rengi kilitle</string>
     <string name="color_study_restore">Renkleri tekrar al</string>
+    <string name="ai_model_tier_rapid">Hızlı</string>
+    <string name="ai_model_tier_flagship">Amiral Gemisi</string>
+    <string name="pinball_screen_title">Rahatlatıcı Pinball</string>
+    <string name="pinball_screen_description">Tuğla duvarı yıkın, topu bölün ve temalı güçlendirmeleri keşfedin.</string>
+    <string name="ai_workspace_select_title">Çalışma Alanı Klasörü</string>
+    <string name="ai_workspace_section_default">Varsayılan Çalışma Alanı</string>
+    <string name="ai_workspace_section_recent">Son Klasörler</string>
+    <string name="ai_workspace_status_writable">Yazılabilir</string>
+    <string name="ai_workspace_status_read_only">Salt Okunur</string>
+    <string name="ai_workspace_status_needs_permission">Erişim Gerekiyor</string>
+    <string name="ai_workspace_open_file_browser">Dosya Tarayıcıyı Aç</string>
+    <string name="ai_workspace_pick_and_authorize">Seç ve İzin Ver</string>
 </resources>
