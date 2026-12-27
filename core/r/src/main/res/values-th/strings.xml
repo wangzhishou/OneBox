@@ -2730,10 +2730,10 @@
     <string name="piano_section_timbre">โทนเสียง</string>
     <string name="piano_section_keyboard">แป้นคีย์</string>
     <string name="piano_section_acoustics">เสียงสะท้อนและจังหวะ</string>
-    <string name="piano_section_demos">ทำนองตัวอย่าง</string>
+    <string name="piano_section_demos">เดโม</string>
     <string name="piano_timbre_grand">แกรนด์</string>
     <string name="piano_timbre_electric">ไฟฟ้า</string>
-    <string name="piano_timbre_music_box">กล่องดนตรี</string>
+    <string name="piano_timbre_music_box">กล่องเพลง</string>
     <string name="piano_timbre_pad">แพด</string>
     <string name="piano_layout_dual">สองแถวคีย์</string>
     <string name="piano_layout_single">แถวเดียว</string>
