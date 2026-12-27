@@ -81,8 +81,8 @@
     <string name="sys_prompt_chinese_zodiac_title">พรอมต์ระบบปีนักษัตรจีน 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">ใช้ตีความวัฒนธรรมปีนักษัตรจีน กานจือ ธาตุทั้งห้านาอิน และความเข้ากันในฉาก 3D</string>
 
-    <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
-    <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
-    <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>
-    <string name="sys_prompt_poem_translation_desc">Used to translate classical Chinese poetry into fluent modern Chinese</string>
+    <string name="sys_prompt_poem_insight_title">พรอมป์ตวิเคราะห์บทกวีจีนโบราณ</string>
+    <string name="sys_prompt_poem_insight_desc">ใช้สร้างคำวิเคราะห์บทกวีครอบคลุมภาพ เทคนิค และอารมณ์</string>
+    <string name="sys_prompt_poem_translation_title">พรอมป์ตแปลบทกวีจีนโบราณ</string>
+    <string name="sys_prompt_poem_translation_desc">ใช้แปลบทกวีจีนโบราณเป็นภาษาจีนสมัยใหม่ที่ลื่นไหล</string>
 </resources>

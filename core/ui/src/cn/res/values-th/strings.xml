@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="express_screen_subtitle">ติดตามเส้นทางพัสดุและจัดการพัสดุในเครื่อง</string>
+    <string name="express_screen_title">ติดตามพัสดุ</string>
+</resources>
