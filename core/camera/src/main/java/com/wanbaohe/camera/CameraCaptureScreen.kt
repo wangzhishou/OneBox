@@ -155,9 +155,8 @@ internal fun CameraCaptureScreen(
         LaunchedEffect(engine, isLandscape) {
             sensorAspect = engine.sensorAspectRatio(isLandscape)
             cameraReady = engine.hasCameraInfo
-            repeat(20) {
-                if (cameraReady) return@LaunchedEffect
-                delay(100)
+            while (!cameraReady) {
+                delay(200)
                 cameraReady = engine.hasCameraInfo
                 if (cameraReady) sensorAspect = engine.sensorAspectRatio(isLandscape)
             }
