@@ -47,6 +47,7 @@ add_library(onebox_engine SHARED
         GlNoiseTerrainRenderer.cpp
         GlBrowserStageRenderer.cpp
         GlBlessingRenderer.cpp
+        GlBlessingFigure.cpp
         GlMysteryBoxRenderer.cpp
         GlDecisionWheelRenderer.cpp
         GlMathPlotRenderer.cpp

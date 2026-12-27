@@ -58,7 +58,6 @@ object IncenseArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
-        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -96,15 +95,13 @@ object IncenseArtworkRenderer : BlessingArtworkRenderer {
                     val tapEnv = if (tap > 0f) sin(tap * PI).toFloat() else 0f
 
                     // 1. 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛（点击仅增烟雾升腾，不扩散光圈）
-                    if (!useGlBackdrop) {
-                        drawSanctuaryAlcove(
-                            center = Offset(cx, cy - s * 0.04f),
-                            radius = min(size.width, size.height) * 0.44f,
-                            tint = Color(0xFFC89B5B),
-                            isDark = isDark,
-                            alphaScale = 0.85f + 0.15f * sin(idle),
-                        )
-                    }
+                    drawSanctuaryAlcove(
+                        center = Offset(cx, cy - s * 0.04f),
+                        radius = min(size.width, size.height) * 0.44f,
+                        tint = Color(0xFFC89B5B),
+                        isDark = isDark,
+                        alphaScale = 0.85f + 0.15f * sin(idle),
+                    )
 
                     // 3. 底部投影
                     drawOval(

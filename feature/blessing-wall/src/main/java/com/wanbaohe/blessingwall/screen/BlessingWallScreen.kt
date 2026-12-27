@@ -22,8 +22,6 @@ import android.view.TextureView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -71,7 +69,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,7 +85,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -125,12 +121,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.blessingwall.R
-import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
-import com.wanbaohe.blessingwall.artwork.rememberBlessingVectorTilt
-import com.wanbaohe.blessingwall.artwork.LocalBlessingVectorTilt
-import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkThumbnail
-import com.wanbaohe.blessingwall.artwork.LocalBlessingUseGlBackdrop
 import com.wanbaohe.blessingwall.component.BlessingWallComponent
 import com.wanbaohe.blessingwall.component.BlessingWallUiState
 import com.wanbaohe.blessingwall.model.BlessingTabCustomization
@@ -153,7 +144,6 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.blessingwall.ui.BlessingStageProtocol
 import com.wanbaohe.engine.android.surface.GameSurface
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -491,7 +481,7 @@ private fun BlessingAlcoveCard(
 /**
  * 手机端全屏沉浸祈福殿堂：
  * - 底层：OpenGL ES 3.0 2.5D 静室光影舞台（`blessing_sanctuary_stage`，1.2M 像素钳位 + 透明叠加）
- * - 中层：精细矢量圣物 + 全画幅触点感应（短按轻敲 `+1` / 长按 1.1s 蓄力祈愿 `+3`，静音系统点击音）
+ * - 中层：立体圣物旋转 + 全画幅触点感应（短按轻敲 `+1` / 长按 1.1s 蓄力祈愿 `+3`，静音系统点击音）
  * - 顶层：极简顶栏（音效 + 沉浸 + 更多）+ 雅致心愿签 + 底部殿堂速切
  */
 @Composable
@@ -1236,8 +1226,6 @@ private fun BlessingInteractiveCanvas(
     modifier: Modifier = Modifier,
 ) {
     val type = spec.type
-    val is3DArtifact = remember(type) { BlessingStageProtocol.is3DArtifact(type) }
-    val renderer = remember(type) { if (is3DArtifact) null else BlessingArtworkRegistry.rendererFor(type) }
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -1264,7 +1252,6 @@ private fun BlessingInteractiveCanvas(
     var lastTapNormY by remember(type) { mutableFloatStateOf(0.42f) }
     var chargeProgress by remember(type) { mutableFloatStateOf(0f) }
 
-    val vectorTilt = if (is3DArtifact) null else rememberBlessingVectorTilt(type)
     val counterPulse = remember(type) { Animatable(1f) }
     val ritualProgress = ((count % BlessingWallComponent.GRAND_CYCLE).toFloat() / BlessingWallComponent.GRAND_CYCLE.toFloat())
         .let { if (count > 0 && it == 0f) 1f else it }
@@ -1330,8 +1317,7 @@ private fun BlessingInteractiveCanvas(
         Box(
             modifier = modifier
                 .onSizeChanged { stageSize = it }
-                .pointerInput(readOnly, type, is3DArtifact) {
-                    if (readOnly && !is3DArtifact) return@pointerInput
+                .pointerInput(readOnly, type) {
                     val slopPx = viewConfiguration.touchSlop
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -1382,31 +1368,21 @@ private fun BlessingInteractiveCanvas(
                                     dragged = true
                                     chargeJob?.cancel()
                                     chargeProgress = 0f
-                                    vectorTilt?.onDragStart()
                                 }
                                 if (dragged) {
                                     change.consume()
-                                    if (is3DArtifact) {
-                                        component.orbitStage(
-                                            deltaYawRad = (delta.x / minDim) * 4.4f,
-                                            deltaPitchRad = (delta.y / minDim) * 2.4f,
-                                        )
-                                    } else {
-                                        vectorTilt?.onDragBy(
-                                            deltaYawDeg = (delta.x / minDim) * 95f,
-                                            deltaPitchDeg = (delta.y / minDim) * 78f,
-                                        )
-                                    }
+                                    component.orbitStage(
+                                        deltaYawRad = (delta.x / minDim) * 4.4f,
+                                        deltaPitchRad = (delta.y / minDim) * 2.4f,
+                                    )
                                 }
                             }
                         }
 
                         chargeJob?.cancel()
                         chargeProgress = 0f
-                        if (dragged) vectorTilt?.onDragEnd()
                         if (!dragged && !channeled && !readOnly) {
                             fireBlessing(normX, normY, isChannel = false)
-                            vectorTilt?.onTapKick()
                         }
                     }
                 },
@@ -1423,7 +1399,7 @@ private fun BlessingInteractiveCanvas(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            // Layer 2a: 底层半透明大号等宽计数水印
+            // Layer 2: 底层半透明大号等宽计数水印
             // 横屏舞台的进度环下方只剩约 30% 高度，计数和留白随可用高度收缩。
             val stageHeight = if (stageSize.height > 0) {
                 with(LocalDensity.current) { stageSize.height.toDp() }
@@ -1461,43 +1437,6 @@ private fun BlessingInteractiveCanvas(
                         scaleY = s
                     },
                 )
-            }
-
-            // Layer 2b: 仅矢量主题叠加 SVG，立体主题已在 GLES 舞台中绘制。
-            if (vectorTilt != null && renderer != null) {
-                val artworkPulse = remember(type) { Animatable(1f) }
-                LaunchedEffect(interactionTrigger) {
-                    if (interactionTrigger <= 0) return@LaunchedEffect
-                    artworkPulse.snapTo(0.95f)
-                    artworkPulse.animateTo(
-                        targetValue = 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
-                    )
-                }
-                CompositionLocalProvider(
-                    LocalBlessingUseGlBackdrop provides true,
-                    LocalBlessingVectorTilt provides vectorTilt,
-                ) {
-                    BlessingArtworkCanvas(
-                        renderer = renderer,
-                        interactionTrigger = interactionTrigger,
-                        interactive = !readOnly,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                val s = artworkPulse.value * (1f + chargeProgress * 0.045f)
-                                scaleX = s
-                                scaleY = s
-                                rotationX = vectorTilt.effectiveRotX(!readOnly)
-                                rotationY = vectorTilt.effectiveRotY(!readOnly)
-                                cameraDistance = 13f * density
-                                transformOrigin = TransformOrigin(0.5f, 0.44f)
-                            },
-                    )
-                }
             }
 
             // Layer 3: 祈愿进度弧、蓄力光环、指尖飘字池与心愿微流光

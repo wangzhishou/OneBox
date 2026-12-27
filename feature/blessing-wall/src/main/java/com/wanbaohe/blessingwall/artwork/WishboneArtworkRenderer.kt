@@ -52,7 +52,6 @@ object WishboneArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
-        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -98,16 +97,14 @@ object WishboneArtworkRenderer : BlessingArtworkRenderer {
                     val floatY = sin(idle) * s * 0.010f - tapEnv * s * 0.020f
                     val tiltDeg = sin(idle * 0.9f) * 2.2f
 
-                    if (!useGlBackdrop) {
-                        drawSanctuaryAlcove(
-                            center = Offset(cx, cy - s * 0.02f),
-                            radius = min(size.width, size.height) * 0.44f,
-                            tint = antiqueGold,
-                            isDark = isDark,
-                            rimHighlight = true,
-                            alphaScale = 0.85f + 0.15f * sin(idle),
-                        )
-                    }
+                    drawSanctuaryAlcove(
+                        center = Offset(cx, cy - s * 0.02f),
+                        radius = min(size.width, size.height) * 0.44f,
+                        tint = antiqueGold,
+                        isDark = isDark,
+                        rimHighlight = true,
+                        alphaScale = 0.85f + 0.15f * sin(idle),
+                    )
 
                     // 周围细金星芒
                     val starOffsets = listOf(

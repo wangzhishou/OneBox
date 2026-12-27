@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import com.wanbaohe.blessingwall.R
 import com.wanbaohe.blessingwall.model.BlessingType
 import kotlin.math.PI
 
@@ -58,13 +59,7 @@ import kotlin.math.PI
 internal val LocalBlessingStaticPreview = staticCompositionLocalOf { false }
 
 /**
- * 标记当前舞台底层是否已挂载 OpenGL ES 3.0 静室光影舞台。
- * 为 true 时矢量渲染器自动跳过冗余全屏扁平底晕与生硬射线，交由 GLES 体积光/涟漪/粒子承担，避免双层重影与额外填充开销。
- */
-internal val LocalBlessingUseGlBackdrop = staticCompositionLocalOf { false }
-
-/**
- * 祈福墙原生 Canvas / SVG 渲染器接口。
+ * 祈福墙静态预览 渲染器接口。
  *
  * - 实现类在 `drawWithCache` 中预缓存所有几何 Path、Brush、Stroke，每帧零分配；
  * - 动画状态仅在 `onDrawBehind` 阶段采样，保证 60/120fps 运行时零 Compose 重组。
@@ -210,13 +205,13 @@ internal fun rememberBlessingMotionSampler(
 object BlessingArtworkRegistry {
     private val renderers: Map<BlessingType, BlessingArtworkRenderer> = mapOf(
         BlessingType.WOODEN_FISH to WoodenFishArtworkRenderer,
-        BlessingType.WEALTH_GOD to WealthGodArtworkRenderer,
-        BlessingType.GUANYIN to GuanyinArtworkRenderer,
+        BlessingType.WEALTH_GOD to FigureArtworkRenderer(BlessingType.WEALTH_GOD, R.drawable.blessing_wealth_god),
+        BlessingType.GUANYIN to FigureArtworkRenderer(BlessingType.GUANYIN, R.drawable.blessing_guanyin),
         BlessingType.INCENSE to IncenseArtworkRenderer,
         BlessingType.HAMSA to HamsaArtworkRenderer,
-        BlessingType.CUPID to CupidArtworkRenderer,
+        BlessingType.CUPID to FigureArtworkRenderer(BlessingType.CUPID, R.drawable.blessing_cupid),
         BlessingType.CLOVER to CloverArtworkRenderer,
-        BlessingType.ANGEL to AngelArtworkRenderer,
+        BlessingType.ANGEL to FigureArtworkRenderer(BlessingType.ANGEL, R.drawable.blessing_angel),
         BlessingType.LUCKY_CAT to LuckyCatArtworkRenderer,
         BlessingType.DREAMCATCHER to DreamcatcherArtworkRenderer,
         BlessingType.WISHBONE to WishboneArtworkRenderer,
@@ -255,7 +250,6 @@ fun BlessingArtworkThumbnail(
     val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) } ?: return
     CompositionLocalProvider(
         LocalBlessingStaticPreview provides true,
-        LocalBlessingUseGlBackdrop provides false,
     ) {
         Box(modifier = modifier.clipToBounds()) {
             BlessingArtworkCanvas(

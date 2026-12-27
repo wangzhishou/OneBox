@@ -53,7 +53,6 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
-        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -116,15 +115,13 @@ object DreamcatcherArtworkRenderer : BlessingArtworkRenderer {
                     val ringSway = sin(idle) * 2.2f +
                         if (tap > 0f) sin(tap * PI * 2.5).toFloat() * 6.5f * (1f - tap * 0.25f) else 0f
 
-                    if (!useGlBackdrop) {
-                        drawSanctuaryAlcove(
-                            center = Offset(cx, cy + s * 0.06f),
-                            radius = min(size.width, size.height) * 0.44f,
-                            tint = hoopLavender,
-                            isDark = isDark,
-                            alphaScale = 0.85f + 0.15f * sin(idle),
-                        )
-                    }
+                    drawSanctuaryAlcove(
+                        center = Offset(cx, cy + s * 0.06f),
+                        radius = min(size.width, size.height) * 0.44f,
+                        tint = hoopLavender,
+                        isDark = isDark,
+                        alphaScale = 0.85f + 0.15f * sin(idle),
+                    )
 
                     rotate(degrees = ringSway, pivot = topAnchor) {
                         translate(left = cx, top = cy) {

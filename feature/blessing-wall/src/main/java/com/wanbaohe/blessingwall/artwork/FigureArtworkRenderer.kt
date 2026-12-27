@@ -19,6 +19,7 @@
 
 package com.wanbaohe.blessingwall.artwork
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,14 +35,14 @@ import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import com.wanbaohe.blessingwall.R
 import com.wanbaohe.blessingwall.model.BlessingType
 import com.wanbaohe.blessingwall.ui.BlessingStageProtocol
 
-/** 首页、记录和无舞台截图的海报复用财神着色器的透明渲染帧，无需各自启动 GL 舞台。 */
-object WealthGodArtworkRenderer : BlessingArtworkRenderer {
-    override val type: BlessingType = BlessingType.WEALTH_GOD
-
+/** 首页、记录和无舞台截图的海报复用立体像的透明渲染帧，无需各自启动 GL 舞台。 */
+internal class FigureArtworkRenderer(
+    override val type: BlessingType,
+    @DrawableRes private val image: Int,
+) : BlessingArtworkRenderer {
     @Composable
     override fun Render(
         interactionTrigger: Int,
@@ -50,9 +51,9 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
         interactive: Boolean,
     ) {
         val context = LocalContext.current
-        val preview = remember(context) {
+        val preview = remember(context, image) {
             ImageRequest.Builder(context)
-                .data(R.drawable.blessing_wealth_god)
+                .data(image)
                 .allowHardware(false)
                 .build()
         }
@@ -67,7 +68,7 @@ object WealthGodArtworkRenderer : BlessingArtworkRenderer {
                     rimHighlight = true,
                 )
             },
-            // 与光晕共用 44% 高度的中心，帽顶和下摆留在环内。
+            // 与光晕共用 44% 高度的中心，头饰和下摆留在环内。
             contentAlignment = BiasAlignment(0f, -0.375f),
         ) {
             AsyncImage(

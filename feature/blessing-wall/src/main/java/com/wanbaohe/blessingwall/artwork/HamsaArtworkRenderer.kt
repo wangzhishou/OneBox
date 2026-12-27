@@ -60,7 +60,6 @@ object HamsaArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
-        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -102,18 +101,16 @@ object HamsaArtworkRenderer : BlessingArtworkRenderer {
                     val handScale = 1f + tapEnv * 0.045f
 
                     // 1. 圆形柔焦光龛（零方形裁切）
-                    if (!useGlBackdrop) {
-                        drawSanctuaryAlcove(
-                            center = Offset(cx, cy),
-                            radius = min(size.width, size.height) * 0.44f,
-                            tint = Color(0xFF4B94C4),
-                            isDark = isDark,
-                            alphaScale = 0.85f + 0.15f * sin(idle),
-                        )
-                    }
+                    drawSanctuaryAlcove(
+                        center = Offset(cx, cy),
+                        radius = min(size.width, size.height) * 0.44f,
+                        tint = Color(0xFF4B94C4),
+                        isDark = isDark,
+                        alphaScale = 0.85f + 0.15f * sin(idle),
+                    )
 
-                    // 2. 点击扩散双层守护光环（仅无 GLES 时补绘）
-                    if (!useGlBackdrop && tap > 0f) {
+                    // 2. 点击扩散双层守护光环
+                    if (tap > 0f) {
                         repeat(2) { idx ->
                             val phase = (tap * 1.25f - idx * 0.20f).coerceIn(0f, 1f)
                             if (phase > 0f && phase < 1f) {

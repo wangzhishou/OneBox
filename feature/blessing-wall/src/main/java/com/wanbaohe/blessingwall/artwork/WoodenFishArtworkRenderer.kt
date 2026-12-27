@@ -58,7 +58,6 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
-        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -134,16 +133,14 @@ object WoodenFishArtworkRenderer : BlessingArtworkRenderer {
                     val squashY = 1f - impactWave * 0.095f
                     val idleBobY = sin(idle) * s * 0.008f
 
-                    // 0. 圆形柔焦光龛（零方形裁切；接入 GLES 舞台时由 GPU 承担）
-                    if (!useGlBackdrop) {
-                        drawSanctuaryAlcove(
-                            center = Offset(cx, cy),
-                            radius = min(size.width, size.height) * 0.44f,
-                            tint = Color(0xFFD99A44),
-                            isDark = isDark,
-                            alphaScale = 0.85f + 0.15f * sin(idle),
-                        )
-                    }
+                    // 0. 圆形柔焦光龛（零方形裁切）
+                    drawSanctuaryAlcove(
+                        center = Offset(cx, cy),
+                        radius = min(size.width, size.height) * 0.44f,
+                        tint = Color(0xFFD99A44),
+                        isDark = isDark,
+                        alphaScale = 0.85f + 0.15f * sin(idle),
+                    )
 
                     // 1. 底部柔和投影
                     val shadowW = s * (0.58f + impactWave * 0.04f)

@@ -37,7 +37,7 @@ internal object BlessingStageProtocol {
     private const val CMD_SET_PLAYBACK = 304
     private const val CMD_ORBIT_DELTA = 305
 
-    /** 非负值对应原生着色器的 ARTIFACT_ID，-1 表示由 Compose 叠加 SVG。 */
+    /** 与原生 Blessing3DScene 的圣物编号保持一致。 */
     fun artifact3DIdFor(type: BlessingType): Int = when (type) {
         BlessingType.WOODEN_FISH -> 0
         BlessingType.INCENSE -> 1
@@ -48,13 +48,10 @@ internal object BlessingStageProtocol {
         BlessingType.WISHBONE -> 6
         BlessingType.HORSESHOE -> 7
         BlessingType.WEALTH_GOD -> 8
-        BlessingType.GUANYIN,
-        BlessingType.ANGEL,
-        BlessingType.CUPID,
-        -> -1
+        BlessingType.GUANYIN -> 9
+        BlessingType.ANGEL -> 10
+        BlessingType.CUPID -> 11
     }
-
-    fun is3DArtifact(type: BlessingType): Boolean = artifact3DIdFor(type) >= 0
 
     /** 0=ZenWood, 1=SacredHalo, 2=IncenseFlow, 3=StarryVeil */
     fun archetypeFor(type: BlessingType): Int = when (type) {

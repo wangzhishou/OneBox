@@ -49,7 +49,6 @@ object CloverArtworkRenderer : BlessingArtworkRenderer {
         colorScheme: ColorScheme,
         interactive: Boolean,
     ) {
-        val useGlBackdrop = LocalBlessingUseGlBackdrop.current
         val sampler = rememberBlessingMotionSampler(
             interactionTrigger = interactionTrigger,
             interactive = interactive,
@@ -115,15 +114,13 @@ object CloverArtworkRenderer : BlessingArtworkRenderer {
                         if (tap > 0f) sin(tap * PI * 2.0).toFloat() * 5.0f * tapEnv else 0f
 
                     // 静态缩略图或无 GLES 舞台时绘制圆形柔焦光龛（零方形裁切）
-                    if (!useGlBackdrop) {
-                        drawSanctuaryAlcove(
-                            center = Offset(cx, cy),
-                            radius = min(size.width, size.height) * 0.44f,
-                            tint = Color(0xFF6BB36B),
-                            isDark = isDark,
-                            alphaScale = 0.85f + 0.15f * sin(idle),
-                        )
-                    }
+                    drawSanctuaryAlcove(
+                        center = Offset(cx, cy),
+                        radius = min(size.width, size.height) * 0.44f,
+                        tint = Color(0xFF6BB36B),
+                        isDark = isDark,
+                        alphaScale = 0.85f + 0.15f * sin(idle),
+                    )
 
                     // 底部轻投影
                     drawOval(

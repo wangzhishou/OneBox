@@ -100,7 +100,7 @@ struct BlessingState {
     int prevArchetype = 0;
     float archetypeBlend = 1.0F;
 
-    // 3D artifact state (-1 = SVG overlay)
+    // 3D artifact state (-1 = no selection)
     int artifactId = -1;
     float yawRad = 0.0F;
     float yawVelocity = 0.0F;
@@ -334,6 +334,8 @@ void spawnRipple(BlessingState& st, float nx, float ny, float strength) {
         st.tapDuration = 0.38F;
     } else if (st.artifactId == 1) {
         st.tapDuration = 0.90F;
+    } else if (Blessing3DScene::usesFigureMesh(st.artifactId)) {
+        st.tapDuration = 1.1F;
     } else {
         st.tapDuration = 0.72F;
     }
@@ -344,7 +346,7 @@ void spawnRipple(BlessingState& st, float nx, float ny, float strength) {
         st.yawVelocity += std::clamp(offCenter * yawScale, -1.1F, 1.1F) * r.strength;
     }
 
-    if (st.artifactId == Blessing3DScene::kWealthGod) {
+    if (st.artifactId == Blessing3DScene::kWealthGod || Blessing3DScene::usesFigureMesh(st.artifactId)) {
         r.x = st.yawRad;
         r.y = st.pitchRad - kDefaultPitchRad;
         if (st.staticMode) r.age = -1.0F;
@@ -557,8 +559,9 @@ public:
             st.accent = mixRgb(st.accent, st.targetAccent, smoothTheme);
             st.isDark += (st.targetIsDark - st.isDark) * smoothTheme;
 
-            // Last ingot launches at 0.338 s and fades by 1.65 s of flight.
-            const float rippleMaxAge = st.artifactId == Blessing3DScene::kWealthGod
+            // Include the staggered launch delay as well as flight time.
+            const float rippleMaxAge = Blessing3DScene::usesFigureMesh(st.artifactId)
+                ? 2.6F : st.artifactId == Blessing3DScene::kWealthGod
                 ? 2.0F : (st.artifactId == 1 ? 2.65F : 1.65F);
             bool hasActiveRipple = false;
             for (auto& r : st.ripples) {

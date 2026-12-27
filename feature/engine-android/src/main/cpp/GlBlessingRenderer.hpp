@@ -3,17 +3,18 @@
 #include <GLES3/gl3.h>
 
 #include <array>
+#include "GlBlessingFigure.hpp"
 
 #include "onebox/core/Components.hpp"
 
 namespace onebox::android {
 
 /**
- * 祈福墙 2.5D 静室光影 + 纯代码 3D SDF 雕塑 OpenGL ES 3.0 渲染器（懒加载、零贴图、1.2M 像素钳位）。
+ * 祈福墙 OpenGL ES 3.0 静室舞台（按需加载、1.2M 像素目标）。
  *
  * 管线（标准 Premultiplied Alpha 透明叠加）：
  *   Pass 1: 透明舞台上的主题柔光与触点涟漪（上香模式抑制扩散光圈，交由檀烟涌动表现反馈）
- *   Pass 2: 按需懒编译特化 3D SDF 着色器，渲染 PBR 立体雕塑 + 接触阴影，财神前后分层抛洒金元宝
+ *   Pass 2: SDF 雕塑或关节驱动的网格人物，叠加专属祈福特效
  *   Pass 3: GPU 实例化 56 枚景深灵光粒子 / 上香舒卷檀烟团
  */
 class GlBlessingRenderer {
@@ -56,6 +57,7 @@ private:
     bool initialized_ = false;
     bool ready_ = false;
 
+    GlBlessingFigure figure_;
     GLuint emptyVao_ = 0;
     GLuint backdropProgram_ = 0;
     GLuint particleProgram_ = 0;

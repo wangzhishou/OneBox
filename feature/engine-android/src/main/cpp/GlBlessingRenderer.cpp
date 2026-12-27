@@ -2,73 +2,20 @@
 #include "BlessingArtifactShader.hpp"
 #include "BlessingWealthBurst.hpp"
 
-#include <android/log.h>
+#include "BlessingProgram.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
-#include <initializer_list>
 
 namespace onebox::android {
 namespace {
 
-constexpr const char* kLogTag = "OneBoxBlessingGL";
+using blessing::kFullscreenVert;
+using blessing::linkProgram;
 constexpr double kMaxRenderPixels = 1'200'000.0;
 constexpr float kMinRenderScale = 0.50F;
-
-GLuint compileShaderParts(GLenum type, std::initializer_list<const char*> sources) {
-    GLuint shader = glCreateShader(type);
-    glShaderSource(shader, static_cast<GLsizei>(sources.size()), sources.begin(), nullptr);
-    glCompileShader(shader);
-    GLint ok = 0;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
-    if (!ok) {
-        char log[1024]{};
-        glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
-        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Shader compile error: %s", log);
-        glDeleteShader(shader);
-        return 0;
-    }
-    return shader;
-}
-
-GLuint linkProgram(std::initializer_list<const char*> vertex, std::initializer_list<const char*> fragment) {
-    GLuint vert = compileShaderParts(GL_VERTEX_SHADER, vertex);
-    GLuint frag = compileShaderParts(GL_FRAGMENT_SHADER, fragment);
-    if (!vert || !frag) {
-        if (vert) glDeleteShader(vert);
-        if (frag) glDeleteShader(frag);
-        return 0;
-    }
-    GLuint program = glCreateProgram();
-    glAttachShader(program, vert);
-    glAttachShader(program, frag);
-    glLinkProgram(program);
-    glDeleteShader(vert);
-    glDeleteShader(frag);
-    GLint ok = 0;
-    glGetProgramiv(program, GL_LINK_STATUS, &ok);
-    if (!ok) {
-        char log[1024]{};
-        glGetProgramInfoLog(program, sizeof(log), nullptr, log);
-        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Program link error: %s", log);
-        glDeleteProgram(program);
-        return 0;
-    }
-    return program;
-}
-
-constexpr const char* kFullscreenVert = R"(#version 300 es
-precision highp float;
-out vec2 vUv;
-void main() {
-    vec2 pos = gl_VertexID == 0 ? vec2(-1.0, -1.0)
-             : (gl_VertexID == 1 ? vec2(3.0, -1.0) : vec2(-1.0, 3.0));
-    vUv = pos * 0.5 + 0.5;
-    gl_Position = vec4(pos, 0.0, 1.0);
-}
-)";
 
 // ── Pass 1: Premultiplied-Alpha 2.5D Theme Glow & Touch Ripples ──
 constexpr const char* kBlessingBackdropFrag = R"(#version 300 es
@@ -113,7 +60,7 @@ void main() {
     float accAlpha = falloff * (mix(0.10, 0.14, uIsDark) + 0.09 * uCharge);
     vec3 accColor = mix(uPrimary.rgb, uTertiary.rgb, 0.42) * accAlpha;
 
-    // Incense and the God of Wealth use the same slots for their own effects.
+    // Incense and figures use the same slots for their own effects.
     if (uSuppressRipples < 0.5) {
         vec3 rippleCol = clampLuma(mix(uAccent.rgb, uPrimary.rgb, 0.75), mix(0.56, 0.78, uIsDark));
         for (int i = 0; i < 4; ++i) {
@@ -416,7 +363,8 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
 
     // Pass 1: Sanctuary backdrop & halo alcove (Premultiplied Alpha)
     const bool wealth = scene.artifactId == Blessing3DScene::kWealthGod;
-    const float suppressRipples = (scene.artifactId == 1 || wealth) ? 1.0F : 0.0F;
+    const bool figure = Blessing3DScene::usesFigureMesh(scene.artifactId);
+    const float suppressRipples = (scene.artifactId == 1 || wealth || figure) ? 1.0F : 0.0F;
     glUseProgram(backdropProgram_);
     glUniform2f(bdResolutionLoc_, static_cast<float>(renderW), static_cast<float>(renderH));
     glUniform2f(bdHeroCenterLoc_, scene.heroCenterX, scene.heroCenterY);
@@ -433,8 +381,10 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
     glBindVertexArray(emptyVao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    // Pass 2: 3D SDF sculpture
-    if (scene.artifactId >= 0 && scene.artifactId < kArtifactCount) {
+    // Pass 2: articulated mesh or SDF sculpture
+    if (figure) {
+        figure_.draw(scene, targetFbo, renderW, renderH, emptyVao_);
+    } else if (scene.artifactId >= 0 && scene.artifactId < kArtifactCount) {
         if (auto* art = ensureArtifactProgram(scene.artifactId)) {
             glEnable(GL_BLEND);
             glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -532,6 +482,7 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
 }
 
 void GlBlessingRenderer::destroy() {
+    figure_.destroy();
     if (emptyVao_ != 0) glDeleteVertexArrays(1, &emptyVao_);
     if (backdropProgram_ != 0) glDeleteProgram(backdropProgram_);
     if (burstProgram_ != 0) glDeleteProgram(burstProgram_);

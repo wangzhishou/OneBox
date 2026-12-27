@@ -55,9 +55,7 @@ import com.wanbaohe.blessingwall.R
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkCanvas
 import com.wanbaohe.blessingwall.artwork.BlessingArtworkRegistry
 import com.wanbaohe.blessingwall.artwork.LocalBlessingStaticPreview
-import com.wanbaohe.blessingwall.artwork.LocalBlessingUseGlBackdrop
 import com.wanbaohe.blessingwall.model.BlessingType
-import com.wanbaohe.blessingwall.ui.BlessingStageProtocol
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
@@ -120,13 +118,11 @@ internal fun BlessingSharePoster(
             .background(brush = bgBrush),
     ) {
         // 叠加实时 OpenGL ES 3.0 氛围光影 / 3D 器物帧
-        val has3DCapture = backdropImage != null && BlessingStageProtocol.is3DArtifact(type)
         if (backdropImage != null) {
             Image(
                 bitmap = backdropImage,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alpha = if (has3DCapture) 1.0f else if (style == BlessingPosterStyle.AMULET_CARD) 0.78f else 0.62f,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -174,10 +170,9 @@ internal fun BlessingSharePoster(
         }
 
         // 居中圣物主体（3D 器物已由实时 GLES 帧直接呈现，避免重影叠加）
-        if (!has3DCapture && renderer != null) {
+        if (backdropImage == null && renderer != null) {
             CompositionLocalProvider(
                 LocalBlessingStaticPreview provides true,
-                LocalBlessingUseGlBackdrop provides (backdropImage != null),
             ) {
                 BlessingArtworkCanvas(
                     renderer = renderer,
