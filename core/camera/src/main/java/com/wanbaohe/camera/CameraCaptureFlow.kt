@@ -143,7 +143,7 @@ internal fun CameraCaptureFlow(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
-                showError(R.string.camera_image_failed)
+                showError(R.string.camera_optics_image_failed)
             } finally {
                 isProcessing = false
             }
@@ -167,7 +167,7 @@ internal fun CameraCaptureFlow(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
-                showError(R.string.camera_image_failed)
+                showError(R.string.camera_optics_image_failed)
             } finally {
                 isProcessing = false
             }
@@ -199,7 +199,7 @@ internal fun CameraCaptureFlow(
             onError = {
                 target.delete()
                 isCapturing = false
-                showError(R.string.camera_capture_failed)
+                showError(R.string.camera_optics_capture_failed)
             },
         )
     }
@@ -224,7 +224,7 @@ internal fun CameraCaptureFlow(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
-                showError(R.string.camera_image_failed)
+                showError(R.string.camera_optics_image_failed)
             } finally {
                 isImporting = false
             }
@@ -270,7 +270,7 @@ internal fun CameraCaptureFlow(
             } catch (_: Throwable) {
                 previewBitmap = null
                 loadedPreviewUriString = null
-                showError(R.string.camera_image_failed)
+                showError(R.string.camera_optics_image_failed)
                 if (stage != CameraStage.CAPTURE) stage = CameraStage.CAPTURE
             } finally {
                 isLoading = false
@@ -360,7 +360,7 @@ internal fun CameraCaptureFlow(
                         useFrontCamera = targetFront
                         sound.play(CameraSoundCue.LENS)
                     } else {
-                        showError(R.string.camera_other_unavailable)
+                        showError(R.string.camera_optics_other_unavailable)
                     }
                 },
                 onCapture = { cropRatio -> capturePhoto(cropRatio) },
@@ -371,7 +371,7 @@ internal fun CameraCaptureFlow(
                     }
                 },
                 onBack = onCancel,
-                onError = { showError(R.string.camera_unavailable) },
+                onError = { showError(R.string.camera_optics_unavailable) },
             )
 
             CameraStage.CONFIRM -> {

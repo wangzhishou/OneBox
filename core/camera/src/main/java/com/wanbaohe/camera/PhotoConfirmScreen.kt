@@ -107,7 +107,7 @@ internal fun PhotoConfirmScreen(
             ) {
                 CameraHudIconButton(
                     icon = Icons.Outlined.LineChevronLeft,
-                    contentDescription = stringResource(R.string.camera_back),
+                    contentDescription = stringResource(R.string.camera_optics_back),
                     onClick = onRetake,
                     enabled = !isProcessing,
                     modifier = Modifier.align(Alignment.CenterStart),
@@ -117,7 +117,7 @@ internal fun PhotoConfirmScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = stringResource(R.string.camera_confirm_title),
+                        text = stringResource(R.string.camera_optics_confirm_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium,
                         color = Color.White.copy(alpha = 0.94f),
@@ -183,7 +183,7 @@ internal fun PhotoConfirmScreen(
                 ) {
                     Image(
                         bitmap = imageBitmap,
-                        contentDescription = stringResource(R.string.camera_confirm_title),
+                        contentDescription = stringResource(R.string.camera_optics_confirm_title),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -243,7 +243,7 @@ private fun ConfirmBottomActions(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = stringResource(R.string.camera_retake),
+                text = stringResource(R.string.camera_optics_retake),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -271,7 +271,7 @@ private fun ConfirmBottomActions(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.camera_crop_title),
+                    text = stringResource(R.string.camera_optics_crop_title),
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -299,7 +299,7 @@ private fun ConfirmBottomActions(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = stringResource(R.string.camera_use_photo),
+                text = stringResource(R.string.camera_optics_use_photo),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,

@@ -18,10 +18,34 @@
   ~ limitations under the License.
   -->
 <resources>
-    <string name="camera_exit_immersive">没入を解除</string>
-    <string name="camera_immersive">没入ファインダー</string>
-    <string name="camera_pick_gallery">ギャラリーから選択</string>
-    <string name="camera_ratio_full">全画面</string>
-    <string name="camera_sound_off">シャッター音オフ</string>
-    <string name="camera_sound_on">シャッター音オン</string>
+    <string name="camera_optics_back">戻る</string>
+    <string name="camera_optics_capture_failed">写真を撮影できませんでした。もう一度お試しください。</string>
+    <string name="camera_optics_confirm_title">写真を確認</string>
+    <string name="camera_optics_crop_title">トリミング</string>
+    <string name="camera_optics_exit_immersive">没入を解除</string>
+    <string name="camera_optics_flash_auto">自動フラッシュ</string>
+    <string name="camera_optics_flash_off">フラッシュをオフ</string>
+    <string name="camera_optics_flash_on">フラッシュをオン</string>
+    <string name="camera_optics_grid_off">グリッドを非表示</string>
+    <string name="camera_optics_grid_on">グリッドを表示</string>
+    <string name="camera_optics_image_failed">写真を処理できませんでした。もう一度お試しください。</string>
+    <string name="camera_optics_immersive">没入ファインダー</string>
+    <string name="camera_optics_last_photo">前の写真</string>
+    <string name="camera_optics_other_unavailable">もう一方のカメラは利用できません。</string>
+    <string name="camera_optics_pick_gallery">ギャラリーから選択</string>
+    <string name="camera_optics_ratio_16_9">16:9</string>
+    <string name="camera_optics_ratio_1_1">1:1</string>
+    <string name="camera_optics_ratio_4_3">4:3</string>
+    <string name="camera_optics_ratio_9_16">9:16</string>
+    <string name="camera_optics_ratio_free">自由</string>
+    <string name="camera_optics_ratio_full">全画面</string>
+    <string name="camera_optics_ratio_fullscreen">全画面</string>
+    <string name="camera_optics_ratio_original">元の比率</string>
+    <string name="camera_optics_retake">撮り直す</string>
+    <string name="camera_optics_shutter">写真を撮る</string>
+    <string name="camera_optics_sound_off">シャッター音オフ</string>
+    <string name="camera_optics_sound_on">シャッター音オン</string>
+    <string name="camera_optics_switch">カメラを切り替え</string>
+    <string name="camera_optics_unavailable">このデバイスでカメラを起動できません。</string>
+    <string name="camera_optics_use_photo">この写真を使う</string>
 </resources>

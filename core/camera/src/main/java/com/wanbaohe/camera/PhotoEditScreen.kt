@@ -83,7 +83,7 @@ internal fun PhotoEditScreen(
         previewBitmap = bitmap,
         initialSpec = initialSpec,
         capabilities = capabilities,
-        title = stringResource(R.string.camera_crop_title),
+        title = stringResource(R.string.camera_optics_crop_title),
         onCancel = onBack,
         onConfirmSpec = { spec ->
             if (!isProcessing) onConfirmCrop(spec)

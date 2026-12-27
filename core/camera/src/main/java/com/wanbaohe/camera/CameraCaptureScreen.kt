@@ -273,7 +273,7 @@ internal fun CameraCaptureScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(R.string.camera_exit_immersive),
+                            text = stringResource(R.string.camera_optics_exit_immersive),
                             color = Color.White,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
@@ -400,7 +400,8 @@ internal fun CameraCaptureScreen(
                 ) {
                     CameraHudIconButton(
                         icon = Icons.Outlined.LineCameraswitch,
-                        contentDescription = stringResource(R.string.camera_switch),
+                        withDarkDisc = true,
+                        contentDescription = stringResource(R.string.camera_optics_switch),
                         onClick = {
                             switchQuarterTurns++
                             onSwitchCamera()
@@ -467,12 +468,12 @@ private fun PortraitTopBar(
         CameraCapsule {
             CameraHudIconButton(
                 icon = Icons.Outlined.LineClose,
-                contentDescription = stringResource(R.string.camera_back),
+                contentDescription = stringResource(R.string.camera_optics_back),
                 onClick = onBack,
             )
             CameraHudIconButton(
                 icon = Icons.Outlined.LineCenterFocusStrong,
-                contentDescription = stringResource(R.string.camera_immersive),
+                contentDescription = stringResource(R.string.camera_optics_immersive),
                 onClick = onImmersive,
             )
         }
@@ -486,7 +487,7 @@ private fun PortraitTopBar(
             CameraHudIconButton(
                 icon = if (showGrid) Icons.Outlined.LineGridOn else Icons.Outlined.LineGridOff,
                 contentDescription = stringResource(
-                    if (showGrid) R.string.camera_grid_off else R.string.camera_grid_on,
+                    if (showGrid) R.string.camera_optics_grid_off else R.string.camera_optics_grid_on,
                 ),
                 onClick = onGridToggle,
                 active = showGrid,
@@ -495,7 +496,7 @@ private fun PortraitTopBar(
             if (galleryEnabled) {
                 CameraHudIconButton(
                     icon = Icons.Outlined.LinePhotoLibrary,
-                    contentDescription = stringResource(R.string.camera_pick_gallery),
+                    contentDescription = stringResource(R.string.camera_optics_pick_gallery),
                     onClick = onPickGallery,
                 )
             }
@@ -528,19 +529,19 @@ private fun LandscapeTopBar(
         CameraCapsule {
             CameraHudIconButton(
                 icon = Icons.Outlined.LineClose,
-                contentDescription = stringResource(R.string.camera_back),
+                contentDescription = stringResource(R.string.camera_optics_back),
                 onClick = onBack,
             )
             CameraHudIconButton(
                 icon = Icons.Outlined.LineCenterFocusStrong,
-                contentDescription = stringResource(R.string.camera_immersive),
+                contentDescription = stringResource(R.string.camera_optics_immersive),
                 onClick = onImmersive,
             )
             FlashHudButton(flashMode = flashMode, onClick = onFlashCycle)
             CameraHudIconButton(
                 icon = if (showGrid) Icons.Outlined.LineGridOn else Icons.Outlined.LineGridOff,
                 contentDescription = stringResource(
-                    if (showGrid) R.string.camera_grid_off else R.string.camera_grid_on,
+                    if (showGrid) R.string.camera_optics_grid_off else R.string.camera_optics_grid_on,
                 ),
                 onClick = onGridToggle,
                 active = showGrid,
@@ -549,7 +550,7 @@ private fun LandscapeTopBar(
             if (galleryEnabled) {
                 CameraHudIconButton(
                     icon = Icons.Outlined.LinePhotoLibrary,
-                    contentDescription = stringResource(R.string.camera_pick_gallery),
+                    contentDescription = stringResource(R.string.camera_optics_pick_gallery),
                     onClick = onPickGallery,
                 )
             }
@@ -570,9 +571,9 @@ private fun FlashHudButton(flashMode: Int, onClick: () -> Unit) {
         },
         contentDescription = stringResource(
             when (flashMode) {
-                ImageCapture.FLASH_MODE_AUTO -> R.string.camera_flash_auto
-                ImageCapture.FLASH_MODE_ON -> R.string.camera_flash_on
-                else -> R.string.camera_flash_off
+                ImageCapture.FLASH_MODE_AUTO -> R.string.camera_optics_flash_auto
+                ImageCapture.FLASH_MODE_ON -> R.string.camera_optics_flash_on
+                else -> R.string.camera_optics_flash_off
             },
         ),
         onClick = onClick,
@@ -585,7 +586,7 @@ private fun SoundHudButton(soundEnabled: Boolean, onClick: () -> Unit) {
     CameraHudIconButton(
         icon = if (soundEnabled) Icons.Outlined.LineVolumeUp else Icons.Outlined.LineVolumeOff,
         contentDescription = stringResource(
-            if (soundEnabled) R.string.camera_sound_on else R.string.camera_sound_off,
+            if (soundEnabled) R.string.camera_optics_sound_on else R.string.camera_optics_sound_off,
         ),
         onClick = onClick,
     )
@@ -649,7 +650,8 @@ private fun PortraitShutterRow(
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             CameraHudIconButton(
                 icon = Icons.Outlined.LineCameraswitch,
-                contentDescription = stringResource(R.string.camera_switch),
+                withDarkDisc = true,
+                contentDescription = stringResource(R.string.camera_optics_switch),
                 onClick = onSwitchClick,
                 enabled = !isCapturing,
                 iconSize = 25.dp,
@@ -688,7 +690,7 @@ private fun CameraLastShotSlot(
                 ) {
                     Image(
                         bitmap = imageBitmap,
-                        contentDescription = stringResource(R.string.camera_last_photo),
+                        contentDescription = stringResource(R.string.camera_optics_last_photo),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -699,7 +701,8 @@ private fun CameraLastShotSlot(
         galleryEnabled -> {
             CameraHudIconButton(
                 icon = Icons.Outlined.LinePhotoLibrary,
-                contentDescription = stringResource(R.string.camera_pick_gallery),
+                withDarkDisc = true,
+                contentDescription = stringResource(R.string.camera_optics_pick_gallery),
                 onClick = onPickGallery,
                 iconSize = 24.dp,
                 iconModifier = Modifier,

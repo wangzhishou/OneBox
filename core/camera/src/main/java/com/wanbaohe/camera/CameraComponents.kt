@@ -104,19 +104,29 @@ internal fun CameraHudIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     active: Boolean = false,
+    withDarkDisc: Boolean = false,
     iconSize: Dp = 22.dp,
     iconModifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .then(
+                if (withDarkDisc) Modifier.background(CameraHudContainerColor, CircleShape)
+                else Modifier,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
         SoundEffectOnInteraction(enabled = false) {
             GlassIconButton(
                 onClick = onClick,
                 enabled = enabled,
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .semantics(mergeDescendants = true) { this.contentDescription = contentDescription },
+                showBackground = false,
                 shape = CircleShape,
-                style = GlassStyle.None,
+                style = GlassStyle.Transparent,
                 colors = IconButtonDefaults.iconButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = Color.White,
@@ -135,7 +145,7 @@ internal fun CameraHudIconButton(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .offset(y = (-2).dp)
+                    .offset(y = 1.dp)
                     .size(4.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary),
@@ -223,7 +233,7 @@ internal fun CameraShutterButton(
     modifier: Modifier = Modifier,
     size: Dp = 80.dp,
 ) {
-    val description = stringResource(R.string.camera_shutter)
+    val description = stringResource(R.string.camera_optics_shutter)
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val outerScale by animateFloatAsState(
@@ -336,17 +346,17 @@ internal fun CameraViewfinderOverlay(
 
 internal val CameraAspectRatio.selectorLabelRes: Int
     get() = when (this) {
-        CameraAspectRatio.FULL_SCREEN -> R.string.camera_ratio_full
+        CameraAspectRatio.FULL_SCREEN -> R.string.camera_optics_ratio_full
         else -> labelRes
     }
 
 internal val CameraAspectRatio.labelRes: Int
     get() = when (this) {
-        CameraAspectRatio.ORIGINAL -> R.string.camera_ratio_original
-        CameraAspectRatio.FULL_SCREEN -> R.string.camera_ratio_fullscreen
-        CameraAspectRatio.FREE -> R.string.camera_ratio_free
-        CameraAspectRatio.RATIO_4_3 -> R.string.camera_ratio_4_3
-        CameraAspectRatio.RATIO_1_1 -> R.string.camera_ratio_1_1
-        CameraAspectRatio.RATIO_16_9 -> R.string.camera_ratio_16_9
-        CameraAspectRatio.RATIO_9_16 -> R.string.camera_ratio_9_16
+        CameraAspectRatio.ORIGINAL -> R.string.camera_optics_ratio_original
+        CameraAspectRatio.FULL_SCREEN -> R.string.camera_optics_ratio_fullscreen
+        CameraAspectRatio.FREE -> R.string.camera_optics_ratio_free
+        CameraAspectRatio.RATIO_4_3 -> R.string.camera_optics_ratio_4_3
+        CameraAspectRatio.RATIO_1_1 -> R.string.camera_optics_ratio_1_1
+        CameraAspectRatio.RATIO_16_9 -> R.string.camera_optics_ratio_16_9
+        CameraAspectRatio.RATIO_9_16 -> R.string.camera_optics_ratio_9_16
     }
