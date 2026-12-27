@@ -955,10 +955,12 @@ class BrowserComponent @AssistedInject internal constructor(
             ) {}
             return
         }
+        // WebView.settings.userAgentString 只能在主线程读取，不能放进 ioDispatcher 协程
+        val effectiveUserAgent = userAgent ?: getActiveUserAgent()
         componentScope.launch(ioDispatcher) {
             val item = downloadManager.enqueueHttpDownload(
                 url = url,
-                userAgent = userAgent ?: getActiveUserAgent(),
+                userAgent = effectiveUserAgent,
                 contentDisposition = contentDisposition,
                 mimeType = mimeType,
                 contentLength = contentLength,
@@ -1041,8 +1043,10 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     fun fetchWebImageForTool(imageUrl: String, onReady: (Uri?) -> Unit) {
+        // WebView.settings.userAgentString 只能在主线程读取，不能放进 ioDispatcher 协程
+        val effectiveUserAgent = getActiveUserAgent()
         componentScope.launch(ioDispatcher) {
-            val file = downloadManager.fetchImageToStaging(imageUrl, getActiveUserAgent())
+            val file = downloadManager.fetchImageToStaging(imageUrl, effectiveUserAgent)
             val uri = file?.let { f ->
                 runCatching {
                     FileProvider.getUriForFile(
