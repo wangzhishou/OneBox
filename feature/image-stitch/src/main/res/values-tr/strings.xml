@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  ~
+  ~ You should have received a copy of the Apache License
+  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+  -->
+
+<resources>
+    <string name="stitch_start_title">Birleştirme modu seçin</string>
+    <string name="stitch_start_subtitle">Önce düzeni seçin, ardından birleştirilecek fotoğrafları belirleyin</string>
+    <string name="stitch_start_pick_photos">Fotoğraf seç</string>
+    <string name="stitch_preset_dedup">Uzun Ekran Görüntüsü</string>
+    <string name="stitch_preset_dedup_desc">Ekran görüntüleri arasındaki çakışan alanları otomatik algılar ve kaldırır</string>
+    <string name="stitch_preset_vertical">Dikey Birleştirme</string>
+    <string name="stitch_preset_vertical_desc">Fotoğrafları yukarıdan aşağıya kusursuz uzun bir görsele dizer</string>
+    <string name="stitch_preset_horizontal">Yatay Birleştirme</string>
+    <string name="stitch_preset_horizontal_desc">Panorama veya karşılaştırma için fotoğrafları yan yana yerleştirir</string>
+    <string name="stitch_preset_grid">Izgara Kolaj</string>
+    <string name="stitch_preset_grid_desc">Birden fazla fotoğrafı düzenli satır ve sütunlara dizer</string>
+    <string name="stitch_tab_layout">Düzen</string>
+    <string name="stitch_tab_style">Stil</string>
+    <string name="stitch_tab_images">Görseller (%1$d)</string>
+    <string name="stitch_auto_dedup">Çakışmayı otomatik kaldır</string>
+    <string name="stitch_auto_dedup_sub">Örtüşen bölgeleri eşleştirir ve durum çubuklarını otomatik kırpar</string>
+    <string name="stitch_dedup_banner">Aynı genişlikte ekran görüntüleri algılandı</string>
+    <string name="stitch_dedup_banner_action">Otomatik kaldır</string>
+    <string name="stitch_seam_title">Birleşim %1$d ince ayarı</string>
+    <string name="stitch_seam_reset">Birleşimleri sıfırla</string>
+    <string name="stitch_need_more_images">Birleştirip dışa aktarmak için en az bir görsel daha ekleyin</string>
+    <string name="stitch_export_scale">Çıktı ölçeği</string>
+</resources>
