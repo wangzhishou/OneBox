@@ -31,7 +31,7 @@
     <string name="camera_optics_image_failed">Elaborazione della foto non riuscita, riprova.</string>
     <string name="camera_optics_immersive">Mirino immersivo</string>
     <string name="camera_optics_last_photo">Foto precedente</string>
-    <string name="camera_optics_other_unavailable">L\\'altra fotocamera non è disponibile.</string>
+    <string name="camera_optics_other_unavailable">L\'altra fotocamera non è disponibile.</string>
     <string name="camera_optics_pick_gallery">Scegli dalla galleria</string>
     <string name="camera_optics_ratio_16_9">16:9</string>
     <string name="camera_optics_ratio_1_1">1:1</string>

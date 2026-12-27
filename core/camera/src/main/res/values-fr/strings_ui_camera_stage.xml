@@ -22,7 +22,7 @@
     <string name="camera_optics_capture_failed">Impossible de prendre la photo. Veuillez réessayer.</string>
     <string name="camera_optics_confirm_title">Confirmer la photo</string>
     <string name="camera_optics_crop_title">Recadrer</string>
-    <string name="camera_optics_exit_immersive">Quitter l\\'immersion</string>
+    <string name="camera_optics_exit_immersive">Quitter l\'immersion</string>
     <string name="camera_optics_flash_auto">Flash automatique</string>
     <string name="camera_optics_flash_off">Désactiver le flash</string>
     <string name="camera_optics_flash_on">Activer le flash</string>
@@ -31,7 +31,7 @@
     <string name="camera_optics_image_failed">Impossible de traiter cette photo. Veuillez réessayer.</string>
     <string name="camera_optics_immersive">Viseur immersif</string>
     <string name="camera_optics_last_photo">Dernière photo</string>
-    <string name="camera_optics_other_unavailable">L\\'autre caméra n\\'est pas disponible.</string>
+    <string name="camera_optics_other_unavailable">L\'autre caméra n\'est pas disponible.</string>
     <string name="camera_optics_pick_gallery">Choisir dans la galerie</string>
     <string name="camera_optics_ratio_16_9">16:9</string>
     <string name="camera_optics_ratio_1_1">1:1</string>
@@ -46,6 +46,6 @@
     <string name="camera_optics_sound_off">Son du déclencheur coupé</string>
     <string name="camera_optics_sound_on">Son du déclencheur activé</string>
     <string name="camera_optics_switch">Changer de caméra</string>
-    <string name="camera_optics_unavailable">Impossible d\\'ouvrir la caméra sur cet appareil.</string>
+    <string name="camera_optics_unavailable">Impossible d\'ouvrir la caméra sur cet appareil.</string>
     <string name="camera_optics_use_photo">Utiliser la photo</string>
 </resources>
