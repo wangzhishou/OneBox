@@ -168,12 +168,10 @@ class AIDuelChatComponent @AssistedInject internal constructor(
         val legacyAvatarName = Regex("""avatar_(?:[ab]_)?[0-9]+\.jpg""")
         const val RENDER_THROTTLE_MS = 16L
         const val TYPEWRITER_CHAR_DELAY_MS = 18L
+        const val TYPEWRITER_FAST_DELAY_MS = 16L
         const val TYPEWRITER_IDLE_POLL_MS = 6L
         // 2 分钟无任何流式数据才判超时；reasoning 模型首 token 可能很慢，20 秒容易误杀。
         const val STREAM_INACTIVITY_TIMEOUT_MS = 120_000L
-        const val TYPEWRITER_FAST_FORWARD_PENDING_CHARS = 4096
-        const val TYPEWRITER_FAST_CHUNK_CHARS = 256
-        const val TYPEWRITER_FAST_UI_UPDATE_MS = 48L
         const val MAX_CONTEXT_TURNS = 40
         const val MAX_UNLIMITED_TURNS = 120
         const val RESUME_WINDOW_MS = 12 * 60 * 60 * 1000L
@@ -369,6 +367,15 @@ class AIDuelChatComponent @AssistedInject internal constructor(
 
     private var observeMessagesJob: Job? = null
 
+    private fun buildMessagesFingerprint(list: List<MessageEntity>): String {
+        if (list.isEmpty()) return ""
+        val first = list.first()
+        val last = list.last()
+        val tokenSum = list.sumOf { it.totalTokens }
+        val unpersistedCount = list.count { it.id <= 0 || it.uId < MessageUIState.NORMAL.value }
+        return "${list.size}_${first.id}_${first.completionId}_${last.id}_${last.completionId}_${tokenSum}_${unpersistedCount}"
+    }
+
     private fun observeMessages(conversationId: String) {
         observeMessagesJob?.cancel()
         observeMessagesJob = componentScope.launch(ioDispatcher) {
@@ -377,16 +384,22 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                 .collectLatest { messageList ->
                     if (conversationId != _conversation.value.id) return@collectLatest
 
-                    // 快速指纹比较，避免 Room 重复发射时无意义的全量清缓存 + 重解析
-                    val oldFingerprint = synchronized(messages) {
-                        if (messages.isEmpty()) "" else "${messages.size}_${messages.last().completionId}"
+                    // 合并正在流式生成中的内存占位消息，防止 Room 刷库时把当前流式气泡顶掉；
+                    // 指纹纳入 id / totalTokens / 未落库计数，避免内存占位与落库真实行 size 相同而被误判跳过。
+                    val merged = synchronized(messages) {
+                        val persistedIds = messageList.mapTo(HashSet(messageList.size)) { it.completionId }
+                        val activePlaceholders = messages.filter {
+                            it.id <= 0 && it.uId < MessageUIState.NORMAL.value && it.completionId !in persistedIds
+                        }
+                        activePlaceholders + messageList
                     }
-                    val newFingerprint = if (messageList.isEmpty()) "" else "${messageList.size}_${messageList.last().completionId}"
+                    val oldFingerprint = synchronized(messages) { buildMessagesFingerprint(messages) }
+                    val newFingerprint = buildMessagesFingerprint(merged)
                     if (oldFingerprint == newFingerprint) return@collectLatest
 
                     synchronized(messages) {
                         messages.clear()
-                        messages.addAll(messageList)
+                        messages.addAll(merged)
                     }
                     renderMessage(forceUpdate = true)
                     val turnCount = messageList.count { parseTurn(it) != null }
@@ -1172,7 +1185,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             val contentChunk: String,
             val reasoningChunk: String,
             val hasPending: Boolean,
-            val fastForward: Boolean
+            val delayMs: Long
         )
 
         var streamEnded = false
@@ -1181,16 +1194,37 @@ class AIDuelChatComponent @AssistedInject internal constructor(
         var lastUsage: Usage? = null
 
         val typingJob = launch {
-            var lastUiUpdateAtMs = 0L
             while (isActive) {
-                val (contentChunk, reasoningChunk, hasPending, fastForward) = bufferMutex.withLock {
-                    val pendingChars =
-                        (contentBuffer.length - contentCursor) + (reasoningBuffer.length - reasoningCursor)
-                    // 流结束后不再按 18ms/字慢慢放，直接快速排空，避免堵住下一位。
-                    val fast = streamEnded || pendingChars > TYPEWRITER_FAST_FORWARD_PENDING_CHARS
-                    val maxChars = if (fast) TYPEWRITER_FAST_CHUNK_CHARS else 1
+                val (contentChunk, reasoningChunk, hasPending, delayMs) = bufferMutex.withLock {
+                    val pendingContent = contentBuffer.length - contentCursor
+                    val pendingReasoning = reasoningBuffer.length - reasoningCursor
 
-                    val contentEnd = (contentCursor + maxChars).coerceAtMost(contentBuffer.length)
+                    // 正文与思考分开控速：快模型（如 Flash）常在 1~2 秒内结束 HTTP 流，
+                    // 流结束后改用平滑快打节奏排空，避免 256 字一把刷屏丢失打字机观感。
+                    val contentMaxChars = when {
+                        pendingContent <= 0 -> 0
+                        streamEnded -> when {
+                            pendingContent <= 300 -> 3
+                            pendingContent <= 800 -> 6
+                            pendingContent <= 2000 -> 12
+                            else -> 32
+                        }
+                        pendingContent <= 32 -> 1
+                        pendingContent <= 120 -> 2
+                        pendingContent <= 320 -> 4
+                        else -> 8
+                    }
+                    val reasoningExpanded = AppSharedStorage.isExpandedReasoningChat.value
+                    val reasoningMaxChars = when {
+                        pendingReasoning <= 0 -> 0
+                        streamEnded || !reasoningExpanded -> if (pendingReasoning <= 600) 24 else 64
+                        pendingReasoning <= 32 -> 1
+                        pendingReasoning <= 120 -> 2
+                        pendingReasoning <= 320 -> 4
+                        else -> 8
+                    }
+
+                    val contentEnd = (contentCursor + contentMaxChars).coerceAtMost(contentBuffer.length)
                     val c = if (contentEnd > contentCursor) {
                         contentBuffer.substring(contentCursor, contentEnd)
                     } else {
@@ -1198,7 +1232,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                     }
                     contentCursor = contentEnd
 
-                    val reasoningEnd = (reasoningCursor + maxChars).coerceAtMost(reasoningBuffer.length)
+                    val reasoningEnd = (reasoningCursor + reasoningMaxChars).coerceAtMost(reasoningBuffer.length)
                     val r = if (reasoningEnd > reasoningCursor) {
                         reasoningBuffer.substring(reasoningCursor, reasoningEnd)
                     } else {
@@ -1215,10 +1249,14 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                         reasoningCursor = 0
                     }
 
-                    val pending =
-                        (contentBuffer.length - contentCursor) + (reasoningBuffer.length - reasoningCursor)
-                    val pendingNow = pending > 0
-                    TypingBatch(c, r, pendingNow, fast)
+                    val pendingNow =
+                        (contentBuffer.length - contentCursor) + (reasoningBuffer.length - reasoningCursor) > 0
+                    val stepDelay = if (!streamEnded && contentMaxChars <= 1 && reasoningMaxChars <= 1) {
+                        TYPEWRITER_CHAR_DELAY_MS
+                    } else {
+                        TYPEWRITER_FAST_DELAY_MS
+                    }
+                    TypingBatch(c, r, pendingNow, stepDelay)
                 }
 
                 val wroteSomething = contentChunk.isNotEmpty() || reasoningChunk.isNotEmpty()
@@ -1241,19 +1279,11 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                         streaming.reasoningTime = ((System.currentTimeMillis() - startTimeMs) / 1000L)
                     }
 
-                    val now = System.currentTimeMillis()
-                    val shouldUpdateUi =
-                        !fastForward || now - lastUiUpdateAtMs >= TYPEWRITER_FAST_UI_UPDATE_MS || (!hasPending && streamEnded)
-                    if (shouldUpdateUi) {
-                        updateStreamingPlaceholder(streaming)
-                        lastUiUpdateAtMs = now
-                    }
-
-                    if (!fastForward) {
-                        delay(TYPEWRITER_CHAR_DELAY_MS)
-                    } else {
-                        delay(1L)
-                    }
+                    updateStreamingPlaceholder(
+                        message = streaming,
+                        forceUpdate = !hasPending && streamEnded,
+                    )
+                    delay(delayMs)
                     continue
                 }
 
@@ -1388,7 +1418,11 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             completionTokens = finalUsage.completionTokens,
             totalTokens = finalUsage.totalTokens,
         )
-        messageDao.insertReplace(finalMessage)
+        val persistedId = messageDao.insertReplace(finalMessage).toInt()
+        val persistedMessage = if (persistedId > 0) finalMessage.copy(id = persistedId) else finalMessage
+        // 立刻用带真实 DB id 与 totalTokens 的持久化消息替换内存占位并刷新 UI，
+        // 避免聊完当轮仍停留在 totalTokens=0 的旧占位对象上。
+        updateStreamingPlaceholder(persistedMessage, forceUpdate = true)
         // 对齐单聊「消息落库后立刻写 ActivityLog」的时机：每句发言成功落库即刷新会话摘要并记账，
         // 不再依赖整个循环正常收尾（用户中途退出 / 协程取消也不会丢记录）
         try {
