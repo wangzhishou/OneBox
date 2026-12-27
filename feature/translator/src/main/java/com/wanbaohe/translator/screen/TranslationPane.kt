@@ -101,6 +101,7 @@ import java.util.Locale
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMic
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 
 
@@ -113,6 +114,7 @@ internal fun TranslationPane(
     onModelSelect: (TranslationModelMode) -> Unit,
     onVoiceInput: () -> Unit,
     onCameraInput: () -> Unit,
+    onGalleryInput: () -> Unit,
     onClear: () -> Unit,
     onSpeak: () -> Unit,
     onFavorite: () -> Unit,
@@ -225,20 +227,34 @@ internal fun TranslationPane(
                     .padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
+                val imageBusy = state.isRecognizingImage || state.isTranslating
                 TranslationAction(
                     icon = Icons.Outlined.LineMic,
                     label = stringResource(R.string.translation_voice_input),
+                    enabled = !imageBusy,
                     onClick = onVoiceInput,
+                    modifier = Modifier.weight(1f),
                 )
                 TranslationAction(
                     icon = Icons.Outlined.LineCameraAlt,
                     label = stringResource(R.string.translation_camera_input),
+                    enabled = !imageBusy,
                     onClick = onCameraInput,
+                    modifier = Modifier.weight(1f),
+                )
+                TranslationAction(
+                    icon = Icons.Outlined.LinePhotoLibrary,
+                    label = stringResource(R.string.translation_gallery_input),
+                    enabled = !imageBusy,
+                    onClick = onGalleryInput,
+                    modifier = Modifier.weight(1f),
                 )
                 TranslationAction(
                     icon = Icons.Outlined.LineClose,
                     label = stringResource(R.string.translation_clear),
+                    enabled = !state.isRecognizingImage,
                     onClick = onClear,
+                    modifier = Modifier.weight(1f),
                 )
             }
             if (state.isRecognizingImage) {
@@ -265,7 +281,6 @@ internal fun TranslationPane(
                 selected = state.modelMode,
                 modes = state.supportedModelModes,
                 modelNames = state.modelNames,
-                errorRes = state.errorRes,
                 showLocalModelAction = showLocalModelAction,
                 onSelect = onModelSelect,
                 onOpenLocalModels = onOpenLocalModels,
@@ -320,6 +335,11 @@ internal fun TranslationPane(
                         state.isTranslating && state.outputText.isBlank() -> CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.Center),
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                        state.errorRes != null -> Text(
+                            text = stringResource(state.errorRes),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error,
                         )
                         state.outputText.isNotBlank() -> Text(
                             text = state.outputText,
@@ -377,7 +397,6 @@ private fun ModelSelector(
     selected: TranslationModelMode,
     modes: List<TranslationModelMode>,
     modelNames: Map<TranslationModelMode, String>,
-    errorRes: Int?,
     showLocalModelAction: Boolean,
     onSelect: (TranslationModelMode) -> Unit,
     onOpenLocalModels: () -> Unit,
@@ -400,30 +419,16 @@ private fun ModelSelector(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (errorRes == null) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineRobot,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Outlined.LineRobot,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
                 Text(
-                    text = when {
-                        errorRes != null -> stringResource(errorRes)
-                        selectedModelName.isNotBlank() -> selectedModelName
-                        else -> stringResource(selected.labelRes())
-                    },
-                    style = if (errorRes == null) {
-                        MaterialTheme.typography.labelLarge
-                    } else {
-                        MaterialTheme.typography.labelMedium
-                    },
-                    color = if (errorRes == null) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
+                    text = selectedModelName.ifBlank { stringResource(selected.labelRes()) },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -672,11 +677,12 @@ private fun TranslationAction(
     label: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -691,6 +697,7 @@ private fun TranslationAction(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

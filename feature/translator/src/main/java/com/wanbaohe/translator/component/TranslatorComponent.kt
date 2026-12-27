@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 class TranslatorComponent @AssistedInject constructor(
@@ -263,28 +264,46 @@ class TranslatorComponent @AssistedInject constructor(
     }
 
     fun recognizeImage(uri: Uri) {
-        if (_uiState.value.isRecognizingImage) return
+        if (_uiState.value.isRecognizingImage || _uiState.value.isTranslating) return
         componentScope.launch {
             _uiState.update {
-                it.copy(isRecognizingImage = true, ocrDownloadProgress = null, errorRes = null)
+                it.copy(
+                    isRecognizingImage = true,
+                    ocrDownloadProgress = null,
+                    outputText = "",
+                    currentRecordId = null,
+                    errorRes = null,
+                )
             }
-            if (!textRecognitionService.isModelReady()) {
-                val prepared = textRecognitionService.prepareModel { progress ->
-                    _uiState.update { it.copy(ocrDownloadProgress = progress) }
-                }
-                if (prepared.isFailure) {
-                    _uiState.update {
-                        it.copy(isRecognizingImage = false, errorRes = R.string.translation_ocr_download_failed)
+            try {
+                val modelReady = withContext(ioDispatcher) { textRecognitionService.isModelReady() }
+                if (!modelReady) {
+                    val prepared = textRecognitionService.prepareModel { progress ->
+                        _uiState.update { it.copy(ocrDownloadProgress = progress) }
                     }
+                    if (prepared.isFailure) {
+                        _uiState.update { it.copy(errorRes = R.string.translation_ocr_download_failed) }
+                        return@launch
+                    }
+                }
+                val result = textRecognitionService.recognizeText(uri)
+                val text = result.getOrNull().orEmpty()
+                if (result.isFailure || text.isBlank()) {
+                    _uiState.update { it.copy(errorRes = R.string.translation_ocr_failed) }
                     return@launch
                 }
-            }
-            textRecognitionService.recognizeText(uri)
-                .onSuccess { text -> updateInput(text) }
-                .onFailure {
-                    _uiState.update { state -> state.copy(errorRes = R.string.translation_ocr_failed) }
+                if (text.length > MAX_INPUT_LENGTH) {
+                    AppToastHost.showToast(R.string.translation_ocr_truncated)
                 }
-            _uiState.update { it.copy(isRecognizingImage = false, ocrDownloadProgress = null) }
+                updateInput(text)
+                translate()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _uiState.update { it.copy(errorRes = R.string.translation_ocr_failed) }
+            } finally {
+                _uiState.update { it.copy(isRecognizingImage = false, ocrDownloadProgress = null) }
+            }
         }
     }
 
