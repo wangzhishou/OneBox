@@ -661,7 +661,7 @@
     <string name="ai_environment_context_title">[현재 환경]</string>
     <string name="ai_environment_context_time">- 현재 시간: %1$s</string>
     <string name="ai_environment_context_language">- 언어: %1$s</string>
-    <string name="ai_environment_context_os">- OS: Android %1$s (API %2$d)</string>
+    <string name="ai_environment_context_os">- 운영체제: Android %1$s (API %2$d)</string>
     <string name="ai_environment_context_arch">- 아키텍처: %1$s</string>
     <string name="ai_environment_context_model">- 기기 모델: %1$s</string>
     <string name="ai_environment_context_app_version">- 앱 버전: %1$s (%2$s)</string>

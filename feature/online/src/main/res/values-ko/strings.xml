@@ -50,7 +50,7 @@
     <string name="note_ai_empty_hint">먼저 동작을 선택하고 프롬프트를 조정한 뒤 생성하세요.</string>
     <string name="note_ai_empty_result">AI가 빈 결과를 반환했습니다. 다시 시도하거나 다른 엔진을 사용해 보세요.</string>
     <string name="note_ai_no_engine">사용 가능한 AI 엔진이 없습니다. 먼저 「설정 → AI 엔진」에서 추가하세요.</string>
-    <string name="note_ai_result_meta">%1$s · %2$d tokens</string>
+    <string name="note_ai_result_meta">%1$s · %2$d 토큰</string>
     <string name="note_ai_too_short">먼저 노트에 내용을 작성하세요.</string>
     <string name="note_ai_keepalive_title">AI가 노트를 처리하고 있습니다</string>
     <string name="note_ai_billing_desc">노트 AI 작성</string>
