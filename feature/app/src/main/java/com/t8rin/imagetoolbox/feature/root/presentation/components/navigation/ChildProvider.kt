@@ -743,12 +743,6 @@ class ChildProvider @Inject constructor(
                 dailyHubComponentProvider = {
                     homeFactories.dailyHubFactoryHolder.get().factory(componentContext)
                 },
-                favoritesHubComponentProvider = {
-                    homeFactories.favoritesHubFactoryHolder.get().factory(componentContext)
-                },
-                recentHubComponentProvider = {
-                    homeFactories.recentHubFactoryHolder.get().factory(componentContext)
-                },
                 initialTab = config.initialTab,
             )
         }

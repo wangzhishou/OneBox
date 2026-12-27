@@ -44,8 +44,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * 「我的收藏」双宿组件（首页「收藏」Tab 与个人中心 `Screen.Favorites` 共享同一状态源）：
- * - 真正懒激活 [activate]：嵌入首页 Pager 时仅当该页成为当前活跃页才订阅数据库，冷启动零查询开销；
+ * 「我的收藏」组件（个人中心 `Screen.Favorites`）：
+ * - 懒激活 [activate]：首次进入组合时才订阅数据库，冷启动零查询开销；
  * - 解除原 `.take(10)` 截断，全量响应式聚合收藏 + 用户自建（`canEdit = 1`）；
  * - 取消收藏支持 3.5 秒无阻塞 Undo 撤销，撤销时精确恢复原 `updatedAt` 时间戳不扰动原排序。
  */

@@ -83,7 +83,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineSort
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.wanbaohe.app.hub.HubHostMode
 import com.wanbaohe.base.ui.AdvancedDeleteConfirmDialog
 import com.wanbaohe.base.ui.card.CardAction
 import com.wanbaohe.base.ui.card.GenericTonalCard
@@ -101,23 +100,18 @@ import java.util.Date
 import kotlinx.coroutines.delay
 
 /**
- * 「私人策展画廊 · Curated Vault」双宿收藏主体：
- * - 无缝嵌入首页「收藏」Tab 与个人中心独立 [FavoritesScreen]；
+ * 「私人策展画廊 · Curated Vault」收藏主体（独立 [FavoritesScreen]）：
  * - 响应全局 [ItemListStyle]（多列卡片 / 图标宫格 / 紧凑胶囊）与 Pad 容器真实宽度自适应；
  * - 置顶藏品独立微光展位 + 分域流式胶囊（自动隐藏空分域）+ 3.5 秒无阻塞 Undo 撤销条。
  */
 @Composable
 fun FavoritesHubContent(
     component: FavoritesHubComponent,
-    hostMode: HubHostMode,
-    isActive: Boolean = true,
     modifier: Modifier = Modifier,
     onExploreTools: (() -> Unit)? = null,
 ) {
-    LaunchedEffect(component, isActive) {
-        if (isActive) {
-            component.activate()
-        }
+    LaunchedEffect(component) {
+        component.activate()
     }
 
     val state by component.uiState.collectAsState()
@@ -150,7 +144,7 @@ fun FavoritesHubContent(
                     onSelectScope = component::selectScope,
                     onToggleSort = component::toggleSortOrder,
                     modifier = Modifier.padding(
-                        top = if (hostMode == HubHostMode.HOME_TAB) 6.dp else 8.dp,
+                        top = 8.dp,
                         bottom = 6.dp,
                     ),
                 )

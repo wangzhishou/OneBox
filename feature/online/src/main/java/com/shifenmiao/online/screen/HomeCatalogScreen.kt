@@ -62,7 +62,6 @@ import com.shifenmiao.online.ui.aiCreateActionFor
 import com.shifenmiao.online.ui.itemGridContentPadding
 import com.shifenmiao.online.ui.itemGridSpec
 import com.shifenmiao.theme.AppTheme
-import kotlinx.coroutines.flow.combine
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
@@ -98,14 +97,10 @@ fun HomeCatalogScreen(
     val catalog by remember(itemListComponent, listType) {
         itemListComponent.observeHomeCatalog(listType)
     }.collectAsState(initial = null)
-    val headerItems by remember(itemListComponent, listType) {
-        combine(
-            itemListComponent.observeRecentItems(listType),
-            itemListComponent.observeFeaturedItems(),
-        ) { recent, featured -> recent to featured }
+    val recentItemsState by remember(itemListComponent, listType) {
+        itemListComponent.observeRecentItems(listType)
     }.collectAsState(initial = null)
-    val recentItems = headerItems?.first.orEmpty()
-    val featuredItems = headerItems?.second.orEmpty()
+    val recentItems = recentItemsState.orEmpty()
 
     val itemCount = catalog?.itemCount ?: 0
 
@@ -211,8 +206,8 @@ fun HomeCatalogScreen(
         ) {
             val loadedCatalog = catalog
             when {
-                loadedCatalog == null || headerItems == null -> SkeletonItemGrid(listStyle)
-                loadedCatalog.itemCount == 0 && featuredItems.isEmpty() -> HomeEmptyState(
+                loadedCatalog == null || recentItemsState == null -> SkeletonItemGrid(listStyle)
+                loadedCatalog.itemCount == 0 -> HomeEmptyState(
                     listType = listType,
                     onManualCreate = onManualCreate,
                     onAiCreate = aiCreateAction,
@@ -229,7 +224,6 @@ fun HomeCatalogScreen(
                         onAiCreate = aiCreateAction.takeIf { showAiCreate },
                     ),
                     recentItems = recentItems,
-                    featuredItems = featuredItems,
                     content = { index, item, modifier ->
                         VerticalStaggeredCard(
                             index = index,

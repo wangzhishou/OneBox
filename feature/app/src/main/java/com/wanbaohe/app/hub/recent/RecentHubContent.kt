@@ -89,7 +89,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.DeleteSweep
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
-import com.wanbaohe.app.hub.HubHostMode
 import com.wanbaohe.app.navigation.ActivityLogNavigator
 import com.wanbaohe.base.ui.AdvancedDeleteConfirmDialog
 import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
@@ -123,7 +122,7 @@ private val TimelineItemGap = 8.dp
 private val TimelineTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
- * 「时光琥珀 · Temporal Ribbon」双宿最近访问主体：
+ * 「时光琥珀 · Temporal Ribbon」最近访问主体：
  * - 上段：跨模块高频接力带（「刚刚打开」，轻盈不霸屏）；
  * - 下段：6 域语义色阶时光足迹时间线（支持日期章节眉标、产物缩略图微预览、左滑删除、点击精准还原现场）；
  * - Pad 宽屏（≥ 840dp）自动切入 36% / 64% 双栏时空工作台。
@@ -131,14 +130,10 @@ private val TimelineTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPatte
 @Composable
 fun RecentHubContent(
     component: RecentHubComponent,
-    hostMode: HubHostMode,
-    isActive: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    LaunchedEffect(component, isActive) {
-        if (isActive) {
-            component.activate()
-        }
+    LaunchedEffect(component) {
+        component.activate()
     }
 
     val recentVisits by component.recentVisits.collectAsState()
@@ -285,7 +280,7 @@ fun RecentHubContent(
                 cacheWindow = cacheWindow,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    top = if (hostMode == HubHostMode.HOME_TAB) 6.dp else 8.dp,
+                    top = 8.dp,
                     bottom = 28.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(TimelineItemGap),

@@ -131,12 +131,10 @@ internal fun HomeSectionGrid(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
     recentItems: List<ItemWithCategoriesAndStats> = emptyList(),
-    featuredItems: List<ItemWithCategoriesAndStats> = emptyList(),
     content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
 ) {
     val state = rememberLazyGridState()
     val hasRecent = recentItems.isNotEmpty()
-    val hasFeatured = featuredItems.isNotEmpty()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
@@ -238,6 +236,7 @@ internal fun HomeSectionGrid(
                     HomeRecentSectionHeader(
                         expanded = recentExpanded,
                         modifier = catalogItemAnimation(),
+                        topPadding = 0.dp,
                         onToggle = {
                             collapsed = if (recentExpanded) collapsed + recentKey else collapsed - recentKey
                         },
@@ -284,67 +283,10 @@ internal fun HomeSectionGrid(
                     }
                 }
             }
-            if (hasFeatured) {
-                val featuredKey = "home_featured"
-                val featuredExpanded = featuredKey !in collapsed
-                item(
-                    key = "home_section_featured_header_${listType.id}",
-                    contentType = "section",
-                    span = { GridItemSpan(maxLineSpan) },
-                ) {
-                    HomeSectionHeader(
-                        title = stringResource(R.string.favorite_featured_title),
-                        expanded = featuredExpanded,
-                        modifier = catalogItemAnimation(),
-                        onToggle = {
-                            collapsed = if (featuredExpanded) collapsed + featuredKey else collapsed - featuredKey
-                        },
-                    )
-                }
-                if (featuredExpanded) {
-                    when (style) {
-                        ItemListStyle.Capsule -> item(
-                            key = "home_featured_capsule_${listType.id}",
-                            contentType = "home_featured_capsule",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            Box(modifier = catalogItemAnimation()) {
-                                CompactItemGroup(count = featuredItems.size) { index, _ ->
-                                    content(index, featuredItems[index], Modifier)
-                                }
-                            }
-                        }
-                        ItemListStyle.Columns -> item(
-                            key = "home_featured_columns_${listType.id}",
-                            contentType = "home_featured_columns",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            Box(modifier = catalogItemAnimation()) {
-                                HomeHorizontalCardsRow(
-                                    items = featuredItems,
-                                    cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
-                                    content = content,
-                                )
-                            }
-                        }
-                        ItemListStyle.Grid -> items(
-                            count = featuredItems.size,
-                            key = { "home_featured_item_${featuredItems[it].item.id}" },
-                            contentType = { "home_featured_grid_item" },
-                        ) { index ->
-                            Box(
-                                modifier = catalogItemAnimation()
-                                    .padding(top = if (index < columns) 0.dp else gap),
-                            ) {
-                                content(index, featuredItems[index], Modifier.fillMaxWidth())
-                            }
-                        }
-                    }
-                }
-            }
             homeSections(
                 sections = sections,
                 actions = actions,
+                compactFirstHeader = !hasRecent,
                 style = style,
                 columns = columns,
                 gap = gap,
@@ -422,6 +364,7 @@ private fun LazyGridItemScope.catalogItemAnimation(): Modifier {
 private fun LazyGridScope.homeSections(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
+    compactFirstHeader: Boolean,
     style: ItemListStyle,
     columns: Int,
     gap: Dp,
@@ -431,16 +374,25 @@ private fun LazyGridScope.homeSections(
     onToggle: (String) -> Unit,
     content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
 ) {
+    var isFirstGroup = true
     for (group in sections) {
         val key = group.key
         val count = group.items.size
         if (count == 0) continue
+        val headerTopPadding = if (compactFirstHeader && isFirstGroup) 0.dp else 16.dp
+        isFirstGroup = false
         val expanded = key !in collapsed
         val title: @Composable () -> String = {
             group.category?.name ?: stringResource(R.string.home_catalog_pinned)
         }
         item(key = key, contentType = "section", span = { GridItemSpan(maxLineSpan) }) {
-            HomeSectionHeader(title(), expanded, modifier = catalogItemAnimation(), onToggle = { onToggle(key) })
+            HomeSectionHeader(
+                title(),
+                expanded,
+                modifier = catalogItemAnimation(),
+                onToggle = { onToggle(key) },
+                topPadding = headerTopPadding,
+            )
         }
         if (expanded) {
             // 胶囊按批换行和移动，避免给每颗胶囊单独创建动画图层。
@@ -549,6 +501,7 @@ internal fun HomeSectionHeader(
     expanded: Boolean,
     modifier: Modifier,
     onToggle: () -> Unit,
+    topPadding: Dp = 16.dp,
 ) {
     val rotation = animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
@@ -564,8 +517,8 @@ internal fun HomeSectionHeader(
             .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
             .semantics { heading() }
             .heightIn(min = 48.dp)
-            // 48dp 触控带内文字偏下：标题距上组卡片约 26dp、距本组卡片约 12dp，符合 M3 分组亲密性
-            .padding(top = 16.dp),
+            // 组间标题文字偏下（距上组卡片约 26dp、距本组卡片约 12dp）；首组顶距为 0，文字在触控带内居中
+            .padding(top = topPadding),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),

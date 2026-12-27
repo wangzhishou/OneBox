@@ -171,7 +171,14 @@ object AppNavigationRegistry {
                 AppNavigationTargetType.SCREEN,
                 routeKey,
             ),
-            screenBuilder = { Screen.NewApp(initialTab = tab) },
+            // 收藏与最近已从首页 Tab 拆为独立页，旧 home/favorite、home/recent 深链直达对应 Screen。
+            screenBuilder = {
+                when (tab) {
+                    HomeTabKey.FAVORITE -> Screen.Favorites()
+                    HomeTabKey.RECENT -> Screen.RecentActivity()
+                    else -> Screen.NewApp(initialTab = tab)
+                }
+            },
         )
     }
 

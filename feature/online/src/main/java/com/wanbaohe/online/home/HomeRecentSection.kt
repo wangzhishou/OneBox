@@ -37,16 +37,18 @@ internal fun HomeRecentSectionHeader(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    topPadding: Dp = 16.dp,
 ) {
     HomeSectionHeader(
         title = stringResource(CoreR.string.home_recent_ribbon_title),
         expanded = expanded,
         modifier = modifier,
         onToggle = onToggle,
+        topPadding = topPadding,
     )
 }
 
-/** 多列模式下的横滑卡片区（最近常用 / 精选）：固定列宽，逐项复用下方标准卡片。 */
+/** 多列模式下的横滑卡片区（最近常用）：固定列宽，逐项复用下方标准卡片。 */
 @Composable
 internal fun HomeHorizontalCardsRow(
     items: List<ItemWithCategoriesAndStats>,

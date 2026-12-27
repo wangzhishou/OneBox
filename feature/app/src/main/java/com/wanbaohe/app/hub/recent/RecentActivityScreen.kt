@@ -52,7 +52,6 @@ import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
-import com.wanbaohe.app.hub.HubHostMode
 import com.wanbaohe.app.hub.favorites.HubInlineSearchCapsule
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -147,7 +146,6 @@ fun RecentActivityScreen(
 
             RecentHubContent(
                 component = component,
-                hostMode = HubHostMode.STANDALONE_SCREEN,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),

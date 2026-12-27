@@ -557,18 +557,10 @@ sealed interface NavigationChild {
         private val itemListComponent: ItemListComponent,
         private val playgroundComponent: PlaygroundComponent,
         private val dailyHubComponentProvider: () -> DailyHubComponent,
-        private val favoritesHubComponentProvider: () -> FavoritesHubComponent,
-        private val recentHubComponentProvider: () -> RecentHubComponent,
         private val initialTab: HomeTabKey? = null,
     ) : NavigationChild {
         private val dailyHubComponent: DailyHubComponent by lazy(LazyThreadSafetyMode.NONE) {
             dailyHubComponentProvider()
-        }
-        private val favoritesHubComponent: FavoritesHubComponent by lazy(LazyThreadSafetyMode.NONE) {
-            favoritesHubComponentProvider()
-        }
-        private val recentHubComponent: RecentHubComponent by lazy(LazyThreadSafetyMode.NONE) {
-            recentHubComponentProvider()
         }
 
         @Composable
@@ -577,8 +569,6 @@ sealed interface NavigationChild {
             itemListComponent = itemListComponent,
             playgroundComponent = playgroundComponent,
             dailyHubComponentProvider = { dailyHubComponent },
-            favoritesHubComponentProvider = { favoritesHubComponent },
-            recentHubComponentProvider = { recentHubComponent },
             initialTab = initialTab,
         )
     }

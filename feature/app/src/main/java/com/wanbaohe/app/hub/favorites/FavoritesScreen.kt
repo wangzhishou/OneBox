@@ -62,7 +62,6 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
-import com.wanbaohe.app.hub.HubHostMode
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
@@ -159,7 +158,6 @@ fun FavoritesScreen(
 
             FavoritesHubContent(
                 component = component,
-                hostMode = HubHostMode.STANDALONE_SCREEN,
                 onExploreTools = { onNavigate(Screen.NewApp(HomeTabKey.APP)) },
                 modifier = Modifier
                     .weight(1f)

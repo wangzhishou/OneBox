@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * 「最近访问」双宿组件（首页「最近」Tab 与个人中心 `Screen.RecentActivity` 共享）：
+ * 「最近访问」组件（个人中心 `Screen.RecentActivity`）：
  * 1. 真正懒激活：在 [activate] 之前 [activityLogFlow] 不触发任何 SQLite 查询；
  * 2. 单条删除仅清理该条 `activity_log`，绝不连带销毁底层 AI 对话会话；
  * 3. 依赖 Room PagingSource 原生表变更刷新，删除条目后平滑原地更新不跳回页首。

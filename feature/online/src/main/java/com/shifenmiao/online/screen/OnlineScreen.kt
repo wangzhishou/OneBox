@@ -44,23 +44,19 @@ fun HomeContent(
     onAiCreate: () -> Unit = {},
     initialTab: HomeTabKey? = null,
     dailyTabContent: (@Composable () -> Unit)? = null,
-    favoritesTabContent: (@Composable (isActive: Boolean, onExploreTools: () -> Unit) -> Unit)? = null,
-    recentTabContent: (@Composable (isActive: Boolean) -> Unit)? = null,
     selectTabRequest: Pair<Int, HomeTabKey>? = null,
     onActiveTabSupportsDensityChange: (Boolean) -> Unit = {},
 ) {
     val pagerState = rememberPagerState(
         initialPage = homeTabs.indexOfFirst { it.key == (initialTab ?: HomeTabKey.APP) }
-            .coerceAtLeast(0),
+            .takeIf { it >= 0 } ?: homeTabs.indexOfFirst { it.key == HomeTabKey.APP }.coerceAtLeast(0),
         pageCount = { homeTabs.size },
     )
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(pagerState.currentPage) {
         val kind = homeTabs.getOrNull(pagerState.currentPage)?.kind
-        onActiveTabSupportsDensityChange(
-            kind is HomeTabKind.ListByType || kind is HomeTabKind.Favorites
-        )
+        onActiveTabSupportsDensityChange(kind is HomeTabKind.ListByType)
     }
 
     LaunchedEffect(selectTabRequest) {
@@ -85,19 +81,10 @@ fun HomeContent(
         verticalAlignment = androidx.compose.ui.Alignment.Top,
         modifier = Modifier.fillMaxSize(),
         state = pagerState,
-        // 默认 Pager 会预合成相邻页面；这里只合成当前可见的 8 个分类之一。
+        // 默认 Pager 会预合成相邻页面；这里只合成当前可见页。
         beyondViewportPageCount = 0,
     ) { index ->
-        val isPageActive = pagerState.currentPage == index
         when (val kind = homeTabs[index].kind) {
-            HomeTabKind.Favorites -> {
-                favoritesTabContent?.invoke(isPageActive) {
-                    val toolsIdx = homeTabs.indexOfFirst { it.key == HomeTabKey.APP }
-                    if (toolsIdx >= 0) {
-                        coroutineScope.launch { pagerState.animateScrollToPage(toolsIdx) }
-                    }
-                }
-            }
             HomeTabKind.Text -> {
                 if (dailyTabContent != null) {
                     dailyTabContent()
@@ -109,9 +96,6 @@ fun HomeContent(
                         onAiCreate = onAiCreate,
                     )
                 }
-            }
-            HomeTabKind.Recent -> {
-                recentTabContent?.invoke(isPageActive)
             }
             is HomeTabKind.ListByType -> HomeCatalogScreen(
                 modifier = Modifier.fillMaxSize(),
