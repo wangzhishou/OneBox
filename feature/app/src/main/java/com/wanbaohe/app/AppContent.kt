@@ -90,6 +90,7 @@ import com.wanbaohe.app.update.AppUpdateDialogHost
 import com.wanbaohe.app.update.currentVersionName
 import com.wanbaohe.app.update.openSourceReleaseChecker
 import com.wanbaohe.profile.screen.BuyCoffeeDialogModalSheet
+import com.wanbaohe.visual.automation.ui.UiAutomationStatusHud
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -142,6 +143,32 @@ private fun AppContentImpl(
 
         val isAITabChatScreen =
             childStack.active.configuration is com.wanbaohe.core.ui.utils.navigation.Screen.AITabChatScreen
+        val currentScreenName = childStack.active.configuration.simpleName
+        val automationHostCoordinator = rootComponent.uiAutomationHostCoordinator
+
+        DisposableEffect(automationHostCoordinator, appComponent) {
+            val showChat: () -> Unit = { appComponent.showAIChat() }
+            val hideChat: () -> Unit = { appComponent.hideAIChat() }
+            automationHostCoordinator.bindChatOverlayHandlers(
+                showAiChat = showChat,
+                hideAiChat = hideChat,
+            )
+            onDispose {
+                automationHostCoordinator.unbindChatOverlayHandlers(
+                    showAiChat = showChat,
+                    hideAiChat = hideChat,
+                )
+            }
+        }
+
+        LaunchedEffect(currentScreenName, isAITabChatScreen, showAIChatOverlay, hasPersistentAIPane) {
+            automationHostCoordinator.updateShellState(
+                currentScreenName = currentScreenName,
+                isFullScreenAiChatTab = isAITabChatScreen,
+                isAiChatOverlayVisible = isPortrait && showAIChatOverlay,
+                isLandscapeSplitPane = hasPersistentAIPane,
+            )
+        }
 
         // 全局 AI 宿主保持懒挂载：
         // - AI 浮层首次打开时初始化
@@ -282,6 +309,7 @@ private fun AppShellContent(
 
     var isRobotQuickMenuOpen by remember { mutableStateOf(false) }
     val isInAppRobotActive = !robotState.disabled && !isSystemFloatingRobotRunning
+    val suppressOverlaysForAutomation by rootComponent.uiAutomationHostCoordinator.suppressShellOverlays.collectAsState()
 
     LaunchedEffect(isInAppRobotActive) {
         if (!isInAppRobotActive) {
@@ -317,8 +345,9 @@ private fun AppShellContent(
                 )
             }
 
-            // 唯一的机器人实例：只有 enabled 且跨 App 悬浮窗未运行时才入组合树（两者互斥，避免双机器人重叠）
-            if (isInAppRobotActive) {
+            // 唯一的机器人实例：只有 enabled 且跨 App 悬浮窗未运行时才入组合树（两者互斥，避免双机器人重叠）；
+            // UI 自动化截屏/注入触摸瞬间临时隐身，防止遮挡画面或吞掉点击。
+            if (isInAppRobotActive && !suppressOverlaysForAutomation) {
                 StreamingRobotController(
                     appComponent = appComponent,
                     robotState = robotState,
@@ -326,6 +355,11 @@ private fun AppShellContent(
                     onQuickMenuOpenChange = { isRobotQuickMenuOpen = it },
                 )
             }
+
+            UiAutomationStatusHud(
+                coordinator = rootComponent.uiAutomationHostCoordinator,
+                onOpenChat = { appComponent.showAIChat() },
+            )
 
             StartupTraceOverlay()
         }

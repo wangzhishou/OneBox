@@ -36,16 +36,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * act_on_ui - 在当前 Activity 上执行单个触摸动作。
+ * act_on_ui - 在底层业务界面上执行单个触摸/输入动作。
  *
- * 入参复用 [AIAction.parse] 的视觉自动化 JSON 协议:
- * {"action":"click","x":320,"y":640,"reason":"tap confirm"}
- * 这样 LLM 在 screenshot_ui 看到的图后,直接复用同一套坐标语义调本工具,零协议切换成本。
- *
- * 风险:
- * - 直接在用户屏幕上模拟触摸、输入文字、返回上一页。
- * - 不可逆操作(可能触发删除/发送/购买等),必须 requiresConfirmation = true。
- * - 触摸操作互斥,必须 parallelizable = false,避免与同轮其他触摸工具并发。
+ * 关键升级：
+ * - 自动收起竖屏 AI 聊天浮层并等待确认弹窗退场完毕，避免点击被遮罩吞掉；
+ * - 支持按 Set-of-Mark `elementId` 精确点中元素中心，也支持坐标 + 平板分栏偏移映射；
+ * - 完整支持 Jetpack Compose `TextFieldState`、`WebView` 与传统 `EditText` 输入（含 `clearFirst`/`submit`）；
+ * - 风险分级确认：滑动/等待免确认，普通点击在任务会话内一次性授权，高危操作（支付/删除/发送等）始终强制确认；
+ * - 动作后自动执行画面 Diff 校验，回传 `ui_changed` 与当前页面状态，防止模型重复点击无效位置。
  */
 @Singleton
 class ActOnUiTool @Inject constructor(
@@ -74,9 +72,16 @@ class ActOnUiTool @Inject constructor(
 
     override val requiresConfirmation: Boolean = true
 
+    override fun shouldRequireConfirmation(arguments: String): Boolean {
+        val actionJson = extractActionJson(arguments)
+        val action = AIAction.parse(actionJson)
+        if (action is AIAction.Error) return false
+        return service.shouldRequireConfirmation(action)
+    }
+
     override val parallelizable: Boolean = false
 
-    override val maxResultLength: Int = 512
+    override val maxResultLength: Int = 1024
 
     override val parametersSchema = ToolParameters(
         type = "object",
@@ -110,14 +115,37 @@ class ActOnUiTool @Inject constructor(
             )
         }
 
-        val result = service.executeAction(action)
-        return when (result) {
-            is AutomationResult.Success -> AgentToolResult(
-                content = textProvider.string(
+        val report = service.executeActionWithReport(
+            action = action,
+            autoHideChatOverlay = true,
+            verifyScreenChange = true,
+        )
+        return when (val result = report.result) {
+            is AutomationResult.Success -> {
+                val base = textProvider.string(
                     R.string.agent_tool_act_on_ui_success,
                     describeAction(action),
-                ),
-            )
+                )
+                val details = buildString {
+                    append(base)
+                    if (report.resolvedTarget.isNotBlank()) {
+                        append("\ntarget: ").append(report.resolvedTarget)
+                    }
+                    if (action !is AIAction.Wait && action !is AIAction.Done) {
+                        append("\nui_changed: ").append(report.uiChanged)
+                        if (!report.uiChanged) {
+                            append(" (screen did not visibly change; consider scrolling, checking another element, or re-taking screenshot_ui)")
+                        }
+                    }
+                    if (report.screenName.isNotBlank()) {
+                        append("\nscreen: ").append(report.screenName)
+                    }
+                    if (!report.browserUrl.isNullOrBlank()) {
+                        append("\nbrowser_url: ").append(report.browserUrl)
+                    }
+                }
+                AgentToolResult(content = details)
+            }
             is AutomationResult.Failure -> AgentToolResult(
                 content = textProvider.string(
                     R.string.agent_tool_act_on_ui_failed,
@@ -153,10 +181,17 @@ class ActOnUiTool @Inject constructor(
     }
 
     private fun describeAction(action: AIAction): String = when (action) {
-        is AIAction.Click -> "click(${action.x}, ${action.y})"
-        is AIAction.LongPress -> "long_press(${action.x}, ${action.y}) ${action.durationMs}ms"
+        is AIAction.Click -> action.elementId?.let { "click(#$it)" } ?: "click(${action.x}, ${action.y})"
+        is AIAction.LongPress -> action.elementId?.let { "long_press(#$it) ${action.durationMs}ms" }
+            ?: "long_press(${action.x}, ${action.y}) ${action.durationMs}ms"
         is AIAction.Swipe -> "swipe(${action.fromX},${action.fromY}) -> (${action.toX},${action.toY})"
-        is AIAction.InputText -> "input_text(${action.text})"
+        is AIAction.InputText -> buildString {
+            append("input_text(")
+            action.elementId?.let { append("#$it, ") }
+            append(action.text)
+            if (action.submit) append(", submit=true")
+            append(")")
+        }
         is AIAction.GoBack -> "go_back"
         is AIAction.Wait -> "wait ${action.durationMs}ms"
         is AIAction.Done -> "done(${action.message})"

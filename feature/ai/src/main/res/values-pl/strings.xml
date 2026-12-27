@@ -855,6 +855,8 @@
     <string name="agent_tool_screenshot_ui_title">Zrzut ekranu</string>
     <string name="agent_tool_screenshot_ui_summary">Przechwyć bieżący ekran i zapisz jako obraz WebP (używając tego samego procesu kompresji co załączniki czatu), aby agent mógł zobaczyć ekran i zdecydować o następnym kroku.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Jeśli ustawiono, base64 zostanie obcięty do tej długości, aby kontrolować rozmiar wyniku narzędzia. 0 oznacza brak obcinania, domyślnie 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Nałóż numerowane ramki Set-of-Mark [1]..[N] na elementy interaktywne i zwróć ich listę. Domyślnie true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Ukryj pływający panel asystenta przed przechwyceniem PixelCopy. Domyślnie false (przechwytuje warstwę pod spodem bez zamykania).</string>
     <string name="agent_tool_screenshot_ui_success">Wykonano zrzut ekranu (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Obraz obcięto do %1$d znaków, aby zmieścić się w limicie rozmiaru wyniku narzędzia.</string>
     <string name="agent_tool_screenshot_ui_failed">Zrzut ekranu nie powiódł się: %1$s</string>
@@ -870,9 +872,11 @@
     <string name="agent_tool_automate_ui_task_summary">Automatycznie wykonuje zadanie interfejsu od początku do końca. Agent wielokrotnie wykonuje zrzuty ekranu, pyta AI o następny krok i wykonuje go, aż zadanie zostanie ukończone, nie powiedzie się lub osiągnie maksymalną liczbę kroków.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Opis celu do wykonania na bieżącym ekranie w postaci zwykłego tekstu, np.\"wyszukaj pogodę w Pekinie\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Maksymalna liczba kroków automatyzacji, domyślnie 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Otwórz ponownie pływający panel asystenta po zakończeniu zadania, jeśli był wcześniej otwarty. Domyślnie true.</string>
     <string name="agent_tool_automate_ui_task_completed">Zadanie ukończone po %1$d krokach. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Zadanie nie powiodło się w kroku %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Zadanie zatrzymane po %1$d krokach (osiągnięto limit). Ostatnia akcja: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Zadanie zatrzymane przez użytkownika po %1$d krokach. Ostatnia akcja: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Brak dostępnej Activity. Upewnij się, że otwierasz czat ze zwykłej strony.</string>
     <string name="agent_tool_font_scale_setting_title">Rozmiar czcionki</string>
     <string name="agent_tool_font_scale_setting_summary">Odczytaj lub zmień skalę czcionki aplikacji (0,85–2,0 lub zgodnie z rozmiarem czcionki systemowej)</string>

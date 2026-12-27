@@ -1,26 +1,27 @@
-Execute a single touch action on the current foreground screen of the host app. This tool does NOT take a screenshot and does NOT consult the AI; it just performs the requested action and reports the result.
+Execute a single UI action on the underlying business screen of the host app (click, long press, swipe, input text, go back, wait).
 
-Use this when:
-- You have already seen the screen via screenshot_ui and know exactly which action to take.
-- You are driving the UI step by step instead of calling automate_ui_task.
+Key behavior:
+- Automatically collapses the portrait floating AI chat sheet into watch mode and waits for any confirmation dialog exit animation to finish before dispatching touch/input events, so clicks always reach the real page underneath.
+- Displays a non-intercepting visual click/swipe ripple indicator so the user can observe every action.
+- Supports Jetpack Compose TextField/TextFieldState, embedded WebView inputs, and standard Android EditText via InputConnection / DOM injection.
+- After mutating actions, automatically runs a lightweight screen diff check and reports `ui_changed` plus the updated screen route / browser URL so you can tell immediately whether the action took effect.
 
-The action payload must be a JSON object matching the visual automation protocol:
+Action JSON protocol (pass as `action`):
+- click:      {"action": "click",      "elementId": 7, "x": 320, "y": 640, "reason": "tap confirm"}
+- long_press: {"action": "long_press", "elementId": 5, "x": 320, "y": 640, "durationMs": 800, "reason": "long press item"}
+- swipe:      {"action": "swipe",      "fromX": 540, "fromY": 1600, "toX": 540, "toY": 600, "durationMs": 320, "reason": "scroll down"}
+- input_text: {"action": "input_text", "elementId": 3, "x": 400, "y": 240, "text": "hello", "clearFirst": false, "submit": true, "reason": "search query"}
+- go_back:    {"action": "go_back",    "reason": "return to previous page"}
+- wait:       {"action": "wait",       "durationMs": 1000, "reason": "wait for loading"}
+- done:       {"action": "done",       "message": "finished", "reason": "goal reached"}
 
-- click:           {"action": "click",          "x": int, "y": int,                       "reason": "..."}
-- long_press:      {"action": "long_press",     "x": int, "y": int, "durationMs": 800,   "reason": "..."}
-- swipe:           {"action": "swipe",          "fromX": int, "fromY": int, "toX": int, "toY": int, "durationMs": 300, "reason": "..."}
-- input_text:      {"action": "input_text",     "text": "the content",                    "reason": "..."}
-- go_back:         {"action": "go_back",                                                     "reason": "..."}
-- wait:            {"action": "wait",            "durationMs": 1000,                       "reason": "..."}
-- done:            {"action": "done",            "message": "finished",                    "reason": "..."}
+Targeting rules:
+- STRONGLY prefer passing `elementId` from the latest `screenshot_ui` Set-of-Mark list: the runtime maps it to the exact window pixel center (including tablet split-pane offsets).
+- If no box covers the target, pass integer `(x, y)` relative to the top-left of the latest `screenshot_ui` image.
+- For `input_text`, pass `elementId` (or `x`, `y`) to tap and focus the input box first, and set `submit: true` when Enter/Search should be triggered.
+- If `ui_changed: false`, do not blindly repeat the same click — call `screenshot_ui` again, scroll, or pick a different element.
 
-Coordinate rules (must follow):
-- x and y are PIXEL coordinates measured from the TOP-LEFT of the screenshot you saw via screenshot_ui.
-- Since screenshot_ui preserves the original screen resolution (does NOT resize), your screenshot-relative coordinates equal the actual screen pixels. The runtime will still apply a small correction factor for any rounding, so prefer integer coordinates that match the screenshot.
-- Aim for the center of any button / interactive element.
-- Do not invent new action types. Stick to the list above.
-
-Risks:
-- This tool directly taps, swipes, or types on the user's screen. It may trigger destructive actions (delete, send, purchase).
-- Always requires explicit user confirmation before execution.
-- Do not call this from parallel tool batches; UI interactions must be strictly serial.
+Confirmation policy:
+- Non-destructive `wait` and `swipe` execute without interrupting the user.
+- Safe clicks/inputs confirm once per automation session; high-risk actions (payment, purchase, delete, transfer, send, etc.) always require explicit confirmation.
+- Strictly serial (`parallelizable = false`).

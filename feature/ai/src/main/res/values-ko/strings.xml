@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">UI 스크린샷</string>
     <string name="agent_tool_screenshot_ui_summary">현재 화면을 캡처하여 WebP 이미지로 저장합니다(채팅 첨부 파일과 동일한 압축 파이프라인 사용). 에이전트가 화면을 보고 다음 작업을 결정할 수 있습니다.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">설정된 경우, 도구 결과 크기를 제어하기 위해 base64를 이 길이로 잘라냅니다. 0은 잘라내지 않음을 의미하며 기본값은 0입니다.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">상호작용 요소에 번호가 매겨진 Set-of-Mark 박스 [1]..[N]을 표시하고 요소 목록을 반환합니다. 기본값 true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">PixelCopy 캡처 전에 플로팅 어시스턴트 시트를 닫습니다. 기본값 false(닫지 않고 아래 화면을 직접 캡처).</string>
     <string name="agent_tool_screenshot_ui_success">스크린샷 캡처됨 (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">이미지가 도구 결과 크기 제한에 맞게 %1$d자로 잘렸습니다.</string>
     <string name="agent_tool_screenshot_ui_failed">스크린샷 실패: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">종단 간 자동화된 UI 작업. 에이전트는 완료, 실패 또는 최대 단계에 도달할 때까지 스크린샷을 찍고 AI에게 다음 작업을 요청하고 실행합니다.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">현재 화면에서 달성할 작업의 일반 텍스트 설명(예: \"베이징 날씨 검색\").</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">최대 자동화 단계 수, 기본값 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">작업 완료 후 이전에 열려 있던 플로팅 어시스턴트 시트를 다시 엽니다. 기본값 true.</string>
     <string name="agent_tool_automate_ui_task_completed">%1$d단계 후 작업 완료. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">%1$d단계에서 작업 실패: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">%1$d단계 후 작업 중지됨(한도 도달). 마지막 작업: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">사용자가 %1$d단계 후 작업을 중지했습니다. 마지막 작업: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">현재 사용 가능한 Activity가 없습니다. 일반 페이지에서 채팅을 열어주세요.</string>
     <string name="agent_tool_manage_gomoku_title">오목 게임 관리</string>
     <string name="agent_tool_manage_gomoku_summary">엔드게임이나 오프닝을 가져옵니다. 오목 대국을 조회, 생성, 삭제, 내보낼 수도 있습니다</string>

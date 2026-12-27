@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">Captura de pantalla de la interfaz</string>
     <string name="agent_tool_screenshot_ui_summary">Captura la pantalla actual y guárdala como imagen WebP (usando el mismo pipeline de compresión que los adjuntos de chat), permitiendo que el agente vea la pantalla y decida la siguiente acción.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Si se establece, trunca el base64 a esta longitud para controlar el tamaño del resultado de la herramienta. 0 significa sin truncamiento; valor predeterminado 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Superponer recuadros numerados Set-of-Mark [1]..[N] sobre elementos interactivos y devolver la lista. Predeterminado: true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Ocultar la hoja flotante del asistente antes de capturar con PixelCopy. Predeterminado: false (captura debajo sin cerrar).</string>
     <string name="agent_tool_screenshot_ui_success">Captura de pantalla tomada (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Imagen truncada a %1$d caracteres para ajustarse al límite de tamaño del resultado de la herramienta.</string>
     <string name="agent_tool_screenshot_ui_failed">Error al capturar la pantalla: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">Tarea de interfaz automatizada de extremo a extremo. El agente sigue tomando capturas de pantalla, pidiendo a la IA la siguiente acción y ejecutándola, hasta que se complete, falle o se alcancen los pasos máximos.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Descripción en texto plano de lo que se debe lograr en la pantalla actual, por ejemplo, \"buscar el clima en Beijing\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Pasos máximos de automatización; valor predeterminado 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Volver a abrir la hoja flotante del asistente al terminar la tarea si estaba abierta antes. Predeterminado: true.</string>
     <string name="agent_tool_automate_ui_task_completed">Tarea completada después de %1$d pasos. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Tarea fallida en el paso %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Tarea detenida después de %1$d pasos (límite alcanzado). Última acción: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Tarea detenida por el usuario tras %1$d pasos. Última acción: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">No hay ninguna actividad disponible actualmente. Asegúrate de abrir el chat desde una página normal.</string>
     <string name="agent_tool_manage_gomoku_title">Gestionar partidas de Gomoku</string>
     <string name="agent_tool_manage_gomoku_summary">Importar un final o una apertura. También consultar, crear, eliminar y exportar partidas de gomoku</string>

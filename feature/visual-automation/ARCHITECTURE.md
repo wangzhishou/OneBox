@@ -2,182 +2,81 @@
 
 ## 设计目标
 
-在 App 内部实现"视觉驱动"的自动化操作，无需申请无障碍权限、无需 Root、无需系统级悬浮窗。核心思路是：**将当前界面截图发送给多模态 AI，AI 返回操作指令，App 在自己的 Window 内模拟执行。**
+在 App 内部实现「穿透 AI 浮层 + 视觉与语义混合定位」的屏幕自动化操作，无需无障碍权限、无需 Root、无需系统级悬浮窗。
+
+核心闭环：
+1. **读屏（`screenshot_ui`）**：跳过挂在 `decorView` 上的 AI 聊天浮层 / 确认框 / 应用内小机器人与背景模糊，直接截取底层业务页面，并叠加 Set-of-Mark `[1]..[N]` 编号框与元素清单；
+2. **操屏（`act_on_ui` / `automate_ui_task`）**：竖屏下自动收起 AI 聊天浮层进入「观战模式」，顶部 Glass 胶囊 HUD 展示当前步骤并提供一键急停，动作执行后做画面 Diff 校验与停滞检测；横屏/平板分栏模式自动裁切左侧业务区并映射偏移坐标。
 
 ## 架构分层
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Presentation Layer (Compose UI)                             │
-│  VisualAutomationTrigger.kt — 状态展示组件                   │
-├─────────────────────────────────────────────────────────────┤
-│  Controller Layer                                            │
-│  VisualAutomationController — 状态机 + 主循环 + 动作编排     │
-├─────────────────────────────────────────────────────────────┤
-│  AI Layer                                                    │
-│  VisualAIClient — 多模态请求构建 + 响应解析                  │
-├─────────────────────────────────────────────────────────────┤
-│  Action Layer                                                │
-│  TouchInjector / TextInputInjector — 事件注入执行器          │
-├─────────────────────────────────────────────────────────────┤
-│  Capture Layer                                               │
-│  ScreenshotCapturer — 截图 + 坐标系映射                      │
-└─────────────────────────────────────────────────────────────┘
-```
-
-## 核心数据流
-
-```
-                ┌─────────────┐
-   用户 ───────▶│ startTask() │
-                └──────┬──────┘
-                       ▼
-              ┌────────────────┐
-              │  CAPTURING     │◀──────── 截图 DecorView
-              │  (截图中)      │           ScreenshotCapturer
-              └───────┬────────┘
-                      ▼
-              ┌────────────────┐
-              │  WAITING_AI    │◀──────── 多模态请求
-              │  (等待 AI)     │           VisualAIClient
-              └───────┬────────┘           (图片 + 文字)
-                      ▼
-              ┌────────────────┐
-              │  EXECUTING     │◀──────── 解析 JSON 动作
-              │  (执行中)      │           AIAction.parse()
-              └───────┬────────┘
-                      ▼
-         ┌────────────────────────┐
-         │   注入触摸/输入事件    │◀── TouchInjector / TextInputInjector
-         │   dispatchTouchEvent() │    (在 DecorView 上分发)
-         └───────────┬────────────┘
-                     ▼
-            ┌────────────────┐
-            │  是 done?      │
-            └───────┬────────┘
-         是 ◄───────┼───────► 否
-            ▼               ▼
-     ┌──────────┐    ┌──────────┐
-     │COMPLETED │    │  延迟    │───▶ 回到 CAPTURING
-     │  (完成)  │    │ stepDelay│     (循环下一步)
-     └──────────┘    └──────────┘
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│  App Shell Bridge (feature:app)                                        │
+│  AppContent / AdaptiveNavigationLayout / AppActivity                   │
+│  - 标记 AI 壳层 Role（AI_CHAT / AI_CONFIRMATION / AI_AUTOMATION_HUD）  │
+│  - 同步路由、横屏业务区 Bounds、生命周期与 WindowFocus                 │
+│  - 挂载 UiAutomationStatusHud（顶部 Glass 急停胶囊）                   │
+├────────────────────────────────────────────────────────────────────────┤
+│  Host Coordination & Service Layer (feature:visual-automation)         │
+│  UiAutomationHostCoordinator / CurrentActivityProvider                 │
+│  VisualAutomationService — 读屏/操屏编排、会话风控授权、Diff 防停滞   │
+│  ScreenshotImageProcessor — WebP 压缩 + AppStorageRegistry 缓存        │
+├────────────────────────────────────────────────────────────────────────┤
+│  Capture & Hierarchy Layer                                             │
+│  ScreenshotCapturer — PixelCopy 硬件优先 + 零闪烁分层 / 隐身回退       │
+│  UiHierarchyExtractor — Compose RootForTest + View + WebView DOM       │
+│  SetOfMarkAnnotator — [1]..[N] 视觉编号标注                            │
+│  ScreenDiffDetector — 16×16 灰度指纹变化校验与停滞检测                 │
+├────────────────────────────────────────────────────────────────────────┤
+│  Action Layer                                                          │
+│  TouchInjector — AI 壳层穿透派发 + 非拦截点击/滑动视觉指示圈           │
+│  TextInputInjector — Compose InputConnection / WebView JS / EditText   │
+├────────────────────────────────────────────────────────────────────────┤
+│  AI Vision Client Layer                                                │
+│  VisualAIClient — Dispatchers.IO + AIPromptExecutor 引擎回退 +         │
+│                   登录/核验/积分预检与扣减 + HttpErrorBodyParser 兜底  │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## 关键设计决策
 
-### 1. 为什么不使用 AccessibilityService？
+### 1. AI 壳层隔离（区分「AI 壳层」与「业务弹窗」）
 
-AccessibilityService 可以跨应用操作，但需要：
-- 在系统设置中手动开启（用户路径长）
-- 申请 `BIND_ACCESSIBILITY_SERVICE` 权限
-- 系统可能限制后台使用
+项目中的 `EnhancedModalBottomSheet` 与 `EnhancedAlertDialog` 均通过 `FullscreenPopup` 挂在 `Activity.window.decorView` 下。通过 `PopupOverlayRoles` 给不同用途的浮层打上 View Tag：
+- `AI_CHAT`（`AIChatModalBottomSheet`）
+- `AI_CONFIRMATION`（`AIGlobalActionOverlay` / `AIQuestionDialog` / `AIQuestionBottomSheet`）
+- `AI_AUTOMATION_HUD`（点击指示圈等辅助 View）
+- 未标记（`null`）：业务页面弹出的菜单/底部弹窗/对话框，截图与触摸分发予以保留。
 
-本模块的定位是 **App 内部自动化**，不需要跨应用能力。通过 `Activity.window.decorView.dispatchTouchEvent()` 即可在自有 Window 内完整模拟用户操作，包括 Material 涟漪效果、点击回调等。
+同时，应用内悬浮机器人与顶部 HUD 均挂上 `AUTOMATION_IGNORE_SEMANTICS_TAG`，且截屏/注入触摸瞬间通过 `suppressShellOverlays` 临时隐藏，避免遮挡或误点。
 
-### 2. 坐标系映射
+### 2. 双轨截图 + 退场防竞态
 
-AI 看到的截图尺寸与实际屏幕像素可能不一致（如截图压缩、屏幕密度差异）。映射公式：
+- **无 AI 壳层覆盖时**（如收起浮层后的观战态、横屏分栏）：直接走 API 26+ `PixelCopy`，完整还原 `WebView`、`SurfaceView`、视频、Liquid Glass 与硬件位图。
+- **AI 浮层打开时**（纯读屏穿透）：先走 Z 序分层软件绘制；若命中硬件位图异常、空白帧或 `SurfaceView`，自动降级为单帧隐身 `PixelCopy`（通过 `AutomationBackdropBlurControl` 临时关闭 `DialogBackdropHost` 模糊并隐藏 AI 浮层，截完立即恢复）。
+- **退场防竞态**：`awaitAiOverlaysSettled()` 等待 AI 聊天面板与确认对话框淡出动画彻底从 `decorView` 卸载并同步 VSync 后再注入触摸。
 
-```
-actualX = aiX * screenWidth  / screenshotWidth
-actualY = aiY * screenHeight / screenshotHeight
-```
+### 3. 视觉 + 语义树/DOM Set-of-Mark 混合定位
 
-截图时记录 `decorView.width/height` 作为 screenshot 尺寸，执行时重新获取当前屏幕尺寸进行映射，确保坐标准确。
+- 通过 `RootForTest.semanticsOwner` 读取 Compose 语义树，结合原生 View 与 `WebView` 只读 JS DOM 查询提取可交互元素并分配 `[1]..[N]` 编号；
+- `AIAction.Click` / `LongPress` / `InputText` 均支持优先传 `elementId`，运行时直接映射为精确窗口中心坐标；未传 `elementId` 时按最近一次 `CaptureContext` 的 `cropRectInWindow` 与截图宽高映射回窗口像素（兼容平板分栏偏移）。
 
-### 3. 多模态消息格式
+### 4. 多引擎文字输入
 
-复用项目已有的 OpenAI 兼容消息格式，图片以 Base64 Data URI 嵌入：
+`TextInputInjector` 支持：
+- **Jetpack Compose `TextFieldState` / `BasicTextField`**：经 `AndroidComposeView.onCreateInputConnection()` 执行 `commitText` 与 `performEditorAction`/`KEYCODE_ENTER`；
+- **`WebView`**：向 `document.activeElement` 通过原生 value setter 写入并触发 `input`/`change` 事件；
+- **传统 `EditText`**：直接写入与提交。
 
-```json
-{
-  "messages": [
-    {
-      "role": "system",
-      "content": "你是一个 Android App 自动化助手..."
-    },
-    {
-      "role": "user",
-      "content": [
-        { "type": "text", "text": "任务目标：帮我搜索天气预报" },
-        { "type": "image_url", "image_url": { "url": "data:image/jpeg;base64,/9j/4AAQ..." } }
-      ]
-    }
-  ],
-  "stream": false
-}
-```
+### 5. 风险分级确认与人工接管
 
-### 4. 动作解析的容错设计
+- `wait` / `swipe` / `done` 免确认；
+- 普通点击/输入在当前会话租期内确认一次后自动放行；
+- 命中高危关键词（支付、购买、删除、清空、转账、发送等）时，`act_on_ui` 强制二次确认，`automate_ui_task` 自动暂停交还用户；
+- 运行期间顶部 Glass HUD 随时可点击急停。
 
-AI 可能返回 Markdown 代码块、多余解释文字等。`AIAction.parse()` 的处理策略：
+## 能力边界
 
-1. 去除首尾空白
-2. 尝试从 ` ```json ` 代码块中提取 JSON
-3. 使用 `ignoreUnknownKeys = true` 的宽松 JSON 解析
-4. 解析失败时返回 `AIAction.Error`，不会崩溃
-
-### 5. 防无限循环机制
-
-- `maxSteps` 默认限制 20 步
-- 每步强制延迟 `stepDelayMs`（默认 800ms），给 UI 和网络请求留出时间
-- 历史记录 `actionHistory` 传给 AI 上下文，让 AI 知道已经做过什么
-
-### 6. 状态机设计
-
-使用 `StateFlow<AutomationState>` 暴露状态，UI 可以监听并展示不同界面：
-
-| 状态 | 含义 | UI 建议 |
-|---|---|---|
-| IDLE | 空闲 | 显示"启动"按钮 |
-| RUNNING | 任务运行中 | 全局遮罩 |
-| CAPTURING | 截图中 | 闪烁或短暂提示 |
-| WAITING_AI | 等待 AI 响应 | 加载动画 |
-| EXECUTING | 执行动作中 | 显示当前动作 |
-| COMPLETED | 任务完成 | 成功提示 |
-| ERROR | 出错 | 错误提示 + 重试按钮 |
-
-## 依赖关系
-
-```
-feature:visual-automation
-    ├── core:model         (AIAction, RequestMessage, ChatCompletionRequest 等)
-    ├── core:ui            (Compose 基础)
-    ├── core:base          (工具类)
-    ├── core:network       (OpenAICompatibleService, OwnProxyAIService)
-    └── feature:common     (AIEngineManager, AIPromptExecutor)
-```
-
-`feature:app` 需要引入本模块：
-
-```kotlin
-// feature/app/build.gradle.kts
-implementation(projects.feature.visualAutomation)
-```
-
-## 扩展点
-
-### 添加新动作类型
-
-1. 在 `AIAction.kt` 的 sealed class 中添加新数据类
-2. 在 `ActionWrapper` 中添加对应字段
-3. 在 `VisualAutomationController.executeAction()` 中添加执行逻辑
-4. 更新系统提示词 `SYSTEM_PROMPT`，告诉 AI 新动作的格式
-
-### 替换截图方式
-
-`ScreenshotCapturer.capture()` 默认使用 `decorView.draw(canvas)`。如需更高精度（含系统状态栏）或视频流截图，可替换为 `MediaProjection` 实现。
-
-### 自定义 AI 提示词
-
-修改 `VisualAIClient.SYSTEM_PROMPT`，可以：
-- 限定操作范围（如"只能点击按钮，不能滑动"）
-- 添加业务领域知识（如"设置页面的搜索图标在右上角"）
-- 调整坐标精度要求
-
-## 已知限制
-
-1. **无法操作系统键盘**：系统输入法属于另一个 Window，不在当前 App 的 DecorView 范围内
-2. **Popup/Dialog 有独立 Window**：如果 Dialog 使用了新的 Window（如 `DialogFragment`），需要在其自身的 DecorView 上分发事件
-3. **AI 模型依赖**：必须使用支持图片输入的多模态模型（GPT-4o、Claude 3、Gemini、通义千问 VL 等）
-4. **坐标精度依赖截图质量**：JPEG 压缩或截图尺寸过小可能导致 AI 坐标估算偏差
+- 仅作用于 OneBox App 进程内部页面（含内置浏览器 `WebView` 与挂在 `decorView` 上的业务弹窗）。
+- 标准 Compose `DropdownMenu`/`Dialog` 独立 Window、系统输入法、系统分享面板及外部第三方 App 不在当前 `decorView` 范围内；跨 App 自动化需另行接入 `AccessibilityService + MediaProjection`。

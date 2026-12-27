@@ -1,27 +1,22 @@
-Capture the current foreground screen of the host app as a WebP image and return its dimensions.
+Capture the underlying business screen of the host app (automatically peeking UNDER the floating AI assistant chat overlay, confirmation dialogs, and floating robot) as a WebP image and return interactive Set-of-Mark elements plus screen metadata.
 
-The returned image is also forwarded to the LLM as a multimodal attachment so the same model turn can both see the screenshot and decide what to do next. The tool result text contains only metadata (dimensions, size, mime type) so the tool message stays small even when the screenshot itself is large.
-
-Compression pipeline (DIFFERENT from chat attachments — preserves original dimensions):
-- Unlike chat attachments (which cap longest edge at 1920px to save tokens), UI automation screenshots preserve the ORIGINAL screen resolution. The agent decides UI actions by pixel coordinates, so resizing would introduce a second scale conversion on top of the runtime's already-existing coordinate remapping and accumulate error. Half-pixel buttons and dense icons also become harder to identify in resized images.
-- The screenshot is still converted from raw Bitmap to WebP and compressed: WebP quality 80 starting point, downgraded in steps of 10 until size is at or below 1MB.
-- Output mime type is image/webp.
-- A 200px thumbnail is also generated internally for message-list rendering.
-- The processed image is cached to disk for later re-use.
+Key behavior:
+- Automatically excludes the floating AI chat sheet, confirmation popups, backdrop blur, and the in-app floating robot so you ALWAYS see the real page underneath — never the assistant chat itself.
+- On landscape/tablet split-pane layouts, automatically crops to the business content pane on the left so coordinates never hit the assistant side pane.
+- If the user is on the full-screen Assistant tab (AITabChatScreen) with no underlying business page, returns a clear error advising you to call navigate_app_screen first.
+- By default (`annotateElements = true`), extracts visible interactive elements from Compose Semantics, native Views, and embedded WebView DOMs, draws numbered Set-of-Mark boxes `[1]..[N]` on the screenshot copy, and lists each element's `[id] role "label" (cx, cy)` in the text result.
+- Uses hardware PixelCopy when overlays are hidden (capturing WebView, SurfaceView, video, and glass cleanly) and zero-flicker layered capture with stealth PixelCopy fallback when peeking under an open chat sheet.
 
 Parameters:
-- maxBase64Length (integer, optional, default 0): If greater than 0, truncate the base64 string to this length before sending. Useful for very long tasks where context budget is tight. 0 means no truncation.
+- maxBase64Length (integer, optional, default 0): Truncate base64 length if > 0; 0 means no truncation.
+- annotateElements (boolean, optional, default true): Overlay Set-of-Mark numbered boxes `[1]..[N]` and return the interactive element list. Set false only if you need a completely clean unannotated visual image.
+- hideChatOverlay (boolean, optional, default false): If true, collapses the portrait floating chat sheet before taking a hardware PixelCopy capture. Leave false for non-intrusive screen inspection.
 
 Returns:
-- screenshot captured as a multimodal attachment (WebP, original dimensions)
-- text metadata: original screen dimensions, processed size in KB, optional truncation note
+- Multimodal WebP attachment (full resolution, optionally annotated with Set-of-Mark IDs).
+- Text metadata: image dimensions, active screen route, browser URL/title (when on browser), layout/capture strategy, and compact `[id]` interactive element catalog.
 
 Usage:
-- Call this when the user asks you to "look at the current screen" or to drive UI automation.
-- After viewing the screenshot, decide which UI action to take and call act_on_ui, or call automate_ui_task to run the whole flow end-to-end.
-- IMPORTANT: When you report UI coordinates in subsequent act_on_ui calls, use PIXEL coordinates relative to the top-left of THIS screenshot. The runtime will rescale them to the actual screen resolution automatically.
-
-Restrictions:
-- Captures only the current Activity. Cannot see other apps or system UI overlays outside the Activity's DecorView.
-- Does not require any Android runtime permission.
-- Does not modify the UI state.
+- Call this whenever the user asks "what is on my screen" or before driving UI automation with `act_on_ui`.
+- In subsequent `act_on_ui` calls, prefer passing `elementId` from the returned element list for exact pixel-center hits; fall back to `(x, y)` relative to the top-left of THIS screenshot when no box covers your target.
+- When `browser_url` is present and you only need webpage text or DOM manipulation, consider pairing with `browser_read_page` / `browser_execute_js`.

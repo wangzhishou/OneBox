@@ -76,6 +76,7 @@ fun FullscreenPopup(
     onDismiss: (() -> Unit)? = null,
     placeAboveAll: Boolean = false,
     isTouchable: Boolean = true,
+    overlayRole: String? = null,
     content: @Composable () -> Unit
 ) {
     val view = LocalView.current
@@ -89,6 +90,7 @@ fun FullscreenPopup(
             popupId = popupId,
             placeAboveAll = placeAboveAll,
             isTouchable = isTouchable,
+            overlayRole = overlayRole,
         ).apply {
             setContent(parentComposition) {
                 Box(Modifier.semantics { this.popup() }) {
@@ -104,6 +106,7 @@ fun FullscreenPopup(
             onDismiss = onDismiss,
             placeAboveAll = placeAboveAll,
             isTouchable = isTouchable,
+            overlayRole = overlayRole,
         )
         onDispose {
             popupLayout.disposeComposition()
@@ -117,6 +120,7 @@ fun FullscreenPopup(
             onDismiss = onDismiss,
             placeAboveAll = placeAboveAll,
             isTouchable = isTouchable,
+            overlayRole = overlayRole,
         )
     }
 }
@@ -131,6 +135,7 @@ private class PopupLayout(
     popupId: UUID,
     private var placeAboveAll: Boolean,
     private var isTouchable: Boolean,
+    overlayRole: String?,
 ) : AbstractComposeView(composeView.context), ViewRootForInspector {
 
     private val decorView = findOwner<Activity>(composeView.context)?.window?.decorView as ViewGroup
@@ -145,6 +150,7 @@ private class PopupLayout(
         // defined inside the Popup via rememberSaveable()
         setTag(R.id.compose_view_saveable_id_tag, "Popup:$popupId")
         setTag(R.id.consume_window_insets_tag, false)
+        PopupOverlayRoles.tagView(this, overlayRole)
     }
 
     private var content: @Composable () -> Unit by mutableStateOf({})
@@ -217,10 +223,12 @@ private class PopupLayout(
         onDismiss: (() -> Unit)?,
         placeAboveAll: Boolean,
         isTouchable: Boolean,
+        overlayRole: String?,
     ) {
         this.onDismiss = onDismiss
         this.placeAboveAll = placeAboveAll
         this.isTouchable = isTouchable
+        PopupOverlayRoles.tagView(this, overlayRole)
     }
 
     fun dismiss() {

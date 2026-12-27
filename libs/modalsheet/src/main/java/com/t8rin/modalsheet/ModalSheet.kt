@@ -86,6 +86,7 @@ fun ModalSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     contentColor: Color = contentColorFor(containerColor),
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
+    overlayRole: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // Hold cancelable flag internally and set to true when modal sheet is dismissed via "visible" property in
@@ -144,6 +145,7 @@ fun ModalSheet(
         containerColor = containerColor,
         contentColor = contentColor,
         scrimColor = scrimColor,
+        overlayRole = overlayRole,
         content = content,
     )
 }
@@ -190,10 +192,12 @@ fun ModalSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     contentColor: Color = contentColorFor(containerColor),
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
+    overlayRole: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     FullscreenPopup(
         onDismiss = onDismiss,
+        overlayRole = overlayRole,
     ) {
         Box(Modifier.fillMaxSize()) {
             ModalSheetLayout(

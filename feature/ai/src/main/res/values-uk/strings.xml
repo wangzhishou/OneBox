@@ -855,6 +855,8 @@
     <string name="agent_tool_screenshot_ui_title">Знімок екрана</string>
     <string name="agent_tool_screenshot_ui_summary">Зробити знімок поточного екрана та зберегти як зображення WebP (з тим самим стисненням, що й для вкладень чату), щоб агент побачив екран і визначив наступну дію.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Якщо задано, обрізати base64 до цієї довжини для контролю розміру результату інструменту. 0 — без обрізання, за замовчуванням 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Накласти пронумеровані рамки Set-of-Mark [1]..[N] на інтерактивні елементи та повернути їхній список. За замовчуванням true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Згорнути плаваючу панель асистента перед захопленням через PixelCopy. За замовчуванням false (захоплення нижнього шару без закриття).</string>
     <string name="agent_tool_screenshot_ui_success">Знімок екрана зроблено (%1$d×%2$d, %3$d КБ, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Зображення обрізано до %1$d символів відповідно до обмеження розміру результату інструменту.</string>
     <string name="agent_tool_screenshot_ui_failed">Не вдалося зробити знімок екрана: %1$s</string>
@@ -870,9 +872,11 @@
     <string name="agent_tool_automate_ui_task_summary">Автоматично виконує завдання інтерфейсу від початку до кінця. Агент постійно робить знімки екрана, запитує в ШІ наступну дію та виконує її, доки завдання не завершиться, не зазнає невдачі або не буде досягнуто максимальної кількості кроків.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Опис мети простим текстом для виконання на поточному екрані, наприклад \"пошукати погоду в Пекіні\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Максимальна кількість кроків автоматизації, за замовчуванням 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Знову відкрити плаваючу панель асистента після завершення завдання, якщо вона була відкрита раніше. За замовчуванням true.</string>
     <string name="agent_tool_automate_ui_task_completed">Завдання виконано за %1$d кроків. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Завдання не вдалося на кроці %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Завдання зупинено після %1$d кроків (досягнуто ліміту). Остання дія: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Завдання зупинено користувачем після %1$d кроків. Остання дія: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Наразі немає доступної Activity. Переконайтеся, що чат відкрито зі звичайної сторінки.</string>
     <string name="agent_tool_font_scale_setting_title">Розмір шрифту</string>
     <string name="agent_tool_font_scale_setting_summary">Зчитує або змінює масштаб шрифту застосунку (0.85–2.0, або слідувати системному розміру шрифту)</string>

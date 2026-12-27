@@ -855,6 +855,8 @@
     <string name="agent_tool_screenshot_ui_title">Screenshot dell\'interfaccia</string>
     <string name="agent_tool_screenshot_ui_summary">Cattura la schermata corrente e salvala come immagine WebP (usando la stessa compressione degli allegati della chat), così l\'agente può vedere lo schermo e decidere il passo successivo.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Se impostato, tronca il base64 a questa lunghezza per controllare la dimensione del risultato dello strumento. 0 significa nessun troncamento, predefinito 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Sovrapponi riquadri numerati Set-of-Mark [1]..[N] sugli elementi interattivi e restituisci l\'elenco. Predefinito true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Chiudi il pannello fluttuante dell\'assistente prima della cattura PixelCopy. Predefinito false (cattura il livello sottostante senza chiudere).</string>
     <string name="agent_tool_screenshot_ui_success">Screenshot acquisito (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Immagine troncata a %1$d caratteri per rispettare il limite di dimensione del risultato dello strumento.</string>
     <string name="agent_tool_screenshot_ui_failed">Screenshot non riuscito: %1$s</string>
@@ -870,9 +872,11 @@
     <string name="agent_tool_automate_ui_task_summary">Completa automaticamente un\'attività dell\'interfaccia end-to-end. L\'agente acquisisce continuamente screenshot, chiede all\'AI il passo successivo ed esegue, finché non completa, fallisce o raggiunge il numero massimo di passi.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Descrizione in testo semplice dell\'obiettivo da completare sulla schermata corrente, ad esempio \"cerca il meteo di Pechino\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Numero massimo di passi dell\'automazione, predefinito 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Riapri il pannello fluttuante dell\'assistente al termine dell\'attività se era aperto prima. Predefinito true.</string>
     <string name="agent_tool_automate_ui_task_completed">Attività completata dopo %1$d passi. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Attività fallita al passo %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Attività interrotta dopo %1$d passi (limite raggiunto). Ultima azione: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Attività interrotta dall\'utente dopo %1$d passi. Ultima azione: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Nessuna Activity disponibile al momento. Assicurati di aprire la chat da una pagina normale.</string>
     <string name="agent_tool_font_scale_setting_title">Dimensione carattere</string>
     <string name="agent_tool_font_scale_setting_summary">Legge o modifica la scala del carattere dell\'App (0.85–2.0, oppure segui la dimensione carattere di sistema)</string>

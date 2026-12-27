@@ -19,20 +19,25 @@
 
 package com.shifenmiao.ai.agent.tool.builtin.browser
 
+import android.graphics.BitmapFactory
+import android.util.Base64
 import com.shifenmiao.ai.R
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.shifenmiao.ai.agent.tool.AgentToolResult
 import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
-import com.shifenmiao.model.jsonStringOf
 import com.shifenmiao.interfaces.browser.BrowserAutomationService
+import com.shifenmiao.model.ai.AttachedMedia
 import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
+import com.shifenmiao.model.jsonStringOf
+import com.wanbaohe.visual.automation.service.ScreenshotImageProcessor
 import javax.inject.Inject
 
 class BrowserScreenshotTool @Inject constructor(
     private val automationService: BrowserAutomationService,
-    private val textProvider: AgentToolTextProvider
+    private val screenshotProcessor: ScreenshotImageProcessor,
+    private val textProvider: AgentToolTextProvider,
 ) : AgentTool {
 
     override val name: String = "browser_screenshot"
@@ -56,6 +61,8 @@ class BrowserScreenshotTool @Inject constructor(
 
     override val riskLevel: ToolRiskLevel = ToolRiskLevel.SAFE
 
+    override val maxResultLength: Int = 1024
+
     override val parametersSchema: ToolParameters = ToolParameters(
         type = "object",
         properties = emptyMap(),
@@ -71,26 +78,50 @@ class BrowserScreenshotTool @Inject constructor(
         }
         return try {
             val pageInfo = automationService.getPageInfo()
-            val base64 = automationService.captureScreenshot()
-            if (base64 == null) {
+            val rawPngBase64 = automationService.captureScreenshot()
+            if (rawPngBase64.isNullOrBlank()) {
                 return AgentToolResult(
                     content = textProvider.string(R.string.agent_tool_browser_screenshot_failed),
                     isError = true
                 )
             }
+            val pngBytes = Base64.decode(rawPngBase64, Base64.DEFAULT)
+            val bitmap = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size)
+                ?: return AgentToolResult(
+                    content = textProvider.string(R.string.agent_tool_browser_screenshot_failed),
+                    isError = true
+                )
+
+            val processed = screenshotProcessor.process(
+                bitmap = bitmap,
+                name = "browser_screenshot_${System.currentTimeMillis()}",
+            )
+            val attachment = AttachedMedia(
+                uri = android.net.Uri.EMPTY,
+                url = processed.dataUri,
+                name = "browser_screenshot_${System.currentTimeMillis()}.webp",
+                mimeType = processed.mimeType,
+                localContent = processed.base64,
+                localPath = processed.cachedFilePath,
+                isImage = true,
+                size = processed.processedSize,
+            )
+
             AgentToolResult(
                 content = jsonStringOf(
                     mapOf(
                         "tool" to name,
                         "success" to true,
-                        "format" to "png",
-                        "encoding" to "base64",
+                        "format" to "webp",
+                        "width" to processed.processedWidth,
+                        "height" to processed.processedHeight,
+                        "size_bytes" to processed.processedSize,
                         "url" to (pageInfo?.url ?: ""),
                         "title" to (pageInfo?.title ?: ""),
-                        "image_base64" to base64,
-                        "size_bytes" to (base64.length * 3 / 4)
                     )
-                )
+                ),
+                isError = false,
+                multiModalAttachments = listOf(attachment),
             )
         } catch (e: Exception) {
             AgentToolResult(

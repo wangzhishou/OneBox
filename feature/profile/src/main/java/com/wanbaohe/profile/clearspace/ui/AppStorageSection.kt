@@ -599,6 +599,7 @@ internal fun directoryLabel(directory: StorageDirectory): String = when (directo
     StorageDirectory.CUTOUT_MODELS -> stringResource(R.string.clear_space_dir_cutout_models)
     StorageDirectory.BOARD_WEIGHTS -> stringResource(R.string.profile_item_local_models)
     StorageDirectory.XIANGQI_WEIGHTS -> stringResource(R.string.clear_space_dir_xiangqi_weights)
+    StorageDirectory.UI_AUTOMATION_SCREENSHOTS -> stringResource(R.string.clear_space_bucket_ui_automation)
     else -> directory.relativePath
 }
 

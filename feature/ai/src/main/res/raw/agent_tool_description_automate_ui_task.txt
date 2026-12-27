@@ -1,26 +1,23 @@
-Run a complete UI automation task end-to-end on the host app's current foreground screen.
-
-The orchestrator takes care of: capturing a screenshot, sending it with the task description to the configured multimodal AI engine, parsing the returned action, and executing it on the device. This loop repeats until the AI returns "done", "error", or the step limit is reached.
-
-Use this when:
-- The user asks for a multi-step UI task like "search for X", "open Y and turn on Z", "navigate to W".
-- You want to delegate the entire loop to one tool call instead of alternating screenshot_ui / act_on_ui yourself.
-
-Do NOT use this when:
-- The task is a single discrete action — prefer act_on_ui instead.
-- The user just wants to see what's on screen — prefer screenshot_ui instead.
-
-Parameters:
-- taskDescription (string, required): Plain text description of the goal, e.g. "search for weather in Beijing".
-- maxSteps (integer, optional, default 20): Maximum automation steps before giving up.
+Run a complete multi-step UI automation task end-to-end on the underlying business screen of the host app.
 
 Behavior:
-- Each step: screenshot → AI decides next action → execute.
-- Step delay: respects VisualAutomationController.stepDelayMs (default 800ms) so the UI has time to update.
-- On "done" or "error", the task finishes and the full step log is returned.
-- On step limit, the task stops with a "step_limit_reached" status.
+- Automatically collapses the portrait floating AI chat sheet into watch mode and shows a compact top Glass HUD displaying current step progress and a one-tap emergency Stop button.
+- Each step captures the underlying screen via hardware PixelCopy with Set-of-Mark numbered interactive elements (Compose Semantics + native Views + WebView DOM), asks the vision model for the next action, executes it with visual tap feedback, and checks screen diff to detect stalls or loops.
+- Automatically pauses and hands control back to the user if the next action appears high-risk (payment, deletion, transfer, sending, etc.) or if the user taps Stop.
+- Restores the floating AI chat sheet on finish when `restoreChatOnFinish` is true (default).
+
+Use this when:
+- The user asks for a multi-step UI workflow inside OneBox or its built-in browser (e.g. "search for X in the browser", "navigate settings and toggle Y").
+
+Do NOT use this when:
+- The user only wants to see what is on screen — use `screenshot_ui`.
+- You only need one discrete action — use `act_on_ui`.
+- The user is on the full-screen Assistant tab with no underlying page — call `navigate_app_screen` first.
+
+Parameters:
+- taskDescription (string, required): Clear goal description for the automation loop.
+- maxSteps (integer, optional, default 20, max 50): Maximum steps before stopping.
+- restoreChatOnFinish (boolean, optional, default true): Re-open the floating AI chat sheet after finishing if it was open beforehand.
 
 Risks:
-- This tool will tap, swipe, and type on the user's actual screen. It may trigger irreversible actions.
-- Always requires explicit user confirmation before execution.
-- Strongly recommended to be the only automation tool in any one agent turn; do not mix with screenshot_ui or act_on_ui.
+- Taps, swipes, and types on the live app UI; requires user confirmation before starting and cannot run in parallel with other UI tools.

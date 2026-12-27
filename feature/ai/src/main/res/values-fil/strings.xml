@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">Screenshot ng UI</string>
     <string name="agent_tool_screenshot_ui_summary">Kunin ang kasalukuyang screen at i-save ito bilang isang WebP na imahe (gamit ang parehong compression pipeline tulad ng mga attachment sa chat), na nagpapahintulot sa agent na makita ang screen at magpasya sa susunod na aksyon.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Kung itinakda, i-truncate ang base64 sa haba na ito upang kontrolin ang laki ng resulta ng tool. Ang 0 ay nangangahulugang walang truncation; default 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Maglagay ng may numerong Set-of-Mark boxes [1]..[N] sa mga interactive na elemento at ibalik ang listahan. Default true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Isara muna ang floating assistant sheet bago mag-capture gamit ang PixelCopy. Default false (direktang kumukuha sa ilalim).</string>
     <string name="agent_tool_screenshot_ui_success">Nakuha ang screenshot (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Ang imahe ay na-truncate sa %1$d na mga character upang magkasya sa limitasyon ng laki ng resulta ng tool.</string>
     <string name="agent_tool_screenshot_ui_failed">Nabigo ang screenshot: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">End-to-end na automated UI task. Ang agent ay patuloy na kumukuha ng screenshot, nagtatanong sa AI para sa susunod na aksyon at isinasagawa ito, hanggang sa matapos, mabigo, o maabot ang max steps.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Plain-text na paglalarawan ng kung ano ang dapat makamit sa kasalukuyang screen, hal. \"search weather in Beijing\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Max automation steps; default 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Buksan muli ang floating assistant sheet pagkatapos ng task kung nakabukas ito dati. Default true.</string>
     <string name="agent_tool_automate_ui_task_completed">Natapos ang task pagkatapos ng %1$d na hakbang. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Nabigo ang task sa hakbang %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Huminto ang task pagkatapos ng %1$d na hakbang (naabot ang limitasyon). Huling aksyon: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Itinigil ng user ang task pagkatapos ng %1$d na hakbang. Huling aksyon: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Walang kasalukuyang Activity na magagamit. Siguraduhing buksan mo ang chat mula sa isang normal na pahina.</string>
     <string name="agent_tool_manage_gomoku_title">Pamahalaan ang mga laro ng Gomoku</string>
     <string name="agent_tool_manage_gomoku_summary">Mag-import ng endgame o opening. Mag-query, gumawa, mag-delete at mag-export din ng mga laro ng gomoku</string>

@@ -38,6 +38,7 @@ import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.domain.model.MimeType
+import com.t8rin.modalsheet.PopupOverlayRoles
 import com.wanbaohe.core.ui.utils.content_pickers.FileType
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberFolderPicker
@@ -158,7 +159,8 @@ fun AIGlobalActionOverlay(
                     }
                 }, text = submitText)
             },
-            placeAboveAll = true
+            placeAboveAll = true,
+            overlayRole = PopupOverlayRoles.AI_CONFIRMATION,
         )
         return
     }

@@ -96,7 +96,8 @@ fun EnhancedAlertDialog(
     iconContentColor: Color = AlertDialogDefaults.iconContentColor,
     titleContentColor: Color = AlertDialogDefaults.titleContentColor,
     textContentColor: Color = AlertDialogDefaults.textContentColor,
-    tonalElevation: Dp = AlertDialogDefaults.TonalElevation
+    tonalElevation: Dp = AlertDialogDefaults.TonalElevation,
+    overlayRole: String? = null,
 ) {
     EnhancedAlertDialog(
         visible = visible,
@@ -115,7 +116,8 @@ fun EnhancedAlertDialog(
         titleContentColor = titleContentColor,
         textContentColor = textContentColor,
         tonalElevation = tonalElevation,
-        enableGlass = true
+        enableGlass = true,
+        overlayRole = overlayRole,
     )
 }
 
@@ -137,7 +139,8 @@ fun EnhancedAlertDialog(
     titleContentColor: Color = AlertDialogDefaults.titleContentColor,
     textContentColor: Color = AlertDialogDefaults.textContentColor,
     tonalElevation: Dp = AlertDialogDefaults.TonalElevation,
-    enableGlass: Boolean
+    enableGlass: Boolean,
+    overlayRole: String? = null,
 ) {
     val backdrop = overlayBackdrop(enableGlass)
     val useGlass = backdrop != null
@@ -148,6 +151,7 @@ fun EnhancedAlertDialog(
         placeAboveAll = placeAboveAll,
         properties = properties,
         backdrop = backdrop,
+        overlayRole = overlayRole,
         content = {
             val isCenterAlignButtons = LocalSettingsState.current.isCenterAlignDialogButtons
 
@@ -237,6 +241,7 @@ private fun EnhancedDialogHost(
     placeAboveAll: Boolean,
     properties: DialogProperties,
     backdrop: DialogBackdrop?,
+    overlayRole: String? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val transition = remember { MutableTransitionState(false) }
@@ -250,7 +255,10 @@ private fun EnhancedDialogHost(
         val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
         val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
         HoldOverlayBlur(backdrop)
-        FullscreenPopup(placeAboveAll = placeAboveAll) {
+        FullscreenPopup(
+            placeAboveAll = placeAboveAll,
+            overlayRole = overlayRole,
+        ) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center

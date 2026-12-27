@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import com.shifenmiao.ai.agent.tool.AgentUserQuestionRequest
 import com.shifenmiao.core.R
+import com.t8rin.modalsheet.PopupOverlayRoles
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 
@@ -85,6 +86,7 @@ fun AIQuestionDialog(
                 Text(request.confirmText.ifBlank { stringResource(R.string.agent_tool_confirm_approve) })
             }
         },
-        placeAboveAll = true
+        placeAboveAll = true,
+        overlayRole = PopupOverlayRoles.AI_CONFIRMATION,
     )
 }

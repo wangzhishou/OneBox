@@ -228,6 +228,10 @@ enum class StorageDirectory(
         tier = StorageTier.CACHE,
         relativePath = "browser_tab_thumbs",
     ),
+    UI_AUTOMATION_SCREENSHOTS(
+        tier = StorageTier.CACHE,
+        relativePath = "ui_automation_screenshots",
+    ),
 
     // ── Tier 4: App 私有外部工作区 (getExternalFilesDir(null)/workspace) ───
     WORKSPACE_ROOT(

@@ -37,6 +37,7 @@ import com.shifenmiao.ai.agent.tool.AgentUserQuestionRequest
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.shifenmiao.core.R
+import com.t8rin.modalsheet.PopupOverlayRoles
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 
 @Composable
@@ -56,6 +57,7 @@ fun AIQuestionBottomSheet(
         // 返回键改由下方内容区的空 BackHandler 消费, 防止穿透到 App 层误触导航/退出。
         enableBackHandler = false,
         enableBottomContentWeight = false,
+        overlayRole = PopupOverlayRoles.AI_CONFIRMATION,
         title = {},
         confirmButton = {
             Row(

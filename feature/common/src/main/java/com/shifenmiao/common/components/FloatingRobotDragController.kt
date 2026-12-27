@@ -55,8 +55,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.t8rin.modalsheet.PopupOverlayRoles
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.AssistantAvatarRegistry
 import com.shifenmiao.common.robot.FloatingPhysicsBounds
@@ -162,6 +165,7 @@ fun FloatingRobotDragController(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .semantics { testTag = PopupOverlayRoles.AUTOMATION_IGNORE_SEMANTICS_TAG }
                 .onSizeChanged { dragState.updateContainerSize(it) },
         ) {
             if (robotState.isInitialized && robotState.hasComputedInitialPosition) {

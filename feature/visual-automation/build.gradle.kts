@@ -28,6 +28,8 @@ android.namespace = "com.wanbaohe.visual.automation"
 
 dependencies {
     implementation(projects.core.model)
+    implementation(projects.core.domain)
+    implementation(projects.core.interfaces)
     implementation(projects.core.ui)
     implementation(projects.core.base)
     implementation(projects.core.network)

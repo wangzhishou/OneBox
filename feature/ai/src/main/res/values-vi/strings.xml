@@ -821,6 +821,8 @@
     <string name="agent_tool_screenshot_ui_title">Ảnh chụp màn hình</string>
     <string name="agent_tool_screenshot_ui_summary">Chụp màn hình hiện tại và lưu thành ảnh WebP (dùng cùng quy trình nén như tệp đính kèm trò chuyện), giúp tác nhân thấy màn hình và quyết định bước tiếp theo.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Nếu được đặt, cắt base64 theo độ dài này để kiểm soát kích thước kết quả công cụ. 0 nghĩa là không cắt, mặc định 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Hiển thị khung đánh số Set-of-Mark [1]..[N] lên các phần tử tương tác và trả về danh sách phần tử. Mặc định true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Ẩn bảng trợ lý nổi trước khi chụp bằng PixelCopy. Mặc định false (chụp trực tiếp lớp bên dưới mà không đóng bảng).</string>
     <string name="agent_tool_screenshot_ui_success">Đã chụp ảnh (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Ảnh đã được cắt còn %1$d ký tự để phù hợp giới hạn kích thước kết quả công cụ.</string>
     <string name="agent_tool_screenshot_ui_failed">Chụp màn hình thất bại: %1$s</string>
@@ -836,9 +838,11 @@
     <string name="agent_tool_automate_ui_task_summary">Tự động hoàn thành một tác vụ giao diện từ đầu đến cuối. Tác nhân sẽ liên tục chụp màn hình, hỏi AI bước tiếp theo và thực hiện cho đến khi hoàn thành, thất bại hoặc đạt số bước tối đa.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Mô tả văn bản thuần về mục tiêu cần hoàn thành trên màn hình hiện tại, ví dụ \"tìm kiếm thời tiết Bắc Kinh\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Số bước tối đa cho tự động hóa, mặc định 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Mở lại bảng trợ lý nổi sau khi hoàn tất tác vụ nếu trước đó đang mở. Mặc định true.</string>
     <string name="agent_tool_automate_ui_task_completed">Tác vụ đã hoàn thành sau %1$d bước. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Tác vụ thất bại ở bước %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Tác vụ dừng sau %1$d bước (đã đạt giới hạn). Thao tác cuối: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Người dùng đã dừng tác vụ sau %1$d bước. Thao tác cuối: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Hiện không có Activity khả dụng. Vui lòng đảm bảo mở trò chuyện từ trang thông thường.</string>
     <string name="agent_tool_font_scale_setting_title">Cỡ chữ</string>
     <string name="agent_tool_font_scale_setting_summary">Đọc hoặc thay đổi tỷ lệ phóng cỡ chữ của App (0.85–2.0, hoặc theo cỡ chữ hệ thống)</string>

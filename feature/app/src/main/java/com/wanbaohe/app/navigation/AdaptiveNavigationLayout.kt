@@ -63,6 +63,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import com.wanbaohe.core.ui.widget.enhanced.behindCreatePanel
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
@@ -413,6 +415,15 @@ private fun NavigationRailLayout(
         if (isContentOnly) onAddMenuExpandedChange(false)
     }
 
+    androidx.compose.runtime.DisposableEffect(rootComponent, showAssistantPane) {
+        if (!showAssistantPane) {
+            rootComponent.uiAutomationHostCoordinator.updateLandscapeContentBounds(null)
+        }
+        onDispose {
+            rootComponent.uiAutomationHostCoordinator.updateLandscapeContentBounds(null)
+        }
+    }
+
     CompositionLocalProvider(
         LocalLandscapeAssistantExpanded provides showAssistantPane,
         LocalLandscapeAssistantToggle provides toggleAssistant,
@@ -445,7 +456,25 @@ private fun NavigationRailLayout(
                 )
             }
             Box(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (showAssistantPane) {
+                            Modifier.onGloballyPositioned { coords ->
+                                val r = coords.boundsInWindow()
+                                rootComponent.uiAutomationHostCoordinator.updateLandscapeContentBounds(
+                                    android.graphics.Rect(
+                                        r.left.toInt(),
+                                        r.top.toInt(),
+                                        r.right.toInt(),
+                                        r.bottom.toInt(),
+                                    )
+                                )
+                            }
+                        } else {
+                            Modifier
+                        }
+                    )
             ) {
                 NavigationContent(
                     childStack = childStack,

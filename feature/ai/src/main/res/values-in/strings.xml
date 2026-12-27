@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">Tangkapan Layar UI</string>
     <string name="agent_tool_screenshot_ui_summary">Ambil layar saat ini dan simpan sebagai gambar WebP (menggunakan jalur kompresi yang sama dengan lampiran obrolan), sehingga agen dapat melihat layar dan memutuskan tindakan selanjutnya.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Jika diatur, potong base64 hingga panjang ini untuk mengontrol ukuran hasil alat. 0 berarti tanpa pemotongan; default 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Tampilkan kotak bernomor Set-of-Mark [1]..[N] pada elemen interaktif dan kembalikan daftar elemen. Default true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Tutup panel asisten mengambang sebelum menangkap layar dengan PixelCopy. Default false (menangkap lapisan di bawahnya langsung).</string>
     <string name="agent_tool_screenshot_ui_success">Tangkapan layar diambil (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Gambar dipotong menjadi %1$d karakter agar sesuai dengan batas ukuran hasil alat.</string>
     <string name="agent_tool_screenshot_ui_failed">Tangkapan layar gagal: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">Tugas UI otomatis end-to-end. Agen terus mengambil tangkapan layar, meminta AI untuk tindakan berikutnya dan menjalankannya, hingga selesai, gagal, atau mencapai langkah maksimum.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Deskripsi teks biasa tentang apa yang ingin dicapai pada layar saat ini, misalnya \"cari cuaca di Beijing\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Langkah otomatisasi maksimum; default 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Buka kembali panel asisten mengambang setelah tugas selesai jika sebelumnya terbuka. Default true.</string>
     <string name="agent_tool_automate_ui_task_completed">Tugas selesai setelah %1$d langkah. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Tugas gagal pada langkah %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Tugas dihentikan setelah %1$d langkah (batas tercapai). Tindakan terakhir: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Tugas dihentikan oleh pengguna setelah %1$d langkah. Tindakan terakhir: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Tidak ada Activity yang tersedia saat ini. Pastikan Anda membuka obrolan dari halaman normal.</string>
     <string name="agent_tool_manage_gomoku_title">Kelola permainan Gomoku</string>
     <string name="agent_tool_manage_gomoku_summary">Impor akhir permainan atau pembukaan. Juga kueri, buat, hapus, dan ekspor partai gomoku</string>

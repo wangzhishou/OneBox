@@ -1045,6 +1045,8 @@
     <string name="agent_tool_screenshot_ui_title">UI Screenshot</string>
     <string name="agent_tool_screenshot_ui_summary">Capture the current screen and save it as a WebP image (using the same compression pipeline as chat attachments), letting the agent see the screen and decide the next action.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">If set, truncate base64 to this length to control tool result size. 0 means no truncation; default 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Overlay numbered Set-of-Mark boxes [1]..[N] on interactive elements and return the element list. Default true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Collapse the portrait floating assistant sheet before capturing with PixelCopy. Default false (peeks under overlay without closing).</string>
     <string name="agent_tool_screenshot_ui_success">Screenshot captured (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Image truncated to %1$d characters to fit the tool result size limit.</string>
     <string name="agent_tool_screenshot_ui_failed">Screenshot failed: %1$s</string>
@@ -1062,9 +1064,11 @@
     <string name="agent_tool_automate_ui_task_summary">End-to-end automated UI task. The agent keeps screenshotting, asking the AI for the next action and executing it, until done, failed, or max steps reached.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Plain-text description of what to achieve on the current screen, e.g. "search weather in Beijing".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Max automation steps; default 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Re-open the floating assistant sheet when the automation task finishes (if it was open beforehand). Default true.</string>
     <string name="agent_tool_automate_ui_task_completed">Task completed after %1$d steps. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Task failed at step %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Task stopped after %1$d steps (limit reached). Last action: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Task stopped by user after %1$d steps. Last action: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">No Activity is currently available. Make sure you open chat from a normal page.</string>
 
     <string name="agent_tool_font_scale_setting_title">Font Size</string>

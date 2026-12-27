@@ -276,19 +276,20 @@ class VisualAutomationController @Inject constructor(
                     AutomationResult.Success(action)
                 }
                 is AIAction.InputText -> {
-                    // 对于输入文字，先尝试找到当前焦点的 EditText
-                    // 如果没有，需要 AI 同时提供点击坐标
-                    val focusedView = activity.currentFocus
-                    if (focusedView is android.widget.EditText) {
-                        TextInputInjector.inputTextDirectly(focusedView, action.text)
+                    val res = TextInputInjector.inputText(
+                        activity = activity,
+                        x = action.x?.toFloat(),
+                        y = action.y?.toFloat(),
+                        text = action.text,
+                        clearFirst = action.clearFirst,
+                        submit = action.submit,
+                        showIndicator = showClickIndicator,
+                    )
+                    if (res.success) {
+                        AutomationResult.Success(action)
                     } else {
-                        // 如果 AI 没有提供坐标，尝试在屏幕中心点击后输入
-                        val decorView = activity.window.decorView
-                        val centerX = decorView.width / 2f
-                        val centerY = decorView.height / 2f
-                        TextInputInjector.inputText(activity, centerX, centerY, action.text)
+                        AutomationResult.Failure(res.detail)
                     }
-                    AutomationResult.Success(action)
                 }
                 is AIAction.GoBack -> {
                     withContext(Dispatchers.Main) {
@@ -375,14 +376,16 @@ class VisualAutomationController @Inject constructor(
 
     private fun actionToString(action: AIAction): String {
         return when (action) {
-            is AIAction.Click -> "点击 (${action.x}, ${action.y})"
-            is AIAction.LongPress -> "长按 (${action.x}, ${action.y}) ${action.durationMs}ms"
-            is AIAction.Swipe -> "滑动 (${action.fromX},${action.fromY}) -> (${action.toX},${action.toY})"
-            is AIAction.InputText -> "输入文字: ${action.text}"
-            is AIAction.GoBack -> "返回"
-            is AIAction.Wait -> "等待 ${action.durationMs}ms"
-            is AIAction.Done -> "完成: ${action.message}"
-            is AIAction.Error -> "错误: ${action.message}"
+            is AIAction.Click -> action.elementId?.let { "click #$it (${action.x}, ${action.y})" }
+                ?: "click (${action.x}, ${action.y})"
+            is AIAction.LongPress -> action.elementId?.let { "long_press #$it ${action.durationMs}ms" }
+                ?: "long_press (${action.x}, ${action.y}) ${action.durationMs}ms"
+            is AIAction.Swipe -> "swipe (${action.fromX},${action.fromY}) -> (${action.toX},${action.toY})"
+            is AIAction.InputText -> "input_text: ${action.text}"
+            is AIAction.GoBack -> "go_back"
+            is AIAction.Wait -> "wait ${action.durationMs}ms"
+            is AIAction.Done -> "done: ${action.message}"
+            is AIAction.Error -> "error: ${action.message}"
         }
     }
 

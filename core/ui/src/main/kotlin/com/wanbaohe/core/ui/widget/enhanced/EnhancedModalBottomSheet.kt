@@ -114,6 +114,7 @@ fun EnhancedModalBottomSheet(
     dismissOnBackPress: Boolean = cancelable,
     enableBackHandler: Boolean = true,
     enableGlass: Boolean = true,
+    overlayRole: String? = null,
     sheetContent: @Composable ColumnScope.() -> Unit,
 ) {
     val useGlass = overlayBackdrop(enableGlass) != null
@@ -128,6 +129,7 @@ fun EnhancedModalBottomSheet(
         visible = visible,
         onVisibleChange = onDismiss,
         enableBackHandler = enableBackHandler,
+        overlayRole = overlayRole,
         sheetModifier = modifier,
         content = {
             EnhancedSheetHeader(
@@ -256,6 +258,7 @@ fun EnhancedModalBottomSheet(
     onDismiss: (Boolean) -> Unit,
     enableBackHandler: Boolean = true,
     enableBottomContentWeight: Boolean = true,
+    overlayRole: String? = null,
     sheetContent: @Composable ColumnScope.() -> Unit,
 ) {
     EnhancedModalBottomSheet(
@@ -269,6 +272,7 @@ fun EnhancedModalBottomSheet(
         enableBackHandler = enableBackHandler,
         enableBottomContentWeight = enableBottomContentWeight,
         enableGlass = true,
+        overlayRole = overlayRole,
         sheetContent = sheetContent
     )
 }
@@ -285,6 +289,7 @@ fun EnhancedModalBottomSheet(
     enableBackHandler: Boolean = true,
     enableBottomContentWeight: Boolean = true,
     enableGlass: Boolean,
+    overlayRole: String? = null,
     sheetContent: @Composable ColumnScope.() -> Unit,
 ) {
     val useGlass = overlayBackdrop(enableGlass) != null
@@ -297,6 +302,7 @@ fun EnhancedModalBottomSheet(
         visible = visible,
         onVisibleChange = onDismiss,
         enableBackHandler = enableBackHandler,
+        overlayRole = overlayRole,
         content = {
             Column(
                 modifier = Modifier.weight(1f, false),
@@ -355,6 +361,7 @@ private fun EnhancedModalSheetImpl(
     contentColor: Color = contentColorFor(containerColor),
     scrimColor: Color = EnhancedBottomSheetDefaults.scrimColor,
     enableBackHandler: Boolean = true,
+    overlayRole: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
@@ -493,6 +500,7 @@ private fun EnhancedModalSheetImpl(
             containerColor = if (backdrop != null) Color.Transparent else containerColor,
             contentColor = contentColor,
             scrimColor = if (backdrop != null) scrimColor.copy(alpha = OverlayScrimAlpha) else scrimColor,
+            overlayRole = overlayRole,
             content = {
                 PredictiveBackObserver(
                     onProgress = { progress ->

@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -76,13 +79,25 @@ internal fun Modifier.overlayTint(shape: Shape, color: Color, surface: OverlaySu
 
 const val OverlayScrimAlpha = .28f
 
+/**
+ * UI 自动化截图穿透底层时的背景模糊抑制开关。
+ * 开启后 [DialogBackdropHost] 立即将底层 `Modifier.blur` 置 0，确保截出的页面文字与图标清晰可读。
+ */
+object AutomationBackdropBlurControl {
+    var suppressBlur: Boolean by mutableStateOf(false)
+}
+
 /** 只处理页面像素；挂在 decorView 上的弹窗不在这个绘制层里。 */
 @Composable
 fun DialogBackdropHost(content: @Composable () -> Unit) {
     val available = Build.VERSION.SDK_INT >= 31 && LocalView.current.isHardwareAccelerated
     val backdrop = remember(available) { if (available) DialogBackdrop() else null }
     CompositionLocalProvider(LocalDialogBackdrop provides backdrop) {
-        val fraction = backdrop?.owners?.maxOfOrNull { it() } ?: 0f
+        val fraction = if (AutomationBackdropBlurControl.suppressBlur) {
+            0f
+        } else {
+            backdrop?.owners?.maxOfOrNull { it() } ?: 0f
+        }
         Box(
             modifier = Modifier.fillMaxSize().then(if (fraction > 0f) Modifier.blur(8.dp * fraction) else Modifier),
             propagateMinConstraints = true

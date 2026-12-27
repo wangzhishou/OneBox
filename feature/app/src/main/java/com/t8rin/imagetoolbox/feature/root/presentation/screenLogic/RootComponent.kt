@@ -82,6 +82,7 @@ import com.t8rin.logger.makeLog
 import com.wanbaohe.app.service.FloatingRobotService
 import com.wanbaohe.common.robot.QuickLaunchAction
 import com.wanbaohe.profile.viewmodel.PayComponent
+import com.wanbaohe.visual.automation.service.UiAutomationHostCoordinator
 import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -115,6 +116,7 @@ class RootComponent @AssistedInject internal constructor(
     private val dataDraftHelperLazy: Lazy<com.shifenmiao.database.data_draft.DataDraftHelper>,
     private val cityPickerDataHolderLazy: Lazy<com.wanbaohe.base.ui.picker.viewmodel.CityPickerDataHolder>,
     private val imageShareProviderLazy: Lazy<ImageShareProvider<Bitmap>>,
+    val uiAutomationHostCoordinator: UiAutomationHostCoordinator,
     val contentRouter: ContentRouter,
 ) : BaseComponent(dispatchersHolder, componentContext), ResourceManager by resourceManager {
 

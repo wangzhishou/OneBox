@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">UI स्क्रीनशॉट</string>
     <string name="agent_tool_screenshot_ui_summary">वर्तमान स्क्रीन कैप्चर करें और इसे WebP छवि के रूप में सहेजें (चैट अनुलग्नकों के समान संपीड़न पाइपलाइन का उपयोग करके), जिससे एजेंट स्क्रीन देख सके और अगली कार्रवाई तय कर सके।</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">यदि सेट किया गया है, तो टूल परिणाम आकार नियंत्रित करने के लिए base64 को इस लंबाई तक छोटा करें। 0 का अर्थ है कोई छोटा नहीं; डिफ़ॉल्ट 0।</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">इंटरैक्टिव तत्वों पर क्रमांकित Set-of-Mark बॉक्स [1]..[N] दिखाएं और तत्व सूची लौटाएं। डिफ़ॉल्ट true।</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">PixelCopy कैप्चर से पहले फ़्लोटिंग असिस्टेंट शीट को बंद करें। डिफ़ॉल्ट false (बिना बंद किए नीचे की स्क्रीन कैप्चर करता है)।</string>
     <string name="agent_tool_screenshot_ui_success">स्क्रीनशॉट कैप्चर किया गया (%1$d×%2$d, %3$d KB, WebP)।</string>
     <string name="agent_tool_screenshot_ui_truncated">टूल परिणाम आकार सीमा में फिट करने के लिए छवि को %1$d वर्णों तक छोटा किया गया।</string>
     <string name="agent_tool_screenshot_ui_failed">स्क्रीनशॉट विफल: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">अंत-से-अंत स्वचालित UI कार्य। एजेंट स्क्रीनशॉट लेता रहता है, AI से अगली कार्रवाई पूछता है और उसे निष्पादित करता है, जब तक कि कार्य पूरा न हो जाए, विफल न हो जाए, या अधिकतम चरणों तक न पहुंच जाए।</string>
     <string name="agent_tool_automate_ui_task_param_task_description">वर्तमान स्क्रीन पर क्या प्राप्त करना है इसका सादा-पाठ विवरण, जैसे \"बीजिंग में मौसम खोजें\"।</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">अधिकतम स्वचालन चरण; डिफ़ॉल्ट 20।</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">कार्य समाप्त होने पर फ़्लोटिंग असिस्टेंट शीट को पुनः खोलें यदि वह पहले खुली थी। डिफ़ॉल्ट true।</string>
     <string name="agent_tool_automate_ui_task_completed">कार्य %1$d चरणों के बाद पूरा हुआ। %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">कार्य चरण %1$d पर विफल: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">कार्य %1$d चरणों के बाद रोक दिया गया (सीमा तक पहुंच गया)। अंतिम कार्रवाई: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">उपयोगकर्ता द्वारा %1$d चरणों के बाद कार्य रोका गया। अंतिम कार्रवाई: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">वर्तमान में कोई Activity उपलब्ध नहीं है। सुनिश्चित करें कि आप सामान्य पृष्ठ से चैट खोलते हैं।</string>
     <string name="agent_tool_manage_gomoku_title">गोमोकू खेल प्रबंधित करें</string>
     <string name="agent_tool_manage_gomoku_summary">एंडगेम या ओपनिंग आयात करें। गोमोकू खेलों को देखें, बनाएँ, हटाएँ और निर्यात करें</string>

@@ -145,7 +145,7 @@ class AppActivity : ComposeActivity() {
         StartupTrace.mark("AppActivity.onCreate.enter")
         super.onCreate(savedInstanceState)
         ContextUtils.registerCurrentActivity(this)
-        currentActivityProvider.setCurrentActivity(this)
+        currentActivityProvider.onActivityCreated(this)
 
         // 预热 RootComponent：在 SplashScreen 覆盖期间完成所有重量级初始化
         //（AppComponent、childStack、默认 Screen 的 NavigationChild 等），
@@ -322,19 +322,25 @@ class AppActivity : ComposeActivity() {
             videoPipActive = false
         }
         ContextUtils.registerCurrentActivity(this)
-        currentActivityProvider.setCurrentActivity(this)
+        currentActivityProvider.onActivityResumed(this)
         component.appComponent.registerShakeListener()
     }
 
     override fun onPause() {
         super.onPause()
         component.appComponent.unregisterShakeListener()
-        currentActivityProvider.setCurrentActivity(null)
+        currentActivityProvider.onActivityPaused(this)
         // PiP 进入逻辑已迁移至 onUserLeaveHint (API 26-30) 和 setAutoEnterEnabled (API 31+)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        currentActivityProvider.onWindowFocusChanged(this, hasFocus)
     }
 
     override fun onStop() {
         super.onStop()
+        currentActivityProvider.onActivityStopped(this)
         if (!isChangingConfigurations) {
             authorizationCodeStateHolder.onAppBackgrounded()
         }
@@ -351,7 +357,7 @@ class AppActivity : ComposeActivity() {
         super.onDestroy()
         pipScope.cancel()
         ContextUtils.clearCurrentActivity(this)
-        currentActivityProvider.setCurrentActivity(null)
+        currentActivityProvider.onActivityDestroyed(this)
         ReviewPromptHost.unbind(reviewPromptHandler)
     }
 

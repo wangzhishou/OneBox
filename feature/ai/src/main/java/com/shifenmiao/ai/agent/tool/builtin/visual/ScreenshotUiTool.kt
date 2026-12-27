@@ -23,26 +23,24 @@ import com.shifenmiao.ai.R
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.shifenmiao.ai.agent.tool.AgentToolResult
 import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
-import com.shifenmiao.model.parseLooseJsonObject
 import com.shifenmiao.model.ai.AttachedMedia
 import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
+import com.shifenmiao.model.parseLooseJsonObject
 import com.wanbaohe.visual.automation.service.ScreenshotSnapshot
 import com.wanbaohe.visual.automation.service.VisualAutomationService
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * screenshot_ui - 截取当前 Activity 屏幕并以多模态方式回传给 LLM。
+ * screenshot_ui - 穿透 AI 浮层截取底层业务屏幕，并附带 Set-of-Mark 可交互元素目录回传 LLM。
  *
- * 设计目标:
- * - 让 LLM 在工具结果返回的同一轮就能"看到"截图(走 AgentToolResult.multiModalAttachments)。
- * - tool result 文本只携带元数据(尺寸、KB 大小),避免 base64 撑爆上下文。
- * - 截图走与聊天附件同款的 WebP 压缩管道(1920px / WebP 80 / 1MB 目标体积),
- *   保证大小、压缩比、缩略图、缓存策略与用户手动发送图片时完全一致。
+ * - 默认穿透 AI 聊天浮层/确认弹窗/悬浮机器人，不会截到助手界面本身；
+ * - 支持在截图副本上叠加 `[1]..[N]` Set-of-Mark 编号框（Compose Semantics + 原生 View + WebView DOM），
+ *   并在文本结果里给出紧凑元素清单与当前路由/浏览器 URL，大幅提升后续 `act_on_ui` 精准度。
  *
- * 风险等级: SAFE。仅截屏,不修改任何 UI 状态,因此不需要用户确认。
+ * 风险等级：SAFE。仅读屏，不需要用户确认。
  */
 @Singleton
 class ScreenshotUiTool @Inject constructor(
@@ -71,7 +69,7 @@ class ScreenshotUiTool @Inject constructor(
 
     override val parallelizable: Boolean = true
 
-    override val maxResultLength: Int = 1024
+    override val maxResultLength: Int = 4096
 
     override val parametersSchema = ToolParameters(
         type = "object",
@@ -82,6 +80,18 @@ class ScreenshotUiTool @Inject constructor(
                     R.string.agent_tool_screenshot_ui_param_max_base64_length
                 )
             ),
+            "annotateElements" to ToolParameterProperty(
+                type = "boolean",
+                description = textProvider.string(
+                    R.string.agent_tool_screenshot_ui_param_annotate_elements
+                )
+            ),
+            "hideChatOverlay" to ToolParameterProperty(
+                type = "boolean",
+                description = textProvider.string(
+                    R.string.agent_tool_screenshot_ui_param_hide_chat_overlay
+                )
+            ),
         ),
         required = emptyList(),
     )
@@ -89,10 +99,16 @@ class ScreenshotUiTool @Inject constructor(
     override suspend fun execute(arguments: String): AgentToolResult {
         val params = parseArgs(arguments)
         val maxBase64Length = (params["maxBase64Length"] as? Number)?.toInt()?.coerceAtLeast(0) ?: 0
+        val annotateElements = (params["annotateElements"] as? Boolean) ?: true
+        val hideChatOverlay = (params["hideChatOverlay"] as? Boolean) ?: false
 
-        val result = service.captureScreenshot(maxBase64Length = maxBase64Length)
+        val result = service.captureScreenshot(
+            maxBase64Length = maxBase64Length,
+            annotateElements = annotateElements,
+            hideChatOverlay = hideChatOverlay,
+        )
         return result.fold(
-            onSuccess = { snapshot -> buildSuccess(snapshot, maxBase64Length) },
+            onSuccess = { snapshot -> buildSuccess(snapshot, maxBase64Length, annotateElements) },
             onFailure = { e ->
                 AgentToolResult(
                     content = textProvider.string(
@@ -105,21 +121,50 @@ class ScreenshotUiTool @Inject constructor(
         )
     }
 
-    private fun buildSuccess(snapshot: ScreenshotSnapshot, maxBase64Length: Int): AgentToolResult {
+    private fun buildSuccess(
+        snapshot: ScreenshotSnapshot,
+        maxBase64Length: Int,
+        annotateElements: Boolean,
+    ): AgentToolResult {
         val sizeKb = (snapshot.processedSize / 1024).toInt()
-        val baseText = textProvider.string(
-            R.string.agent_tool_screenshot_ui_success,
-            snapshot.screenSize.width,
-            snapshot.screenSize.height,
-            sizeKb,
-        )
-        val finalText = if (snapshot.truncated) {
-            baseText + "\n" + textProvider.string(
-                R.string.agent_tool_screenshot_ui_truncated,
-                maxBase64Length,
+        val finalText = buildString {
+            append(
+                textProvider.string(
+                    R.string.agent_tool_screenshot_ui_success,
+                    snapshot.screenSize.width,
+                    snapshot.screenSize.height,
+                    sizeKb,
+                )
             )
-        } else {
-            baseText
+            if (snapshot.screenName.isNotBlank()) {
+                append("\nscreen: ").append(snapshot.screenName)
+            }
+            if (!snapshot.browserUrl.isNullOrBlank()) {
+                append("\nbrowser_url: ").append(snapshot.browserUrl)
+                if (!snapshot.browserTitle.isNullOrBlank()) {
+                    append("\nbrowser_title: ").append(snapshot.browserTitle)
+                }
+            }
+            if (snapshot.isLandscapeSplitPane) {
+                val r = snapshot.cropRectInWindow
+                append("\nlayout: split_pane_business_crop (${r.left},${r.top},${r.width()}x${r.height()})")
+            }
+            append("\ncapture_strategy: ").append(snapshot.captureStrategy.name.lowercase())
+            if (snapshot.truncated) {
+                append("\n")
+                append(
+                    textProvider.string(
+                        R.string.agent_tool_screenshot_ui_truncated,
+                        maxBase64Length,
+                    )
+                )
+            }
+            if (annotateElements && snapshot.elements.isNotEmpty()) {
+                append("\ninteractive_elements (pass elementId in act_on_ui for exact center hit):")
+                for (node in snapshot.elements) {
+                    append("\n").append(node.toCompactPromptLine())
+                }
+            }
         }
         val attachment = AttachedMedia(
             uri = android.net.Uri.EMPTY,

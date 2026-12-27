@@ -53,12 +53,14 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.findViewTreeSavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.t8rin.modalsheet.PopupOverlayRoles
 import java.util.UUID
 
 @Composable
 fun FullscreenPopup(
     onDismiss: (() -> Unit)? = null,
     placeAboveAll: Boolean = false,
+    overlayRole: String? = null,
     content: @Composable () -> Unit
 ) {
     val view = LocalView.current
@@ -70,7 +72,8 @@ fun FullscreenPopup(
             onDismiss = onDismiss,
             composeView = view,
             popupId = popupId,
-            placeAboveAll = placeAboveAll
+            placeAboveAll = placeAboveAll,
+            overlayRole = overlayRole,
         ).apply {
             setContent(parentComposition) {
                 Box(Modifier.semantics { this.popup() }) {
@@ -90,7 +93,8 @@ fun FullscreenPopup(
         popupLayout.show()
         popupLayout.updateParameters(
             onDismiss = onDismiss,
-            placeAboveAll = placeAboveAll
+            placeAboveAll = placeAboveAll,
+            overlayRole = overlayRole,
         )
         onDispose {
             popupLayout.disposeComposition()
@@ -101,7 +105,8 @@ fun FullscreenPopup(
     SideEffect {
         popupLayout.updateParameters(
             onDismiss = onDismiss,
-            placeAboveAll = placeAboveAll
+            placeAboveAll = placeAboveAll,
+            overlayRole = overlayRole,
         )
     }
 }
@@ -111,7 +116,8 @@ private class PopupLayout(
     private var onDismiss: (() -> Unit)?,
     composeView: View,
     popupId: UUID,
-    private var placeAboveAll: Boolean
+    private var placeAboveAll: Boolean,
+    overlayRole: String?,
 ) : AbstractComposeView(composeView.context), ViewRootForInspector {
 
     private val ABOVE_ALL_Z = Float.MAX_VALUE
@@ -127,6 +133,7 @@ private class PopupLayout(
         setViewTreeSavedStateRegistryOwner(composeView.findViewTreeSavedStateRegistryOwner())
         setTag(R.id.compose_view_saveable_id_tag, "Popup:$popupId")
         setTag(R.id.consume_window_insets_tag, false)
+        PopupOverlayRoles.tagView(this, overlayRole)
     }
 
     private var content: @Composable () -> Unit by mutableStateOf({})
@@ -192,10 +199,12 @@ private class PopupLayout(
 
     fun updateParameters(
         onDismiss: (() -> Unit)?,
-        placeAboveAll: Boolean
+        placeAboveAll: Boolean,
+        overlayRole: String?,
     ) {
         this.onDismiss = onDismiss
         this.placeAboveAll = placeAboveAll
+        PopupOverlayRoles.tagView(this, overlayRole)
     }
 
     fun dismiss() {

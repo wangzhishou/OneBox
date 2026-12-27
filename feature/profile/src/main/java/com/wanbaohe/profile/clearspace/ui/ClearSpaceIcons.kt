@@ -68,6 +68,7 @@ internal fun storageItemIcon(directory: StorageDirectory): ImageVector = when (d
     StorageDirectory.TEXT_CARD_PAPERS -> Icons.Outlined.LineTextCard
     StorageDirectory.REMOTE_RESOURCES -> Icons.Outlined.LineCloudDownload
     StorageDirectory.POETRY_DATA -> Icons.Outlined.LinePoem
+    StorageDirectory.UI_AUTOMATION_SCREENSHOTS -> Icons.Outlined.LineVisualAutomation
     else -> Icons.Outlined.LineFolder
 }
 

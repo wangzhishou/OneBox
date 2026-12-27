@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">UI-Screenshot</string>
     <string name="agent_tool_screenshot_ui_summary">Erfasse den aktuellen Bildschirm und speichere ihn als WebP-Bild (mit derselben Komprimierungspipeline wie Chat-Anhänge), damit der Agent den Bildschirm sehen und die nächste Aktion entscheiden kann.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Wenn gesetzt, kürze base64 auf diese Länge, um die Größe des Tool-Ergebnisses zu steuern. 0 bedeutet keine Kürzung; Standard 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Nummerierte Set-of-Mark-Rahmen [1]..[N] über interaktive Elemente legen und die Elementliste zurückgeben. Standard: true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Schwebendes Assistenten-Panel im Hochformat vor PixelCopy-Aufnahme einklappen. Standard: false (erfasst die darunterliegende Ebene direkt).</string>
     <string name="agent_tool_screenshot_ui_success">Screenshot erfasst (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Bild auf %1$d Zeichen gekürzt, um die Größenbeschränkung des Tool-Ergebnisses einzuhalten.</string>
     <string name="agent_tool_screenshot_ui_failed">Screenshot fehlgeschlagen: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">End-to-End automatisierte UI-Aufgabe. Der Agent macht weiterhin Screenshots, fragt die KI nach der nächsten Aktion und führt sie aus, bis er fertig ist, fehlschlägt oder die maximale Schrittzahl erreicht ist.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Klartext-Beschreibung dessen, was auf dem aktuellen Bildschirm erreicht werden soll, z. B. \"Wetter in Berlin suchen\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Maximale Automatisierungsschritte; Standard 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Schwebendes Assistenten-Panel nach Abschluss der Aufgabe wieder öffnen, falls es vorher geöffnet war. Standard: true.</string>
     <string name="agent_tool_automate_ui_task_completed">Aufgabe nach %1$d Schritten abgeschlossen. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Aufgabe bei Schritt %1$d fehlgeschlagen: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Aufgabe nach %1$d Schritten gestoppt (Limit erreicht). Letzte Aktion: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Aufgabe nach %1$d Schritten vom Benutzer gestoppt. Letzte Aktion: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Derzeit ist keine Aktivität verfügbar. Stelle sicher, dass du den Chat von einer normalen Seite aus öffnest.</string>
     <string name="agent_tool_manage_gomoku_title">Gomoku-Partien verwalten</string>
     <string name="agent_tool_manage_gomoku_summary">Endspiel oder Eröffnung importieren. Auch Gomoku-Partien abfragen, erstellen, löschen und exportieren</string>

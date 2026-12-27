@@ -810,6 +810,8 @@
     <string name="agent_tool_screenshot_ui_title">UI Ekran Görüntüsü</string>
     <string name="agent_tool_screenshot_ui_summary">Mevcut ekranı yakalayın ve WebP görüntüsü olarak kaydedin (sohbet ekleriyle aynı sıkıştırma hattını kullanarak), ajanın ekranı görmesini ve sonraki eylemi belirlemesini sağlayın.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Ayarlanırsa, araç sonucu boyutunu kontrol etmek için base64\'i bu uzunluğa kısaltın. 0, kısaltma yok anlamına gelir; varsayılan 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Etkileşimli öğelerin üzerine numaralı Set-of-Mark kutuları [1]..[N] yerleştir ve öğe listesini döndür. Varsayılan true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">PixelCopy yakalamadan önce yüzen asistan panelini kapat. Varsayılan false (kapatmadan alttaki ekranı yakalar).</string>
     <string name="agent_tool_screenshot_ui_success">Ekran görüntüsü yakalandı (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Görüntü, araç sonucu boyut sınırına uyması için %1$d karaktere kısaltıldı.</string>
     <string name="agent_tool_screenshot_ui_failed">Ekran görüntüsü başarısız oldu: %1$s</string>
@@ -825,9 +827,11 @@
     <string name="agent_tool_automate_ui_task_summary">Uçtan uca otomatik UI görevi. Ajan, tamamlanana, başarısız olana veya maksimum adıma ulaşılana kadar ekran görüntüsü almaya, AI\'dan sonraki eylemi istemeye ve gerçekleştirmeye devam eder.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Mevcut ekranda ne başarılacağının düz metin açıklaması, örn. \"Pekin\'de hava durumunu ara\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Maksimum otomasyon adımı; varsayılan 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Görev bittiğinde daha önce açıksa yüzen asistan panelini yeniden aç. Varsayılan true.</string>
     <string name="agent_tool_automate_ui_task_completed">Görev %1$d adım sonra tamamlandı. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Görev %1$d. adımda başarısız oldu: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Görev %1$d adım sonra durduruldu (sınıra ulaşıldı). Son eylem: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Görev kullanıcı tarafından %1$d adım sonra durduruldu. Son eylem: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Şu anda hiçbir Activity mevcut değil. Sohbeti normal bir sayfadan açtığınızdan emin olun.</string>
     <string name="agent_tool_manage_gomoku_title">Gomoku oyunlarını yönet</string>
     <string name="agent_tool_manage_gomoku_summary">Oyunsonu veya açılış içe aktar. Gomoku partilerini sorgula, oluştur, sil ve dışa aktar</string>

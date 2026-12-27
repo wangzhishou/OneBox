@@ -820,6 +820,8 @@
     <string name="agent_tool_screenshot_ui_title">لقطة شاشة الواجهة</string>
     <string name="agent_tool_screenshot_ui_summary">التقط الشاشة الحالية واحفظها كصورة WebP (باستخدام مسار الضغط نفسه المستخدم في مرفقات المحادثة)، ليتيح للوكيل رؤية الشاشة وتحديد الإجراء التالي.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">عند التعيين، اقتصر base64 على هذا الطول للتحكم في حجم نتيجة الأداة. تعني 0 عدم الاقتطاع؛ الافتراضي 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">إضافة مربعات Set-of-Mark المرقمة [1]..[N] فوق العناصر التفاعلية وإرجاع قائمة العناصر. الافتراضي true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">إخفاء لوحة المساعد العائمة قبل الالتقاط عبر PixelCopy. الافتراضي false (التقاط المحتوى أسفل الطبقة دون إغلاق).</string>
     <string name="agent_tool_screenshot_ui_success">تم التقاط لقطة الشاشة (%1$d×%2$d، %3$d KB، WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">تم اقتطاع الصورة إلى %1$d حرفًا لتتوافق مع حد حجم نتيجة الأداة.</string>
     <string name="agent_tool_screenshot_ui_failed">فشل التقاط لقطة الشاشة: %1$s</string>
@@ -835,9 +837,11 @@
     <string name="agent_tool_automate_ui_task_summary">مهمة واجهة مؤتمتة من البداية إلى النهاية. يواصل الوكيل التقاط الشاشة وطلب الإجراء التالي من الذكاء الاصطناعي وتنفيذه، حتى الاكتمال أو الفشل أو بلوغ الحد الأقصى من الخطوات.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">وصف نصي بسيط لما يجب تحقيقه على الشاشة الحالية، مثل \"ابحث عن الطقس في بكين\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">الحد الأقصى لخطوات الأتمتة؛ الافتراضي 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">إعادة فتح لوحة المساعد العائمة عند انتهاء المهمة إذا كانت مفتوحة مسبقًا. الافتراضي true.</string>
     <string name="agent_tool_automate_ui_task_completed">اكتملت المهمة بعد %1$d خطوة. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">فشلت المهمة عند الخطوة %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">توقفت المهمة بعد %1$d خطوة (بلوغ الحد). آخر إجراء: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">تم إيقاف المهمة بواسطة المستخدم بعد %1$d خطوة. آخر إجراء: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">لا يتوفر Activity حاليًا. تأكد من فتح المحادثة من صفحة عادية.</string>
     <string name="agent_tool_font_scale_setting_title">حجم الخط</string>
     <string name="agent_tool_font_scale_setting_summary">اقرأ مقياس خط التطبيق أو غيّره (0.85–2.0، أو اتباع حجم خط النظام)</string>

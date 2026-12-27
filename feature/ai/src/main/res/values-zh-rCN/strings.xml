@@ -1045,6 +1045,8 @@
     <string name="agent_tool_screenshot_ui_title">界面截图</string>
     <string name="agent_tool_screenshot_ui_summary">截取当前屏幕并保存为 WebP 图片（使用与聊天附件相同的压缩流程），让智能体看到屏幕并决定下一步操作。</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">如果设置，则按此长度截断 base64，以控制工具结果大小。0 表示不截断，默认 0。</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">是否在可交互元素上叠加 [1]..[N] Set-of-Mark 编号框并返回元素清单，默认 true。</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">截图前是否先收起竖屏 AI 助手浮层再走硬件 PixelCopy；默认 false（不关闭面板直接穿透底层）。</string>
     <string name="agent_tool_screenshot_ui_success">已截图（%1$d×%2$d，%3$d KB，WebP）。</string>
     <string name="agent_tool_screenshot_ui_truncated">图片已截断至 %1$d 字符，以符合工具结果大小限制。</string>
     <string name="agent_tool_screenshot_ui_failed">截图失败：%1$s</string>
@@ -1062,9 +1064,11 @@
     <string name="agent_tool_automate_ui_task_summary">端到端自动完成一项界面任务。智能体会不断截图、向 AI 询问下一步操作并执行，直到完成、失败或达到最大步数。</string>
     <string name="agent_tool_automate_ui_task_param_task_description">要在当前屏幕上完成的目标纯文本描述，例如\"搜索北京天气\"。</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">自动化最大步数，默认 20。</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">任务结束后是否自动恢复先前打开的悬浮助手面板，默认 true。</string>
     <string name="agent_tool_automate_ui_task_completed">任务已在 %1$d 步后完成。%2$s</string>
     <string name="agent_tool_automate_ui_task_failed">任务在第 %1$d 步失败：%2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">任务在 %1$d 步后停止（已达上限）。最后操作：%2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">用户已在第 %1$d 步主动停止任务。最后操作：%2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">当前没有可用的 Activity。请确保从普通页面打开聊天。</string>
 
     <string name="agent_tool_font_scale_setting_title">字体大小</string>

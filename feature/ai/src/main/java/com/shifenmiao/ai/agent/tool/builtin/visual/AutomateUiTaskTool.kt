@@ -21,13 +21,13 @@ package com.shifenmiao.ai.agent.tool.builtin.visual
 
 import com.shifenmiao.ai.R
 import com.shifenmiao.ai.agent.tool.AgentToolResult
-import com.shifenmiao.model.parseLooseJsonObject
 import com.shifenmiao.ai.agent.tool.AgentToolTextProvider
 import com.shifenmiao.ai.agent.tool.InteractiveAgentTool
 import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
 import com.shifenmiao.model.automation.AIAction
+import com.shifenmiao.model.parseLooseJsonObject
 import com.wanbaohe.visual.automation.service.AutomationTaskResult
 import com.wanbaohe.visual.automation.service.AutomationTaskStatus
 import com.wanbaohe.visual.automation.service.VisualAutomationService
@@ -37,11 +37,9 @@ import javax.inject.Singleton
 /**
  * automate_ui_task - 一键式 UI 自动化编排器。
  *
- * 内部循环: screenshot → AI decide → execute,直到 done / error / step limit。
- *
- * 实现为 [InteractiveAgentTool]:
- * - 用户启动后必须等任务结束才能继续对话(否则 LLM 拿到半截结果会幻觉)。
- * - 交互式工具无执行超时限制,生命周期跟随用户取消或工具自身结束信号。
+ * 运行时自动收起竖屏 AI 聊天浮层进入观战态，在顶部悬浮 HUD 展示实时步骤与一键急停按钮，
+ * 循环执行 `PixelCopy + Set-of-Mark → 多模态决策 → 注入执行 + Diff 停滞检测`，
+ * 命中高危操作时主动暂停交还用户，结束后按需恢复聊天面板。
  */
 @Singleton
 class AutomateUiTaskTool @Inject constructor(
@@ -95,6 +93,12 @@ class AutomateUiTaskTool @Inject constructor(
                     R.string.agent_tool_automate_ui_task_param_max_steps
                 )
             ),
+            "restoreChatOnFinish" to ToolParameterProperty(
+                type = "boolean",
+                description = textProvider.string(
+                    R.string.agent_tool_automate_ui_task_param_restore_chat
+                )
+            ),
         ),
         required = listOf("taskDescription"),
     )
@@ -108,10 +112,15 @@ class AutomateUiTaskTool @Inject constructor(
                 isError = true,
             )
         }
-        val maxSteps = (params["maxSteps"] as? Number)?.toInt()?.coerceIn(1, 100) ?: 20
+        val maxSteps = (params["maxSteps"] as? Number)?.toInt()?.coerceIn(1, 50) ?: 20
+        val restoreChatOnFinish = (params["restoreChatOnFinish"] as? Boolean) ?: true
 
         return try {
-            val result = service.runAutomationTask(taskDescription, maxSteps)
+            val result = service.runAutomationTask(
+                taskDescription = taskDescription,
+                maxSteps = maxSteps,
+                restoreChatOnFinish = restoreChatOnFinish,
+            )
             buildResult(result)
         } catch (t: Throwable) {
             AgentToolResult(
@@ -140,14 +149,21 @@ class AutomateUiTaskTool @Inject constructor(
                 result.steps.size,
                 lastActionDescription,
             )
+            AutomationTaskStatus.STOPPED_BY_USER -> textProvider.string(
+                R.string.agent_tool_automate_ui_task_stopped,
+                result.steps.size,
+                lastActionDescription,
+            )
         }
-        val isError = result.status != AutomationTaskStatus.COMPLETED
+        val isError = result.status == AutomationTaskStatus.FAILED ||
+            result.status == AutomationTaskStatus.STEP_LIMIT_REACHED
         return AgentToolResult(content = content, isError = isError)
     }
 
     private fun describeAction(action: AIAction): String = when (action) {
-        is AIAction.Click -> "click(${action.x}, ${action.y})"
-        is AIAction.LongPress -> "long_press(${action.x}, ${action.y}) ${action.durationMs}ms"
+        is AIAction.Click -> action.elementId?.let { "click(#$it)" } ?: "click(${action.x}, ${action.y})"
+        is AIAction.LongPress -> action.elementId?.let { "long_press(#$it) ${action.durationMs}ms" }
+            ?: "long_press(${action.x}, ${action.y}) ${action.durationMs}ms"
         is AIAction.Swipe -> "swipe(${action.fromX},${action.fromY}) -> (${action.toX},${action.toY})"
         is AIAction.InputText -> "input_text(${action.text})"
         is AIAction.GoBack -> "go_back"

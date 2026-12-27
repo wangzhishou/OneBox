@@ -32,6 +32,7 @@ import com.shifenmiao.model.ai.AIConversationEntryType
 import com.shifenmiao.model.state.PageState
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.modalsheet.PopupOverlayRoles
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import java.util.Date
@@ -100,6 +101,7 @@ fun AIChatModalBottomSheet(
             }
         },
         enableBackHandler = false,
+        overlayRole = PopupOverlayRoles.AI_CHAT,
     ) {
         AIChatBody(
             appComponent = appComponent,

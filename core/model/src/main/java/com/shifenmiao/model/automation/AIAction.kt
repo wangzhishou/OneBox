@@ -34,16 +34,18 @@ sealed class AIAction {
 
     @Serializable
     data class Click(
-        val x: Int,
-        val y: Int,
+        val x: Int = 0,
+        val y: Int = 0,
+        val elementId: Int? = null,
         val reason: String = ""
     ) : AIAction()
 
     @Serializable
     data class LongPress(
-        val x: Int,
-        val y: Int,
+        val x: Int = 0,
+        val y: Int = 0,
         val durationMs: Int = 800,
+        val elementId: Int? = null,
         val reason: String = ""
     ) : AIAction()
 
@@ -60,6 +62,11 @@ sealed class AIAction {
     @Serializable
     data class InputText(
         val text: String,
+        val x: Int? = null,
+        val y: Int? = null,
+        val elementId: Int? = null,
+        val clearFirst: Boolean = false,
+        val submit: Boolean = false,
         val reason: String = ""
     ) : AIAction()
 
@@ -119,12 +126,14 @@ sealed class AIAction {
                     "click" -> Click(
                         x = wrapper.x ?: 0,
                         y = wrapper.y ?: 0,
+                        elementId = wrapper.elementId,
                         reason = wrapper.reason ?: ""
                     )
                     "long_press" -> LongPress(
                         x = wrapper.x ?: 0,
                         y = wrapper.y ?: 0,
                         durationMs = wrapper.durationMs ?: 800,
+                        elementId = wrapper.elementId,
                         reason = wrapper.reason ?: ""
                     )
                     "swipe" -> Swipe(
@@ -137,6 +146,11 @@ sealed class AIAction {
                     )
                     "input_text", "input" -> InputText(
                         text = wrapper.text ?: "",
+                        x = wrapper.x,
+                        y = wrapper.y,
+                        elementId = wrapper.elementId,
+                        clearFirst = wrapper.clearFirst ?: false,
+                        submit = wrapper.submit ?: false,
                         reason = wrapper.reason ?: ""
                     )
                     "go_back", "back" -> GoBack(reason = wrapper.reason ?: "")
@@ -163,7 +177,10 @@ private data class ActionWrapper(
     val fromY: Int? = null,
     val toX: Int? = null,
     val toY: Int? = null,
+    val elementId: Int? = null,
     val text: String? = null,
+    val clearFirst: Boolean? = null,
+    val submit: Boolean? = null,
     val durationMs: Int? = null,
     val reason: String? = null,
     val message: String? = null

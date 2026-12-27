@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">Скриншот интерфейса</string>
     <string name="agent_tool_screenshot_ui_summary">Захватить текущий экран и сохранить как изображение WebP (используя тот же конвейер сжатия, что и для вложений в чате), позволяя агенту видеть экран и решать следующее действие.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Если задано, обрезать base64 до этой длины для контроля размера результата инструмента. 0 означает без обрезки; по умолчанию 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Наложить пронумерованные рамки Set-of-Mark [1]..[N] на интерактивные элементы и вернуть их список. По умолчанию true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Свернуть плавающую панель ассистента перед захватом через PixelCopy. По умолчанию false (захват нижнего слоя без закрытия).</string>
     <string name="agent_tool_screenshot_ui_success">Скриншот захвачен (%1$d×%2$d, %3$d КБ, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Изображение обрезано до %1$d символов, чтобы соответствовать ограничению размера результата инструмента.</string>
     <string name="agent_tool_screenshot_ui_failed">Не удалось сделать скриншот: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">Сквозная автоматизированная задача интерфейса. Агент продолжает делать скриншоты, запрашивать у ИИ следующее действие и выполнять его, пока не завершит, не потерпит неудачу или не достигнет максимального количества шагов.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Текстовое описание того, что нужно достичь на текущем экране, например, \"поиск погоды в Пекине\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Максимальное количество шагов автоматизации; по умолчанию 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Снова открыть плавающую панель ассистента после завершения задачи, если она была открыта ранее. По умолчанию true.</string>
     <string name="agent_tool_automate_ui_task_completed">Задача завершена после %1$d шагов. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Задача не удалась на шаге %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Задача остановлена после %1$d шагов (достигнут лимит). Последнее действие: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Задача остановлена пользователем после %1$d шагов. Последнее действие: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Сейчас нет доступного Activity. Убедитесь, что вы открыли чат с обычной страницы.</string>
     <string name="agent_tool_manage_gomoku_title">Управление партиями гомоку</string>
     <string name="agent_tool_manage_gomoku_summary">Импорт эндшпиля или дебюта. Также запрос, создание, удаление и экспорт партий в гомоку</string>

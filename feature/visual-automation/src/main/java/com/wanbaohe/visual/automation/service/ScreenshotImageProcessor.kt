@@ -19,10 +19,10 @@
 
 package com.wanbaohe.visual.automation.service
 
-import android.content.Context
 import android.graphics.Bitmap
 import com.t8rin.logger.makeLog
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.inject.Inject
@@ -37,26 +37,16 @@ import javax.inject.Singleton
  * 可能是 4K/8K,扔给 LLM 是浪费 token,LLM 看 UI 元素也完全不影响。
  *
  * 但 UI 自动化截图**不能缩尺寸**:
- * - 截图目的是让 AI 根据截图给出**像素坐标**,然后 runtime 用 `mapCoordinates` 映射回
- *   实际屏幕尺寸执行触摸。如果截图本身被压缩,LLM 给出的是压缩图的坐标,
- *   runtime 必须再做比例换算,引入**累积误差**。
- * - 此外,某些 UI 细节(半像素按钮、密集图标、小字)在 1920px 缩放下可能糊掉,
- *   AI 无法准确识别。
+ * - 截图目的是让 AI 根据截图给出**像素坐标**或 Set-of-Mark 编号，保留原始宽高可避免二次缩放误差；
+ * - 密集图标、小按钮与编号徽标在原分辨率下识别率更高。
  *
- * 因此截图管道采用 **preserveOriginalDimension = true**:只压格式(JPEG→WebP)+ 压品质
- * (默认 80% 起步,逐级降到 1MB 目标),**完全保留原始宽高**。
- *
- * ## 算法一致性
- *
- * 与 [com.shifenmiao.ai.upload.FileAnalyzer.processBitmap] 保持同步(WebP + 逐级降品质 +
- * 缩略图 + 缓存)。修改算法时请双查。
+ * 磁盘缓存统一落 [StorageDirectory.UI_AUTOMATION_SCREENSHOTS]（经 [AppStorageRegistry] 管理）。
  */
 @Singleton
 class ScreenshotImageProcessor @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val storageRegistry: AppStorageRegistry,
 ) {
     companion object {
-        /** 占位常量,实际截图按 [preserveOriginalDimension] 决定是否启用尺寸上限。 */
         const val DISABLED_MAX_DIMENSION = Int.MAX_VALUE
 
         const val DEFAULT_TARGET_SIZE_BYTES = 1024L * 1024L // 1MB
@@ -81,18 +71,6 @@ class ScreenshotImageProcessor @Inject constructor(
         val thumbnailBase64: String?,
     )
 
-    /**
-     * 把任意来源的截图 Bitmap 按"只压品质、不动尺寸"策略压缩。
-     *
-     * @param bitmap 源位图,本方法会 recycle 它(若发生缩放,实际几乎不会发生)
-     * @param name 用于缓存文件命名
-     * @param originalSize 源图原始字节数,用于统计压缩率;不可知时传 0
-     * @param targetSizeBytes 目标体积上限,超过则逐级降品质;默认 1MB
-     * @param initialQuality WebP 起始品质,默认 80
-     * @param preserveOriginalDimension true = 永不缩尺寸,只压品质(默认,符合截图场景);
-     *        false = 允许按 maxDimension 缩尺寸(目前截图场景不会走这里)
-     * @param maxDimension 仅在 [preserveOriginalDimension] = false 时生效
-     */
     fun process(
         bitmap: Bitmap,
         name: String = "screenshot_${System.currentTimeMillis()}",
@@ -144,6 +122,7 @@ class ScreenshotImageProcessor @Inject constructor(
 
     private fun encodeWebP(bitmap: Bitmap, quality: Int): ByteArray {
         val output = ByteArrayOutputStream()
+        @Suppress("DEPRECATION")
         bitmap.compress(Bitmap.CompressFormat.WEBP, quality, output)
         return output.toByteArray()
     }
@@ -180,8 +159,7 @@ class ScreenshotImageProcessor @Inject constructor(
 
     private fun saveToCache(bytes: ByteArray, originalName: String): String? {
         return try {
-            val cacheDir = File(context.cacheDir, "ui_automation_screenshots")
-            if (!cacheDir.exists()) cacheDir.mkdirs()
+            val cacheDir = storageRegistry.dir(StorageDirectory.UI_AUTOMATION_SCREENSHOTS, createIfMissing = true)
             val fileName = "${System.currentTimeMillis()}_${originalName.substringBeforeLast(".")}.webp"
             val file = File(cacheDir, fileName)
             file.writeBytes(bytes)

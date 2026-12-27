@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">Captura de tela da interface</string>
     <string name="agent_tool_screenshot_ui_summary">Capture a tela atual e salve-a como uma imagem WebP (usando o mesmo pipeline de compressão de anexos de chat), permitindo que o agente veja a tela e decida a próxima ação.</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">Se definido, trunque o base64 para este comprimento para controlar o tamanho do resultado da ferramenta. 0 significa sem truncamento; padrão 0.</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">Sobrepor caixas numeradas Set-of-Mark [1]..[N] nos elementos interativos e retornar a lista. Padrão true.</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">Recolher o painel flutuante do assistente antes de capturar com PixelCopy. Padrão false (captura a camada inferior sem fechar).</string>
     <string name="agent_tool_screenshot_ui_success">Captura de tela realizada (%1$d×%2$d, %3$d KB, WebP).</string>
     <string name="agent_tool_screenshot_ui_truncated">Imagem truncada para %1$d caracteres para caber no limite de tamanho do resultado da ferramenta.</string>
     <string name="agent_tool_screenshot_ui_failed">Falha na captura de tela: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">Tarefa de interface automatizada de ponta a ponta. O agente continua capturando telas, perguntando à IA pela próxima ação e executando-a, até concluir, falhar ou atingir o número máximo de etapas.</string>
     <string name="agent_tool_automate_ui_task_param_task_description">Descrição em texto simples do que alcançar na tela atual, por exemplo, \"pesquisar clima em Pequim\".</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">Máximo de etapas de automação; padrão 20.</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">Reabrir o painel flutuante do assistente ao finalizar a tarefa se estava aberto antes. Padrão true.</string>
     <string name="agent_tool_automate_ui_task_completed">Tarefa concluída após %1$d etapas. %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">Falha na tarefa na etapa %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">Tarefa interrompida após %1$d etapas (limite atingido). Última ação: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">Tarefa interrompida pelo usuário após %1$d etapas. Última ação: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">Nenhuma atividade disponível no momento. Certifique-se de abrir o chat a partir de uma página normal.</string>
     <string name="agent_tool_manage_gomoku_title">Gerenciar jogos de Gomoku</string>
     <string name="agent_tool_manage_gomoku_summary">Importar um final ou uma abertura. Também consultar, criar, excluir e exportar partidas de gomoku</string>

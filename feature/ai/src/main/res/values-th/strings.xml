@@ -855,6 +855,8 @@
     <string name="agent_tool_screenshot_ui_title">ภาพหน้าจอ</string>
     <string name="agent_tool_screenshot_ui_summary">จับภาพหน้าจอปัจจุบันและบันทึกเป็นรูปภาพ WebP (ใช้กระบวนการบีบอัดเดียวกับไฟล์แนบแชท) เพื่อให้เอเจนต์เห็นหน้าจอและตัดสินใจขั้นตอนถัดไป</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">หากตั้งค่าไว้ จะตัด base64 ตามความยาวนี้เพื่อควบคุมขนาดผลลัพธ์ของเครื่องมือ 0 หมายถึงไม่ตัด ค่าเริ่มต้น 0</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">วางกรอบหมายเลข Set-of-Mark [1]..[N] บนองค์ประกอบที่โต้ตอบได้และส่งรายการกลับมา ค่าเริ่มต้น true</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">ซ่อนแผงผู้ช่วยแบบลอยก่อนจับภาพด้วย PixelCopy ค่าเริ่มต้น false (จับภาพหน้าจอด้านล่างโดยไม่ปิดแผง)</string>
     <string name="agent_tool_screenshot_ui_success">จับภาพหน้าจอแล้ว (%1$d×%2$d, %3$d KB, WebP)</string>
     <string name="agent_tool_screenshot_ui_truncated">รูปภาพถูกตัดให้เหลือ %1$d อักขระเพื่อให้เป็นไปตามขีดจำกัดขนาดผลลัพธ์ของเครื่องมือ</string>
     <string name="agent_tool_screenshot_ui_failed">จับภาพหน้าจอล้มเหลว: %1$s</string>
@@ -870,9 +872,11 @@
     <string name="agent_tool_automate_ui_task_summary">ทำงานอินเทอร์เฟซแบบอัตโนมัติตั้งแต่ต้นจนจบ เอเจนต์จะจับภาพหน้าจอ ถาม AI ถึงขั้นตอนถัดไปและดำเนินการซ้ำ จนกว่าจะสำเร็จ ล้มเหลว หรือถึงจำนวนขั้นสูงสุด</string>
     <string name="agent_tool_automate_ui_task_param_task_description">คำอธิบายข้อความล้วนของเป้าหมายที่ต้องทำให้สำเร็จบนหน้าจอปัจจุบัน เช่น \"ค้นหาอากาศปักกิ่ง\"</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">จำนวนขั้นสูงสุดของระบบอัตโนมัติ ค่าเริ่มต้น 20</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">เปิดแผงผู้ช่วยแบบลอยอีกครั้งเมื่อทำงานเสร็จ (หากเปิดอยู่ก่อนหน้า) ค่าเริ่มต้น true</string>
     <string name="agent_tool_automate_ui_task_completed">งานเสร็จสมบูรณ์หลังจาก %1$d ขั้นตอน %2$s</string>
     <string name="agent_tool_automate_ui_task_failed">งานล้มเหลวที่ขั้นตอนที่ %1$d: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">งานหยุดลงหลังจาก %1$d ขั้นตอน (ถึงขีดจำกัดแล้ว) การดำเนินการล่าสุด: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">ผู้ใช้หยุดงานหลังจาก %1$d ขั้นตอน การดำเนินการล่าสุด: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">ไม่มี Activity ที่ใช้งานได้ในขณะนี้ โปรดตรวจสอบให้แน่ใจว่าเปิดแชทจากหน้าปกติ</string>
     <string name="agent_tool_font_scale_setting_title">ขนาดตัวอักษร</string>
     <string name="agent_tool_font_scale_setting_summary">อ่านหรือแก้ไขอัตราการขยายตัวอักษรของแอป (0.85–2.0 หรือตามขนาดตัวอักษรของระบบ)</string>

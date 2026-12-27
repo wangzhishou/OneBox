@@ -20,31 +20,124 @@
 package com.wanbaohe.visual.automation.service
 
 import android.app.Activity
+import java.lang.ref.WeakReference
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 提供当前 Activity 给 UI 自动化使用。
+ * 宿主 Activity 生命周期与窗口焦点状态，供 UI 自动化给出精确诊断，
+ * 避免系统权限弹窗/分享面板触发 `onPause()` 后直接空指针报错。
+ */
+enum class HostActivityLifecycle {
+    RESUMED,
+    PAUSED,
+    STOPPED,
+    NONE,
+}
+
+/**
+ * 提供当前宿主 Activity 给 UI 自动化使用。
  *
- * 由使用方(通常是 Chat 组件所在的 Activity)在生命周期内注入当前实例;
- * AgentTool 调用 [VisualAutomationService] 时,通过该 Provider 获取 Activity,
- * 严禁在 Tool 中直接 `LocalContext.current as Activity`。
+ * 相比旧版在 `onPause()` 直接清空引用，这里使用弱引用 + 生命周期/焦点状态追踪：
+ * - 前台可交互（[HostActivityLifecycle.RESUMED]）：正常执行截图与事件注入；
+ * - 临时失去焦点/暂停（[HostActivityLifecycle.PAUSED]）：精准提示被系统弹窗或其它窗口遮挡；
+ * - 已退后台（[HostActivityLifecycle.STOPPED]）：精准提示 App 处于后台。
  */
 @Singleton
 class CurrentActivityProvider @Inject constructor() {
 
     @Volatile
-    private var currentActivity: Activity? = null
+    private var activityRef: WeakReference<Activity>? = null
 
-    fun setCurrentActivity(activity: Activity?) {
-        currentActivity = activity
+    @Volatile
+    private var lifecycle: HostActivityLifecycle = HostActivityLifecycle.NONE
+
+    @Volatile
+    private var hasWindowFocus: Boolean = false
+
+    fun onActivityCreated(activity: Activity) {
+        activityRef = WeakReference(activity)
+        if (lifecycle == HostActivityLifecycle.NONE) {
+            lifecycle = HostActivityLifecycle.PAUSED
+        }
     }
 
-    fun getCurrentActivity(): Activity? = currentActivity
+    fun onActivityResumed(activity: Activity) {
+        activityRef = WeakReference(activity)
+        lifecycle = HostActivityLifecycle.RESUMED
+        hasWindowFocus = activity.hasWindowFocus()
+    }
 
-    fun requireActivity(): Activity =
-        currentActivity ?: error(
-            "CurrentActivityProvider has no Activity. " +
-                "Make sure the host Activity is registered via setCurrentActivity()."
-        )
+    fun onActivityPaused(activity: Activity) {
+        if (activityRef?.get() === activity) {
+            lifecycle = HostActivityLifecycle.PAUSED
+        }
+    }
+
+    fun onActivityStopped(activity: Activity) {
+        if (activityRef?.get() === activity) {
+            lifecycle = HostActivityLifecycle.STOPPED
+            hasWindowFocus = false
+        }
+    }
+
+    fun onActivityDestroyed(activity: Activity) {
+        if (activityRef?.get() === activity) {
+            activityRef = null
+            lifecycle = HostActivityLifecycle.NONE
+            hasWindowFocus = false
+        }
+    }
+
+    fun onWindowFocusChanged(activity: Activity, hasFocus: Boolean) {
+        if (activityRef?.get() === activity) {
+            hasWindowFocus = hasFocus
+        }
+    }
+
+    /** 兼容旧调用点。 */
+    fun setCurrentActivity(activity: Activity?) {
+        if (activity == null) {
+            lifecycle = HostActivityLifecycle.PAUSED
+        } else {
+            onActivityResumed(activity)
+        }
+    }
+
+    fun getCurrentActivity(): Activity? =
+        activityRef?.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
+
+    fun getLifecycleState(): HostActivityLifecycle =
+        if (getCurrentActivity() == null) HostActivityLifecycle.NONE else lifecycle
+
+    fun isWindowFocused(): Boolean = getCurrentActivity() != null && hasWindowFocus
+
+    /**
+     * 获取当前可用且位于前台的宿主 Activity；若处于暂停/后台，给出可供 Agent 理解的结构化说明。
+     */
+    fun requireActivity(allowPausedForRead: Boolean = false): Activity {
+        val activity = getCurrentActivity()
+            ?: error(
+                "No host Activity available. Open OneBox in the foreground before running UI automation."
+            )
+        return when (lifecycle) {
+            HostActivityLifecycle.RESUMED -> activity
+            HostActivityLifecycle.PAUSED -> {
+                if (allowPausedForRead) {
+                    activity
+                } else {
+                    error(
+                        "OneBox is temporarily occluded by a system dialog, picker, or external window " +
+                            "(Activity paused). Wait or ask the user to dismiss it before acting."
+                    )
+                }
+            }
+            HostActivityLifecycle.STOPPED -> error(
+                "OneBox is currently in the background. Bring the app to the foreground before running UI automation."
+            )
+            HostActivityLifecycle.NONE -> error(
+                "Host Activity is not ready yet."
+            )
+        }
+    }
 }

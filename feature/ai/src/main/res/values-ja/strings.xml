@@ -807,6 +807,8 @@
     <string name="agent_tool_screenshot_ui_title">UIスクリーンショット</string>
     <string name="agent_tool_screenshot_ui_summary">現在の画面をキャプチャし、WebP画像として保存します（チャット添付と同じ圧縮パイプラインを使用）。エージェントが画面を確認し、次のアクションを決定できるようにします。</string>
     <string name="agent_tool_screenshot_ui_param_max_base64_length">設定した場合、base64をこの長さに切り詰めてツール結果のサイズを制御します。0は切り詰めなしを意味し、デフォルトは0です。</string>
+    <string name="agent_tool_screenshot_ui_param_annotate_elements">操作可能な要素に番号付きSet-of-Mark枠[1]..[N]を重ねて要素一覧を返します。デフォルトはtrue。</string>
+    <string name="agent_tool_screenshot_ui_param_hide_chat_overlay">PixelCopyで撮影する前にフローティングアシスタントを閉じます。デフォルトはfalse（閉じずに背面の画面を取得）。</string>
     <string name="agent_tool_screenshot_ui_success">スクリーンショットをキャプチャしました（%1$d×%2$d、%3$d KB、WebP）。</string>
     <string name="agent_tool_screenshot_ui_truncated">ツール結果のサイズ制限に合わせるため、画像は%1$d文字に切り詰められました。</string>
     <string name="agent_tool_screenshot_ui_failed">スクリーンショットの取得に失敗しました: %1$s</string>
@@ -822,9 +824,11 @@
     <string name="agent_tool_automate_ui_task_summary">エンドツーエンドの自動UIタスク。エージェントはスクリーンショットを撮り、AIに次のアクションを尋ねて実行し、完了、失敗、または最大ステップ数に達するまで繰り返します。</string>
     <string name="agent_tool_automate_ui_task_param_task_description">現在の画面で達成すべきことのプレーンテキストでの説明。例: 「北京の天気を検索」</string>
     <string name="agent_tool_automate_ui_task_param_max_steps">自動化の最大ステップ数。デフォルトは20。</string>
+    <string name="agent_tool_automate_ui_task_param_restore_chat">タスク終了後にフローティングアシスタントを再表示します（事前に開いていた場合）。デフォルトはtrue。</string>
     <string name="agent_tool_automate_ui_task_completed">タスクは%1$dステップで完了しました。%2$s</string>
     <string name="agent_tool_automate_ui_task_failed">タスクはステップ%1$dで失敗しました: %2$s</string>
     <string name="agent_tool_automate_ui_task_step_limit">タスクは%1$dステップで停止しました（制限に達しました）。最後のアクション: %2$s</string>
+    <string name="agent_tool_automate_ui_task_stopped">ユーザーにより%1$dステップでタスクが停止されました。最後のアクション: %2$s</string>
     <string name="agent_tool_automate_ui_task_no_activity">現在利用可能なアクティビティがありません。通常のページからチャットを開いてください。</string>
     <string name="agent_tool_manage_gomoku_title">五目並べの対局を管理</string>
     <string name="agent_tool_manage_gomoku_summary">終盤または開局を取り込む。五目並べの対局の照会、作成、削除、書き出しもできます</string>
