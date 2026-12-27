@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">تعيين كشاشة بدء</string>
     <string name="home_catalog_shortcut">إضافة إلى الشاشة الرئيسية</string>
     <string name="home_catalog_actions">إجراءات سريعة</string>
+    <string name="home_action_desc_create_manual">إنشاء عنصر جديد بإدخال المحتوى يدويًا</string>
+    <string name="home_action_desc_create_ai">صف فكرتك ودع الذكاء الاصطناعي ينشئ المحتوى</string>
+    <string name="home_action_desc_category">إنشاء الفئات وإعادة تسميتها وترتيبها</string>
+    <string name="home_action_desc_display">ضبط نمط القائمة والخطوط والحجم والمظهر</string>
+    <string name="home_action_desc_theme">تبديل الوضع الداكن وأنظمة الألوان والتأثيرات الزجاجية</string>
+    <string name="home_action_desc_start_entry">تعيين الصفحة الافتراضية عند بدء التشغيل البارد</string>
+    <string name="home_action_desc_ai_service">تهيئة مزودي الذكاء الاصطناعي ومفاتيح API والنماذج</string>
 </resources>

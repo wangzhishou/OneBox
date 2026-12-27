@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">शुरुआती स्क्रीन के रूप में सेट करें</string>
     <string name="home_catalog_shortcut">होम स्क्रीन पर जोड़ें</string>
     <string name="home_catalog_actions">त्वरित कार्रवाइयाँ</string>
+    <string name="home_action_desc_create_manual">सामग्री मैन्युअल रूप से दर्ज करके नई प्रविष्टि बनाएँ</string>
+    <string name="home_action_desc_create_ai">अपना विचार बताएँ और AI से सामग्री तैयार करवाएँ</string>
+    <string name="home_action_desc_category">श्रेणियाँ बनाएँ, नाम बदलें और क्रम व्यवस्थित करें</string>
+    <string name="home_action_desc_display">सूची शैली, फ़ॉन्ट, आकार और रूप समायोजित करें</string>
+    <string name="home_action_desc_theme">डार्क मोड, रंग योजना और ग्लास प्रभाव बदलें</string>
+    <string name="home_action_desc_start_entry">ऐप शुरू होने पर खुलने वाला डिफ़ॉल्ट पेज सेट करें</string>
+    <string name="home_action_desc_ai_service">AI प्रदाता, API कुंजी और मॉडल कॉन्फ़िगर करें</string>
 </resources>

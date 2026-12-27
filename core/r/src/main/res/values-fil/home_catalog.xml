@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Itakda bilang unang screen</string>
     <string name="home_catalog_shortcut">Idagdag sa Home screen</string>
     <string name="home_catalog_actions">Mga mabilisang aksyon</string>
+    <string name="home_action_desc_create_manual">Gumawa ng bagong item sa pamamagitan ng manu-manong paglalagay ng nilalaman</string>
+    <string name="home_action_desc_create_ai">Ilalarawan ang iyong ideya at hayaan ang AI na gumawa ng nilalaman</string>
+    <string name="home_action_desc_category">Gumawa, magpalit ng pangalan, at mag-ayos ng mga kategorya</string>
+    <string name="home_action_desc_display">Ayusin ang estilo ng listahan, font, laki, at hitsura</string>
+    <string name="home_action_desc_theme">Magpalit ng dark mode, color scheme, at glass effect</string>
+    <string name="home_action_desc_start_entry">Itakda ang pahinang awtomatikong bubuksan kapag nagsimula ang app</string>
+    <string name="home_action_desc_ai_service">I-configure ang mga AI provider, API key, at modelo</string>
 </resources>

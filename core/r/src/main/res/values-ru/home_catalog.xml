@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Открывать при запуске</string>
     <string name="home_catalog_shortcut">Добавить на главный экран</string>
     <string name="home_catalog_actions">Быстрые действия</string>
+    <string name="home_action_desc_create_manual">Создать новый элемент, введя содержимое вручную</string>
+    <string name="home_action_desc_create_ai">Опишите идею, и ИИ сгенерирует содержимое</string>
+    <string name="home_action_desc_category">Создание, переименование и сортировка категорий</string>
+    <string name="home_action_desc_display">Настройка стиля списка, шрифта, размера и оформления</string>
+    <string name="home_action_desc_theme">Переключение тёмной темы, цветовых схем и стеклянного эффекта</string>
+    <string name="home_action_desc_start_entry">Установить страницу, открываемую при запуске приложения</string>
+    <string name="home_action_desc_ai_service">Настройка провайдеров ИИ, ключей API и моделей</string>
 </resources>

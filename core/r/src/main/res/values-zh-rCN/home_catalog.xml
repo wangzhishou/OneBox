@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">设为启动入口</string>
     <string name="home_catalog_shortcut">添加到桌面</string>
     <string name="home_catalog_actions">快捷操作</string>
+    <string name="home_action_desc_create_manual">手动编辑标题与内容，创建新条目</string>
+    <string name="home_action_desc_create_ai">描述你的想法，让 AI 帮你生成内容</string>
+    <string name="home_action_desc_category">新建、重命名与调整分类顺序</string>
+    <string name="home_action_desc_display">调整排版样式、字体字号与显示偏好</string>
+    <string name="home_action_desc_theme">切换深浅色模式、配色方案与玻璃质感</string>
+    <string name="home_action_desc_start_entry">设置冷启动后默认直达的页面</string>
+    <string name="home_action_desc_ai_service">配置 AI 服务商、接口密钥与可用模型</string>
 </resources>

@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Jadikan layar pembuka</string>
     <string name="home_catalog_shortcut">Tambahkan ke layar utama</string>
     <string name="home_catalog_actions">Tindakan cepat</string>
+    <string name="home_action_desc_create_manual">Buat item baru dengan memasukkan konten secara manual</string>
+    <string name="home_action_desc_create_ai">Jelaskan ide Anda dan biarkan AI membuat kontennya</string>
+    <string name="home_action_desc_category">Buat, ubah nama, dan urutkan kategori</string>
+    <string name="home_action_desc_display">Atur gaya daftar, font, ukuran, dan tampilan</string>
+    <string name="home_action_desc_theme">Ganti mode gelap, skema warna, dan efek kaca</string>
+    <string name="home_action_desc_start_entry">Atur halaman default yang dibuka saat aplikasi dimulai</string>
+    <string name="home_action_desc_ai_service">Konfigurasi penyedia AI, kunci API, dan model</string>
 </resources>

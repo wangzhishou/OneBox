@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">시작 화면으로 설정</string>
     <string name="home_catalog_shortcut">홈 화면에 추가</string>
     <string name="home_catalog_actions">빠른 작업</string>
+    <string name="home_action_desc_create_manual">내용을 직접 입력하여 새 항목을 만듭니다</string>
+    <string name="home_action_desc_create_ai">아이디어를 설명하면 AI가 콘텐츠를 생성합니다</string>
+    <string name="home_action_desc_category">카테고리 생성, 이름 변경 및 순서 정렬</string>
+    <string name="home_action_desc_display">목록 스타일, 글꼴, 크기 및 표시 옵션 조정</string>
+    <string name="home_action_desc_theme">다크 모드, 색상 구성 및 유리 효과 전환</string>
+    <string name="home_action_desc_start_entry">앱 시작 시 기본으로 열리는 페이지 설정</string>
+    <string name="home_action_desc_ai_service">AI 제공업체, API 키 및 모델 구성</string>
 </resources>

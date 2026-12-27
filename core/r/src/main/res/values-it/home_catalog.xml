@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Apri all’avvio</string>
     <string name="home_catalog_shortcut">Aggiungi alla schermata Home</string>
     <string name="home_catalog_actions">Azioni rapide</string>
+    <string name="home_action_desc_create_manual">Crea un nuovo elemento inserendo il contenuto manualmente</string>
+    <string name="home_action_desc_create_ai">Descrivi la tua idea e lascia che l\'IA generi il contenuto</string>
+    <string name="home_action_desc_category">Crea, rinomina e riordina le categorie</string>
+    <string name="home_action_desc_display">Regola stile elenco, carattere, dimensione e aspetto</string>
+    <string name="home_action_desc_theme">Cambia tema scuro, schemi di colore ed effetti vetro</string>
+    <string name="home_action_desc_start_entry">Imposta la pagina predefinita aperta all\'avvio dell\'app</string>
+    <string name="home_action_desc_ai_service">Configura provider IA, chiavi API e modelli</string>
 </resources>

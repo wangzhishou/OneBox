@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">ตั้งเป็นหน้าเริ่มต้น</string>
     <string name="home_catalog_shortcut">เพิ่มในหน้าจอหลัก</string>
     <string name="home_catalog_actions">การดำเนินการด่วน</string>
+    <string name="home_action_desc_create_manual">สร้างรายการใหม่โดยป้อนเนื้อหาด้วยตนเอง</string>
+    <string name="home_action_desc_create_ai">อธิบายไอเดียของคุณแล้วให้ AI ช่วยสร้างเนื้อหา</string>
+    <string name="home_action_desc_category">สร้าง เปลี่ยนชื่อ และจัดเรียงหมวดหมู่</string>
+    <string name="home_action_desc_display">ปรับรูปแบบรายการ ฟอนต์ ขนาดตัวอักษร และการแสดงผล</string>
+    <string name="home_action_desc_theme">สลับโหมดมืด ชุดสี และเอฟเฟกต์กระจก</string>
+    <string name="home_action_desc_start_entry">ตั้งค่าหน้าที่เปิดเป็นค่าเริ่มต้นเมื่อเริ่มแอป</string>
+    <string name="home_action_desc_ai_service">ตั้งค่าผู้ให้บริการ AI คีย์ API และโมเดล</string>
 </resources>

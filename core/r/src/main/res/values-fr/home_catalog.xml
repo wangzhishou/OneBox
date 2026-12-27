@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Ouvrir au démarrage</string>
     <string name="home_catalog_shortcut">Ajouter à l’écran d’accueil</string>
     <string name="home_catalog_actions">Actions rapides</string>
+    <string name="home_action_desc_create_manual">Créer un élément en saisissant le contenu manuellement</string>
+    <string name="home_action_desc_create_ai">Décrivez votre idée et laissez l\'IA générer le contenu</string>
+    <string name="home_action_desc_category">Créer, renommer et réordonner les catégories</string>
+    <string name="home_action_desc_display">Ajuster le style de liste, la police, la taille et l\'apparence</string>
+    <string name="home_action_desc_theme">Changer le mode sombre, les palettes de couleurs et les effets de verre</string>
+    <string name="home_action_desc_start_entry">Définir la page ouverte par défaut au démarrage à froid</string>
+    <string name="home_action_desc_ai_service">Configurer les fournisseurs d\'IA, les clés API et les modèles</string>
 </resources>

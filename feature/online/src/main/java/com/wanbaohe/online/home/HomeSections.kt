@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,7 +48,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -78,17 +76,18 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.wanbaohe.ads.InlineAdRequest
 import com.wanbaohe.ads.rememberInlineAdsGate
 import com.wanbaohe.ads.selectBottomAdSlotIndices
+import com.wanbaohe.base.ui.card.GenericTonalCard
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.core.ui.widget.system.OneBoxListItem
-import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
-import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
 import kotlinx.coroutines.delay
 
 internal class HomeAction(
     @StringRes val title: Int,
+    @StringRes val description: Int,
+    val iconName: String,
     val icon: () -> ImageVector,
     val onClick: () -> Unit,
 )
@@ -105,26 +104,74 @@ internal fun rememberHomeActions(
     return remember(listType, onManageCategories, onManualCreate, onAiCreate, navigate) {
         buildList {
             if (listType != ListItemType.NORMAL) {
-                add(HomeAction(R.string.home_create_manual, { Icons.Outlined.LineAddCircleOutline }, onManualCreate))
+                add(
+                    HomeAction(
+                        title = R.string.home_create_manual,
+                        description = R.string.home_action_desc_create_manual,
+                        iconName = "AddCircle",
+                        icon = { Icons.Outlined.LineAddCircleOutline },
+                        onClick = onManualCreate,
+                    )
+                )
                 if (onAiCreate != null) {
-                    add(HomeAction(R.string.home_create_with_ai, { Icons.Outlined.LineAiChat }, onAiCreate))
+                    add(
+                        HomeAction(
+                            title = R.string.home_create_with_ai,
+                            description = R.string.home_action_desc_create_ai,
+                            iconName = "AiChatScreen",
+                            icon = { Icons.Outlined.LineAiChat },
+                            onClick = onAiCreate,
+                        )
+                    )
                 }
             }
-            add(HomeAction(R.string.reorderable_category, { Icons.Outlined.LineCategory }, onManageCategories))
-            add(HomeAction(R.string.profile_item_dispaly, { Icons.Outlined.LineTune }) {
-                navigate(Screen.DisplaySettings)
-            })
+            add(
+                HomeAction(
+                    title = R.string.reorderable_category,
+                    description = R.string.home_action_desc_category,
+                    iconName = "Category",
+                    icon = { Icons.Outlined.LineCategory },
+                    onClick = onManageCategories,
+                )
+            )
+            add(
+                HomeAction(
+                    title = R.string.profile_item_dispaly,
+                    description = R.string.home_action_desc_display,
+                    iconName = "Tune",
+                    icon = { Icons.Outlined.LineTune },
+                    onClick = { navigate(Screen.DisplaySettings) },
+                )
+            )
             if (listType == ListItemType.NORMAL) {
-                add(HomeAction(R.string.theme_settings_title, { Icons.Outlined.LineTheme }) {
-                    navigate(Screen.ThemeSettings)
-                })
-                add(HomeAction(R.string.profile_start_entry, { Icons.Outlined.LineLaunchEntry }) {
-                    navigate(Screen.StartEntrySettings)
-                })
+                add(
+                    HomeAction(
+                        title = R.string.theme_settings_title,
+                        description = R.string.home_action_desc_theme,
+                        iconName = "Palette",
+                        icon = { Icons.Outlined.LineTheme },
+                        onClick = { navigate(Screen.ThemeSettings) },
+                    )
+                )
+                add(
+                    HomeAction(
+                        title = R.string.profile_start_entry,
+                        description = R.string.home_action_desc_start_entry,
+                        iconName = "LaunchEntry",
+                        icon = { Icons.Outlined.LineLaunchEntry },
+                        onClick = { navigate(Screen.StartEntrySettings) },
+                    )
+                )
             } else if (listType == ListItemType.AGENT || listType == ListItemType.PROMPT) {
-                add(HomeAction(R.string.profile_item_ai_service_and_models, { Icons.Outlined.LineServerModels }) {
-                    navigate(Screen.AISettings())
-                })
+                add(
+                    HomeAction(
+                        title = R.string.profile_item_ai_service_and_models,
+                        description = R.string.home_action_desc_ai_service,
+                        iconName = "ServerModels",
+                        icon = { Icons.Outlined.LineServerModels },
+                        onClick = { navigate(Screen.AISettings()) },
+                    )
+                )
             }
         }
     }
@@ -449,7 +496,7 @@ private fun findAnchorIndex(
         if (anchorKey == "home_actions") return idx
         idx++
         if ("home_actions" !in collapsed) {
-            idx += if (style == ItemListStyle.Grid) actionsCount else 1
+            idx += if (style == ItemListStyle.Capsule) 1 else actionsCount
         }
     }
     if (hasAds && END_OF_LIST_AD_SLOT_KEY in adSlotKeys) {
@@ -578,33 +625,26 @@ private fun LazyGridScope.homeSections(
                         }
                     }
                 }
-                ItemListStyle.Columns -> item(
-                    key = "home_actions_columns",
-                    contentType = "home_actions_columns",
-                    span = { GridItemSpan(maxLineSpan) },
-                ) {
-                    OneBoxSectionCard(
-                        modifier = catalogItemAnimation(),
-                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.Top,
+                ItemListStyle.Columns -> items(
+                    count = actions.size,
+                    key = { "home_action_${actions[it].title}" },
+                    contentType = { "home_action_card" },
+                ) { index ->
+                    val action = actions[index]
+                    Box(
+                        modifier = catalogItemAnimation()
+                            .padding(top = if (index < columns) 0.dp else gap),
                     ) {
-                        actions.forEachIndexed { index, action ->
-                            OneBoxListItem(
-                                onClick = action.onClick,
-                                headlineContent = {
-                                    Text(
-                                        text = stringResource(action.title),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                },
-                                leadingContent = {
-                                    OneBoxThemedIconBadge(icon = action.icon(), themeIndex = index)
-                                },
-                            )
-                        }
+                        GenericTonalCard(
+                            id = action.title,
+                            palette = TonalCardPaletteDefaults.forIndex(index),
+                            title = stringResource(action.title),
+                            description = stringResource(action.description),
+                            iconName = action.iconName,
+                            maxTitleLines = 2,
+                            onClick = action.onClick,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
                 ItemListStyle.Grid -> items(count = actions.size, key = { "home_action_${actions[it].title}" }) { index ->

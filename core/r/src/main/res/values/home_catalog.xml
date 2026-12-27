@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Set as launch screen</string>
     <string name="home_catalog_shortcut">Add to Home screen</string>
     <string name="home_catalog_actions">Quick actions</string>
+    <string name="home_action_desc_create_manual">Create a new item by entering content manually</string>
+    <string name="home_action_desc_create_ai">Describe your idea and let AI generate the content</string>
+    <string name="home_action_desc_category">Create, rename, and reorder categories</string>
+    <string name="home_action_desc_display">Adjust list style, fonts, size, and appearance</string>
+    <string name="home_action_desc_theme">Switch dark mode, color schemes, and glass effects</string>
+    <string name="home_action_desc_start_entry">Set the default page opened on cold start</string>
+    <string name="home_action_desc_ai_service">Configure AI providers, API keys, and models</string>
 </resources>

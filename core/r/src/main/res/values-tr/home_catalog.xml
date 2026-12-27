@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Açılış ekranı olarak ayarla</string>
     <string name="home_catalog_shortcut">Ana ekrana ekle</string>
     <string name="home_catalog_actions">Hızlı işlemler</string>
+    <string name="home_action_desc_create_manual">İçeriği elle girerek yeni bir öğe oluşturun</string>
+    <string name="home_action_desc_create_ai">Fikrinizi anlatın, içeriği AI oluştursun</string>
+    <string name="home_action_desc_category">Kategorileri oluşturun, yeniden adlandırın ve sıralayın</string>
+    <string name="home_action_desc_display">Liste stilini, yazı tipini, boyutunu ve görünümü ayarlayın</string>
+    <string name="home_action_desc_theme">Karanlık mod, renk düzenleri ve cam efektlerini değiştirin</string>
+    <string name="home_action_desc_start_entry">Uygulama açılışında varsayılan olarak açılan sayfayı belirleyin</string>
+    <string name="home_action_desc_ai_service">AI sağlayıcılarını, API anahtarlarını ve modelleri yapılandırın</string>
 </resources>

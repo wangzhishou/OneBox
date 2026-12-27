@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">設為啟動入口</string>
     <string name="home_catalog_shortcut">加入主畫面</string>
     <string name="home_catalog_actions">快捷操作</string>
+    <string name="home_action_desc_create_manual">手動編輯標題與內容，建立新項目</string>
+    <string name="home_action_desc_create_ai">描述你的想法，讓 AI 幫你生成內容</string>
+    <string name="home_action_desc_category">新增、重新命名與調整分類順序</string>
+    <string name="home_action_desc_display">調整排版樣式、字型字號與顯示偏好</string>
+    <string name="home_action_desc_theme">切換深淺色模式、配色方案與玻璃質感</string>
+    <string name="home_action_desc_start_entry">設定冷啟動後預設直達的頁面</string>
+    <string name="home_action_desc_ai_service">設定 AI 服務商、API 金鑰與可用模型</string>
 </resources>

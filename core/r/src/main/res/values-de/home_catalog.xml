@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Als Startansicht festlegen</string>
     <string name="home_catalog_shortcut">Zum Startbildschirm hinzufügen</string>
     <string name="home_catalog_actions">Schnellaktionen</string>
+    <string name="home_action_desc_create_manual">Neuen Eintrag durch manuelle Eingabe erstellen</string>
+    <string name="home_action_desc_create_ai">Beschreibe deine Idee und lass die KI den Inhalt erstellen</string>
+    <string name="home_action_desc_category">Kategorien erstellen, umbenennen und sortieren</string>
+    <string name="home_action_desc_display">Listenstil, Schriftart, -größe und Darstellung anpassen</string>
+    <string name="home_action_desc_theme">Dunkelmodus, Farbschemata und Glaseffekte wechseln</string>
+    <string name="home_action_desc_start_entry">Standardseite beim Kaltstart festlegen</string>
+    <string name="home_action_desc_ai_service">KI-Anbieter, API-Schlüssel und Modelle konfigurieren</string>
 </resources>

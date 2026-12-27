@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">起動画面に設定</string>
     <string name="home_catalog_shortcut">ホーム画面に追加</string>
     <string name="home_catalog_actions">クイックアクション</string>
+    <string name="home_action_desc_create_manual">内容を手動で入力して新しい項目を作成します</string>
+    <string name="home_action_desc_create_ai">アイデアを伝えるだけで AI がコンテンツを生成します</string>
+    <string name="home_action_desc_category">カテゴリの作成・名前変更・並び替えを行います</string>
+    <string name="home_action_desc_display">リストのスタイル、フォント、文字サイズ、表示を調整します</string>
+    <string name="home_action_desc_theme">ダークモード、配色、ガラス表現を切り替えます</string>
+    <string name="home_action_desc_start_entry">アプリ起動時に最初に開くページを設定します</string>
+    <string name="home_action_desc_ai_service">AI プロバイダー、API キー、モデルを設定します</string>
 </resources>

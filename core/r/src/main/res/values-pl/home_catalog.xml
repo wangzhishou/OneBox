@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Ustaw jako ekran początkowy</string>
     <string name="home_catalog_shortcut">Dodaj do ekranu głównego</string>
     <string name="home_catalog_actions">Szybkie działania</string>
+    <string name="home_action_desc_create_manual">Utwórz nowy element, wprowadzając treść ręcznie</string>
+    <string name="home_action_desc_create_ai">Opisz swój pomysł, a AI wygeneruje treść</string>
+    <string name="home_action_desc_category">Twórz, zmieniaj nazwy i porządkuj kategorie</string>
+    <string name="home_action_desc_display">Dostosuj styl listy, czcionkę, rozmiar i wygląd</string>
+    <string name="home_action_desc_theme">Przełącz tryb ciemny, kolorystykę i efekty szkła</string>
+    <string name="home_action_desc_start_entry">Ustaw domyślną stronę otwieraną przy uruchomieniu aplikacji</string>
+    <string name="home_action_desc_ai_service">Skonfiguruj dostawców AI, klucze API i modele</string>
 </resources>

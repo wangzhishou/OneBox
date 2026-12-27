@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Відкривати під час запуску</string>
     <string name="home_catalog_shortcut">Додати на головний екран</string>
     <string name="home_catalog_actions">Швидкі дії</string>
+    <string name="home_action_desc_create_manual">Створити новий елемент, ввівши вміст вручну</string>
+    <string name="home_action_desc_create_ai">Опишіть ідею, і ШІ згенерує вміст</string>
+    <string name="home_action_desc_category">Створення, перейменування та впорядкування категорій</string>
+    <string name="home_action_desc_display">Налаштування стилю списку, шрифту, розміру та вигляду</string>
+    <string name="home_action_desc_theme">Перемикання темної теми, кольорових схем і скляних ефектів</string>
+    <string name="home_action_desc_start_entry">Встановити сторінку, яка відкривається за замовчуванням при запуску</string>
+    <string name="home_action_desc_ai_service">Налаштування постачальників ШІ, ключів API та моделей</string>
 </resources>

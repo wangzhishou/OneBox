@@ -7,4 +7,11 @@
     <string name="home_catalog_launch_screen">Đặt làm màn hình khởi động</string>
     <string name="home_catalog_shortcut">Thêm vào màn hình chính</string>
     <string name="home_catalog_actions">Thao tác nhanh</string>
+    <string name="home_action_desc_create_manual">Tạo mục mới bằng cách nhập nội dung thủ công</string>
+    <string name="home_action_desc_create_ai">Mô tả ý tưởng của bạn để AI tạo nội dung</string>
+    <string name="home_action_desc_category">Tạo, đổi tên và sắp xếp thứ tự danh mục</string>
+    <string name="home_action_desc_display">Điều chỉnh kiểu danh sách, phông chữ, cỡ chữ và hiển thị</string>
+    <string name="home_action_desc_theme">Chuyển chế độ tối, bảng màu và hiệu ứng kính</string>
+    <string name="home_action_desc_start_entry">Đặt trang mặc định mở khi khởi động ứng dụng</string>
+    <string name="home_action_desc_ai_service">Cấu hình nhà cung cấp AI, khóa API và mô hình</string>
 </resources>
