@@ -9,17 +9,6 @@ namespace onebox::android::blessing::guanyinArt {
 constexpr Color porcelain = 0xfffcf6, silk = 0xf2f5ff, flesh = 0xffd8b4, hair = 0x221d24;
 constexpr float haloY = 54, haloZ = -31;
 
-template <size_t N>
-inline Point spline(const Point (&p)[N], float t) {
-    float k = std::clamp(t, 0.f, 1.f) * (N - 1);
-    int i = std::min(int(k), int(N) - 2);
-    float v = k - i, u = 1 - v;
-    Point a = p[i], b = p[i + 1];
-    Point da = (b - p[std::max(0, i - 1)]) * .5f;
-    Point db = (p[std::min(int(N) - 1, i + 2)] - a) * .5f;
-    return a + (b - a) * (v * v * (3 - 2 * v)) + (da * u - db * v) * (u * v);
-}
-
 inline void aureole(Mesh& m) {
     m.joint = Halo;
     Point center{0, haloY, haloZ};
@@ -31,8 +20,6 @@ inline void aureole(Mesh& m) {
     for (float s : {-1.f, 1.f})
         m.ring(gold, center + Point{0, 0, s * .61f}, 39.7f, 39.7f, .31f, pi / 2, 0, 96);
 }
-
-inline float bell(float x, float y) { return expf(-x * x - y * y); }
 
 inline void face(Mesh& m) {
     // 截面从颏尖过下颌、颧弓到额头，鼻梁和唇峰直接塑在同一张皮肤上。

@@ -25,12 +25,26 @@ inline Point turn(Point p, float a) {
     return {p.x * cosf(a) + p.z * sinf(a), p.y, p.z * cosf(a) - p.x * sinf(a)};
 }
 
+// Catmull-Rom 插值，截面或扫掠路径均通过全部控制点。
+template <size_t N>
+inline Point spline(const Point (&p)[N], float t) {
+    float k = std::clamp(t, 0.f, 1.f) * (N - 1);
+    int i = std::min(int(k), int(N) - 2);
+    float v = k - i, u = 1 - v;
+    Point a = p[i], b = p[i + 1];
+    Point da = (b - p[std::max(0, i - 1)]) * .5f;
+    Point db = (p[std::min(int(N) - 1, i + 2)] - a) * .5f;
+    return a + (b - a) * (v * v * (3 - 2 * v)) + (da * u - db * v) * (u * v);
+}
+
+inline float bell(float x, float y) { return expf(-x * x - y * y); }
+
 using Color = uint32_t;
-constexpr Color gold = 0xffbd43, milk = 0xfff9ef, pearl = 0xfffaff, skin = 0xffc398, rose = 0xf44a72,
-                jade = 0x38b595, ink = 0x381d26;
+constexpr Color gold = 0xffbd43, milk = 0xfff9ef, pearl = 0xfffaff, rose = 0xf44a72,
+                jade = 0x38b595;
 // 数值与 BlessingFigureShader.hpp 中的材质、关节编号对应。
 enum Finish { Satin, Metal, Gloss, Face, Light };
-enum Joint { Body, Head, Wing, Halo, Branch, Bloom, DrawHand, String, Arrow, Scarf };
+enum Joint { Body, Head, Wing, Halo, Branch, Bloom, DrawHand, String, Arrow, Scarf, Hem };
 struct Vertex {
     Point position, normal;
     uint8_t red, green, blue, finish;
