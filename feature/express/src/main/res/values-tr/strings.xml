@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  ~
+  ~ You should have received a copy of the Apache License
+  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+  -->
+
+<resources>
+    <string name="express_action_copy_num">Takip numarasını kopyala</string>
+    <string name="express_action_delete">Kaydı sil</string>
+    <string name="express_action_edit_note">Notu düzenle</string>
+    <string name="express_action_pin">Paketi sabitle</string>
+    <string name="express_action_query">Sorgula</string>
+    <string name="express_action_refresh">Yenile</string>
+    <string name="express_action_share">Durumu paylaş</string>
+    <string name="express_action_unpin">Sabitlemeyi kaldır</string>
+    <string name="express_auto_carrier">Otomatik algıla</string>
+    <string name="express_call_courier">Kuryeyi ara</string>
+    <string name="express_cancel">İptal</string>
+    <string name="express_carrier_search_hint">Ad veya kod ara, örn. SF, YTO</string>
+    <string name="express_choose_carrier_action">Seç</string>
+    <string name="express_clear_history">Geçmişi temizle</string>
+    <string name="express_clipboard_empty">Pano boş</string>
+    <string name="express_clipboard_no_number">Panoda takip numarası bulunamadı</string>
+    <string name="express_copied">Takip numarası kopyalandı</string>
+    <string name="express_copy_number">Numarayı kopyala</string>
+    <string name="express_cost_note">Sorgu başına %1$d puan · Geçmiş ücretsiz</string>
+    <string name="express_count_active_short">%1$d aktif</string>
+    <string name="express_count_delivering_short">%1$d dağıtımda</string>
+    <string name="express_count_exception_short">%1$d sorunlu</string>
+    <string name="express_count_total_short">Toplam %1$d</string>
+    <string name="express_delete_confirm_again">Silmek için tekrar dokunun</string>
+    <string name="express_description">Paket rotalarını izleyin ve yerel paket geçmişinizi yönetin</string>
+    <string name="express_detail_missing">Bu paketin yerel kaydı bulunamadı</string>
+    <string name="express_empty_subtitle">Otomatik kargo firması algılaması için numara yapıştırın veya barkodu tarayın</string>
+    <string name="express_empty_title">Her kilometre hesapta</string>
+    <string name="express_err_carrier_required">Kargo firması tanınamadı. Lütfen elle seçin.</string>
+    <string name="express_err_contact_verify">Lütfen önce e-posta veya telefon numaranızı doğrulayın</string>
+    <string name="express_err_cooldown_short">Çok fazla istek. Lütfen biraz sonra yenileyin.</string>
+    <string name="express_err_feature_disabled">Kargo takibi şu anda kullanılamıyor</string>
+    <string name="express_err_generic">Sorgulama başarısız. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="express_err_invalid_number">Geçersiz takip numarası biçimi (6–40 harf veya rakam)</string>
+    <string name="express_err_invalid_params">Geçersiz takip numarası veya telefon biçimi. Kontrol edip tekrar deneyin.</string>
+    <string name="express_err_login_required">Paketleri takip etmek için lütfen giriş yapın</string>
+    <string name="express_err_network">Ağ bağlantısı başarısız. Bağlantınızı kontrol edin.</string>
+    <string name="express_err_no_result">Henüz takip bilgisi yok. Numarayı kontrol edin veya kargonun teslim alınmasını bekleyin.</string>
+    <string name="express_err_phone_required">Gönderen/alıcı telefon numarası veya son 4 hanesi gerekli</string>
+    <string name="express_err_rate_limited">Çok fazla istek. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="express_err_service_unavailable">Takip servisi yoğun. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="express_err_unsupported_com">Desteklenmeyen kargo firması. Lütfen firmayı elle seçin.</string>
+    <string name="express_estimated_node">Tahmini</string>
+    <string name="express_eta_format">Tahmini varış: %1$s (tahmini)</string>
+    <string name="express_filter_active">Aktif</string>
+    <string name="express_filter_all">Tümü</string>
+    <string name="express_filter_empty">Bu filtrede paket yok</string>
+    <string name="express_filter_exception">Sorunlu</string>
+    <string name="express_filter_signed">Teslim edildi</string>
+    <string name="express_history_cleared">Geçmiş temizlendi</string>
+    <string name="express_input_placeholder">Takip numarasını girin veya yapıştırın</string>
+    <string name="express_more_actions">Diğer seçenekler</string>
+    <string name="express_no_points">Puan yetersiz. Puan kazanmak için yükleme yapın veya arkadaş davet edin.</string>
+    <string name="express_note_input_hint">Örn. Anneme hediye, ofis numunesi (isteğe bağlı)</string>
+    <string name="express_note_sheet_title">Paket notu</string>
+    <string name="express_paste_action">Numarayı yapıştır</string>
+    <string name="express_phone_confirm_query">Doğrula &amp;amp; sorgula</string>
+    <string name="express_phone_input_hint">Son 4 hane veya tam telefon numarası</string>
+    <string name="express_phone_invalid_hint">4–15 rakam girin</string>
+    <string name="express_phone_sheet_desc">SF ve ZTO gibi firmalar telefon numarası ister. Tam numarayı veya son 4 haneyi girin; yalnızca son 4 hane yerel olarak saklanır.</string>
+    <string name="express_phone_sheet_title">Telefon doğrulaması gerekli</string>
+    <string name="express_popular_carriers">Popüler firmalar</string>
+    <string name="express_predicted_section">Tahmini duraklar</string>
+    <string name="express_refresh_cooldown_format">%1$d sn sonra yenile</string>
+    <string name="express_refresh_cost_note">Elle yenileme başına %1$d puan · Hata durumunda ücretsiz</string>
+    <string name="express_refresh_failed_short">Yenileme başarısız</string>
+    <string name="express_route_dest_fallback">Varış</string>
+    <string name="express_route_origin_fallback">Çıkış</string>
+    <string name="express_save_action">Kaydet</string>
+    <string name="express_scan_waybill">Sevk irsaliyesi barkodunu tarayın</string>
+    <string name="express_select_carrier_title">Kargo firması seçin</string>
+    <string name="express_stage_delivery">Dağıtımda</string>
+    <string name="express_stage_picked">Teslim alındı</string>
+    <string name="express_stage_transit">Yolda / Gümrükte</string>
+    <string name="express_status_customs">Gümrük işlemi</string>
+    <string name="express_status_customs_done">Gümrükten çıktı</string>
+    <string name="express_status_customs_pending">Gümrük bekliyor</string>
+    <string name="express_status_customs_problem">Gümrük sorunu</string>
+    <string name="express_status_delivering">Dağıtımda</string>
+    <string name="express_status_in_transit">Yolda</string>
+    <string name="express_status_ordered">Sipariş verildi</string>
+    <string name="express_status_picked_up">Teslim alındı</string>
+    <string name="express_status_problem">Sorun</string>
+    <string name="express_status_redirect">Yönlendirildi</string>
+    <string name="express_status_returned">İade edildi / Reddedildi</string>
+    <string name="express_status_returning">İade sürecinde</string>
+    <string name="express_status_signed">Teslim edildi</string>
+    <string name="express_status_signed_cabinet">Dolapta teslim edildi</string>
+    <string name="express_status_signed_proxy">Vekil tarafından teslim alındı</string>
+    <string name="express_status_station">Teslim almaya hazır</string>
+    <string name="express_status_waiting_pickup">Teslim alınmayı bekliyor</string>
+    <string name="express_title">Kargo Takibi</string>
+    <string name="express_today">Bugün</string>
+    <string name="express_traces_count">Takip geçmişi (%1$d)</string>
+    <string name="express_traces_empty">Henüz ayrıntılı takip kaydı yok</string>
+    <string name="express_undo">Geri al</string>
+    <string name="express_updated_at_format">Güncellendi: %1$s</string>
+    <string name="carrier_4px">4PX Express</string>
+    <string name="carrier_baishi">Best Express</string>
+    <string name="carrier_debang">Deppon Express</string>
+    <string name="carrier_dhl_cn">DHL China</string>
+    <string name="carrier_dhl_global">DHL Global</string>
+    <string name="carrier_ems">EMS</string>
+    <string name="carrier_fedex">FedEx</string>
+    <string name="carrier_guotong">Guotong Express</string>
+    <string name="carrier_jd">JD Logistics</string>
+    <string name="carrier_jt">J&amp;T Express</string>
+    <string name="carrier_kuayue">KYE Express</string>
+    <string name="carrier_post">China Post</string>
+    <string name="carrier_sf_freight">SF Freight</string>
+    <string name="carrier_shentong">STO Express</string>
+    <string name="carrier_shunfeng">SF Express</string>
+    <string name="carrier_tnt">TNT</string>
+    <string name="carrier_ups">UPS</string>
+    <string name="carrier_yanwen">Yanwen Logistics</string>
+    <string name="carrier_yt_intl">YTO International</string>
+    <string name="carrier_yuantong">YTO Express</string>
+    <string name="carrier_yunda">Yunda Express</string>
+    <string name="carrier_zhaijisong">ZJS Express</string>
+    <string name="carrier_zhongtong">ZTO Express</string>
+</resources>
