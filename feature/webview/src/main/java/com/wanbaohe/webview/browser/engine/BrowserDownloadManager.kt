@@ -63,12 +63,36 @@ internal class BrowserDownloadManager(
         mimeType: String?,
         contentLength: Long,
     ): BrowserDownloadItem? {
-        val guessedName = sanitizeFileName(
-            URLUtil.guessFileName(url, contentDisposition, mimeType)
+        var resolvedMime = mimeType?.trim().orEmpty()
+        var resolvedDisposition = contentDisposition
+        if (isGenericMime(resolvedMime) && resolvedDisposition.isNullOrBlank()) {
+            val probed = probeHeadMetadata(url, userAgent)
+            if (probed != null) {
+                if (!probed.mimeType.isNullOrBlank() && !isGenericMime(probed.mimeType)) {
+                    resolvedMime = probed.mimeType
+                }
+                if (!probed.contentDisposition.isNullOrBlank()) {
+                    resolvedDisposition = probed.contentDisposition
+                }
+            }
+        }
+        if (isGenericMime(resolvedMime)) {
+            inferMimeFromUrlPath(url)?.let { resolvedMime = it }
+        }
+
+        val effectiveMimeForGuess = resolvedMime.takeIf { !isGenericMime(it) }
+        var guessedName = sanitizeFileName(
+            URLUtil.guessFileName(url, resolvedDisposition, effectiveMimeForGuess)
                 .ifBlank { "download_${System.currentTimeMillis()}" }
         )
-        val effectiveMime = mimeType?.takeIf { it.isNotBlank() && it != "application/octet-stream" }
-            ?: guessMimeFromFileName(guessedName)
+        val effectiveMime = effectiveMimeForGuess ?: guessMimeFromFileName(guessedName)
+        if (guessedName.endsWith(".bin", ignoreCase = true)) {
+            val realExt = MimeTypeMap.getSingleton().getExtensionFromMimeType(effectiveMime)
+            if (!realExt.isNullOrBlank()) {
+                val stem = guessedName.removeSuffix(".bin").ifBlank { "download_${System.currentTimeMillis()}" }
+                guessedName = "$stem.$realExt"
+            }
+        }
 
         val dm = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: return null
         val request = runCatching { DownloadManager.Request(Uri.parse(url)) }.getOrNull() ?: return null
@@ -199,8 +223,57 @@ internal class BrowserDownloadManager(
     private fun sanitizeFileName(name: String): String =
         name.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_").take(80).ifBlank { "download_${System.currentTimeMillis()}" }
 
+    private data class HeadMeta(
+        val mimeType: String?,
+        val contentDisposition: String?,
+    )
+
+    private fun isGenericMime(mime: String?): Boolean {
+        val m = mime?.trim()?.lowercase().orEmpty()
+        return m.isBlank() || m == "*/*" || m == "application/octet-stream" || m.endsWith("/*")
+    }
+
+    private fun probeHeadMetadata(url: String, userAgent: String?): HeadMeta? {
+        return runCatching {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "HEAD"
+                connectTimeout = 3_000
+                readTimeout = 3_000
+                instanceFollowRedirects = true
+                if (!userAgent.isNullOrBlank()) setRequestProperty("User-Agent", userAgent)
+                val cookie = runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull()
+                if (!cookie.isNullOrBlank()) setRequestProperty("Cookie", cookie)
+            }
+            try {
+                if (conn.responseCode !in 200..299) return@runCatching null
+                HeadMeta(
+                    mimeType = conn.contentType?.substringBefore(';')?.trim(),
+                    contentDisposition = conn.getHeaderField("Content-Disposition"),
+                )
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrNull()
+    }
+
+    private fun inferMimeFromUrlPath(url: String): String? {
+        val path = runCatching { URL(url).path.lowercase() }.getOrDefault("")
+        val lastSeg = path.substringAfterLast('/')
+        val ext = lastSeg.substringAfterLast('.', "").takeIf { it != lastSeg }
+            ?: lastSeg.takeIf { it in KNOWN_SEGMENT_EXTENSIONS }
+            ?: return null
+        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+    }
+
     private fun guessMimeFromFileName(name: String): String {
         val ext = name.substringAfterLast('.', "").lowercase()
         return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
+    }
+
+    companion object {
+        private val KNOWN_SEGMENT_EXTENSIONS = setOf(
+            "png", "jpg", "jpeg", "webp", "gif", "svg", "avif", "bmp", "ico",
+            "pdf", "zip", "rar", "7z", "tar", "gz", "apk", "mp4", "mp3", "wav", "txt", "json", "csv",
+        )
     }
 }

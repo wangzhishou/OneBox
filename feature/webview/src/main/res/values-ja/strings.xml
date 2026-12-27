@@ -277,4 +277,26 @@
     <string name="browser_translate_page_ai">AI でページを翻訳</string>
     <string name="browser_unlock_copy">コピー・貼り付け制限を解除</string>
     <string name="browser_unlock_copy_subtitle">Bypass restrictions on text selection and pasting</string>
+
+    <!-- Browser More Sheet Concise Labels -->
+    <string name="browser_about_copied">バージョン情報をコピーしました</string>
+    <string name="browser_menu_ask_ai">AI 要約</string>
+    <string name="browser_menu_bookmark">ブックマーク</string>
+    <string name="browser_menu_bookmarked">保存済み</string>
+    <string name="browser_menu_dark">ダーク</string>
+    <string name="browser_menu_devtools">開発者</string>
+    <string name="browser_menu_external">外部</string>
+    <string name="browser_menu_find">検索</string>
+    <string name="browser_menu_offline">オフライン</string>
+    <string name="browser_menu_original">元ページ</string>
+    <string name="browser_menu_pdf">PDF</string>
+    <string name="browser_menu_pin">ピン留め</string>
+    <string name="browser_menu_png">PNG</string>
+    <string name="browser_menu_private">シークレット</string>
+    <string name="browser_menu_reader">リーダー</string>
+    <string name="browser_menu_share">共有</string>
+    <string name="browser_menu_snapshot">スナップ</string>
+    <string name="browser_menu_style_grid">グリッド</string>
+    <string name="browser_menu_style_list">リスト</string>
+    <string name="browser_menu_translate">翻訳</string>
 </resources>

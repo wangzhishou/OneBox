@@ -917,6 +917,7 @@ fun BrowserScreen(
             state = state,
             isTabHost = isTabHost,
             onDismiss = { showMoreSheet = false },
+            onMenuStyleChange = component::setMoreMenuStyle,
             onGoForward = component::goForward,
             onGoHome = component::goHome,
             onToggleReader = component::toggleReaderMode,
@@ -1227,7 +1228,15 @@ private fun BrowserWebViewContent(
                                 view.loadUrl(targetUrl)
                             }
                         } else if (acquired.alreadyLoaded) {
-                            component.onNavigationStateChanged(view.canGoBack(), view.canGoForward())
+                            component.syncFromLiveWebView(
+                                liveUrl = view.url,
+                                liveTitle = view.title,
+                                canGoBack = view.canGoBack(),
+                                canGoForward = view.canGoForward(),
+                            )
+                            view.url?.takeIf { it.isNotBlank() && it != "about:blank" }?.let {
+                                addressUpdateState.value(it)
+                            }
                         }
                     }
 

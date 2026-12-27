@@ -19,11 +19,13 @@
 
 package com.shifenmiao.webview.browser
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -77,9 +79,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBugReport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkdownEdit
@@ -92,7 +96,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTab
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -236,11 +242,18 @@ fun BrowserBottomBar(
     }
 }
 
+private data class MoreMenuAction(
+    val icon: ImageVector,
+    val label: String,
+    val active: Boolean = false,
+    val enabled: Boolean = true,
+    val onClick: () -> Unit,
+)
+
 /**
- * 三层结构控制面板：
- * - 顶排：4 格高频开关砖（阅读模式 / 网页暗黑 / 桌面视图 / 隐私模式）；
- * - 中排：高频页面操作（AI 解读 / AI 翻译 / 收藏 / 固定到起始页 / 页内查找 / 分享 / 外部打开）；
- * - 底排：导出与工具箱入口（下载管理 / 离线 MHTML / PNG / PDF / 开发者工具 / 书签历史 / 设置）。
+ * 浏览器控制面板：
+ * - 顶栏左置「网格 / 列表」样式切换胶囊，右置关闭按钮；
+ * - 精简本地化操作术语，支持 4 列网格卡片模式与列表模式一键切换并记忆偏好。
  */
 @Composable
 fun BrowserMoreSheet(
@@ -248,6 +261,7 @@ fun BrowserMoreSheet(
     state: BrowserState,
     isTabHost: Boolean = false,
     onDismiss: () -> Unit,
+    onMenuStyleChange: (MoreMenuStyle) -> Unit = {},
     onGoForward: () -> Unit = {},
     onGoHome: () -> Unit = {},
     onToggleReader: () -> Unit,
@@ -272,6 +286,75 @@ fun BrowserMoreSheet(
 ) {
     val scheme = MaterialTheme.colorScheme
     val hasPage = !state.isHomePage
+    val menuStyle = state.settings.moreMenuStyle
+
+    // 精简本地化操作标签
+    val lblReader = stringResource(R.string.browser_menu_reader)
+    val lblDark = stringResource(R.string.browser_menu_dark)
+    val lblDesktop = stringResource(R.string.browser_desktop_site)
+    val lblPrivate = stringResource(R.string.browser_menu_private)
+    val lblForward = stringResource(R.string.browser_forward)
+    val lblHome = stringResource(R.string.browser_home)
+    val lblSnapshot = stringResource(
+        if (state.isShowingSnapshot) R.string.browser_menu_original else R.string.browser_menu_snapshot
+    )
+    val lblAskAi = stringResource(R.string.browser_menu_ask_ai)
+    val lblTranslate = stringResource(R.string.browser_menu_translate)
+    val lblBookmark = stringResource(
+        if (state.isCurrentPageBookmarked) R.string.browser_menu_bookmarked else R.string.browser_menu_bookmark
+    )
+    val lblPin = stringResource(R.string.browser_menu_pin)
+    val lblFind = stringResource(R.string.browser_menu_find)
+    val lblShare = stringResource(R.string.browser_menu_share)
+    val lblExternal = stringResource(R.string.browser_menu_external)
+    val lblOffline = stringResource(R.string.browser_menu_offline)
+    val lblPng = stringResource(R.string.browser_menu_png)
+    val lblPdf = stringResource(R.string.browser_menu_pdf)
+    val lblDevTools = stringResource(R.string.browser_menu_devtools)
+    val lblDownloads = stringResource(R.string.browser_downloads)
+    val lblBookmarks = stringResource(R.string.browser_bookmarks)
+    val lblSettings = stringResource(R.string.browser_settings)
+
+    val pageActions = buildList {
+        if (hasPage) {
+            if (isTabHost && state.canGoForward) {
+                add(MoreMenuAction(Icons.Outlined.LineArrowForwardIos, lblForward) { onDismiss(); onGoForward() })
+            }
+            if (isTabHost) {
+                add(MoreMenuAction(Icons.Outlined.LineLocHome, lblHome) { onDismiss(); onGoHome() })
+            }
+            if (state.isBookmarkViewer && state.viewingBookmark?.hasSnapshot == true) {
+                add(MoreMenuAction(Icons.Outlined.LineTravelExplore, lblSnapshot) { onDismiss(); onToggleSnapshot() })
+            }
+            add(MoreMenuAction(Icons.Outlined.LineAiChat, lblAskAi) { onDismiss(); onAskAiPage() })
+            add(MoreMenuAction(Icons.Outlined.LineTravelExplore, lblTranslate) { onDismiss(); onTranslatePage() })
+            add(
+                MoreMenuAction(
+                    icon = if (state.isCurrentPageBookmarked) Icons.Outlined.LineBookmark else Icons.Outlined.LineBookmarkBorder,
+                    label = lblBookmark,
+                    active = state.isCurrentPageBookmarked,
+                ) { onDismiss(); onBookmarkToggle() }
+            )
+            add(MoreMenuAction(Icons.Outlined.LineAddToHome, lblPin) { onDismiss(); onPinToHome() })
+            add(MoreMenuAction(Icons.Outlined.LineSearch, lblFind) { onDismiss(); onFindInPage() })
+            add(MoreMenuAction(Icons.Outlined.LineShare, lblShare) { onDismiss(); onSharePage() })
+            add(MoreMenuAction(Icons.Outlined.LineOpenInBrowser, lblExternal) { onDismiss(); onOpenExternal() })
+        }
+    }
+
+    val toolActions = buildList {
+        if (hasPage) {
+            add(MoreMenuAction(Icons.Outlined.LineArchive, lblOffline) { onDismiss(); onSaveArchive() })
+            add(MoreMenuAction(Icons.Outlined.LineImage, lblPng) { onDismiss(); onExportPng() })
+            add(MoreMenuAction(Icons.Outlined.LinePdf, lblPdf) { onDismiss(); onExportPdf() })
+            if (state.settings.developerToolsEnabled) {
+                add(MoreMenuAction(Icons.Outlined.LineBugReport, lblDevTools) { onDismiss(); onOpenDevTools() })
+            }
+        }
+        add(MoreMenuAction(Icons.Outlined.LineDownload, lblDownloads) { onDismiss(); onOpenDownloads() })
+        add(MoreMenuAction(Icons.Outlined.LineBookmark, lblBookmarks) { onDismiss(); onBookmarks() })
+        add(MoreMenuAction(Icons.Outlined.LineSettings, lblSettings) { onDismiss(); onSettings() })
+    }
 
     EnhancedModalBottomSheet(
         visible = visible,
@@ -281,290 +364,234 @@ fun BrowserMoreSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            // 顶部：左侧样式切换胶囊（网格 / 列表） + 右侧关闭图标
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MenuStyleSwitchCapsule(
+                    selected = menuStyle,
+                    onSelect = onMenuStyleChange,
+                )
+                GlassIconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineClose,
+                        contentDescription = stringResource(R.string.browser_close),
+                        modifier = Modifier.size(18.dp),
+                        tint = scheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            // 高频状态开关 4 格砖（两种样式均常驻顶排）
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 QuickToggleTile(
                     icon = Icons.Outlined.LineBook,
-                    label = stringResource(R.string.browser_reader_mode),
+                    label = lblReader,
                     active = state.isReaderModeActive,
                     enabled = hasPage,
-                    onClick = {
-                        onDismiss()
-                        onToggleReader()
-                    },
+                    onClick = { onDismiss(); onToggleReader() },
                     modifier = Modifier.weight(1f),
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.LineDarkMode,
-                    label = stringResource(R.string.browser_force_dark_web_short),
+                    label = lblDark,
                     active = state.settings.forceDarkWebContent,
-                    onClick = {
-                        onDismiss()
-                        onToggleDarkWeb()
-                    },
+                    onClick = { onDismiss(); onToggleDarkWeb() },
                     modifier = Modifier.weight(1f),
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.LineDevices,
-                    label = stringResource(R.string.browser_desktop_site),
+                    label = lblDesktop,
                     active = state.isDesktopSiteOverride,
-                    onClick = {
-                        onDismiss()
-                        onToggleDesktop()
-                    },
+                    onClick = { onDismiss(); onToggleDesktop() },
                     modifier = Modifier.weight(1f),
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.LineShield,
-                    label = stringResource(R.string.browser_privacy_mode),
+                    label = lblPrivate,
                     active = state.settings.enablePrivacyMode,
-                    onClick = {
-                        onDismiss()
-                        onTogglePrivacy()
-                    },
+                    onClick = { onDismiss(); onTogglePrivacy() },
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            if (hasPage) {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = ThemeCorners(18.dp),
-                    style = GlassStyle.Regular,
-                    color = scheme.surfaceContainer,
-                    borderWidth = 0.dp,
-                ) {
-                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                        if (isTabHost) {
-                            if (state.canGoForward) {
-                                SheetActionRow(
-                                    icon = Icons.Outlined.LineArrowForwardIos,
-                                    label = stringResource(R.string.browser_forward),
-                                    onClick = {
-                                        onDismiss()
-                                        onGoForward()
-                                    },
-                                )
-                            }
-                            SheetActionRow(
-                                icon = Icons.Outlined.LineLocHome,
-                                label = stringResource(R.string.browser_home),
-                                onClick = {
-                                    onDismiss()
-                                    onGoHome()
-                                },
-                            )
-                        }
-                        if (state.isBookmarkViewer && state.viewingBookmark?.hasSnapshot == true) {
-                            SheetActionRow(
-                                icon = Icons.Outlined.LineTravelExplore,
-                                label = stringResource(
-                                    if (state.isShowingSnapshot) R.string.browser_show_original
-                                    else R.string.browser_show_snapshot
-                                ),
-                                onClick = {
-                                    onDismiss()
-                                    onToggleSnapshot()
-                                },
-                            )
-                        }
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineAiChat,
-                            label = stringResource(R.string.browser_ask_ai_page),
-                            onClick = {
-                                onDismiss()
-                                onAskAiPage()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineTravelExplore,
-                            label = stringResource(R.string.browser_translate_page_ai),
-                            onClick = {
-                                onDismiss()
-                                onTranslatePage()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = if (state.isCurrentPageBookmarked) Icons.Outlined.LineBookmark else Icons.Outlined.LineBookmarkBorder,
-                            label = stringResource(
-                                if (state.isCurrentPageBookmarked) R.string.browser_remove_bookmark
-                                else R.string.browser_add_bookmark
-                            ),
-                            onClick = {
-                                onDismiss()
-                                onBookmarkToggle()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineAddToHome,
-                            label = stringResource(R.string.browser_pin_to_home),
-                            onClick = {
-                                onDismiss()
-                                onPinToHome()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineSearch,
-                            label = stringResource(R.string.browser_find_in_page),
-                            onClick = {
-                                onDismiss()
-                                onFindInPage()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineShare,
-                            label = stringResource(R.string.browser_share_page),
-                            onClick = {
-                                onDismiss()
-                                onSharePage()
-                            },
-                        )
-                        SheetActionRow(
-                            icon = Icons.Outlined.LineOpenInBrowser,
-                            label = stringResource(R.string.browser_open_external),
-                            onClick = {
-                                onDismiss()
-                                onOpenExternal()
-                            },
-                        )
-                    }
-                }
-            }
-
-            val compactBtnPadding = PaddingValues(horizontal = 11.dp, vertical = 8.dp)
-            FlexBox(
-                modifier = Modifier.fillMaxWidth(),
-                config = {
-                    wrap(FlexWrap.Wrap)
-                    justifyContent(FlexJustifyContent.End)
-                    columnGap(6.dp)
-                    rowGap(8.dp)
-                },
-            ) {
-                if (hasPage) {
-                    GlassTonalButton(
-                        onClick = {
-                            onDismiss()
-                            onSaveArchive()
-                        },
-                        contentPadding = compactBtnPadding,
-                    ) {
-                        Icon(Icons.Outlined.LineArchive, null, Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.browser_save_offline),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
-                    GlassTonalButton(
-                        onClick = {
-                            onDismiss()
-                            onExportPng()
-                        },
-                        contentPadding = compactBtnPadding,
-                    ) {
-                        Icon(Icons.Outlined.LineImage, null, Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.browser_export_png),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
-                    GlassTonalButton(
-                        onClick = {
-                            onDismiss()
-                            onExportPdf()
-                        },
-                        contentPadding = compactBtnPadding,
-                    ) {
-                        Icon(Icons.Outlined.LinePdf, null, Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.browser_export_pdf),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
-                    if (state.settings.developerToolsEnabled) {
-                        GlassTonalButton(
-                            onClick = {
-                                onDismiss()
-                                onOpenDevTools()
-                            },
-                            contentPadding = compactBtnPadding,
+            // 两种模式切换展示：网格模式 vs 列表模式
+            AnimatedContent(
+                targetState = menuStyle,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "more_menu_style",
+            ) { style ->
+                when (style) {
+                    MoreMenuStyle.GRID -> {
+                        val allGridActions = pageActions + toolActions
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Icon(Icons.Outlined.LineBugReport, null, Modifier.size(15.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.browser_devtools),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
+                            allGridActions.chunked(4).forEach { rowItems ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    rowItems.forEach { action ->
+                                        QuickToggleTile(
+                                            icon = action.icon,
+                                            label = action.label,
+                                            active = action.active,
+                                            enabled = action.enabled,
+                                            onClick = action.onClick,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                    repeat(4 - rowItems.size) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    MoreMenuStyle.LIST -> {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            if (pageActions.isNotEmpty()) {
+                                GlassSurface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = ThemeCorners(18.dp),
+                                    style = GlassStyle.Regular,
+                                    color = scheme.surfaceContainer,
+                                    borderWidth = 0.dp,
+                                ) {
+                                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                                        pageActions.forEach { action ->
+                                            SheetActionRow(
+                                                icon = action.icon,
+                                                label = action.label,
+                                                active = action.active,
+                                                onClick = action.onClick,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            val compactBtnPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                            FlexBox(
+                                modifier = Modifier.fillMaxWidth(),
+                                config = {
+                                    wrap(FlexWrap.Wrap)
+                                    justifyContent(FlexJustifyContent.End)
+                                    columnGap(8.dp)
+                                    rowGap(8.dp)
+                                },
+                            ) {
+                                toolActions.forEach { action ->
+                                    GlassTonalButton(
+                                        onClick = action.onClick,
+                                        contentPadding = compactBtnPadding,
+                                    ) {
+                                        Icon(action.icon, null, Modifier.size(15.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            text = action.label,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-                GlassTonalButton(
-                    onClick = {
-                        onDismiss()
-                        onOpenDownloads()
-                    },
-                    contentPadding = compactBtnPadding,
-                ) {
-                    Icon(Icons.Outlined.LineDownload, null, Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.browser_downloads),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-                GlassTonalButton(
-                    onClick = {
-                        onDismiss()
-                        onBookmarks()
-                    },
-                    contentPadding = compactBtnPadding,
-                ) {
-                    Icon(Icons.Outlined.LineBookmark, null, Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.browser_bookmarks_history),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-                GlassTonalButton(
-                    onClick = {
-                        onDismiss()
-                        onSettings()
-                    },
-                    contentPadding = compactBtnPadding,
-                ) {
-                    Icon(Icons.Outlined.LineSettings, null, Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.browser_settings),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun MenuStyleSwitchCapsule(
+    selected: MoreMenuStyle,
+    onSelect: (MoreMenuStyle) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    GlassSurface(
+        shape = ThemeCorners(50),
+        style = GlassStyle.Regular,
+        color = scheme.surfaceContainer,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            StylePillOption(
+                icon = Icons.Outlined.LineGridOn,
+                label = stringResource(R.string.browser_menu_style_grid),
+                selected = selected == MoreMenuStyle.GRID,
+                onClick = { onSelect(MoreMenuStyle.GRID) },
+            )
+            StylePillOption(
+                icon = Icons.Outlined.LineViewList,
+                label = stringResource(R.string.browser_menu_style_list),
+                selected = selected == MoreMenuStyle.LIST,
+                onClick = { onSelect(MoreMenuStyle.LIST) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun StylePillOption(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    GlassSurface(
+        modifier = Modifier
+            .clip(ThemeCorners(50))
+            .clickable(onClick = onClick),
+        shape = ThemeCorners(50),
+        style = if (selected) GlassStyle.Thick else GlassStyle.None,
+        color = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                modifier = Modifier.size(15.dp),
+                tint = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }
@@ -597,7 +624,7 @@ private fun QuickToggleTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 12.dp),
+                .padding(horizontal = 6.dp, vertical = 11.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -623,6 +650,7 @@ private fun QuickToggleTile(
 private fun SheetActionRow(
     icon: ImageVector,
     label: String,
+    active: Boolean = false,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -630,7 +658,7 @@ private fun SheetActionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -638,12 +666,12 @@ private fun SheetActionRow(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
-            tint = scheme.onPrimaryContainer,
+            tint = if (active) scheme.primary else scheme.onPrimaryContainer,
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = scheme.onSurface,
+            color = if (active) scheme.primary else scheme.onSurface,
         )
     }
 }

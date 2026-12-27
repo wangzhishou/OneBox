@@ -277,4 +277,26 @@
     <string name="browser_translate_page_ai">AI 翻譯此頁</string>
     <string name="browser_unlock_copy">解除複製貼上限制</string>
     <string name="browser_unlock_copy_subtitle">允許選取、複製與貼上受限網頁文字</string>
+
+    <!-- Browser More Sheet Concise Labels -->
+    <string name="browser_about_copied">已複製瀏覽器版本資訊</string>
+    <string name="browser_menu_ask_ai">AI 解讀</string>
+    <string name="browser_menu_bookmark">收藏</string>
+    <string name="browser_menu_bookmarked">已收藏</string>
+    <string name="browser_menu_dark">深色</string>
+    <string name="browser_menu_devtools">除錯</string>
+    <string name="browser_menu_external">外部開啟</string>
+    <string name="browser_menu_find">尋找</string>
+    <string name="browser_menu_offline">離線</string>
+    <string name="browser_menu_original">原網頁</string>
+    <string name="browser_menu_pdf">PDF</string>
+    <string name="browser_menu_pin">釘選</string>
+    <string name="browser_menu_png">PNG</string>
+    <string name="browser_menu_private">無痕</string>
+    <string name="browser_menu_reader">閱讀</string>
+    <string name="browser_menu_share">分享</string>
+    <string name="browser_menu_snapshot">快照</string>
+    <string name="browser_menu_style_grid">網格</string>
+    <string name="browser_menu_style_list">清單</string>
+    <string name="browser_menu_translate">翻譯</string>
 </resources>

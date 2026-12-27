@@ -277,4 +277,26 @@
     <string name="browser_translate_page_ai">AI 페이지 번역</string>
     <string name="browser_unlock_copy">복사 및 붙여넣기 제한 해제</string>
     <string name="browser_unlock_copy_subtitle">Bypass restrictions on text selection and pasting</string>
+
+    <!-- Browser More Sheet Concise Labels -->
+    <string name="browser_about_copied">버전 정보가 복사되었습니다</string>
+    <string name="browser_menu_ask_ai">AI 요약</string>
+    <string name="browser_menu_bookmark">북마크</string>
+    <string name="browser_menu_bookmarked">저장됨</string>
+    <string name="browser_menu_dark">다크</string>
+    <string name="browser_menu_devtools">개발자</string>
+    <string name="browser_menu_external">외부 열기</string>
+    <string name="browser_menu_find">찾기</string>
+    <string name="browser_menu_offline">오프라인</string>
+    <string name="browser_menu_original">원본</string>
+    <string name="browser_menu_pdf">PDF</string>
+    <string name="browser_menu_pin">고정</string>
+    <string name="browser_menu_png">PNG</string>
+    <string name="browser_menu_private">시크릿</string>
+    <string name="browser_menu_reader">리더</string>
+    <string name="browser_menu_share">공유</string>
+    <string name="browser_menu_snapshot">스냅샷</string>
+    <string name="browser_menu_style_grid">그리드</string>
+    <string name="browser_menu_style_list">목록</string>
+    <string name="browser_menu_translate">번역</string>
 </resources>

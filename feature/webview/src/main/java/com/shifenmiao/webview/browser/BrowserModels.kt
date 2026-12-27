@@ -170,6 +170,12 @@ enum class TabViewMode {
 }
 
 @Serializable
+enum class MoreMenuStyle {
+    GRID,
+    LIST,
+}
+
+@Serializable
 enum class StartupMode {
     RESTORE_TABS,
     START_PAGE,
@@ -291,6 +297,7 @@ data class BrowserSettings(
     val readerTheme: ReaderTheme = ReaderTheme.PAPER,
     val readerFontScale: Float = 1.05f,
     val tabViewMode: TabViewMode = TabViewMode.DECK_3D,
+    val moreMenuStyle: MoreMenuStyle = MoreMenuStyle.GRID,
 ) {
     val allSearchEngines: List<SearchEngine>
         get() = SearchEngine.all + customSearchEngines

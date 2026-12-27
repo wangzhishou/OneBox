@@ -82,6 +82,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewCompact
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
@@ -228,8 +230,8 @@ fun BrowserSettingsPage(
                         }
                     },
                     wrapItems = true,
-                    initialExpanded = false,
-                    canExpand = true,
+                    initialExpanded = true,
+                    canExpand = false,
                     selectedItemColor = scheme.primaryContainer,
                 )
                 if (settings.startupMode == StartupMode.CUSTOM_HOME) {
@@ -343,8 +345,8 @@ fun BrowserSettingsPage(
                             if (it == AddressBarPosition.TOP) topBarLabel else bottomBarLabel
                         },
                         wrapItems = true,
-                        initialExpanded = false,
-                        canExpand = true,
+                        initialExpanded = true,
+                        canExpand = false,
                         selectedItemColor = scheme.primaryContainer,
                     )
                 }
@@ -368,8 +370,8 @@ fun BrowserSettingsPage(
                         }
                     },
                     wrapItems = true,
-                    initialExpanded = false,
-                    canExpand = true,
+                    initialExpanded = true,
+                    canExpand = false,
                     selectedItemColor = scheme.primaryContainer,
                 )
 
@@ -497,8 +499,8 @@ fun BrowserSettingsPage(
                         }
                     },
                     wrapItems = true,
-                    initialExpanded = false,
-                    canExpand = true,
+                    initialExpanded = true,
+                    canExpand = false,
                     selectedItemColor = scheme.primaryContainer,
                 )
 
@@ -586,11 +588,17 @@ fun BrowserSettingsPage(
                             checked = settings.developerToolsEnabled,
                             onCheckedChange = { component.updateSettings(settings.copy(developerToolsEnabled = it)) },
                         )
+                        val aboutSubtitle = "${stringResource(R.string.browser_version, "2.1.0")} · $webViewKernelVersion"
+                        val copiedMsg = stringResource(R.string.browser_about_copied)
                         SettingsItem(
                             icon = Icons.Outlined.LineInfo,
                             title = stringResource(R.string.browser_about),
-                            subtitle = "${stringResource(R.string.browser_version, "2.1.0")} · $webViewKernelVersion",
-                            onClick = { },
+                            subtitle = aboutSubtitle,
+                            trailingIcon = Icons.Outlined.LineCopy,
+                            onClick = {
+                                Clipboard.copy("OneBox Browser $aboutSubtitle")
+                                AppToastHost.showToast(copiedMsg)
+                            },
                         )
                     }
                 }
@@ -717,6 +725,7 @@ private fun SettingsItem(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
+    trailingIcon: ImageVector? = Icons.Outlined.LineKeyboardArrowRight,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -743,12 +752,14 @@ private fun SettingsItem(
                 )
             }
         }
-        Icon(
-            imageVector = Icons.Outlined.LineKeyboardArrowRight,
-            contentDescription = null,
-            modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
-            tint = scheme.onSurfaceVariant,
-        )
+        if (trailingIcon != null) {
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
+                tint = scheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

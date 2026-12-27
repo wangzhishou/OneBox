@@ -277,4 +277,26 @@
     <string name="browser_translate_page_ai">AI translate page</string>
     <string name="browser_unlock_copy">Unlock copy &amp; paste</string>
     <string name="browser_unlock_copy_subtitle">Bypass restrictions on text selection and pasting</string>
+
+    <!-- Browser More Sheet Concise Labels -->
+    <string name="browser_about_copied">Versionsinfo kopiert</string>
+    <string name="browser_menu_ask_ai">KI fragen</string>
+    <string name="browser_menu_bookmark">Merken</string>
+    <string name="browser_menu_bookmarked">Gemerkt</string>
+    <string name="browser_menu_dark">Dunkel</string>
+    <string name="browser_menu_devtools">DevTools</string>
+    <string name="browser_menu_external">Extern</string>
+    <string name="browser_menu_find">Suchen</string>
+    <string name="browser_menu_offline">Offline</string>
+    <string name="browser_menu_original">Original</string>
+    <string name="browser_menu_pdf">PDF</string>
+    <string name="browser_menu_pin">Anheften</string>
+    <string name="browser_menu_png">PNG</string>
+    <string name="browser_menu_private">Privat</string>
+    <string name="browser_menu_reader">Reader</string>
+    <string name="browser_menu_share">Teilen</string>
+    <string name="browser_menu_snapshot">Snapshot</string>
+    <string name="browser_menu_style_grid">Raster</string>
+    <string name="browser_menu_style_list">Liste</string>
+    <string name="browser_menu_translate">Übersetzen</string>
 </resources>

@@ -197,6 +197,7 @@ fun <T : Any> DataSelector(
 
         if (wrapItems) {
             val isCollapsed = canExpand && !expanded
+            val scrollState = rememberScrollState()
             val shownEntries = if (isCollapsed) {
                 entries.pinSelectedFirst(value, itemEqualityDelegate)
             } else {
@@ -205,7 +206,13 @@ fun <T : Any> DataSelector(
             FlexBox(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(if (isCollapsed) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+                    .then(
+                        if (isCollapsed) {
+                            Modifier
+                                .fadingEdges(scrollableState = scrollState, isVertical = false)
+                                .horizontalScroll(scrollState)
+                        } else Modifier
+                    )
                     .padding(contentPadding)
                     .animateContentSize(),
                 config = {

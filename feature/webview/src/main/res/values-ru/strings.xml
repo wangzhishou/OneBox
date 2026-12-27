@@ -277,4 +277,26 @@
     <string name="browser_translate_page_ai">AI translate page</string>
     <string name="browser_unlock_copy">Unlock copy &amp; paste</string>
     <string name="browser_unlock_copy_subtitle">Bypass restrictions on text selection and pasting</string>
+
+    <!-- Browser More Sheet Concise Labels -->
+    <string name="browser_about_copied">Версия скопирована</string>
+    <string name="browser_menu_ask_ai">ИИ</string>
+    <string name="browser_menu_bookmark">Закладка</string>
+    <string name="browser_menu_bookmarked">В закладках</string>
+    <string name="browser_menu_dark">Тёмная</string>
+    <string name="browser_menu_devtools">DevTools</string>
+    <string name="browser_menu_external">Внешний</string>
+    <string name="browser_menu_find">Найти</string>
+    <string name="browser_menu_offline">Офлайн</string>
+    <string name="browser_menu_original">Original</string>
+    <string name="browser_menu_pdf">PDF</string>
+    <string name="browser_menu_pin">Закрепить</string>
+    <string name="browser_menu_png">PNG</string>
+    <string name="browser_menu_private">Инкогнито</string>
+    <string name="browser_menu_reader">Чтение</string>
+    <string name="browser_menu_share">Поделиться</string>
+    <string name="browser_menu_snapshot">Snapshot</string>
+    <string name="browser_menu_style_grid">Сетка</string>
+    <string name="browser_menu_style_list">Список</string>
+    <string name="browser_menu_translate">Перевод</string>
 </resources>

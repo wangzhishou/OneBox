@@ -142,6 +142,16 @@ class BrowserComponent @AssistedInject internal constructor(
     private var isFirstLifecycleStart = true
     private val dismissedExternalSchemesForPage = mutableSetOf<String>()
 
+    /** 进入无痕模式前暂存的普通会话，退出无痕时无损恢复地址栏与标签栈。 */
+    private data class SavedTabSession(
+        val tabs: List<BrowserTab>,
+        val activeTabId: String?,
+        val currentUrl: String,
+        val currentTitle: String,
+        val currentFaviconUrl: String,
+    )
+    private var savedNormalSession: SavedTabSession? = null
+
     /** 防 JS 弹窗轰炸：同页连续弹窗计数器与抑制标记。 */
     private var jsDialogCountForPage = 0
     private var suppressJsDialogsForPage = false
@@ -1417,13 +1427,117 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     fun togglePrivacyMode() {
-        val s = _state.value.settings
-        val next = !s.enablePrivacyMode
+        val s = _state.value
+        val next = !s.settings.enablePrivacyMode
         playSound(BrowserSoundCue.PRIVACY_TOGGLE)
-        if (!next) {
+        dismissedExternalSchemesForPage.clear()
+        jsDialogCountForPage = 0
+        suppressJsDialogsForPage = false
+
+        if (next) {
+            // 进入无痕：先持久化并快照当前普通会话，再切入全新隔离内存无痕标签
+            persistTabs()
+            savedNormalSession = SavedTabSession(
+                tabs = s.tabs,
+                activeTabId = s.activeTabId,
+                currentUrl = s.currentUrl,
+                currentTitle = s.currentTitle,
+                currentFaviconUrl = s.currentFaviconUrl,
+            )
+            val privateTab = BrowserTab(id = uuid(), isActive = true)
+            _state.update {
+                it.copy(
+                    tabs = listOf(privateTab),
+                    activeTabId = privateTab.id,
+                    currentUrl = "",
+                    currentTitle = "",
+                    currentFaviconUrl = "",
+                    canGoBack = false,
+                    canGoForward = false,
+                    viewingBookmark = null,
+                    isReaderModeActive = false,
+                    readerArticle = null,
+                    findInPage = FindInPageState(),
+                    pendingExternalAppRequest = null,
+                    pageError = null,
+                    blockedAdsCount = 0,
+                    selectedPage = BrowserState.BrowserPage.Home,
+                )
+            }
+        } else {
+            // 退出无痕：销毁独立 Profile，完整恢复进入无痕前的普通会话与当前 URL
             tabWebViewPool.destroyPrivateSession()
+            val restored = savedNormalSession ?: run {
+                val persisted = if (hostMode == BrowserHostMode.TAB) repository.loadTabs() else emptyList()
+                val active = persisted.find { it.isActive } ?: persisted.firstOrNull()
+                if (active != null) {
+                    SavedTabSession(
+                        tabs = persisted,
+                        activeTabId = active.id,
+                        currentUrl = active.url,
+                        currentTitle = active.title,
+                        currentFaviconUrl = active.favicon,
+                    )
+                } else {
+                    val fresh = BrowserTab(id = uuid(), isActive = true)
+                    SavedTabSession(listOf(fresh), fresh.id, "", "", "")
+                }
+            }
+            savedNormalSession = null
+            _state.update {
+                it.copy(
+                    tabs = restored.tabs,
+                    activeTabId = restored.activeTabId,
+                    currentUrl = restored.currentUrl,
+                    currentTitle = restored.currentTitle,
+                    currentFaviconUrl = restored.currentFaviconUrl,
+                    viewingBookmark = null,
+                    isReaderModeActive = false,
+                    readerArticle = null,
+                    findInPage = FindInPageState(),
+                    pendingExternalAppRequest = null,
+                    pageError = null,
+                    blockedAdsCount = 0,
+                    selectedPage = BrowserState.BrowserPage.Home,
+                )
+            }
         }
-        updateSettings(s.copy(enablePrivacyMode = next))
+        updateSettings(s.settings.copy(enablePrivacyMode = next))
+    }
+
+    /**
+     * 当 LRU 池复用到已加载的活体 WebView（如切标签或退出无痕恢复普通标签）时，
+     * 将 WebView 真实 URL / 标题 / 导航栈回写到 state，保证地址栏与页面信息面板严格同步。
+     */
+    fun syncFromLiveWebView(
+        liveUrl: String?,
+        liveTitle: String?,
+        canGoBack: Boolean,
+        canGoForward: Boolean,
+    ) {
+        val cleanUrl = liveUrl?.takeIf { it.isNotBlank() && it != "about:blank" }
+        _state.update { s ->
+            val targetUrl = cleanUrl ?: s.currentUrl
+            val targetTitle = liveTitle?.takeIf { it.isNotBlank() && it != "about:blank" } ?: s.currentTitle
+            s.copy(
+                currentUrl = targetUrl,
+                currentTitle = targetTitle,
+                currentFaviconUrl = if (targetUrl.isNotBlank()) {
+                    s.currentFaviconUrl.ifBlank { targetUrl.toFaviconUrl() }
+                } else "",
+                canGoBack = canGoBack,
+                canGoForward = canGoForward,
+                isLoading = false,
+                progress = 1f,
+            )
+        }
+    }
+
+    fun setMoreMenuStyle(style: MoreMenuStyle) {
+        val s = _state.value.settings
+        if (s.moreMenuStyle == style) return
+        playSound(BrowserSoundCue.TAP)
+        updateSettings(s.copy(moreMenuStyle = style))
     }
 
     fun toggleForceDarkWeb() {
@@ -1810,7 +1924,7 @@ class BrowserComponent @AssistedInject internal constructor(
     }
 
     private fun persistTabs() {
-        if (hostMode == BrowserHostMode.TAB) {
+        if (hostMode == BrowserHostMode.TAB && !_state.value.settings.enablePrivacyMode) {
             repository.saveTabs(_state.value.tabs)
         }
     }
