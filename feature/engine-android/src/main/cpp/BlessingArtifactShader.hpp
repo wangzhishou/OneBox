@@ -3,7 +3,7 @@
 namespace onebox::android {
 
 /**
- * 祈福墙 8 枚纯代码 3D SDF 博物馆器物雕塑片元着色器（按 ARTIFACT_ID 0..7 特化懒编译，零贴图字节）：
+ * 祈福墙纯代码 3D SDF 雕塑片元着色器（按 ARTIFACT_ID 特化懒编译，零贴图字节）：
  *   0 = 金线莲纹木鱼 + 挥敲木槌
  *   1 = 铜釉三足莲瓣香炉 + 三柱燃香
  *   2 = 德化白瓷招财猫 + 可摆动招财爪 + 暖金大判
@@ -12,6 +12,7 @@ namespace onebox::android {
  *   5 = 古金捕梦网 + 紫水晶月石核心 + 四羽与菱晶坠
  *   6 = 羊脂白玉镶金许愿骨 + 嵌饰四角星徽
  *   7 = 精铸暖金马蹄铁 + 翡翠四叶徽饰
+ *   8 = 红袍财神 + 翡翠官帽与方孔钱帽翅 + 双手捧起的金元宝
  *
  * 性能与画质要点：
  * - `#define ZERO (min(uZero, 0))` 防止移动 GPU 编译器展开循环，编译耗时极低；
@@ -154,7 +155,7 @@ float sdOctahedron(vec3 p, float s) {
     return (p.x + p.y + p.z - s) * 0.57735027;
 }
 
-// ─── 8 枚 3D 祈福器物 SDF 定义 ────────────────────────────────────────────────
+// ─── 3D 祈福雕塑 SDF 定义 ────────────────────────────────────────────────
 
 uniform vec4 uPrimary;
 uniform vec4 uSecondary;
@@ -229,6 +230,108 @@ vec3 featherFrame(vec3 q, float i) {
     q.xy = rot2(sin(uTime * 1.9 + i * 0.9) * 0.032 + impulse * 0.086) * q.xy;
     q.x -= i * 0.005 * sin(8.0 * q.y);
     return q;
+}
+#elif ARTIFACT_ID == 8
+const float MAT_FACE = 20.0;
+const float MAT_SKIN = 21.0;
+const float MAT_HAIR = 22.0;
+const float MAT_ROBE = 23.0;
+const float MAT_HAT = 24.0;
+const float MAT_INGOT = 25.0;
+float offeringLift;
+
+// Half-model coordinates (x >= 0). A curved brim follows the forehead.
+vec2 wealthHat(vec3 p) {
+    vec3 h = p - vec3(0.0, 0.508, -0.012);
+    h.y -= 0.18 * h.z;
+    float crown = sdCylinderY(h - vec3(0.0, 0.084, -0.026), 0.034, 0.128) - 0.093;
+    float brim = sdCylinderY(h, 0.014, 0.213) - 0.086;
+    vec2 res = vec2(min(crown, brim), MAT_HAT);
+    float band = sdCylinderY(h + vec3(0.0, 0.076, 0.0), 0.008, 0.286) - 0.016;
+    res = opU(res, vec2(band, MAT_GOLD));
+    vec3 jade = h - vec3(0.0, -0.006, 0.297);
+    res = opU(res, vec2(sdTorusXY(jade, vec2(0.063, 0.014)), MAT_GOLD));
+    res = opU(res, vec2(sdEllipsoid(jade, vec3(0.057, 0.057, 0.035)), MAT_JADE));
+
+    // The diamond-shaped holes pass all the way through the coins.
+    vec3 c = p - vec3(0.438, 0.408, 0.0);
+    float wing = sdCapsule(c, vec3(-0.184, 0.028, 0.0), vec3(-0.065, 0.0, 0.0), 0.022);
+    float coin = sdCylinderY(c.xzy, 0.015, 0.083) - 0.009;
+    coin = smax(coin, 0.030 - dot(abs(c.xy), vec2(0.7071)), 0.007);
+    float lip = sdTorusXY(vec3(c.xy, abs(c.z) - 0.022), vec2(0.079, 0.009));
+    return opU(res, vec2(min(wing, min(coin, lip)), MAT_COIN));
+}
+
+vec2 wealthHead(vec3 p) {
+    vec3 q = p - vec3(0.0, 0.259, 0.012);
+    float head = sdEllipsoid(q, vec3(0.286, 0.247, 0.262));
+    float ear = sdEllipsoid(q - vec3(0.278, -0.010, 0.023), vec3(0.055, 0.100, 0.062));
+    float nose = sdEllipsoid(q - vec3(0.0, -0.016, 0.257), vec3(0.038, 0.030, 0.033));
+    vec2 res = vec2(smin(head, nose, 0.016), MAT_FACE);
+    res = opU(res, vec2(ear, MAT_SKIN));
+    float hair = sdEllipsoid(q + vec3(0.0, -0.032, 0.050), vec3(0.294, 0.265, 0.245));
+    hair = smax(hair, q.z - 0.118 - q.y * 0.36, 0.017);
+    res = opU(res, vec2(hair, MAT_HAIR));
+    if (p.z + res.x < 0.12) return res;
+
+    // The moustache curls down around the smile. A tapered beard rests on the collar.
+    vec3 m = p - vec3(0.052, 0.138, 0.265);
+    m.y += 0.009 * (1.0 - smoothstep(0.0, 0.053, p.x));
+    m.z += min(2.55 * p.x * p.x, 0.038);
+    float curl = length(max(m.xy, 0.0)) - 0.067;
+    float moustache = length(vec3(curl, min(m.y + 0.047, 0.0), m.z))
+                   - 0.006 - 0.018 * smoothstep(-0.047, 0.035, m.y);
+    vec3 b = p - vec3(0.0, -0.007, 0.248);
+    b.yz = mat2(0.8, 0.6, -0.6, 0.8) * b.yz;
+    b.x -= 0.023 * smoothstep(-0.070, 0.045, b.y);
+    float beard = sdEllipsoid(b, vec3(0.082, 0.124, 0.055));
+    return opU(res, vec2(min(moustache * 0.79, beard), MAT_HAIR));
+}
+
+vec2 wealthRobe(vec3 p) {
+    // Bell-shaped robe with a flat foot, rounded hem and gold collar.
+    float r = length(p.xz);
+    float robe = smax(r - 0.303 + 0.112 * p.y, abs(p.y + 0.300) - 0.362, 0.072);
+    robe = smax(robe, length(vec2(r, max(p.y + 0.233, 0.0))) - 0.371, 0.080);
+    vec2 res = vec2(robe, MAT_ROBE);
+    float collar = length(vec2(r - 0.221 - 0.040 * p.z, p.y - 0.043 + 0.062 * p.z)) - 0.029;
+    res = opU(res, vec2(collar, MAT_GOLD));
+    if (p.z + res.x < -0.11) return res;
+
+    // Both cuffs, hands and the ingot share the same lift so the grip never slips.
+    p.y -= offeringLift;
+    float sleeve = sdRoundCone(p, vec3(0.219, -0.117 - offeringLift, 0.038), vec3(0.312, -0.303, 0.174), 0.145, 0.164);
+    vec3 cuff = p - vec3(0.289, -0.343, 0.327);
+    cuff.xz = mat2(0.92, -0.392, 0.392, 0.92) * cuff.xz;
+    cuff.xy = mat2(0.951, 0.309, -0.309, 0.951) * cuff.xy;
+    float edge = length(vec2(cuff.x, 0.633 * cuff.y)) - 0.105;
+    float flare = smax(edge, abs(cuff.z + 0.071) - 0.075, 0.045);
+    float opening = smax(edge + 0.026, -cuff.z - 0.104, 0.040);
+    sleeve = smax(smin(sleeve, flare, 0.036), -opening, 0.016);
+    res = opU(res, vec2(sleeve, MAT_CRIMSON));
+    if (p.z + res.x < 0.15) return res;
+    float braid = length(vec2(edge + 0.013, cuff.z)) - 0.018;
+    res = opU(res, vec2(braid, MAT_GOLD));
+
+    vec3 palm = p - vec3(0.206, -0.275, 0.388);
+    float wrist = sdCapsule(palm, vec3(0.069, -0.026, -0.158), vec3(0.049, -0.019, -0.069), 0.064);
+    res = opU(res, vec2(wrist, palm.z > -0.056 ? MAT_GOLD : MAT_CRIMSON));
+    float hand = sdCapsule(palm, vec3(0.047, -0.018, -0.068), vec3(0.002, -0.011, 0.009), 0.057);
+    float thumb = sdCapsule(palm, vec3(0.023, 0.010, 0.017), vec3(-0.008, 0.045, 0.047), 0.027);
+    float finger = clamp(floor((palm.y + 0.015) / 0.029 + 0.5), -1.0, 1.0);
+    palm.y -= 0.029 * finger - 0.015;
+    float fingers = sdCapsule(palm, vec3(0.023, 0.0, 0.026), vec3(-0.028, 0.0, 0.055), 0.020);
+    res = opU(res, vec2(smin(smin(hand, thumb, 0.017), fingers, 0.012), MAT_SKIN));
+
+    // Carve the upturned boat from a gold oval and set a separate dome in its well.
+    vec3 g = p - vec3(0.0, -0.174, 0.382);
+    float bowl = sdEllipsoid(g, vec3(0.245, 0.208, 0.149));
+    float lip = (g.y + 0.038 - 1.95 * g.x * g.x) * 0.76;
+    bowl = smax(bowl, lip, 0.018);
+    float well = sdEllipsoid(g - vec3(0.0, 0.068, 0.0), vec3(0.225, 0.146, 0.128));
+    bowl = smax(bowl, -well, 0.011);
+    float dome = sdEllipsoid(g + vec3(0.0, 0.042, 0.0), vec3(0.134, 0.106, 0.103));
+    return opU(res, vec2(min(bowl, dome), MAT_INGOT));
 }
 #endif
 
@@ -451,6 +554,14 @@ vec2 mapArtifact(vec3 p) {
     float rays = max(0.094 - length(star - 0.094), max(star.x, star.y) - 0.094);
     float crest = smax(rays, abs(setting.z - 0.035) - 0.013, 0.012);
     return opU(res, vec2(crest, MAT_GOLD));
+#elif ARTIFACT_ID == 8
+    vec3 q = vec3(abs(p.x), p.y, p.z);
+    // The robe ends below 0.10 and the hat starts above 0.30. Limit the step
+    // to the skipped region so even grazing rays cannot jump over a coin or cuff.
+    vec2 res = q.y < 0.20 ? wealthRobe(q) : wealthHat(q);
+    res.x = min(res.x, max(abs(q.y - 0.20) + 0.10, length(q.xz) - 0.55));
+    if (q.y + res.x > -0.12 && q.y - res.x < 0.56) res = opU(res, wealthHead(q));
+    return res;
 #else
     // Forged U section, rounded heels, a recessed nail channel and three clover studs.
     vec3 q = vec3(abs(p.x), p.y - 0.067, p.z);
@@ -728,6 +839,68 @@ vec3 shadeArtifact(vec3 p, vec3 N, vec3 V, float matId, float ao, float shadow) 
         float channel = abs(abs(length(q) - 0.476) - 0.071);
         if (q.y < 0.248) gold *= mix(0.48, 1.0, smoothstep(0.002, 0.009, channel));
     }
+#elif ARTIFACT_ID == 8
+    vec2 q = vec2(abs(p.x), p.y);
+    gold = mix(vec3(1.0, 0.682, 0.157), gold, 0.20);
+    if (matId == MAT_FACE || matId == MAT_SKIN) {
+        base = vec3(1.0, 0.746, 0.543);
+        gloss = 0.23;
+        if (matId == MAT_FACE && p.z > 0.10) {
+            vec2 eye = q - vec2(0.102, 0.290);
+            float cheek = length((eye - vec2(0.061, -0.058)) * vec2(0.73, 1.0));
+            base = mix(base, vec3(1.0, 0.339, 0.246), 0.64 * (1.0 - smoothstep(0.0, 0.060, cheek)));
+            vec2 brow = eye - vec2(0.006, 0.068);
+            float lid = length(vec2(max(abs(eye.x) - 0.031, 0.0), eye.y - 0.018 + 14.0 * eye.x * eye.x));
+            float arch = length(vec2(max(abs(brow.x) - 0.035, 0.0), brow.y - 0.013 + 7.0 * brow.x * brow.x));
+            float line = min(lid - 0.010, arch - 0.013 + 0.075 * brow.x);
+            base = mix(ink, base, smoothstep(-0.002, 0.002, line));
+            vec2 mouth = q - vec2(0.0, 0.158);
+            float smile = max(length(mouth) - 0.054, mouth.y + 0.009 - 5.5 * mouth.x * mouth.x);
+            vec3 lip = mix(vec3(1.0, 0.34, 0.29), vec3(0.71, 0.066, 0.056),
+                           smoothstep(0.041, 0.045, length(mouth + vec2(0.0, 0.072))));
+            base = mix(lip, base, smoothstep(-0.002, 0.002, smile));
+        }
+    } else if (matId == MAT_HAIR) {
+        base = vec3(0.155, 0.104, 0.103);
+        gloss = 0.29;
+    } else if (matId == MAT_HAT || matId == MAT_ROBE || matId == MAT_CRIMSON) {
+        base = vec3(0.925, 0.126, 0.089);
+        gloss = 0.56;
+        if (matId == MAT_ROBE) {
+            float a = atan(max(q.x, 0.00001), p.z);
+            vec2 scallop = vec2((fract(a * 1.910) - 0.5) * 0.191, q.y + 0.626);
+            float arch = abs(length(scallop) - 0.074) - 0.008;
+            float hem = min(arch, min(q.y + 0.611, abs(q.y + 0.507) - 0.004));
+            // A matching coin embroidered on the back, framed by scalloped petals.
+            vec2 crest = vec2((3.14159 - a) * 0.33, q.y + 0.225);
+            float d = length(crest);
+            float petals = 0.129 + 0.012 * cos(8.0 * atan(max(crest.x, 0.00001), crest.y));
+            float coin = max(d - 0.090, 0.050 - crest.x - abs(crest.y));
+            hem = min(hem, min(coin, abs(d - petals) - 0.006));
+            metal = 1.0 - smoothstep(-0.002, 0.002, hem);
+        } else if (matId == MAT_HAT) {
+            vec2 h = vec2(atan(q.x, p.z + 0.012) * 0.29, q.y - 0.508 - 0.18 * (p.z + 0.012));
+            float loop = abs(length(h - vec2(0.114, -0.039)) - 0.043) - 0.008;
+            metal = 1.0 - smoothstep(-0.002, 0.002, min(loop, abs(h.y - 0.103) - 0.006));
+        }
+    } else if (matId == MAT_INGOT || matId == MAT_COIN) {
+        metal = 1.0;
+        if (matId == MAT_COIN) {
+            vec2 c = q - vec2(0.438, 0.408);
+            gold *= 0.80 + 0.20 * smoothstep(0.066, 0.073, length(c));
+        }
+    } else if (matId == MAT_JADE) {
+        base = vec3(0.024, 0.58, 0.375);
+        base += 0.74 * smoothstep(0.918, 0.998, dot(N, normalize(vec3(-0.28, 0.53, 0.8))));
+        gloss = 1.0;
+    }
+    // Warm diffuse bounce keeps the face readable under the projecting brim.
+    float skin = (matId == MAT_FACE || matId == MAT_SKIN) ? 1.0 : 0.0;
+    bounce = mix(vec3(0.98, 0.77, 0.80), bounce, 0.22) * (1.0 + skin * 0.53);
+    light = mix(vec3(1.0, 0.96, 0.91), light, 0.25);
+    direct = smoothstep(-0.47, 1.0, dot(N, key)) * mix(0.33, 1.0, shadow) * (0.65 - 0.14 * skin);
+    fill *= 0.68;
+    ao = mix(1.0, ao, 0.78 - 0.32 * skin);
 #endif
 #endif
 
@@ -744,6 +917,17 @@ vec3 shadeArtifact(vec3 p, vec3 N, vec3 V, float matId, float ao, float shadow) 
 #endif
     // Dark and bright reflected bands keep broad metal faces distinct from satin.
     brass *= 0.77 + 0.19 * smoothstep(-0.18, 0.05, R.y) + 0.16 * smoothstep(0.34, 0.49, R.y);
+#if ARTIFACT_ID == 8
+    // A low reflected softbox sweeps across the downward-facing front of the ingot.
+    float low = pow(max(0.0, dot(R, normalize(vec3(-0.42, -0.67, 0.60)))), 7.0);
+    brass = mix(brass, gold, 0.37) + vec3(0.37, 0.32, 0.14) * low;
+    brass += vec3(0.12, 0.034, 0.0) * smoothstep(0.12, 0.94, -R.y);
+    if (matId == MAT_INGOT) {
+        float sweep = p.x + 0.38 * (p.y - offeringLift + 0.24) - 0.64 * (uTap - 0.5);
+        brass += vec3(0.34, 0.31, 0.23) * sin(3.14159 * uTap) * (1.0 - smoothstep(0.0, 0.065, abs(sweep)));
+    }
+    diffuse += base * vec3(0.094, 0.064, 0.089) * (1.0 - direct) * facing;
+#endif
     vec3 col = mix(diffuse + gloss * sheen, brass, metal);
     col += rim * edge * (0.18 + 0.24 * uIsDark + uCharge * 0.24);
     col += mix(gold, uAccent.rgb, 0.38) * (0.08 + 0.27 * metal) * (uPulse + uCharge);
@@ -791,6 +975,12 @@ void main() {
 #elif ARTIFACT_ID == 6
     lensScale = 0.207;
     floorY = -0.645;
+#elif ARTIFACT_ID == 8
+    offeringLift = 0.058 * sin(uTap * 3.14159) + 0.027 * uCharge;
+    targetY = 0.025;
+    lensScale = 0.254;
+    floorY = -0.675;
+    shadowWidth = 0.385;
 #else
     lensScale = 0.204;
     floorY = -0.556;

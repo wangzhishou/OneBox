@@ -37,7 +37,7 @@ internal object BlessingStageProtocol {
     private const val CMD_SET_PLAYBACK = 304
     private const val CMD_ORBIT_DELTA = 305
 
-    /** 0..7 = 纯代码 3D SDF 器物雕塑；-1 = 原生 SVG 矢量人物主题（观音/财神/天使/丘比特）。 */
+    /** 非负值对应原生着色器的 ARTIFACT_ID，-1 表示由 Compose 叠加 SVG。 */
     fun artifact3DIdFor(type: BlessingType): Int = when (type) {
         BlessingType.WOODEN_FISH -> 0
         BlessingType.INCENSE -> 1
@@ -47,8 +47,8 @@ internal object BlessingStageProtocol {
         BlessingType.DREAMCATCHER -> 5
         BlessingType.WISHBONE -> 6
         BlessingType.HORSESHOE -> 7
+        BlessingType.WEALTH_GOD -> 8
         BlessingType.GUANYIN,
-        BlessingType.WEALTH_GOD,
         BlessingType.ANGEL,
         BlessingType.CUPID,
         -> -1

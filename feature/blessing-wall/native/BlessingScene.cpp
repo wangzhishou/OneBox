@@ -18,7 +18,7 @@ constexpr float kDefaultPitchRad = 0.18F;
 constexpr std::size_t kIncenseAmbientSlots = 12;
 
 enum class BlessingCommand : std::uint32_t {
-    // int32 archetype (0..3), float[3] accentRgb, optional int32 artifactId (-1..7)
+    // int32 archetype (0..3), float[3] accentRgb, optional int32 artifactId
     SetArchetype = 300,
     // float[13]: primary(3), secondary(3), tertiary(3), surface(3), isDark
     SetTheme = 301,
@@ -100,7 +100,7 @@ struct BlessingState {
     int prevArchetype = 0;
     float archetypeBlend = 1.0F;
 
-    // 3D Artifact state (-1 = 2D figure theme, 0..7 = pure-code 3D SDF vessel)
+    // 3D artifact state (-1 = SVG overlay)
     int artifactId = -1;
     float yawRad = 0.0F;
     float yawVelocity = 0.0F;
@@ -700,7 +700,8 @@ public:
                 if (size < 16) return;
                 const int nextArch = std::clamp(readInt(0), 0, 3);
                 st.targetAccent = {readFloat(4), readFloat(8), readFloat(12)};
-                const int nextArtifact = (size >= 20) ? std::clamp(readInt(16), -1, 7) : -1;
+                const int nextArtifact = (size >= 20)
+                    ? std::clamp(readInt(16), -1, Blessing3DScene::kArtifactCount - 1) : -1;
                 if (nextArtifact != st.artifactId) {
                     st.artifactId = nextArtifact;
                     st.yawRad = -0.26F; // Gentle hero entrance sweep

@@ -1237,7 +1237,7 @@ private fun BlessingInteractiveCanvas(
 ) {
     val type = spec.type
     val is3DArtifact = remember(type) { BlessingStageProtocol.is3DArtifact(type) }
-    val renderer = remember(type) { BlessingArtworkRegistry.rendererFor(type) }
+    val renderer = remember(type) { if (is3DArtifact) null else BlessingArtworkRegistry.rendererFor(type) }
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -1264,8 +1264,7 @@ private fun BlessingInteractiveCanvas(
     var lastTapNormY by remember(type) { mutableFloatStateOf(0.42f) }
     var chargeProgress by remember(type) { mutableFloatStateOf(0f) }
 
-    val artworkPulse = remember(type) { Animatable(1f) }
-    val vectorTilt = rememberBlessingVectorTilt(type)
+    val vectorTilt = if (is3DArtifact) null else rememberBlessingVectorTilt(type)
     val counterPulse = remember(type) { Animatable(1f) }
     val ritualProgress = ((count % BlessingWallComponent.GRAND_CYCLE).toFloat() / BlessingWallComponent.GRAND_CYCLE.toFloat())
         .let { if (count > 0 && it == 0f) 1f else it }
@@ -1292,23 +1291,11 @@ private fun BlessingInteractiveCanvas(
 
     LaunchedEffect(interactionTrigger) {
         if (interactionTrigger <= 0) return@LaunchedEffect
-        launch {
-            artworkPulse.snapTo(0.95f)
-            artworkPulse.animateTo(
-                targetValue = 1f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                ),
-            )
-        }
-        launch {
-            counterPulse.snapTo(1.06f)
-            counterPulse.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = 220),
-            )
-        }
+        counterPulse.snapTo(1.06f)
+        counterPulse.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 220),
+        )
     }
 
     val currentCount by rememberUpdatedState(count)
@@ -1395,7 +1382,7 @@ private fun BlessingInteractiveCanvas(
                                     dragged = true
                                     chargeJob?.cancel()
                                     chargeProgress = 0f
-                                    if (!is3DArtifact) vectorTilt.onDragStart()
+                                    vectorTilt?.onDragStart()
                                 }
                                 if (dragged) {
                                     change.consume()
@@ -1405,7 +1392,7 @@ private fun BlessingInteractiveCanvas(
                                             deltaPitchRad = (delta.y / minDim) * 2.4f,
                                         )
                                     } else {
-                                        vectorTilt.onDragBy(
+                                        vectorTilt?.onDragBy(
                                             deltaYawDeg = (delta.x / minDim) * 95f,
                                             deltaPitchDeg = (delta.y / minDim) * 78f,
                                         )
@@ -1416,12 +1403,10 @@ private fun BlessingInteractiveCanvas(
 
                         chargeJob?.cancel()
                         chargeProgress = 0f
-                        if (dragged && !is3DArtifact) {
-                            vectorTilt.onDragEnd()
-                        }
+                        if (dragged) vectorTilt?.onDragEnd()
                         if (!dragged && !channeled && !readOnly) {
                             fireBlessing(normX, normY, isChannel = false)
-                            if (!is3DArtifact) vectorTilt.onTapKick()
+                            vectorTilt?.onTapKick()
                         }
                     }
                 },
@@ -1478,8 +1463,20 @@ private fun BlessingInteractiveCanvas(
                 )
             }
 
-            // Layer 2b: 人物主题（观音/财神/天使/丘比特）叠加高保真矢量主体；8 枚器物主题由 GLES 3.0 3D SDF 直接立体渲染
-            if (!is3DArtifact && renderer != null) {
+            // Layer 2b: 仅矢量主题叠加 SVG，立体主题已在 GLES 舞台中绘制。
+            if (vectorTilt != null && renderer != null) {
+                val artworkPulse = remember(type) { Animatable(1f) }
+                LaunchedEffect(interactionTrigger) {
+                    if (interactionTrigger <= 0) return@LaunchedEffect
+                    artworkPulse.snapTo(0.95f)
+                    artworkPulse.animateTo(
+                        targetValue = 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                    )
+                }
                 CompositionLocalProvider(
                     LocalBlessingUseGlBackdrop provides true,
                     LocalBlessingVectorTilt provides vectorTilt,

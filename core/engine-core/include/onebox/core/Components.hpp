@@ -1108,13 +1108,14 @@ struct BlessingParticle3D {
 struct Blessing3DScene {
     static constexpr std::size_t kMaxParticles = 56;
     static constexpr std::size_t kMaxRipples = 4;
+    static constexpr int kArtifactCount = 9;
 
     float time = 0.0F;
     // 0=ZenWood, 1=SacredHalo, 2=IncenseFlow, 3=StarryVeil
     int archetype = 0;
     int prevArchetype = 0;
     float archetypeBlend = 1.0F;
-    // -1 = 2D/SVG 人物主题（观音/财神/天使/丘比特），0..7 = 纯代码 3D SDF 器物雕塑
+    // -1 = SVG overlay, otherwise the shader ID from BlessingStageProtocol.
     int artifactId = -1;
     float yawRad = 0.0F;
     float pitchRad = 0.16F;

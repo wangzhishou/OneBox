@@ -243,7 +243,7 @@ fun BlessingArtworkCanvas(
 }
 
 /**
- * 静态零动画矢量/SVG 缩略图，用于祈福墙首页封面与记录列表图标。
+ * 静态缩略图，用于祈福墙首页封面与记录列表图标。
  */
 @Composable
 fun BlessingArtworkThumbnail(

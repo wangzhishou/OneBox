@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 
 namespace onebox::android {
 namespace {
@@ -13,17 +14,6 @@ namespace {
 constexpr const char* kLogTag = "OneBoxBlessingGL";
 constexpr double kMaxRenderPixels = 1'200'000.0;
 constexpr float kMinRenderScale = 0.50F;
-
-constexpr std::array<const char*, GlBlessingRenderer::kArtifactCount> kArtifactShaderHeaders{{
-    "#version 300 es\n#define ARTIFACT_ID 0\n",
-    "#version 300 es\n#define ARTIFACT_ID 1\n",
-    "#version 300 es\n#define ARTIFACT_ID 2\n",
-    "#version 300 es\n#define ARTIFACT_ID 3\n",
-    "#version 300 es\n#define ARTIFACT_ID 4\n",
-    "#version 300 es\n#define ARTIFACT_ID 5\n",
-    "#version 300 es\n#define ARTIFACT_ID 6\n",
-    "#version 300 es\n#define ARTIFACT_ID 7\n",
-}};
 
 GLuint compileShaderParts(GLenum type, const char* const* sources, GLsizei count) {
     GLuint shader = glCreateShader(type);
@@ -344,10 +334,9 @@ GlBlessingRenderer::ArtifactProgram* GlBlessingRenderer::ensureArtifactProgram(i
     auto& slot = artifactPrograms_[static_cast<std::size_t>(artifactId)];
     if (slot.attempted) return slot.program != 0 ? &slot : nullptr;
     slot.attempted = true;
-    const char* fragParts[2] = {
-        kArtifactShaderHeaders[static_cast<std::size_t>(artifactId)],
-        kBlessingArtifactSdfFragBody,
-    };
+    char header[64];
+    std::snprintf(header, sizeof(header), "#version 300 es\n#define ARTIFACT_ID %d\n", artifactId);
+    const char* fragParts[2] = {header, kBlessingArtifactSdfFragBody};
     slot.program = linkProgramParts(kFullscreenVert, fragParts, 2);
     if (slot.program == 0) return nullptr;
     slot.resolutionLoc = glGetUniformLocation(slot.program, "uResolution");
@@ -418,7 +407,7 @@ void GlBlessingRenderer::draw(const Blessing3DScene& scene, GLuint sceneFramebuf
     glBindVertexArray(emptyVao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    // Pass 2: Pure-code 3D SDF Sculpted Vessel (0..7)
+    // Pass 2: 3D SDF sculpture
     if (scene.artifactId >= 0 && scene.artifactId < kArtifactCount) {
         if (auto* art = ensureArtifactProgram(scene.artifactId)) {
             glEnable(GL_BLEND);
