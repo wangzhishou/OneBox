@@ -71,7 +71,7 @@ internal class StudySource(
     val palette: List<Int>,
     val automatic: List<Sample>,
     private val pixels: List<Lab>,
-    val dark: Boolean,
+    val edge: PaperEdge,
 ) {
     fun at(x: Float, y: Float): Sample? {
         val col = (x * image.width).toInt().coerceIn(0, image.width - 1)
@@ -81,8 +81,8 @@ internal class StudySource(
         return Sample((col + .5f) / image.width, (row + .5f) / image.height, color)
     }
 
-    fun generate(count: Int = 5, locked: List<Sample> = emptyList()): Study {
-        val picked = locked.toMutableList()
+    fun generate(count: Int = 5, seeds: List<Sample> = emptyList()): Study {
+        val picked = seeds.toMutableList()
         for (point in automatic) {
             if (picked.size >= count) break
             if (picked.none { it.argb == point.argb }) picked.add(point)
@@ -184,7 +184,8 @@ internal class ColorStudyService @Inject constructor() {
                 }
             }
         }
-        if (size == 0) return StudySource(bitmap, emptyList(), emptyList(), emptyList(), true)
+        if (size == 0) return StudySource(bitmap, emptyList(), emptyList(), emptyList(), PaperEdge.empty)
+        val edge = PaperEdge.read(bitmap, row)
         val pixels = List(size) { Lab.of(grid[it]) }
         val compact = Bitmap.createBitmap(grid, size, 1, Bitmap.Config.ARGB_8888)
         val candidates = try {
@@ -230,7 +231,7 @@ internal class ColorStudyService @Inject constructor() {
             palette = candidates.map { anchors.getValue(it).argb }.distinct(),
             automatic = chosen.map { anchors.getValue(it) },
             pixels = pixels,
-            dark = pixels.sumOf { it.l.toDouble() } < pixels.size * .64
+            edge = edge
         )
     }
 

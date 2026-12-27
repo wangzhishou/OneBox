@@ -27,10 +27,10 @@ package com.wanbaohe.pickcolor
 
 import android.graphics.Bitmap
 import android.net.Uri
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.toArgb
@@ -40,8 +40,8 @@ import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportConfig
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
-import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.feature.pick_color.domain.ColorPickHistoryRepository
+import com.wanbaohe.core.resources.illustration.CampsiteIllustration
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.pickcolor.study.ColorStudyService
@@ -49,6 +49,7 @@ import com.wanbaohe.pickcolor.study.ExportResult
 import com.wanbaohe.pickcolor.study.Output
 import com.wanbaohe.pickcolor.study.StudyEditor
 import com.wanbaohe.pickcolor.study.StudyExportService
+import com.wanbaohe.pickcolor.study.StudySource
 import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -98,20 +99,31 @@ class PickColorFromImageComponent @AssistedInject internal constructor(
 
     init {
         historyAction { load() }
-        load(initialUri)
+        initialUri?.let(::load)
     }
 
-    internal fun load(uri: Uri?) {
+    internal fun loadExample(title: String, subtitle: String) {
+        if (editor != null || isImageLoading) return
+        if (example?.study?.let { it.title == title && it.subtitle == subtitle } == true) return
+        load(null, title, subtitle)
+    }
+
+    internal fun load(uri: Uri) = load(uri, "", "")
+
+    private fun load(uri: Uri?, title: String, subtitle: String) {
         loadJob?.cancel()
         _isImageLoading.value = uri != null
         loadJob = componentScope.launch {
             try {
                 val next = withContext(defaultDispatcher) {
-                    val image = imageGetter.getImage(
-                        data = uri ?: R.drawable.filter_preview_source_2, size = if (uri == null) 540 else 4000
-                    ) ?: return@withContext null
+                    val image = if (uri == null) CampsiteIllustration.toBitmap(width = 864) else {
+                        imageGetter.getImage(data = uri, size = 4000) ?: return@withContext null
+                    }
                     val source = analysis.analyze(image)
-                    StudyEditor(source, source.generate(), componentScope, defaultDispatcher)
+                    val study = if (uri == null) {
+                        source.campsiteStudy().copy(title = title, subtitle = subtitle)
+                    } else source.generate()
+                    StudyEditor(source, study, componentScope, defaultDispatcher)
                 }
                 if (uri == null) example = next
                 else if (next == null) failed = true
@@ -132,12 +144,21 @@ class PickColorFromImageComponent @AssistedInject internal constructor(
         }
     }
 
+    // Leave the tent and the moon face clear. Read colours from the generated pixels.
+    private fun StudySource.campsiteStudy() = generate(
+        seeds = listOfNotNull(
+            at(.756f, .348f),
+            at(.128f, .484f),
+            at(.535f, .216f),
+            at(.872f, .704f),
+            at(.605f, .859f)
+        )
+    )
+
     internal fun clearError() { failed = false }
 
-    internal fun useExample(title: String) {
-        val sample = example ?: return
-        sample.change(sample.study.copy(title = title))
-        editor = sample
+    internal fun useExample() {
+        editor = example ?: return
         example = null
         tab = PickColorTab.STUDY
     }

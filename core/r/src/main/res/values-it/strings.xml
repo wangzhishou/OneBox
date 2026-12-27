@@ -2856,6 +2856,7 @@
     <string name="color_study_dot">Punti</string>
     <string name="color_study_paper">Carta</string>
     <string name="color_study_caption">Sottotitolo</string>
+    <string name="color_study_valley">Campeggio in valle</string>
     <string name="color_study_demo">Tramonto</string>
     <string name="color_study_empty">Nessun colore visibile. Scegli un’altra immagine.</string>
     <string name="color_study_lock">Blocca colore</string>

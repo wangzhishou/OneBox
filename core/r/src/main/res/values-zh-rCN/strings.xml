@@ -3114,6 +3114,7 @@
     <string name="color_study_dot">圆点</string>
     <string name="color_study_paper">底纸</string>
     <string name="color_study_caption">副标题</string>
+    <string name="color_study_valley">山谷露营</string>
     <string name="color_study_demo">日落余晖</string>
     <string name="color_study_empty">图片中没有可见颜色，请换一张图片</string>
     <string name="color_study_lock">锁定颜色</string>

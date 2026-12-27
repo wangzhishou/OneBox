@@ -56,7 +56,7 @@ import com.wanbaohe.pickcolor.study.StudyEditor
 internal fun PickColorEmptyContent(
     example: StudyEditor?,
     recentColors: List<ColorPickHistoryEntry>,
-    onExample: (String) -> Unit,
+    onExample: () -> Unit,
     onPickImage: () -> Unit,
     onTakePhoto: () -> Unit,
     onShowHistory: () -> Unit,
@@ -65,11 +65,11 @@ internal fun PickColorEmptyContent(
 ) {
     var actionEntry by remember { mutableStateOf<ColorPickHistoryEntry?>(null) }
     var paletteTargetArgb by remember { mutableStateOf<Int?>(null) }
-    val title = stringResource(CoreR.string.color_study_demo)
     val margin = AppTheme.dimens.pageHorizontal
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = margin)) {
         val wide = maxWidth >= 720.dp && maxWidth > maxHeight
-        val previewHeight = (maxHeight * .58f).coerceIn(210.dp, 480.dp)
+        val actionsHeight = if (recentColors.isEmpty()) 116.dp else 268.dp
+        val previewHeight = (maxHeight - actionsHeight).coerceIn(270.dp, 640.dp)
         val controls: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlexBox(
@@ -133,10 +133,11 @@ internal fun PickColorEmptyContent(
             if (example != null && example.study.samples.isNotEmpty()) {
                 StudyStage(
                     editor = example,
-                    exampleTitle = title,
-                    modifier = modifier.clickable(onClickLabel = stringResource(CoreR.string.color_study_tab)) {
-                        onExample(title)
-                    }
+                    interactive = false,
+                    modifier = modifier.clickable(
+                        onClickLabel = stringResource(CoreR.string.color_study_tab),
+                        onClick = onExample
+                    )
                 )
             }
         }

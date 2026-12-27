@@ -2956,6 +2956,7 @@
     <string name="color_study_dot">点</string>
     <string name="color_study_paper">台紙</string>
     <string name="color_study_caption">サブタイトル</string>
+    <string name="color_study_valley">谷間のキャンプ</string>
     <string name="color_study_demo">夕映え</string>
     <string name="color_study_empty">表示できる色がありません。別の画像を選んでください。</string>
     <string name="color_study_lock">色を固定</string>

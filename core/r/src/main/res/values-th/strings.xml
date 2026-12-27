@@ -2848,6 +2848,7 @@
     <string name="color_study_dot">จุด</string>
     <string name="color_study_paper">กระดาษ</string>
     <string name="color_study_caption">ชื่อรอง</string>
+    <string name="color_study_valley">แคมป์ในหุบเขา</string>
     <string name="color_study_demo">แสงยามเย็น</string>
     <string name="color_study_empty">ไม่มีสีที่มองเห็นได้ โปรดเลือกภาพอื่น</string>
     <string name="color_study_lock">ล็อกสี</string>

@@ -2944,6 +2944,7 @@
     <string name="color_study_dot">Chấm</string>
     <string name="color_study_paper">Giấy nền</string>
     <string name="color_study_caption">Phụ đề</string>
+    <string name="color_study_valley">Cắm trại trong thung lũng</string>
     <string name="color_study_demo">Ráng chiều</string>
     <string name="color_study_empty">Không có màu nào hiển thị. Hãy chọn ảnh khác.</string>
     <string name="color_study_lock">Khóa màu</string>

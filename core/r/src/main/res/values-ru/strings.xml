@@ -3003,6 +3003,7 @@
     <string name="color_study_dot">Точки</string>
     <string name="color_study_paper">Бумага</string>
     <string name="color_study_caption">Подзаголовок</string>
+    <string name="color_study_valley">Лагерь в долине</string>
     <string name="color_study_demo">Закат</string>
     <string name="color_study_empty">Нет видимых цветов. Выберите другое изображение.</string>
     <string name="color_study_lock">Закрепить цвет</string>

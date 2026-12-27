@@ -53,13 +53,11 @@ import kotlin.math.hypot
 internal fun StudyStage(
     editor: StudyEditor,
     modifier: Modifier = Modifier,
-    exampleTitle: String? = null,
+    interactive: Boolean = true,
     immersive: Boolean = false,
 ) {
     val study = editor.study
-    val renderer = remember(study, editor, exampleTitle) {
-        StudyRenderer(editor.source, if (exampleTitle == null) study else study.copy(title = exampleTitle))
-    }
+    val renderer = remember(study, editor) { StudyRenderer(editor.source, study) }
     val geometry = renderer.layout
     val description = stringResource(CoreR.string.color_study_tab)
     Box(modifier, contentAlignment = Alignment.Center) {
@@ -69,7 +67,7 @@ internal fun StudyStage(
                 .fillMaxSize()
                 .clipToBounds()
                 .semantics { contentDescription = description }
-                .then(if (exampleTitle == null && !immersive) {
+                .then(if (interactive && !immersive) {
                     Modifier.studyGestures(editor, geometry)
                 } else Modifier)
         ) {

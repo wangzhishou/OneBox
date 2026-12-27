@@ -2957,6 +2957,7 @@
     <string name="color_study_dot">Noktalar</string>
     <string name="color_study_paper">Kâğıt</string>
     <string name="color_study_caption">Alt başlık</string>
+    <string name="color_study_valley">Vadide kamp</string>
     <string name="color_study_demo">Gün batımı</string>
     <string name="color_study_empty">Görünür renk yok. Başka bir resim seçin.</string>
     <string name="color_study_lock">Rengi kilitle</string>

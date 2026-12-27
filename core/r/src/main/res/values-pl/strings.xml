@@ -2893,6 +2893,7 @@
     <string name="color_study_dot">Punkty</string>
     <string name="color_study_paper">Papier</string>
     <string name="color_study_caption">Podtytuł</string>
+    <string name="color_study_valley">Biwak w dolinie</string>
     <string name="color_study_demo">Poświata zachodu</string>
     <string name="color_study_empty">Brak widocznych kolorów. Wybierz inny obraz.</string>
     <string name="color_study_lock">Zablokuj kolor</string>

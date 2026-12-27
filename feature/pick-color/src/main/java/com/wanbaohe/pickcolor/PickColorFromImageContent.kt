@@ -74,7 +74,11 @@ fun PickColorFromImageContent(component: PickColorFromImageComponent) {
     var pickingOptions by rememberSaveable { mutableStateOf(false) }
     val editor = component.editor
     val tab = component.tab
-    val exampleTitle = stringResource(CoreR.string.color_study_demo)
+    if (editor == null && !component.isImageLoading) {
+        val title = stringResource(CoreR.string.color_study_valley)
+        val caption = stringResource(CoreR.string.color_study_demo)
+        LaunchedEffect(component, title, caption) { component.loadExample(title, caption) }
+    }
     val immersive = rememberImmersiveModeState()
     var expanded by rememberSaveable(editor, tab) { mutableStateOf(false) }
     val sheets = remember(editor) { OutputSheets() }
@@ -112,7 +116,7 @@ fun PickColorFromImageContent(component: PickColorFromImageComponent) {
                     panelHeight = (maxHeight * .39f).coerceAtMost(364.dp),
                     onTab = { next ->
                         if (editor == null && next == PickColorTab.STUDY && component.example != null) {
-                            component.useExample(exampleTitle)
+                            component.useExample()
                         } else if (next == tab && next != PickColorTab.HISTORY && usable && !wide) {
                             expanded = !expanded
                         } else {

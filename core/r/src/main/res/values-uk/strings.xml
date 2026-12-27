@@ -2893,6 +2893,7 @@
     <string name="color_study_dot">Точки</string>
     <string name="color_study_paper">Папір</string>
     <string name="color_study_caption">Підзаголовок</string>
+    <string name="color_study_valley">Табір у долині</string>
     <string name="color_study_demo">Надвечір’я</string>
     <string name="color_study_empty">Немає видимих кольорів. Виберіть інше зображення.</string>
     <string name="color_study_lock">Закріпити колір</string>

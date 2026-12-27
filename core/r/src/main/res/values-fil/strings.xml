@@ -2957,6 +2957,7 @@
     <string name="color_study_dot">Mga tuldok</string>
     <string name="color_study_paper">Papel</string>
     <string name="color_study_caption">Subtitle</string>
+    <string name="color_study_valley">Kampo sa lambak</string>
     <string name="color_study_demo">Takipsilim</string>
     <string name="color_study_empty">Walang nakikitang kulay. Pumili ng ibang larawan.</string>
     <string name="color_study_lock">I-lock ang kulay</string>

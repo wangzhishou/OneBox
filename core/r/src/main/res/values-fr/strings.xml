@@ -2957,6 +2957,7 @@
     <string name="color_study_dot">Points</string>
     <string name="color_study_paper">Papier</string>
     <string name="color_study_caption">Sous-titre</string>
+    <string name="color_study_valley">Bivouac dans la vallée</string>
     <string name="color_study_demo">Crépuscule</string>
     <string name="color_study_empty">Aucune couleur visible. Choisissez une autre image.</string>
     <string name="color_study_lock">Verrouiller la couleur</string>

@@ -3150,6 +3150,7 @@
     <string name="color_study_dot">Dots</string>
     <string name="color_study_paper">Paper</string>
     <string name="color_study_caption">Subtitle</string>
+    <string name="color_study_valley">Valley Camp</string>
     <string name="color_study_demo">Afterglow</string>
     <string name="color_study_empty">No visible colors. Choose another image.</string>
     <string name="color_study_lock">Lock color</string>

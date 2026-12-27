@@ -25,6 +25,7 @@ package com.wanbaohe.pickcolor.study
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -92,20 +93,29 @@ internal class StudyRenderer(
     private val study: Study,
 ) {
     val layout = StudyLayout(source.image, study)
-    private val dark = when (study.paper) {
-        Paper.AUTO -> source.dark
-        Paper.DARK -> true
-        Paper.LIGHT -> false
+    private val paper = when (study.paper) {
+        Paper.AUTO -> source.edge.color
+        Paper.DARK -> tintedPaper(Color.BLACK, .15f)
+        Paper.LIGHT -> tintedPaper(Color.WHITE, .065f)
     }
-    private val paper = ColorUtils.blendARGB(
-        if (dark) Color.BLACK else Color.WHITE,
-        Color.rgb(
-            Color.red(source.palette.first()), Color.green(source.palette.first()), Color.blue(source.palette.first())
-        ),
-        if (dark) .15f else .065f
-    )
-    private val ink = if (dark) Color.WHITE else Color.BLACK
+    private val feather = source.edge.feather.takeIf { study.paper == Paper.AUTO }
+    private val extension = RectF(layout.photo).apply {
+        top = bottom
+        bottom += 72f
+    }
+    private val ink = if (ColorUtils.calculateContrast(Color.WHITE, paper) >=
+        ColorUtils.calculateContrast(Color.BLACK, paper)) Color.WHITE else Color.BLACK
     private val muted = ColorUtils.blendARGB(ink, paper, .24f)
+        .takeIf { ColorUtils.calculateContrast(it, paper) >= 4.5 } ?: ink
+    private val selection = ColorUtils.blendARGB(paper, ink, .13f)
+    private val selectedInk = if (ColorUtils.calculateContrast(ink, selection) >= 4.5) ink
+        else if (ink == Color.WHITE) Color.BLACK else Color.WHITE
+
+    private fun tintedPaper(base: Int, amount: Float): Int {
+        val tint = source.palette.firstOrNull() ?: return base
+        return ColorUtils.blendARGB(base, ColorUtils.setAlphaComponent(tint, 255), amount)
+    }
+
     private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val mono = Typeface.MONOSPACE
     private val heading = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
@@ -114,6 +124,12 @@ internal class StudyRenderer(
     private val titleBounds = RectF()
     private var titleShade: android.graphics.RadialGradient? = null
     private val photoPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val swatchOutline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f
+        color = ColorUtils.blendARGB(paper, ink, .36f)
+    }
+    private val needsOutline = study.samples.map { ColorUtils.calculateContrast(it.argb, paper) < 1.35 }
     private val labels = study.percentages.map { "$it%" }
 
     fun render(width: Int): Bitmap {
@@ -129,6 +145,7 @@ internal class StudyRenderer(
         paint.color = paper
         paint.style = Paint.Style.FILL
         canvas.drawRect(0f, 0f, width, height, paint)
+        feather?.let { canvas.drawBitmap(it, null, extension, photoPaint) }
         canvas.drawBitmap(source.image, null, photo, photoPaint)
         titleBounds.setEmpty()
         if (heading) drawHeading(canvas)
@@ -167,11 +184,20 @@ internal class StudyRenderer(
             paint.textSize = size
             val extent = maxOf(paint.measureText(first), paint.measureText(line), caption.length * 34f)
             titleBounds.set(0f, photo.top, (extent + 108f).coerceAtMost(width), bottom + 24f)
+            val radius = maxOf(titleBounds.width(), titleBounds.height()) * 1.65f
             paint.shader = titleShade ?: android.graphics.RadialGradient(
-                0f, photo.top, maxOf(titleBounds.width(), titleBounds.height()) * 1.65f,
+                0f, photo.top, radius,
                 Color.argb(200, 0, 0, 0), Color.TRANSPARENT, android.graphics.Shader.TileMode.CLAMP
-            ).also { titleShade = it }
-            canvas.drawRect(0f, photo.top, width, footer, paint)
+            ).also { shade ->
+                // The title scrim must reach zero opacity before the sampled edge.
+                if (radius > photo.height()) {
+                    shade.setLocalMatrix(Matrix().apply {
+                        setScale(1f, photo.height() / radius, 0f, photo.top)
+                    })
+                }
+                titleShade = shade
+            }
+            canvas.drawRect(0f, photo.top, width, photo.bottom, paint)
             paint.shader = null
         }
         if (first.isNotEmpty()) text(canvas, first, x, top + size, size, color, this@StudyRenderer.heading, width - x * 2)
@@ -233,35 +259,45 @@ internal class StudyRenderer(
 
     private fun drawFooter(canvas: Canvas, selected: Int, moving: Sample?) = with(layout) {
         val strip = study.layout == Layout.STRIP
+        val stripBottom = footer + if (strip) 90f else 62f
         var start = 52f
         study.samples.forEachIndexed { i, original ->
             val point = if (i == selected && moving != null) moving else original
             val end = start + study.percentages[i] * (width - 104f) / 100f
+            val outline = if (i == selected && moving != null) {
+                ColorUtils.calculateContrast(point.argb, paper) < 1.35
+            } else needsOutline[i]
             paint.color = point.argb
-            canvas.drawRect(start, footer + 28f, end, footer + if (strip) 90f else 62f, paint)
+            canvas.drawRect(start, footer + 28f, end, stripBottom, paint)
+            if (outline && end > start) {
+                canvas.drawRect(start, footer + 28f, end, stripBottom, swatchOutline)
+            }
             start = end
             if (!strip) {
                 val left = 52f + i % columns * cellWidth
                 val top = rowsTop + i / columns * cellHeight
                 val card = study.layout == Layout.CARDS
+                val textColor = if (selected == i) selectedInk else ink
+                val detailColor = if (selected == i) selectedInk else muted
                 if (selected == i) {
-                    paint.color = ColorUtils.blendARGB(paper, ink, .13f)
+                    paint.color = selection
                     canvas.drawRoundRect(left - 10f, top, left + cellWidth - 2f, top + cellHeight, 16f, 16f, paint)
                 }
                 paint.color = point.argb
                 val right = if (card) left + cellWidth - 16f else left + 68f
                 canvas.drawRoundRect(left, top + 12f, right, top + 80f, 13f, 13f, paint)
+                if (outline) canvas.drawRoundRect(left, top + 12f, right, top + 80f, 13f, 13f, swatchOutline)
                 if (card) {
-                    text(canvas, point.hex, left, top + 126f, if (columns == 5) 32f else 34f, ink)
+                    text(canvas, point.hex, left, top + 126f, if (columns == 5) 32f else 34f, textColor)
                 } else if (columns == 2) {
-                    text(canvas, point.hex, left + 86f, top + 41f, 37f, ink)
-                    text(canvas, point.rgb, left + 86f, top + 77f, 27f, muted)
-                    text(canvas, labels[i], left + 358f, top + 41f, 33f, ink)
+                    text(canvas, point.hex, left + 86f, top + 41f, 37f, textColor)
+                    text(canvas, point.rgb, left + 86f, top + 77f, 27f, detailColor)
+                    text(canvas, labels[i], left + 358f, top + 41f, 33f, textColor)
                 } else {
-                    text(canvas, point.hex, left + 100f, top + 59f, 41f, ink)
-                    text(canvas, point.rgb, left + 360f, top + 58f, 33f, muted)
+                    text(canvas, point.hex, left + 100f, top + 59f, 41f, textColor)
+                    text(canvas, point.rgb, left + 360f, top + 58f, 33f, detailColor)
                     paint.textSize = 38f
-                    text(canvas, labels[i], width - 52f - paint.measureText(labels[i]), top + 58f, 38f, ink)
+                    text(canvas, labels[i], width - 52f - paint.measureText(labels[i]), top + 58f, 38f, textColor)
                 }
             }
         }
