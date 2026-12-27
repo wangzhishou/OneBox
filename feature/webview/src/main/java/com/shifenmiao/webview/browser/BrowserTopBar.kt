@@ -822,8 +822,10 @@ private fun OpticalAddressCapsule(
                             },
                             onDragCancel = { swipeAccumX = 0f },
                         ) { change, dragAmount ->
-                            change.consume()
                             swipeAccumX += dragAmount
+                            if (kotlin.math.abs(swipeAccumX) > 24f) {
+                                change.consume()
+                            }
                         }
                     }
                 } else {

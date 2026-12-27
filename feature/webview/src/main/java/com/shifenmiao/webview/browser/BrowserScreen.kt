@@ -71,6 +71,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -144,6 +145,8 @@ import com.wanbaohe.webview.browser.ui.BrowserSitePermissionDialog
 import com.wanbaohe.webview.browser.ui.BrowserSslErrorDialog
 import com.wanbaohe.webview.browser.ui.ExternalAppPromptBar
 import com.wanbaohe.webview.browser.ui.FindInPageFloatingBar
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -176,6 +179,7 @@ fun BrowserScreen(
 
     val addressState = rememberTextFieldState(initialText = state.currentUrl)
     val addressFocusRequester = remember { FocusRequester() }
+    val uiScope = rememberCoroutineScope()
     var isSearchFocused by remember { mutableStateOf(false) }
     var showMoreSheet by remember { mutableStateOf(false) }
     var showPageInfoSheet by remember { mutableStateOf(false) }
@@ -240,6 +244,9 @@ fun BrowserScreen(
     LaunchedEffect(state.isHomePage, state.selectedPage, state.settings.autoHideBarsOnScroll) {
         if (state.isHomePage || state.selectedPage != BrowserState.BrowserPage.Home || !state.settings.autoHideBarsOnScroll) {
             barsCollapsed = false
+        }
+        if (state.selectedPage != BrowserState.BrowserPage.Home) {
+            showMoreSheet = false
         }
     }
 
@@ -534,9 +541,9 @@ fun BrowserScreen(
                 }
 
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    // 浏览网页态手机端顶栏/底栏采用零重排叠层：留出安全起始内边距（顶栏时不遮挡首屏状态栏）
+                    // 浏览网页态手机端顶栏/底栏：展开时预留 56dp 避免遮挡首屏抬头，收起后立即归零消除顶部留白占位
                     val phoneWebContentModifier = if (!isWideLayout && !state.isHomePage && state.selectedPage == BrowserState.BrowserPage.Home) {
-                        if (isBottomAddressBar) {
+                        if (isBottomAddressBar || barsCollapsed) {
                             Modifier.fillMaxSize().statusBarsPadding()
                         } else {
                             Modifier.fillMaxSize().statusBarsPadding().padding(top = 56.dp)
@@ -935,8 +942,18 @@ fun BrowserScreen(
                 component.exportPdf(context)
             },
             onSaveArchive = component::saveOfflineMhtmlArchive,
-            onOpenDownloads = { showDownloadsSheet = true },
-            onOpenDevTools = { showDevToolsSheet = true },
+            onOpenDownloads = {
+                uiScope.launch {
+                    delay(80L)
+                    showDownloadsSheet = true
+                }
+            },
+            onOpenDevTools = {
+                uiScope.launch {
+                    delay(80L)
+                    showDevToolsSheet = true
+                }
+            },
             onToggleSnapshot = component::toggleSnapshotView,
             onOpenExternal = {
                 state.currentUrl
@@ -949,14 +966,22 @@ fun BrowserScreen(
             },
             onBookmarks = {
                 bookmarksInitialSegment = 0
-                if (isWideLayout) {
-                    component.setPadSidebarOpen(true)
-                    component.selectPage(BrowserState.BrowserPage.Home)
-                } else {
-                    component.selectPage(BrowserState.BrowserPage.Bookmarks)
+                uiScope.launch {
+                    delay(80L)
+                    if (isWideLayout) {
+                        component.setPadSidebarOpen(true)
+                        component.selectPage(BrowserState.BrowserPage.Home)
+                    } else {
+                        component.selectPage(BrowserState.BrowserPage.Bookmarks)
+                    }
                 }
             },
-            onSettings = { component.selectPage(BrowserState.BrowserPage.Settings) },
+            onSettings = {
+                uiScope.launch {
+                    delay(80L)
+                    component.selectPage(BrowserState.BrowserPage.Settings)
+                }
+            },
         )
 
         // 页面信息 & 单站设置面板

@@ -79,7 +79,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmarkBorder
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBugReport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
@@ -177,9 +176,11 @@ fun BrowserBottomBar(
                                     dragAccumY = 0f
                                 },
                             ) { change, dragAmount ->
-                                change.consume()
                                 dragAccumX += dragAmount.x
                                 dragAccumY += dragAmount.y
+                                if (abs(dragAccumX) > 24f || abs(dragAccumY) > 24f) {
+                                    change.consume()
+                                }
                             }
                         },
                     shape = ThemeCorners(28.dp),
@@ -359,37 +360,34 @@ fun BrowserMoreSheet(
     EnhancedModalBottomSheet(
         visible = visible,
         onDismiss = { if (!it) onDismiss() },
+        title = stringResource(R.string.browser_more),
+        showCloseButton = true,
+        startContent = {
+            val isGrid = menuStyle == MoreMenuStyle.GRID
+            GlassIconButton(
+                onClick = {
+                    onMenuStyleChange(if (isGrid) MoreMenuStyle.LIST else MoreMenuStyle.GRID)
+                },
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    imageVector = if (isGrid) Icons.Outlined.LineViewList else Icons.Outlined.LineGridOn,
+                    contentDescription = stringResource(
+                        if (isGrid) R.string.browser_menu_style_list else R.string.browser_menu_style_grid
+                    ),
+                    modifier = Modifier.size(20.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
+        },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
+                .padding(horizontal = 20.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // 顶部：左侧样式切换胶囊（网格 / 列表） + 右侧关闭图标
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                MenuStyleSwitchCapsule(
-                    selected = menuStyle,
-                    onSelect = onMenuStyleChange,
-                )
-                GlassIconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(36.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineClose,
-                        contentDescription = stringResource(R.string.browser_close),
-                        modifier = Modifier.size(18.dp),
-                        tint = scheme.onSurfaceVariant,
-                    )
-                }
-            }
-
             // 高频状态开关 4 格砖（两种样式均常驻顶排）
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -520,78 +518,6 @@ fun BrowserMoreSheet(
             }
 
             Spacer(modifier = Modifier.height(4.dp))
-        }
-    }
-}
-
-@Composable
-private fun MenuStyleSwitchCapsule(
-    selected: MoreMenuStyle,
-    onSelect: (MoreMenuStyle) -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    GlassSurface(
-        shape = ThemeCorners(50),
-        style = GlassStyle.Regular,
-        color = scheme.surfaceContainer,
-        borderWidth = 0.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            StylePillOption(
-                icon = Icons.Outlined.LineGridOn,
-                label = stringResource(R.string.browser_menu_style_grid),
-                selected = selected == MoreMenuStyle.GRID,
-                onClick = { onSelect(MoreMenuStyle.GRID) },
-            )
-            StylePillOption(
-                icon = Icons.Outlined.LineViewList,
-                label = stringResource(R.string.browser_menu_style_list),
-                selected = selected == MoreMenuStyle.LIST,
-                onClick = { onSelect(MoreMenuStyle.LIST) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun StylePillOption(
-    icon: ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    GlassSurface(
-        modifier = Modifier
-            .clip(ThemeCorners(50))
-            .clickable(onClick = onClick),
-        shape = ThemeCorners(50),
-        style = if (selected) GlassStyle.Thick else GlassStyle.None,
-        color = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
-        borderWidth = 0.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                modifier = Modifier.size(15.dp),
-                tint = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-            )
         }
     }
 }
