@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  ~
+  ~ You should have received a copy of the Apache License
+  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+  -->
+
+<resources>
+    <string name="carrier_4px">4PX Express</string>
+    <string name="carrier_baishi">Best Express</string>
+    <string name="carrier_debang">Deppon Express</string>
+    <string name="carrier_dhl_cn">DHL China</string>
+    <string name="carrier_dhl_global">DHL Global</string>
+    <string name="carrier_ems">EMS</string>
+    <string name="carrier_fedex">FedEx</string>
+    <string name="carrier_guotong">Guotong Express</string>
+    <string name="carrier_jd">JD Logistics</string>
+    <string name="carrier_jt">J&amp;T Express</string>
+    <string name="carrier_kuayue">KYE Express</string>
+    <string name="carrier_post">China Post</string>
+    <string name="carrier_sf_freight">SF Freight</string>
+    <string name="carrier_shentong">STO Express</string>
+    <string name="carrier_shunfeng">SF Express</string>
+    <string name="carrier_tnt">TNT</string>
+    <string name="carrier_ups">UPS</string>
+    <string name="carrier_yanwen">Yanwen Logistics</string>
+    <string name="carrier_yt_intl">YTO International</string>
+    <string name="carrier_yuantong">YTO Express</string>
+    <string name="carrier_yunda">Yunda Express</string>
+    <string name="carrier_zhaijisong">ZJS Express</string>
+    <string name="carrier_zhongtong">ZTO Express</string>
+    <string name="express_action_copy_num">คัดลอกหมายเลขพัสดุ</string>
+    <string name="express_action_delete">ลบบันทึก</string>
+    <string name="express_action_edit_note">แก้ไขหมายเหตุ</string>
+    <string name="express_action_pin">ปักหมุดพัสดุ</string>
+    <string name="express_action_query">ติดตาม</string>
+    <string name="express_action_refresh">รีเฟรช</string>
+    <string name="express_action_share">แชร์ความคืบหน้า</string>
+    <string name="express_action_unpin">ยกเลิกปักหมุด</string>
+    <string name="express_auto_carrier">ตรวจจับอัตโนมัติ</string>
+    <string name="express_call_courier">เรียกพนักงานส่งของ</string>
+    <string name="express_cancel">ยกเลิก</string>
+    <string name="express_carrier_search_hint">ค้นหาชื่อหรือรหัส เช่น SF, YTO</string>
+    <string name="express_choose_carrier_action">เลือก</string>
+    <string name="express_clear_history">ล้างประวัติ</string>
+    <string name="express_clipboard_empty">คลิปบอร์ดว่างเปล่า</string>
+    <string name="express_clipboard_no_number">ไม่พบหมายเลขพัสดุในคลิปบอร์ด</string>
+    <string name="express_copied">คัดลอกหมายเลขพัสดุแล้ว</string>
+    <string name="express_copy_number">คัดลอกหมายเลข</string>
+    <string name="express_cost_note">%1$d คะแนนต่อครั้ง · ดูประวัติฟรี</string>
+    <string name="express_count_active_short">%1$d กำลังจัดส่ง</string>
+    <string name="express_count_delivering_short">%1$d กำลังส่ง</string>
+    <string name="express_count_exception_short">%1$d มีปัญหา</string>
+    <string name="express_count_total_short">%1$d รายการ</string>
+    <string name="express_delete_confirm_again">แตะอีกครั้งเพื่อยืนยันการลบ</string>
+    <string name="express_description">ติดตามเส้นทางพัสดุและจัดการประวัติในเครื่อง</string>
+    <string name="express_detail_missing">ไม่พบบันทึกพัสดุนี้ในเครื่อง</string>
+    <string name="express_empty_subtitle">วางหมายเลขเพื่อตรวจจับบริษัทขนส่งอัตโนมัติ หรือสแกนบาร์โค้ด</string>
+    <string name="express_empty_title">ติดตามทุกกิโลเมตร</string>
+    <string name="express_err_carrier_required">ไม่พบบริษัทขนส่ง กรุณาเลือกเอง</string>
+    <string name="express_err_contact_verify">กรุณายืนยันอีเมลหรือเบอร์โทรศัพท์ก่อน</string>
+    <string name="express_err_cooldown_short">คำขอมากเกินไป กรุณารีเฟรชอีกครู่หนึ่ง</string>
+    <string name="express_err_feature_disabled">ขณะนี้ยังไม่สามารถใช้บริการติดตามพัสดุได้</string>
+    <string name="express_err_generic">ค้นหาไม่สำเร็จ กรุณาลองใหม่ภายหลัง</string>
+    <string name="express_err_invalid_number">รูปแบบหมายเลขพัสดุไม่ถูกต้อง (ตัวอักษรหรือตัวเลข 6–40 ตัว)</string>
+    <string name="express_err_invalid_params">หมายเลขพัสดุหรือรูปแบบเบอร์โทรไม่ถูกต้อง กรุณาตรวจสอบแล้วลองใหม่</string>
+    <string name="express_err_login_required">กรุณาเข้าสู่ระบบเพื่อติดตามพัสดุ</string>
+    <string name="express_err_network">เชื่อมต่อเครือข่ายไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ</string>
+    <string name="express_err_no_result">ยังไม่มีข้อมูลติดตาม กรุณาตรวจสอบหมายเลขหรือรอการรับของ</string>
+    <string name="express_err_phone_required">ต้องระบุเบอร์โทรผู้ส่ง/ผู้รับ หรือ 4 หลักสุดท้าย</string>
+    <string name="express_err_rate_limited">คำขอมากเกินไป กรุณาลองใหม่ภายหลัง</string>
+    <string name="express_err_service_unavailable">บริการติดตามกำลังไม่ว่าง กรุณาลองใหม่ภายหลัง</string>
+    <string name="express_err_unsupported_com">ไม่รองรับบริษัทขนส่งนี้ กรุณาเลือกบริษัทเอง</string>
+    <string name="express_estimated_node">Estimated</string>
+    <string name="express_eta_format">คาดว่าถึง %1$s (ประมาณการ)</string>
+    <string name="express_filter_active">กำลังจัดส่ง</string>
+    <string name="express_filter_all">ทั้งหมด</string>
+    <string name="express_filter_empty">ไม่มีพัสดุในตัวกรองนี้</string>
+    <string name="express_filter_exception">มีปัญหา</string>
+    <string name="express_filter_signed">ส่งมอบแล้ว</string>
+    <string name="express_history_cleared">ล้างประวัติแล้ว</string>
+    <string name="express_input_placeholder">ป้อนหรือวางหมายเลขพัสดุ</string>
+    <string name="express_more_actions">ตัวเลือกเพิ่มเติม</string>
+    <string name="express_no_points">คะแนนไม่เพียงพอ เติมคะแนนหรือเชิญเพื่อนเพื่อรับคะแนน</string>
+    <string name="express_note_input_hint">เช่น ของขวัญให้แม่, ตัวอย่างส่ง office (ไม่บังคับ)</string>
+    <string name="express_note_sheet_title">หมายเหตุพัสดุ</string>
+    <string name="express_paste_action">วางหมายเลข</string>
+    <string name="express_phone_confirm_query">ยืนยันและติดตาม</string>
+    <string name="express_phone_input_hint">4 หลักสุดท้ายหรือเบอร์โทรเต็ม</string>
+    <string name="express_phone_invalid_hint">ป้อนตัวเลข 4–15 หลัก</string>
+    <string name="express_phone_sheet_desc">บริษัทอย่าง SF และ ZTO ต้องยืนยันเบอร์โทร กรุณาป้อนเบอร์เต็ม</string>
+    <string name="express_phone_sheet_title">ต้องยืนยันเบอร์โทรศัพท์</string>
+    <string name="express_popular_carriers">บริษัทขนส่งยอดนิยม</string>
+    <string name="express_predicted_section">จุดผ่านแดนโดยประมาณ</string>
+    <string name="express_refresh_cooldown_format">รีเฟรชได้ใน %1$ds</string>
+    <string name="express_refresh_cost_note">%1$d คะแนนต่อการรีเฟรชเอง · ไม่คิดคะแนนหากล้มเหลว</string>
+    <string name="express_refresh_failed_short">รีเฟรชไม่สำเร็จ</string>
+    <string name="express_route_dest_fallback">ปลายทาง</string>
+    <string name="express_route_origin_fallback">ต้นทาง</string>
+    <string name="express_save_action">บันทึก</string>
+    <string name="express_scan_waybill">สแกนบาร์โค้ดใบส่งของ</string>
+    <string name="express_select_carrier_title">เลือกบริษัทขนส่ง</string>
+    <string name="express_stage_delivery">กำลังนำส่ง</string>
+    <string name="express_stage_picked">รับของแล้ว</string>
+    <string name="express_stage_transit">กำลังเดินทาง / ศุลกากร</string>
+    <string name="express_status_customs">กำลังผ่านศุลกากร</string>
+    <string name="express_status_customs_done">ผ่านศุลกากรแล้ว</string>
+    <string name="express_status_customs_pending">รอผ่านศุลกากร</string>
+    <string name="express_status_customs_problem">มีปัญหาด้านศุลกากร</string>
+    <string name="express_status_delivering">กำลังนำส่ง</string>
+    <string name="express_status_in_transit">กำลังเดินทาง</string>
+    <string name="express_status_ordered">สั่งของแล้ว</string>
+    <string name="express_status_picked_up">รับของแล้ว</string>
+    <string name="express_status_problem">มีปัญหา</string>
+    <string name="express_status_redirect">เปลี่ยนปลายทาง</string>
+    <string name="express_status_returned">ตีกลับ / ปฏิเสธรับ</string>
+    <string name="express_status_returning">กำลังตีกลับ</string>
+    <string name="express_status_signed">ส่งมอบแล้ว</string>
+    <string name="express_status_signed_cabinet">ส่งมอบที่ตู้รับของ</string>
+    <string name="express_status_signed_proxy">ส่งมอบผ่านตัวแทนรับ</string>
+    <string name="express_status_station">พร้อมรับที่สาขา</string>
+    <string name="express_status_waiting_pickup">รอรับของ</string>
+    <string name="express_title">ติดตามพัสดุ</string>
+    <string name="express_today">วันนี้</string>
+    <string name="express_traces_count">ประวัติการเดินทาง (%1$d)</string>
+    <string name="express_traces_empty">ยังไม่มีรายละเอียดการติดตาม</string>
+    <string name="express_undo">เลิกทำ</string>
+    <string name="express_updated_at_format">อัปเดต %1$s</string>
+</resources>
