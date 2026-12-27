@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -150,25 +151,26 @@ internal fun CameraCaptureScreen(
         val isFullBleed = immersive || aspectRatio == CameraAspectRatio.FULL_SCREEN
 
         var sensorAspect by remember { mutableFloatStateOf(if (isLandscape) 4f / 3f else 3f / 4f) }
+        var cameraReady by remember { mutableStateOf(engine.hasCameraInfo) }
         LaunchedEffect(engine, isLandscape) {
             sensorAspect = engine.sensorAspectRatio(isLandscape)
-            repeat(15) {
-                if (engine.hasCameraInfo) {
-                    sensorAspect = engine.sensorAspectRatio(isLandscape)
-                    return@LaunchedEffect
-                }
+            cameraReady = engine.hasCameraInfo
+            repeat(20) {
+                if (cameraReady) return@LaunchedEffect
                 delay(100)
+                cameraReady = engine.hasCameraInfo
+                if (cameraReady) sensorAspect = engine.sensorAspectRatio(isLandscape)
             }
         }
 
         val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
         val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
         val topReservePx = statusTopPx + with(density) {
-            (if (!immersive) (if (isLandscape) 56.dp else 62.dp) else 6.dp).toPx()
+            (if (!immersive) (if (isLandscape) 66.dp else 68.dp) else 6.dp).toPx()
         }
         val bottomReservePx = navBottomPx + with(density) {
             if (immersive) 6.dp.toPx()
-            else if (isLandscape) 52.dp.toPx()
+            else if (isLandscape) 54.dp.toPx()
             else 174.dp.toPx()
         }
         val rightReservePx = with(density) {
@@ -305,7 +307,7 @@ internal fun CameraCaptureScreen(
                     onPickGallery = onPickGallery,
                     onImmersive = { onSoundTick(); immersive = true },
                     onBack = onBack,
-                    onResetZoom = { engine.resetZoom() },
+                    onResetZoom = { onSoundTick(); engine.resetZoom() },
                 )
             } else {
                 PortraitTopBar(
@@ -320,7 +322,7 @@ internal fun CameraCaptureScreen(
                     onPickGallery = onPickGallery,
                     onImmersive = { onSoundTick(); immersive = true },
                     onBack = onBack,
-                    onResetZoom = { engine.resetZoom() },
+                    onResetZoom = { onSoundTick(); engine.resetZoom() },
                 )
             }
         }
@@ -340,7 +342,7 @@ internal fun CameraCaptureScreen(
                     modifier = Modifier
                         .navigationBarsPadding()
                         .padding(start = 12.dp, bottom = 6.dp)
-                        .width(360.dp),
+                        .widthIn(max = 360.dp),
                 ) {
                     CameraRatioCapsule(
                         selected = aspectRatio,
@@ -365,7 +367,7 @@ internal fun CameraCaptureScreen(
                         onSoundTick = onSoundTick,
                     )
                     PortraitShutterRow(
-                        isCapturing = isCapturing,
+                        isCapturing = isCapturing || !cameraReady,
                         galleryEnabled = galleryEnabled,
                         thumbnail = thumbnail,
                         switchIconModifier = switchIconModifier,
@@ -409,7 +411,7 @@ internal fun CameraCaptureScreen(
                         iconModifier = switchIconModifier,
                     )
                     CameraShutterButton(
-                        enabled = !isCapturing,
+                        enabled = !isCapturing && cameraReady,
                         onClick = { onCapture(exportCropRatio) },
                         size = 78.dp,
                     )
@@ -592,21 +594,23 @@ private fun SoundHudButton(soundEnabled: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun ZoomReadoutChip(zoomRatio: Float, onReset: () -> Unit) {
-    GlassSurface(
-        onClick = onReset,
-        shape = CircleShape,
-        style = GlassStyle.None,
-        color = CameraHudContainerColor,
-        contentColor = Color.White,
-        borderWidth = 0.dp,
-    ) {
-        Text(
-            text = String.format(java.util.Locale.ROOT, "%.1f×", zoomRatio),
-            color = Color.White,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        )
+    SoundEffectOnInteraction(enabled = false) {
+        GlassSurface(
+            onClick = onReset,
+            shape = CircleShape,
+            style = GlassStyle.None,
+            color = CameraHudContainerColor,
+            contentColor = Color.White,
+            borderWidth = 0.dp,
+        ) {
+            Text(
+                text = String.format(java.util.Locale.ROOT, "%.1f×", zoomRatio),
+                color = Color.White,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
     }
 }
 

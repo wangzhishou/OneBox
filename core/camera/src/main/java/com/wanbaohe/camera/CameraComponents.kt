@@ -166,12 +166,13 @@ internal fun CameraRatioCapsule(
         contentAlignment = Alignment.Center,
     ) {
         CameraCapsule {
-            Row(
-                modifier = Modifier
-                    .widthIn(max = 360.dp)
-                    .horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            SoundEffectOnInteraction(enabled = false) {
+                Row(
+                    modifier = Modifier
+                        .widthIn(max = 360.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                 ratios.forEach { ratio ->
                     val isSelected = selected == ratio
                     val bgColor by animateColorAsState(
@@ -208,6 +209,7 @@ internal fun CameraRatioCapsule(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                }
                 }
             }
         }

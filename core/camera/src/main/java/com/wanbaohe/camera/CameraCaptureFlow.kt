@@ -19,6 +19,7 @@
 
 package com.wanbaohe.camera
 
+import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Bitmap
@@ -26,9 +27,12 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.ImageCapture
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,7 +62,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.wanbaohe.core.crop.CropBitmapRenderer
 import com.wanbaohe.core.crop.model.CropSpec
-import com.wanbaohe.camera.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -94,9 +97,11 @@ internal fun CameraCaptureFlow(
     var flashMode by rememberSaveable { mutableIntStateOf(ImageCapture.FLASH_MODE_OFF) }
     var showGrid by rememberSaveable { mutableStateOf(true) }
     var isCapturing by remember { mutableStateOf(false) }
+    var isImporting by remember { mutableStateOf(false) }
     var isProcessing by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var loadedPreviewUriString by remember { mutableStateOf<String?>(null) }
     var outputSize by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var captureFlashTick by remember { mutableIntStateOf(0) }
     var soundEnabled by remember { mutableStateOf(sound.enabled) }
@@ -107,23 +112,31 @@ internal fun CameraCaptureFlow(
         captureCropRatioValue.isNaN() -> null
         else -> captureCropRatioValue
     }
+    val previewReady = previewBitmap != null &&
+        workingUriString != null &&
+        loadedPreviewUriString == workingUriString
 
     fun showError(messageRes: Int) {
         Toast.makeText(context, messageRes, Toast.LENGTH_SHORT).show()
     }
 
     fun retake() {
-        if (isProcessing) return
+        if (isProcessing || isImporting) return
         stage = CameraStage.CAPTURE
+    }
+
+    fun closeEditor() {
+        if (isProcessing || isImporting) return
+        stage = if (workingUriString != null && previewReady) CameraStage.CONFIRM else CameraStage.CAPTURE
     }
 
     fun confirmPhoto() {
         val source = workingUri ?: return
-        if (isProcessing || isLoading) return
+        if (isProcessing || isLoading || isImporting || !previewReady) return
         val ratioToExport = exportCropRatio
         scope.launch {
-            isProcessing = true
             try {
+                isProcessing = true
                 processor.export(source, request.outputUri, ratioToExport, request.jpegQuality)
                 sound.play(CameraSoundCue.SUCCESS)
                 onComplete(request.outputUri)
@@ -139,19 +152,16 @@ internal fun CameraCaptureFlow(
 
     fun applyCropSpec(spec: CropSpec) {
         val sourceUri = workingUri ?: return
-        if (isProcessing) return
+        if (isProcessing || isImporting || !previewReady) return
         scope.launch {
-            isProcessing = true
             try {
+                isProcessing = true
                 val fullBitmap = processor.loadPreviewBitmap(sourceUri, maxEdge = MAX_CROP_SOURCE_EDGE)
                 val cropped = CropBitmapRenderer.apply(fullBitmap, spec)
                 val savedFile = processor.saveBitmapToSession(cropped, request.jpegQuality)
-                val newUri = Uri.fromFile(savedFile)
                 captureCropRatioValue = Float.NaN
                 isCustomCropped = true
-                workingUriString = newUri.toString()
-                previewBitmap = processor.loadPreviewBitmap(newUri)
-                outputSize = runCatching { processor.resolveExportSize(newUri, null) }.getOrNull()
+                workingUriString = Uri.fromFile(savedFile).toString()
                 stage = CameraStage.CONFIRM
                 sound.play(CameraSoundCue.TICK)
             } catch (cancelled: CancellationException) {
@@ -165,7 +175,7 @@ internal fun CameraCaptureFlow(
     }
 
     fun capturePhoto(cropRatio: Float?) {
-        if (isCapturing || isProcessing || isLoading) return
+        if (isCapturing || isProcessing || isImporting) return
         isCapturing = true
         captureFlashTick++
         sound.play(CameraSoundCue.SHUTTER)
@@ -189,17 +199,16 @@ internal fun CameraCaptureFlow(
             onError = {
                 target.delete()
                 isCapturing = false
-                sound.play(CameraSoundCue.TICK)
                 showError(R.string.camera_capture_failed)
             },
         )
     }
 
     fun importGalleryImage(uri: Uri) {
-        if (isProcessing || isCapturing || isLoading) return
+        if (isProcessing || isCapturing || isImporting) return
         scope.launch {
-            isLoading = true
             try {
+                isImporting = true
                 val imported = withContext(Dispatchers.IO) {
                     val file = processor.importFromUri(uri, request.jpegQuality)
                     processor.discard(originalUriString?.let(Uri::parse), workingUriString?.let(Uri::parse))
@@ -217,7 +226,7 @@ internal fun CameraCaptureFlow(
             } catch (_: Throwable) {
                 showError(R.string.camera_image_failed)
             } finally {
-                isLoading = false
+                isImporting = false
             }
         }
     }
@@ -229,12 +238,9 @@ internal fun CameraCaptureFlow(
     }
 
     fun launchGallery() {
-        if (!request.galleryEnabled || isProcessing || isCapturing) return
-        galleryLauncher.launch(
-            androidx.activity.result.PickVisualMediaRequest(
-                ActivityResultContracts.PickVisualMedia.ImageOnly,
-            ),
-        )
+        if (!request.galleryEnabled || isProcessing || isCapturing || isImporting) return
+        sound.play(CameraSoundCue.TICK)
+        galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     LaunchedEffect(Unit) {
@@ -248,22 +254,40 @@ internal fun CameraCaptureFlow(
         engine.setFlashMode(flashMode)
     }
 
-    LaunchedEffect(workingUriString, exportCropRatio) {
-        val source = workingUriString?.let(Uri::parse)
+    LaunchedEffect(workingUriString) {
+        val sourceString = workingUriString
+        val source = sourceString?.let(Uri::parse)
         if (source == null) {
             previewBitmap = null
-            outputSize = null
+            loadedPreviewUriString = null
         } else {
-            isLoading = true
             try {
+                isLoading = true
                 previewBitmap = processor.loadPreviewBitmap(source)
-                outputSize = runCatching { processor.resolveExportSize(source, exportCropRatio) }.getOrNull()
+                loadedPreviewUriString = sourceString
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
+                previewBitmap = null
+                loadedPreviewUriString = null
                 showError(R.string.camera_image_failed)
+                if (stage != CameraStage.CAPTURE) stage = CameraStage.CAPTURE
             } finally {
                 isLoading = false
+            }
+        }
+    }
+
+    LaunchedEffect(workingUriString, exportCropRatio) {
+        val source = workingUriString?.let(Uri::parse)
+        outputSize = null
+        if (source != null) {
+            try {
+                outputSize = processor.resolveExportSize(source, exportCropRatio)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                outputSize = null
             }
         }
     }
@@ -296,11 +320,11 @@ internal fun CameraCaptureFlow(
     }
 
     BackHandler {
-        if (isProcessing || isLoading) return@BackHandler
+        if (isProcessing || isImporting) return@BackHandler
         when (stage) {
             CameraStage.CAPTURE -> onCancel()
-            CameraStage.CONFIRM,
-            CameraStage.EDIT -> retake()
+            CameraStage.CONFIRM -> retake()
+            CameraStage.EDIT -> closeEditor()
         }
     }
 
@@ -316,7 +340,7 @@ internal fun CameraCaptureFlow(
                 flashMode = flashMode,
                 showGrid = showGrid,
                 soundEnabled = soundEnabled,
-                isCapturing = isCapturing,
+                isCapturing = isCapturing || isImporting,
                 galleryEnabled = request.galleryEnabled,
                 captureFlashTick = captureFlashTick,
                 thumbnail = previewBitmap,
@@ -342,7 +366,7 @@ internal fun CameraCaptureFlow(
                 onCapture = { cropRatio -> capturePhoto(cropRatio) },
                 onPickGallery = { launchGallery() },
                 onThumbnailClick = {
-                    if (workingUriString != null && !isLoading && !isCapturing) {
+                    if (previewReady && !isCapturing && !isImporting) {
                         stage = CameraStage.CONFIRM
                     }
                 },
@@ -352,14 +376,14 @@ internal fun CameraCaptureFlow(
 
             CameraStage.CONFIRM -> {
                 val photo = previewBitmap
-                if (photo != null && workingUri != null) {
+                if (previewReady && photo != null && workingUri != null) {
                     PhotoConfirmScreen(
                         bitmap = photo,
                         previewCropRatio = exportCropRatio,
                         ratioLabelRes = if (exportCropRatio != null) captureRatio.selectorLabelRes else null,
                         outputSize = outputSize,
                         editingEnabled = request.editingEnabled,
-                        isProcessing = isProcessing,
+                        isProcessing = isProcessing || isLoading,
                         onRetake = ::retake,
                         onEdit = { if (!isProcessing && !isLoading) stage = CameraStage.EDIT },
                         onConfirm = ::confirmPhoto,
@@ -369,7 +393,7 @@ internal fun CameraCaptureFlow(
 
             CameraStage.EDIT -> {
                 val photo = previewBitmap
-                if (photo != null) {
+                if (photo != null && previewReady) {
                     val editRatio = if (isCustomCropped || captureRatio == CameraAspectRatio.ORIGINAL || captureRatio == CameraAspectRatio.FULL_SCREEN) {
                         null
                     } else {
@@ -380,17 +404,26 @@ internal fun CameraCaptureFlow(
                         initialCropRatio = editRatio,
                         isProcessing = isProcessing,
                         onConfirmCrop = ::applyCropSpec,
-                        onBack = ::retake,
+                        onBack = ::closeEditor,
                     )
                 }
             }
         }
 
-        if ((isProcessing || (isLoading && previewBitmap == null)) && stage != CameraStage.CAPTURE) {
+        val showLoadingScrim = when (stage) {
+            CameraStage.CAPTURE -> false
+            CameraStage.CONFIRM, CameraStage.EDIT -> isProcessing || !previewReady
+        }
+        if (showLoadingScrim) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0x66000000)),
+                    .background(Color(0xB3000000))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
@@ -399,10 +432,10 @@ internal fun CameraCaptureFlow(
     }
 }
 
-private fun Context.findActivity(): android.app.Activity? {
+private fun Context.findActivity(): Activity? {
     var current: Context? = this
     while (current is ContextWrapper) {
-        if (current is android.app.Activity) return current
+        if (current is Activity) return current
         current = current.baseContext
     }
     return null
