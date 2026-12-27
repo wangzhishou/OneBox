@@ -575,14 +575,6 @@ class DecisionWheelSpinComponent @AssistedInject internal constructor(
         componentScope.launch { repository.deleteHistory(historyId) }
     }
 
-    fun toggleSound() {
-        val cur = settingsHolder.current()
-        val next = !cur.soundEnabled
-        settingsHolder.update(cur.copy(soundEnabled = next))
-        acousticEngine.enabled = next
-        if (next) acousticEngine.playHubPress()
-    }
-
     fun toggleRemoveOnSpin() {
         val cur = settingsHolder.current()
         settingsHolder.update(cur.copy(removeOnSpin = !cur.removeOnSpin))

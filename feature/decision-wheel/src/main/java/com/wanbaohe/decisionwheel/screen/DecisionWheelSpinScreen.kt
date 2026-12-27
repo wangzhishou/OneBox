@@ -117,8 +117,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.com.color.ColorGenerator
 import com.wanbaohe.core.ui.theme.DisabledAlpha
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
@@ -387,16 +385,6 @@ fun DecisionWheelSpinScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    GlassIconButton(onClick = component::toggleSound) {
-                        Icon(
-                            imageVector = if (settings.soundEnabled) {
-                                Icons.Outlined.LineVolumeUp
-                            } else {
-                                Icons.Outlined.LineVolumeOff
-                            },
-                            contentDescription = stringResource(R.string.settings_sound),
-                        )
-                    }
                     if (!isSplitLayout) {
                         GlassIconButton(onClick = { showHistorySheet = true }) {
                             Icon(
@@ -620,68 +608,68 @@ private fun PortraitStageOverlay(
         ) {
             Spacer(modifier = Modifier.height(4.dp))
 
-            // 顶部行：居中转盘切换胶囊 + 右侧单键循环 2D/2.5D/3D 切换按钮
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.align(Alignment.Center),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+            // 顶部居中转盘切换胶囊 + 剩余计数微标
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                GlassCard(
+                    onClick = onOpenQuickSwitch,
+                    shape = OneBoxDesignSystem.pillShape,
+                    style = GlassStyle.Regular,
+                    borderWidth = 0.dp,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
                 ) {
-                    GlassCard(
-                        onClick = onOpenQuickSwitch,
-                        shape = OneBoxDesignSystem.pillShape,
-                        style = GlassStyle.Regular,
-                        borderWidth = 0.dp,
-                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                text = wheel?.title?.ifBlank { null } ?: stringResource(R.string.my_wheels),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.widthIn(max = 190.dp),
-                            )
-                            Icon(
-                                imageVector = Icons.Outlined.LineArrowDropDown,
-                                contentDescription = stringResource(R.string.switch_wheel),
-                                modifier = Modifier.size(18.dp),
-                                tint = colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    if (settings.removeOnSpin && removedCount > 0) {
-                        GlassBadge(
-                            containerColor = colorScheme.secondaryContainer,
-                            contentColor = colorScheme.onSecondaryContainer,
-                            style = GlassStyle.Regular,
-                            borderWidth = 0.dp,
-                        ) {
-                            Text(
-                                text = "${uiState.activeCount}/${options.size}",
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            )
-                        }
+                        Text(
+                            text = wheel?.title?.ifBlank { null } ?: stringResource(R.string.my_wheels),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 220.dp),
+                        )
+                        Icon(
+                            imageVector = Icons.Outlined.LineArrowDropDown,
+                            contentDescription = stringResource(R.string.switch_wheel),
+                            modifier = Modifier.size(18.dp),
+                            tint = colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
 
-                WheelViewModeCycleButton(
-                    mode = settings.viewMode,
-                    onClick = onCycleViewMode,
-                    modifier = Modifier.align(Alignment.CenterEnd),
-                )
+                if (settings.removeOnSpin && removedCount > 0) {
+                    GlassBadge(
+                        containerColor = colorScheme.secondaryContainer,
+                        contentColor = colorScheme.onSecondaryContainer,
+                        style = GlassStyle.Regular,
+                        borderWidth = 0.dp,
+                    ) {
+                        Text(
+                            text = "${uiState.activeCount}/${options.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))
+
+            // 转盘下方居中放置单键循环 2D / 2.5D / 3D 切换按钮
+            if (!uiState.showResult) {
+                WheelViewModeCycleButton(
+                    mode = settings.viewMode,
+                    onClick = onCycleViewMode,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            }
 
             // 轻点某个扇区时的克制原位浮标（取代占满下半屏的 8 枚实色大药丸）
             AnimatedVisibility(
@@ -840,43 +828,49 @@ private fun LandscapeSplitStage(
                 ),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            // 左侧开放 3D 舞台区：右上单键 2D/2.5D/3D 切换 + 底部原位结果卡
+            // 左侧开放 3D 舞台区：转盘下方居中放置 2D/2.5D/3D 切换与原位结果卡
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
             ) {
-                WheelViewModeCycleButton(
-                    mode = settings.viewMode,
-                    onClick = onCycleViewMode,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 4.dp),
-                )
-
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = uiState.showResult && settledOption != null,
-                    enter = fadeIn() + slideInVertically { it / 3 },
-                    exit = fadeOut() + slideOutVertically { it / 3 },
+                Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .widthIn(max = 420.dp)
                         .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (settledOption != null) {
-                        InPlaceResultGlassCard(
-                            option = settledOption,
-                            isDark = isDark,
-                            remaining = uiState.activeCount,
-                            removeOnSpin = settings.removeOnSpin,
-                            onCopy = { onCopyResult(settledOption.name) },
-                            onDismiss = onDismissResult,
-                            onSpinAgain = { onSpin(0f) },
-                            onRestoreAll = {
-                                onRestoreAll()
-                                onDismissResult()
-                            },
+                    if (!uiState.showResult) {
+                        WheelViewModeCycleButton(
+                            mode = settings.viewMode,
+                            onClick = onCycleViewMode,
                         )
+                    }
+
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = uiState.showResult && settledOption != null,
+                        enter = fadeIn() + slideInVertically { it / 3 },
+                        exit = fadeOut() + slideOutVertically { it / 3 },
+                        modifier = Modifier
+                            .widthIn(max = 420.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        if (settledOption != null) {
+                            InPlaceResultGlassCard(
+                                option = settledOption,
+                                isDark = isDark,
+                                remaining = uiState.activeCount,
+                                removeOnSpin = settings.removeOnSpin,
+                                onCopy = { onCopyResult(settledOption.name) },
+                                onDismiss = onDismissResult,
+                                onSpinAgain = { onSpin(0f) },
+                                onRestoreAll = {
+                                    onRestoreAll()
+                                    onDismissResult()
+                                },
+                            )
+                        }
                     }
                 }
             }
