@@ -99,7 +99,7 @@ internal fun MessageUiModel.UserReasoningContent.toRobotReasoningContent() =
     MessageUiModel.RobotReasoningContent(
         id = id,
         reasoningSource = source,
-        isStreaming = false,
+        isStreaming = isStreaming,
         showCollapseFooter = showCollapseFooter,
     )
 

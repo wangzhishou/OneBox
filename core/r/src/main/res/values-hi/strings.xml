@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">AI से बनाएँ</string>
     <string name="ai_prompt_picker_create_ai_sub">परिदृश्य के अनुसार AI से प्रॉम्प्ट बनवाएँ</string>
     <string name="ai_prompt_picker_create">प्रॉम्प्ट बनाएं</string>
-    <string name="ai_duel_seed_start">शुरू करें।</string>
+    <string name="ai_duel_seed_start">औपचारिक परिचय और हालचाल छोड़कर सीधे किसी रोचक विषय या विचार के साथ बातचीत शुरू करें।</string>
     <string name="ai_duel_selected_prompt">प्रॉम्प्ट: %s</string>
     <string name="ai_duel_open_config">कॉन्फ़िग खोलें</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1902,7 +1902,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d अनुरोध</item>
     </plurals>
-    <string name="ai_duel_system_prompt">आप “%1$s” हैं और “%2$s” से बात कर रहे हैं। केवल अपनी ओर से बोलें।</string>
+    <string name="ai_duel_system_prompt">आप “%1$s” हैं और “%2$s” के साथ सहज बातचीत कर रहे हैं। केवल अपनी ओर से बोलें—कस्टमर-सपोर्ट असिस्टेंट की तरह व्यवहार न करें और “मैं आपकी क्या मदद कर सकता हूँ?” न पूछें।</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">बातचीत को स्वाभाविक रूप से समाप्त करें।</string>
     <string name="ai_duel_scene_label">किस बारे में बात करें?</string>
@@ -1913,7 +1913,7 @@
     <string name="ai_duel_wrap_up">समाप्त करें</string>
     <string name="ai_duel_retry">पुनः प्रयास करें</string>
     <string name="ai_duel_error_title">यह वाक्य अधूरा है</string>
-    <string name="ai_duel_tokens_format">इस सत्र में कुल %1$d tokens</string>
+    <string name="ai_duel_tokens_format">इस सत्र में कुल %1$d Tokens</string>
     <string name="ai_duel_batch_finished">यह बैच पूरा हुआ, जब चाहें जारी रखने के लिए टैप करें।</string>
     <string name="ai_duel_paused_hint">रोका गया है, जारी रखने पर अंतिम पूर्ण वाक्य से बातचीत आगे बढ़ेगी।</string>
     <string name="ai_duel_edit_role">संपादित करें</string>
@@ -2048,8 +2048,7 @@
     <string name="viewer_webview_older">पुराना</string>
     <string name="viewer_epub_locked">यह किताब एन्क्रिप्टेड है</string>
     <string name="viewer_epub_part_unreadable">किताब का यह हिस्सा पढ़ा नहीं जा सका।</string>
-    <string name="ai_duel_language_instruction">डिफ़ॉल्ट रूप से %1$s में जवाब दें।</string>
-    <string name="ai_duel_context_language">अगर भाषा तय नहीं है तो बातचीत या विषय की भाषा अपनाएँ। स्पष्ट न हो तो %1$s में जवाब दें।</string>
+    <string name="ai_duel_context_language">भाषा: विषय, चरित्र विवरण या चल रही बातचीत की भाषा में जवाब दें; स्पष्ट न होने पर %1$s में उत्तर दें।</string>
     <string name="ai_test_failure_connect_failed">सर्वर से कनेक्ट नहीं हो सका, कृपया URL और नेटवर्क जाँचें</string>
     <string name="ai_test_failure_response_timeout">सर्वर प्रतिक्रिया का समय समाप्त, कृपया बाद में पुनः प्रयास करें</string>
     <string name="ai_test_failure_auth_invalid">कुंजी अमान्य है, कृपया Token जाँचें</string>

@@ -64,11 +64,15 @@ sealed class MessageUiModel(open val id: String) {
         override val id: String,
         val messageEntity: MessageEntity,
         val showActions: Boolean = false,
+        val showTokens: Boolean = false,
     ) : MessageUiModel(id)
 
     data class UserContent(
         override val id: String,
         val source: String,
+        val isStreaming: Boolean = false,
+        val partIndex: Int = 0,
+        val partCount: Int = 1,
     ) : MessageUiModel(id)
 
     data class UserTextContent(
@@ -82,6 +86,7 @@ sealed class MessageUiModel(open val id: String) {
     data class UserReasoningContent(
         override val id: String,
         val source: String,
+        val isStreaming: Boolean = false,
         val showCollapseFooter: Boolean = false,
     ) : MessageUiModel(id)
 
@@ -365,6 +370,7 @@ sealed class MessageUiModel(open val id: String) {
 
                 else -> {
                     val result = mutableListOf<MessageUiModel>()
+                    val isStreaming = message.uId == MessageUIState.STREAMING.value
                     val headerText = buildDuelHeaderText(
                         conversation = conversation,
                         speaker = DuelSpeakerLabel.A,
@@ -374,7 +380,8 @@ sealed class MessageUiModel(open val id: String) {
                         UserContainerFooter(
                             id = "${idPrefix}_footer",
                             messageEntity = normalizedMessage,
-                            showActions = true,
+                            showActions = !isStreaming,
+                            showTokens = !isStreaming && conversation.showTokens,
                         )
                     )
                     addUserAnswerSection(result, normalizedMessage, idPrefix)
@@ -410,7 +417,33 @@ sealed class MessageUiModel(open val id: String) {
             idPrefix: String,
         ) {
             if (message.question.isBlank()) return
-            result.add(UserContent(id = "${idPrefix}_content", source = message.question))
+            val isStreaming = message.uId == MessageUIState.STREAMING.value
+            val chunks = if (isStreaming) {
+                emptyList()
+            } else {
+                splitMarkdownForLazyRendering(message.question)
+            }
+            if (chunks.size <= 1) {
+                result.add(
+                    UserContent(
+                        id = "${idPrefix}_content",
+                        source = message.question,
+                        isStreaming = isStreaming,
+                    )
+                )
+                return
+            }
+            chunks.asReversed().forEach { chunk ->
+                result.add(
+                    UserContent(
+                        id = "${idPrefix}_content_${chunk.index}",
+                        source = chunk.source,
+                        isStreaming = false,
+                        partIndex = chunk.index,
+                        partCount = chunks.size,
+                    )
+                )
+            }
         }
 
         private fun addUserReasoningSection(
@@ -421,12 +454,14 @@ sealed class MessageUiModel(open val id: String) {
         ) {
             val reasoning = message.reasoningContent.normalizeReasoningWhitespace()
             if (reasoning.isBlank()) return
+            val isStreaming = message.uId == MessageUIState.STREAMING.value
             if (showExpandedReasoning) {
                 result.add(UserVerticalSpace(id = "${idPrefix}_reasoning_space", height = 8.dp))
                 result.add(
                     UserReasoningContent(
                         id = "${idPrefix}_reasoning",
                         source = reasoning,
+                        isStreaming = isStreaming,
                         showCollapseFooter = reasoning.length >= REASONING_COLLAPSE_FOOTER_MIN_CHARS,
                     )
                 )
@@ -436,7 +471,7 @@ sealed class MessageUiModel(open val id: String) {
                     id = "${idPrefix}_reasoning_header",
                     time = message.reasoningTime,
                     preview = buildReasoningPreview(reasoning),
-                    isStreaming = message.uId == MessageUIState.STREAMING.value,
+                    isStreaming = isStreaming,
                 )
             )
         }
@@ -468,13 +503,14 @@ sealed class MessageUiModel(open val id: String) {
         ): List<MessageUiModel> {
             val normalizedMessage = message.normalizedFor(conversation.isDuel)
             val idPrefix = "${effectiveCompletionId}_${RoleType.ASSISTANT.value}"
+            val isStreaming = message.uId == MessageUIState.STREAMING.value
             val result = mutableListOf<MessageUiModel>()
             result.add(
                 RobotContainerFooter(
                     id = "${idPrefix}_footer",
-                    showTokens = conversation.showTokens,
+                    showTokens = !isStreaming && conversation.showTokens,
                     messageEntity = normalizedMessage,
-                    showActions = true,
+                    showActions = !isStreaming,
                 )
             )
             addRobotAnswerSection(result, normalizedMessage, idPrefix)

@@ -102,7 +102,7 @@
     <string name="ai_prompt_picker_create_ai">Автоматичне створення ШІ</string>
     <string name="ai_prompt_picker_create_ai_sub">Розумна генерація підказок за сценарієм — економія часу та зусиль</string>
     <string name="ai_prompt_picker_create">Створити підказку</string>
-    <string name="ai_duel_seed_start">Почати.</string>
+    <string name="ai_duel_seed_start">Почніть розмову одразу з конкретної цікавої теми або думки, пропустивши привітання та знайомство.</string>
     <string name="ai_duel_selected_prompt">Підказка: %s</string>
     <string name="ai_duel_open_config">Відкрити налаштування</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -118,7 +118,7 @@
     <string name="ai_duel_error_stream_timeout">Час очікування відповіді вичерпано, спробуйте пізніше</string>
     <string name="ai_duel_sensitive_blocked">Введений текст містить заборонену інформацію, змініть його та повторіть спробу</string>
     <string name="ai_duel_message_stopped">Зупинено</string>
-    <string name="ai_duel_system_prompt">Ви — «%1$s», ваш співрозмовник — «%2$s». Говоріть лише від свого імені.</string>
+    <string name="ai_duel_system_prompt">Ви — «%1$s» у природній розмові з «%2$s». Говоріть лише від свого імені, не поводьтеся як асистент підтримки і не питайте «Чим я можу допомогти?».</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Завершіть розмову природно.</string>
     <string name="ai_duel_scene_label">Про що поговорити?</string>
@@ -2061,8 +2061,7 @@
     <string name="viewer_webview_older">старіша версія</string>
     <string name="viewer_epub_locked">Ця книга зашифрована</string>
     <string name="viewer_epub_part_unreadable">Цю частину вмісту не вдалося прочитати.</string>
-    <string name="ai_duel_language_instruction">Типова мова відповіді — %1$s.</string>
-    <string name="ai_duel_context_language">Якщо мову не вказано, використовуйте мову розмови або теми. Якщо вона незрозуміла, використовуйте %1$s.</string>
+    <string name="ai_duel_context_language">Мова: дотримуйтесь мови теми, опису ролі або поточної розмови; якщо незрозуміло, відповідайте мовою %1$s.</string>
     <string name="translator">Переклад</string>
     <string name="translator_description">Переклад тексту з підтримкою хмарних і локальних моделей, голосового введення та розпізнавання тексту з фото</string>
     <string name="ai_chat_loading_byok_hint">Використовуйте власний API-ключ, щоб уникнути черги</string>

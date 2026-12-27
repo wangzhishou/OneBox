@@ -102,7 +102,7 @@
     <string name="ai_prompt_picker_create_ai">ให้ AI สร้างอัตโนมัติ</string>
     <string name="ai_prompt_picker_create_ai_sub">สร้างพรอมต์อัจฉริยะตามสถานการณ์ ประหยัดเวลาและมีประสิทธิภาพ</string>
     <string name="ai_prompt_picker_create">สร้างพรอมต์</string>
-    <string name="ai_duel_seed_start">เริ่มต้น</string>
+    <string name="ai_duel_seed_start">เริ่มบทสนทนาด้วยการเปิดประเด็นหรือมุมมองที่เฉพาะเจาะจงและน่าสนใจทันที โดยข้ามการทักทายและแนะนำตัว</string>
     <string name="ai_duel_selected_prompt">พรอมต์: %s</string>
     <string name="ai_duel_open_config">เปิดการตั้งค่า</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -118,7 +118,7 @@
     <string name="ai_duel_error_stream_timeout">หมดเวลาตอบสนอง โปรดลองอีกครั้งภายหลัง</string>
     <string name="ai_duel_sensitive_blocked">เนื้อหาที่ป้อนมีข้อมูลที่ละเมิดข้อกำหนด โปรดแก้ไขแล้วลองอีกครั้ง</string>
     <string name="ai_duel_message_stopped">หยุดแล้ว</string>
-    <string name="ai_duel_system_prompt">คุณคือ “%1$s” กำลังคุยกับ “%2$s” พูดในนามของตัวเองเท่านั้น</string>
+    <string name="ai_duel_system_prompt">คุณคือ “%1$s” ที่กำลังสนทนาอย่างเป็นธรรมชาติกับ “%2$s” พูดในนามของตัวเองเท่านั้น อย่าทำตัวเป็นผู้ช่วยบริการลูกค้าหรือถามว่า “มีอะไรให้ช่วยไหม?”</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">จบบทสนทนาอย่างเป็นธรรมชาติ</string>
     <string name="ai_duel_scene_label">คุยเรื่องอะไรดี?</string>
@@ -133,7 +133,7 @@
     <string name="ai_duel_pausing">รอให้ประโยคนี้พูดจบ…</string>
     <string name="ai_duel_error_cannot_start">ประโยคนี้เริ่มไม่ได้ โปรดตรวจสอบการเข้าสู่ระบบ คะแนน หรือการตั้งค่าโมเดล</string>
     <string name="ai_duel_error_title">ประโยคนี้พูดไม่จบ</string>
-    <string name="ai_duel_tokens_format">สะสมในรอบนี้ %1$d tokens</string>
+    <string name="ai_duel_tokens_format">สะสมในรอบนี้ %1$d Tokens</string>
     <string name="ai_duel_batch_finished">ชุดนี้คุยจบแล้ว อยากคุยต่อกดได้ทุกเมื่อ</string>
     <string name="ai_duel_paused_hint">หยุดชั่วคราวแล้ว การคุยต่อจะเริ่มจากประโยคสุดท้ายที่พูดจบ</string>
     <string name="ai_duel_edit_role">แก้ไข</string>
@@ -2016,8 +2016,7 @@
     <string name="viewer_webview_older">เวอร์ชันเก่ากว่า</string>
     <string name="viewer_epub_locked">หนังสือเล่มนี้ถูกเข้ารหัส</string>
     <string name="viewer_epub_part_unreadable">ไม่สามารถอ่านเนื้อหาส่วนนี้ได้</string>
-    <string name="ai_duel_language_instruction">ภาษาที่ใช้ตอบโดยค่าเริ่มต้นคือ %1$s</string>
-    <string name="ai_duel_context_language">หากไม่ได้ระบุภาษา ให้ใช้ภาษาของบทสนทนาหรือหัวข้อ หากไม่ชัดเจน ให้ใช้ %1$s</string>
+    <string name="ai_duel_context_language">ภาษา: ใช้ภาษาเดียวกับหัวข้อ บทบาทตัวละคร หรือบทสนทนาที่กำลังดำเนินอยู่ หากไม่ชัดเจนให้ตอบเป็น%1$s</string>
     <string name="translator">แปลภาษา</string>
     <string name="translator_description">การแปลข้อความที่รองรับโมเดลคลาวด์และในเครื่อง การป้อนเสียง และการรับข้อความจากภาพถ่าย</string>
     <string name="ai_chat_loading_byok_hint">ใช้ API Key ของคุณเองเพื่อข้ามคิว</string>

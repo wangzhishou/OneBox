@@ -65,7 +65,7 @@ fun AIUsageBar(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     onDelete: ((String) -> Unit)? = {},
     reGenerate: () -> Unit = {},
-    onShare: (String) -> Unit = {},
+    onShare: ((String) -> Unit)? = {},
     onNoteAdd: () -> Unit = {},
     onCreateCard: () -> Unit = {},
     onReport: (() -> Unit)? = null,
@@ -149,15 +149,17 @@ fun AIUsageBar(
                         maxLines = 1,
                     )
                 }
-                ActionButton(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
-                    contentDescription = stringResource(R.string.share_url),
-                    contentColor = contentColor,
-                    touchSize = CompactActionTouchSize,
-                    onClick = {
-                        onShare("")
-                    }
-                )
+                if (onShare != null) {
+                    ActionButton(
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
+                        contentDescription = stringResource(R.string.share_url),
+                        contentColor = contentColor,
+                        touchSize = CompactActionTouchSize,
+                        onClick = {
+                            onShare("")
+                        }
+                    )
+                }
                 ActionButton(
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
                     contentDescription = stringResource(R.string.new_note),

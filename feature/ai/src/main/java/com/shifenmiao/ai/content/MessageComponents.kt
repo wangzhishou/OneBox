@@ -329,17 +329,21 @@ fun UserMessageContent(
     userContent: MessageUiModel.UserContent,
     codeActions: OneBoxMarkdownCodeActions,
 ) {
+    val chunkContinuationTopPadding =
+        if (userContent.partIndex > 0) OneBoxMarkdownChunkSpacing else 0.dp
     ModernMarkdownMessage(
         source = userContent.source,
-        isStreaming = false,
+        isStreaming = userContent.isStreaming,
         codeActions = codeActions,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier
             .fillMaxWidth()
             .glassCardSegment(
                 segment = GlassCardSegment.Middle,
                 color = MaterialTheme.colorScheme.primaryContainer,
             )
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(top = chunkContinuationTopPadding),
     )
 }
 
@@ -580,6 +584,7 @@ fun RobotReasoningHeader(
     reasoningHeader: MessageUiModel.RobotReasoningHeader,
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    useGlassSegment: Boolean = false,
 ) {
     val isExpandedReasoningChat = AppSharedStorage.isExpandedReasoningChat.collectAsState()
     val expanded = isExpandedReasoningChat.value
@@ -587,10 +592,19 @@ fun RobotReasoningHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .flatGlassCardSegment(
-                segment = GlassCardSegment.Middle,
-                color = backgroundColor,
-            )
+            .let {
+                if (useGlassSegment) {
+                    it.glassCardSegment(
+                        segment = GlassCardSegment.Middle,
+                        color = backgroundColor,
+                    )
+                } else {
+                    it.flatGlassCardSegment(
+                        segment = GlassCardSegment.Middle,
+                        color = backgroundColor,
+                    )
+                }
+            }
             .padding(
                 start = 12.dp,
                 end = 12.dp,
@@ -720,6 +734,7 @@ fun RobotReasoningContent(
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     leftLine: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
+    useGlassSegment: Boolean = false,
 ) {
     val reasoningDirection = remember(reasoningContent.reasoningSource) {
         reasoningContent.reasoningSource.firstStrongLayoutDirection()
@@ -728,10 +743,19 @@ fun RobotReasoningContent(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .flatGlassCardSegment(
-                segment = GlassCardSegment.Middle,
-                color = backgroundColor,
-            )
+            .let {
+                if (useGlassSegment) {
+                    it.glassCardSegment(
+                        segment = GlassCardSegment.Middle,
+                        color = backgroundColor,
+                    )
+                } else {
+                    it.flatGlassCardSegment(
+                        segment = GlassCardSegment.Middle,
+                        color = backgroundColor,
+                    )
+                }
+            }
             .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
     ) {
         Box(
@@ -790,15 +814,25 @@ fun ChatLoadingIndicator(
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     // 等待态的附加轻量引导插槽：与跳动的圆点共用同一块玻璃卡，随回答返回一起消失。
     // 默认空，互聊等其它调用方保持原有 Loading 视觉不变。
-    hint: @Composable () -> Unit = {}
+    hint: @Composable () -> Unit = {},
+    useGlassSegment: Boolean = false,
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .flatGlassCardSegment(
-                segment = GlassCardSegment.Middle,
-                color = backgroundColor,
-            )
+            .let {
+                if (useGlassSegment) {
+                    it.glassCardSegment(
+                        segment = GlassCardSegment.Middle,
+                        color = backgroundColor,
+                    )
+                } else {
+                    it.flatGlassCardSegment(
+                        segment = GlassCardSegment.Middle,
+                        color = backgroundColor,
+                    )
+                }
+            }
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.CenterStart
     ) {

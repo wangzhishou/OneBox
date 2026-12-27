@@ -116,7 +116,7 @@
     <string name="ai_prompt_picker_create_ai">Create with AI</string>
     <string name="ai_prompt_picker_create_ai_sub">Generate a prompt from your scenario with AI</string>
     <string name="ai_prompt_picker_create">Create Prompt</string>
-    <string name="ai_duel_seed_start">Begin.</string>
+    <string name="ai_duel_seed_start">Start the conversation by bringing up a specific, interesting topic or viewpoint directly. Skip small talk and introductions.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Open Config</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -132,7 +132,7 @@
     <string name="ai_duel_error_stream_timeout">Response timed out. Please try again later.</string>
     <string name="ai_duel_sensitive_blocked">The input contains restricted content. Please revise and try again.</string>
     <string name="ai_duel_message_stopped">Stopped</string>
-    <string name="ai_duel_system_prompt">You are “%1$s” talking to “%2$s”. Speak only for yourself.</string>
+    <string name="ai_duel_system_prompt">You are “%1$s” in a natural conversation with “%2$s”. Speak only for yourself—never act like a customer-support assistant or ask “How can I help you?”.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Please wrap up naturally.</string>
     <string name="ai_duel_scene_label">What should they talk about?</string>
@@ -147,7 +147,7 @@
     <string name="ai_duel_pausing">Finishing this turn…</string>
     <string name="ai_duel_error_cannot_start">Couldn’t start this turn. Check login, points, or model settings.</string>
     <string name="ai_duel_error_title">This turn didn’t finish</string>
-    <string name="ai_duel_tokens_format">Session total %1$d tokens</string>
+    <string name="ai_duel_tokens_format">Session total %1$d Tokens</string>
     <string name="ai_duel_batch_finished">That’s the batch. Continue whenever you’re ready.</string>
     <string name="ai_duel_paused_hint">Paused. Continue will pick up from the last finished turn.</string>
     <string name="ai_duel_edit_role">Edit</string>
@@ -2304,8 +2304,7 @@
     <string name="viewer_epub_part_unreadable">This part of the book could not be read.</string>
 
 
-    <string name="ai_duel_language_instruction">Default reply language: %1$s.</string>
-    <string name="ai_duel_context_language">Unless specified, follow the conversation or topic language. If unclear, use %1$s.</string>
+    <string name="ai_duel_context_language">Language: match the language of the topic, character persona, or ongoing conversation; if unclear, reply in %1$s.</string>
 
     <string name="translator">Translate</string>
     <string name="translator_description">Translate text with cloud or on-device AI, voice input and camera OCR</string>

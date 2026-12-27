@@ -120,7 +120,7 @@
     <string name="ai_prompt_picker_create_ai">AI 自動建立</string>
     <string name="ai_prompt_picker_create_ai_sub">根據情境智慧生成提示詞，省時省心更有效率</string>
     <string name="ai_prompt_picker_create">建立提示詞</string>
-    <string name="ai_duel_seed_start">開始。</string>
+    <string name="ai_duel_seed_start">請直接拋出一個具體有趣的話題或觀點開啟這場對話，跳過客套寒暄與自我介紹。</string>
     <string name="ai_duel_selected_prompt">提示詞：%s</string>
     <string name="ai_duel_open_config">開啟設定</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1899,7 +1899,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d 請求次數</item>
     </plurals>
-    <string name="ai_duel_system_prompt">你是「%1$s」，與「%2$s」對話。只代表自己發言。</string>
+    <string name="ai_duel_system_prompt">你是「%1$s」，正在與「%2$s」進行自然對話。只代表自己發言，不要把自己當成客服助手或反問「有什麼可以幫你的」。</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">請自然收尾。</string>
     <string name="ai_duel_scene_label">聊點什麼？</string>
@@ -1910,7 +1910,7 @@
     <string name="ai_duel_wrap_up">收尾</string>
     <string name="ai_duel_retry">重試</string>
     <string name="ai_duel_error_title">這一句沒說完</string>
-    <string name="ai_duel_tokens_format">本場累計 %1$d tokens</string>
+    <string name="ai_duel_tokens_format">本場累計 %1$d Tokens</string>
     <string name="ai_duel_batch_finished">這一批聊完了，想繼續隨時點。</string>
     <string name="ai_duel_paused_hint">已暫停，繼續會從最後一句完整發言接著聊。</string>
     <string name="ai_duel_edit_role">編輯</string>
@@ -2045,8 +2045,7 @@
     <string name="viewer_webview_older">更舊的版本</string>
     <string name="viewer_epub_locked">這本書已加密</string>
     <string name="viewer_epub_part_unreadable">這一部分內容讀不出來。</string>
-    <string name="ai_duel_language_instruction">預設用%1$s回覆。</string>
-    <string name="ai_duel_context_language">未指定時沿用對話或話題的語言，無法判斷時用%1$s。</string>
+    <string name="ai_duel_context_language">語言規則：優先使用話題、角色人設或已有對話所用的語言回覆；無法判斷時預設使用%1$s。</string>
     <string name="ai_test_failure_connect_failed">連不上伺服器，請檢查 URL 與網路</string>
     <string name="ai_test_failure_response_timeout">伺服器回應逾時，請稍後重試</string>
     <string name="ai_test_failure_auth_invalid">金鑰無效，請檢查 Token</string>

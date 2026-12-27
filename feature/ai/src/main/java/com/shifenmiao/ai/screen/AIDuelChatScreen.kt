@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.rememberSelectionState
@@ -67,7 +68,6 @@ import com.shifenmiao.ai.component.ChatLoadingIndicator
 import com.shifenmiao.ai.component.LocalAiMarkdownSelectionItems
 import com.shifenmiao.ai.component.RobotReasoningContent
 import com.shifenmiao.ai.component.RobotReasoningHeader
-import com.shifenmiao.ai.component.UserMessageFooter
 import com.shifenmiao.ai.model.AIDuelConfig
 import com.shifenmiao.ai.model.DuelSpeaker
 import com.shifenmiao.ai.model.MessageUiModel
@@ -326,7 +326,6 @@ private fun DuelChatContent(
             duelConfig = duelConfig,
             onNavigate = onNavigate,
             isDuelRunning = duelState.running,
-            onShare = shareDuelChat,
         )
         val showShare = messageUiModels.isNotEmpty() && !duelState.running
         if (duelState.hasError) {
@@ -470,7 +469,7 @@ private fun DuelStatusBar(
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
         style = GlassStyle.Thin,
         shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
-        borderWidth = 0.5.dp,
+        borderWidth = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -566,7 +565,6 @@ private fun DuelMessagesList(
     onNavigate: (Screen) -> Unit,
     isDuelRunning: Boolean,
     duelChatComponent: AIDuelChatComponent,
-    onShare: () -> Unit,
 ) {
     val codeActions = rememberMarkdownCodeActions(appComponent = appComponent)
     // 与 AI 聊天共用同一套选区状态清理规则：切会话 / 开始互聊时收起工具条
@@ -594,9 +592,11 @@ private fun DuelMessagesList(
             selectionState = selectionState,
             modifier = modifier,
         ) {
+            val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
                 state = lazyListState,
+                cacheWindow = cacheWindow,
                 reverseLayout = true,
                 contentPadding = PaddingValues(
                     horizontal = AppTheme.dimens.paddingNormal,
@@ -612,7 +612,8 @@ private fun DuelMessagesList(
                 }
                 itemsIndexed(
                     items = messageUiModels,
-                    key = { _, item -> item.id }
+                    key = { _, item -> item.id },
+                    contentType = { _, item -> item::class },
                 ) { index, item ->
                     RenderChatMessageItem(
                         item = item,
@@ -629,7 +630,7 @@ private fun DuelMessagesList(
                                 footer = footer,
                                 duelChatComponent = duelChatComponent,
                                 appComponent = appComponent,
-                                onShare = onShare,
+                                isDuelRunning = isDuelRunning,
                             )
                         },
                         onUserVerticalSpace = { userSpace ->
@@ -637,12 +638,16 @@ private fun DuelMessagesList(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(userSpace.height)
-                                    .background(MaterialTheme.colorScheme.primaryContainer)
+                                    .glassCardSegment(
+                                        segment = GlassCardSegment.Middle,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                    )
                             )
                         },
                         onUserLoading = {
                             ChatLoadingIndicator(
-                                backgroundColor = MaterialTheme.colorScheme.primaryContainer
+                                backgroundColor = MaterialTheme.colorScheme.primaryContainer,
+                                useGlassSegment = true,
                             )
                         },
                         onUserReasoningContent = { reasoningContent, listener ->
@@ -651,14 +656,16 @@ private fun DuelMessagesList(
                                 codeActions = listener,
                                 backgroundColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                leftLine = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.48f)
+                                leftLine = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.48f),
+                                useGlassSegment = true,
                             )
                         },
                         onUserReasoningHeader = { reasoningHeader ->
                             RobotReasoningHeader(
                                 reasoningHeader = reasoningHeader.toRobotReasoningHeader(),
                                 backgroundColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                useGlassSegment = true,
                             )
                         },
                         onRobotContainerHeader = {
@@ -672,7 +679,7 @@ private fun DuelMessagesList(
                                 footer = footer,
                                 duelChatComponent = duelChatComponent,
                                 appComponent = appComponent,
-                                onShare = onShare,
+                                isDuelRunning = isDuelRunning,
                             )
                         },
                         onRobotError = {}
@@ -722,20 +729,22 @@ private fun DuelUserMessageFooter(
     footer: MessageUiModel.UserContainerFooter,
     duelChatComponent: AIDuelChatComponent,
     appComponent: AppComponent,
-    onShare: () -> Unit,
+    isDuelRunning: Boolean,
 ) {
-    if (!footer.showActions) {
-        UserMessageFooter(footer)
+    val chatUIState = LocalChatUIState.current
+    val isShowBar = footer.showActions || (chatUIState.showTokens && footer.showTokens)
+    if (!isShowBar) {
+        DuelUserFooter()
         return
     }
 
     DuelMessageActionBar(
         message = footer.messageEntity.copy(answer = footer.messageEntity.question),
-        showTokens = false,
+        showTokens = chatUIState.showTokens && footer.showTokens,
         isHuman = true,
+        isDuelRunning = isDuelRunning,
         duelChatComponent = duelChatComponent,
         appComponent = appComponent,
-        onShare = onShare,
     )
 }
 
@@ -744,7 +753,7 @@ private fun DuelRobotMessageFooter(
     footer: MessageUiModel.RobotContainerFooter,
     duelChatComponent: AIDuelChatComponent,
     appComponent: AppComponent,
-    onShare: () -> Unit,
+    isDuelRunning: Boolean,
 ) {
     val chatUIState = LocalChatUIState.current
     val isShowBar = footer.showActions || (chatUIState.showTokens && footer.showTokens)
@@ -757,9 +766,9 @@ private fun DuelRobotMessageFooter(
         message = footer.messageEntity,
         showTokens = chatUIState.showTokens && footer.showTokens,
         isHuman = false,
+        isDuelRunning = isDuelRunning,
         duelChatComponent = duelChatComponent,
         appComponent = appComponent,
-        onShare = onShare,
     )
 }
 
@@ -768,20 +777,20 @@ private fun DuelMessageActionBar(
     message: MessageEntity,
     showTokens: Boolean,
     isHuman: Boolean,
+    isDuelRunning: Boolean,
     duelChatComponent: AIDuelChatComponent,
     appComponent: AppComponent,
-    onShare: () -> Unit,
 ) {
     val localNavigator = LocalUrlNavigator.current
     val dataDraftHelper = LocalDataDraftHelper.current
     val noteScope = rememberCoroutineScope()
     var showAiContentReport by remember { mutableStateOf(false) }
     // 操作栏是消息卡片最后一段：底色与玻璃管线必须跟着所属消息走，
-    // 否则角色 A(primaryContainer 玻璃)的消息下面会接一条中性色条，像贴错了卡片。
+    // 角色 B 与中段正文统一使用 surfaceContainer 消除拼接色差。
     val containerColor = if (isHuman) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
+        MaterialTheme.colorScheme.surfaceContainer
     }
     val contentColor = if (isHuman) {
         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
@@ -814,8 +823,9 @@ private fun DuelMessageActionBar(
             message = message,
             showTokens = showTokens,
             contentColor = contentColor,
-            onDelete = duelChatComponent::deleteMessage,
-            onShare = { onShare() },
+            // 互聊进行中禁止删除，防止破坏当前轮次上下文；底栏已提供整场分享，气泡内不再重复放分享图标
+            onDelete = if (isDuelRunning) null else duelChatComponent::deleteMessage,
+            onShare = null,
             onNoteAdd = {
                 noteScope.launch {
                     val draftId = dataDraftHelper.createDraft(
@@ -849,18 +859,37 @@ private fun DuelMessageActionBar(
 }
 
 @Composable
+private fun DuelUserFooter() {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .glassCardSegment(
+                    segment = GlassCardSegment.Bottom,
+                    shape = ThemeCorners(0.dp, 0.dp, OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                )
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+    }
+}
+
+@Composable
 private fun DuelRobotFooter() {
-    Spacer(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 15.dp)
-            .height(12.dp)
-            .flatGlassCardSegment(
-                segment = GlassCardSegment.Bottom,
-                shape = ThemeCorners(0.dp, 0.dp, OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-            )
-    )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .flatGlassCardSegment(
+                    segment = GlassCardSegment.Bottom,
+                    shape = ThemeCorners(0.dp, 0.dp, OneBoxDesignSystem.mediumRadius, OneBoxDesignSystem.mediumRadius),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                )
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+    }
 }
 
 @Composable
@@ -870,6 +899,7 @@ private fun DuelUserMessageHeader(
 ) {
     Spacer(
         modifier = Modifier
+            .padding(top = 6.dp)
             .fillMaxWidth()
             .height(12.dp)
             .glassCardSegment(
@@ -896,7 +926,7 @@ private fun DuelUserMessageHeader(
                 Text(
                     text = userContainerHeader.modelSubtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outlineVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -920,7 +950,7 @@ private fun DuelRobotMessageHeader(
             .flatGlassCardSegment(
                 segment = GlassCardSegment.Top,
                 shape = ThemeCorners(0.dp, OneBoxDesignSystem.mediumRadius, 0.dp, 0.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.surfaceContainer,
             )
     )
     Row(
@@ -936,7 +966,7 @@ private fun DuelRobotMessageHeader(
             Text(
                 text = robotContainerHeader.modelName,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (showRoleAvatar) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (robotContainerHeader.modelSubtitle.isNotBlank()) {
                 Text(

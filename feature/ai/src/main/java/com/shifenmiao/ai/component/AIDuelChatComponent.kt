@@ -43,6 +43,7 @@ import com.shifenmiao.ai.prompt.PromptManager
 import com.wanbaohe.a2ui.catalog.A2uiRenderProvider
 import com.shifenmiao.ai.repository.ConversationRepository
 import com.shifenmiao.ai.repository.MessageRepository
+import com.shifenmiao.ai.service.ConversationTitleSummaryService
 import com.shifenmiao.ai.usecase.MessageListUseCase
 import com.shifenmiao.ai.utils.AiUtils
 import com.shifenmiao.base.utils.ActionUtils
@@ -78,11 +79,11 @@ import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.resource.ResourceManager
 import com.t8rin.logger.makeLog
+import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import com.wanbaohe.core.ui.review.ReviewPromptHost
 import com.wanbaohe.core.ui.review.ReviewPromptTrigger
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.getSystemLocaleNativeName
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -106,6 +107,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Date
+import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.math.ceil
 
@@ -126,6 +128,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
     private val activityLogRecorder: ActivityLogRecorder,
     private val sensitiveWordChecker: SensitiveWordChecker,
     private val aiContentReportRepository: AiContentReportRepository,
+    private val conversationTitleSummaryService: ConversationTitleSummaryService,
     @ApplicationContext applicationContext: Context,
     messageListUseCase: MessageListUseCase,
     a2uiRenderProvider: A2uiRenderProvider,
@@ -336,6 +339,32 @@ class AIDuelChatComponent @AssistedInject internal constructor(
 
     private fun getWrapUpInstruction(): String {
         return applicationContext.getString(R.string.ai_duel_wrap_up_instruction)
+    }
+
+    /**
+     * 解析当前应用生效语言的干净名称（不含国家/地区括号），作为话题与人设均未指定语言时的兜底语言。
+     * 以 [LocaleUtils.getCurrentLocaleTag] 为准，遵循应用内语言设置而非强行读取设备系统语言。
+     */
+    private fun resolveCurrentAppLanguageName(): String {
+        val tag = LocaleUtils.getCurrentLocaleTag()
+        val locale = Locale.forLanguageTag(tag)
+        if (locale.language.equals("zh", ignoreCase = true)) {
+            val isTraditional = locale.script.equals("Hant", ignoreCase = true) ||
+                locale.country.equals("TW", ignoreCase = true) ||
+                locale.country.equals("HK", ignoreCase = true) ||
+                locale.country.equals("MO", ignoreCase = true)
+            return if (isTraditional) "繁體中文" else "简体中文"
+        }
+        if (locale.language == "in" || locale.language == "id") {
+            return "Bahasa Indonesia"
+        }
+        if (locale.language.equals("en", ignoreCase = true)) {
+            return "English"
+        }
+        return locale.getDisplayLanguage(locale)
+            .takeIf { it.isNotBlank() }
+            ?.replaceFirstChar { it.uppercase(locale) }
+            ?: tag
     }
 
     private var observeMessagesJob: Job? = null
@@ -879,7 +908,7 @@ class AIDuelChatComponent @AssistedInject internal constructor(
         sessionToken: Int = duelSessionToken,
     ) {
         val loopConversationId = _conversation.value.id
-        val systemLanguage = applicationContext.getSystemLocaleNativeName()
+        val currentAppLanguage = resolveCurrentAppLanguageName()
         var completedTurns = 0
 
         while (currentCoroutineContext().isActive && completedTurns < maxTurns) {
@@ -927,15 +956,14 @@ class AIDuelChatComponent @AssistedInject internal constructor(
                 break
             }
 
-            // “开始”是程序生成的首轮消息，不能把它当作用户的语言偏好。
-            val languageRule = if (turnCount == 0 && config.scene.isBlank()) {
-                R.string.ai_duel_language_instruction
-            } else {
-                R.string.ai_duel_context_language
-            }
+            // 统一按「话题 > 人设/既有对话 > 当前应用语言」判定回复语言，
+            // 避免留空话题但人设用外语时被强制拉回应用语言。
             val requestConversation = _conversation.value.copy(
                 prompt = buildRoundPrompt(
-                    languageInstruction = applicationContext.getString(languageRule, systemLanguage),
+                    languageInstruction = applicationContext.getString(
+                        R.string.ai_duel_context_language,
+                        currentAppLanguage
+                    ),
                     speaker = speaker,
                     config = config,
                     wrapUp = wrapUp,
@@ -1424,9 +1452,10 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             .ifBlank { turns.lastOrNull()?.let(::duelTurnText).orEmpty() }
 
         val current = _conversation.value
-        val isManuallyNamed = current.titleSource == AIConversationTitleSource.MANUAL
+        val keepExistingTitle = current.titleSource == AIConversationTitleSource.MANUAL ||
+            current.titleSource == AIConversationTitleSource.AI_SUMMARY
         val updated = current.copy(
-            title = if (isManuallyNamed) {
+            title = if (keepExistingTitle) {
                 current.title
             } else {
                 duelContentTitle(_duelConfig.value, firstTurnText)
@@ -1441,11 +1470,84 @@ class AIDuelChatComponent @AssistedInject internal constructor(
         _conversation.value = updated
         appDatabase.conversationDao()
             .insertReplace(ConversationEntity.fromConversation(updated))
-        if (!isManuallyNamed) {
+        if (!keepExistingTitle) {
             appDatabase.messageDao()
                 .updateTitlesByConversationId(conversationId, updated.title)
         }
         insertDuelOperationHistoryIfNeeded()
+        // 未填写自定义话题时，首轮双方各说一句后异步生成简洁主题标题，避免顶栏长段开场白跑马灯滚动
+        if (turns.size == 2 && _duelConfig.value.scene.isBlank() && !keepExistingTitle) {
+            requestDuelTitleSummary(
+                conversationSnapshot = updated,
+                firstTurnText = firstTurnText,
+                secondTurnText = lastTurnText,
+            )
+        }
+    }
+
+    private fun requestDuelTitleSummary(
+        conversationSnapshot: Conversation,
+        firstTurnText: String,
+        secondTurnText: String,
+    ) {
+        componentScope.launch(ioDispatcher) {
+            val summaryTitle = runCatching {
+                conversationTitleSummaryService.generateTitle(
+                    conversation = conversationSnapshot,
+                    userMessage = firstTurnText,
+                    assistantMessage = secondTurnText,
+                )
+            }.getOrNull()?.takeIf { it.isNotBlank() } ?: return@launch
+            if (_conversation.value.id != conversationSnapshot.id) return@launch
+            applyConversationTitleSummary(summaryTitle)
+            insertDuelOperationHistoryIfNeeded()
+        }
+    }
+
+    override fun deleteMessage(completionId: String) {
+        if (_duelState.value.running) return
+        componentScope.launch(ioDispatcher) {
+            val rowsDeleted = messageRepository.deleteMessagesByCompletionId(completionId)
+            if (rowsDeleted <= 0) {
+                makeLog { "deleteMessage: No rows were deleted" }
+                return@launch
+            }
+            val conversationId = _conversation.value.id
+            if (conversationId.isBlank()) return@launch
+            synchronized(cachedMessageUiModels) { cachedMessageUiModels.clear() }
+            val remaining = messageDao.getMessagesByConversationId(conversationId)
+                .filter { it.entryType == AIConversationEntryType.DUEL && !it.expired }
+            val current = _conversation.value
+            val keepExistingTitle = current.titleSource == AIConversationTitleSource.MANUAL ||
+                current.titleSource == AIConversationTitleSource.AI_SUMMARY
+            val firstTurnText = remaining.firstOrNull()?.let(::duelTurnText).orEmpty()
+            val lastTurnText = remaining.lastOrNull()?.let(::duelTurnText).orEmpty()
+            val updated = current.copy(
+                title = if (keepExistingTitle) {
+                    current.title
+                } else {
+                    duelContentTitle(_duelConfig.value, firstTurnText.ifBlank { null })
+                },
+                lastMessagePreview = lastTurnText,
+                lastUserMessagePreview = firstTurnText,
+                historyVisible = remaining.isNotEmpty(),
+                messageCount = remaining.size,
+            )
+            _conversation.value = updated
+            appDatabase.conversationDao()
+                .insertReplace(ConversationEntity.fromConversation(updated))
+            if (remaining.isEmpty()) {
+                _duelState.value = AIDuelState()
+                runCatching { activityLogRecorder.deleteAiDuelLog(conversationId) }
+            } else {
+                val turnCount = remaining.count { parseTurn(it) != null }
+                _duelState.value = _duelState.value.copy(
+                    totalTokens = remaining.sumOf { it.totalTokens },
+                    round = turnCount / 2,
+                )
+                runCatching { insertDuelOperationHistoryIfNeeded() }
+            }
+        }
     }
 
     private fun duelTurnText(message: MessageEntity): String =
@@ -1550,12 +1652,14 @@ class AIDuelChatComponent @AssistedInject internal constructor(
             .takeLast(MAX_CONTEXT_TURNS)
 
         if (turnsAsc.isEmpty()) {
+            // 有自定义话题时直接以原话题文本作为首轮触发，避免应用界面语言的种子文案把外语话题带偏
+            val initialScene = _duelConfig.value.scene.trim()
             return listOf(
                 MessageEntity(
                     completionId = "seed",
                     conversationId = _conversation.value.id,
                     role = RoleType.USER.value,
-                    question = getSeedMessage()
+                    question = initialScene.ifBlank { getSeedMessage() }
                 )
             )
         }

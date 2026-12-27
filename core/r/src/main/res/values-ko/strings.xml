@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">AI 자동 생성</string>
     <string name="ai_prompt_picker_create_ai_sub">상황에 맞는 프롬프트를 AI가 자동 생성</string>
     <string name="ai_prompt_picker_create">프롬프트 만들기</string>
-    <string name="ai_duel_seed_start">시작.</string>
+    <string name="ai_duel_seed_start">인사와 자기소개는 건너뛰고 구체적이고 흥미로운 주제나 관점을 바로 꺼내 대화를 시작하세요.</string>
     <string name="ai_duel_selected_prompt">프롬프트: %s</string>
     <string name="ai_duel_open_config">구성 열기</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1891,7 +1891,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d 요청</item>
     </plurals>
-    <string name="ai_duel_system_prompt">당신은 ‘%1$s’이고 대화 상대는 ‘%2$s’입니다. 자신의 말만 하세요.</string>
+    <string name="ai_duel_system_prompt">당신은 “%1$s”이며 “%2$s”와 자연스럽게 대화하고 있습니다. 자신의 입장만 말하고, 고객 지원 비서처럼 “무엇을 도와드릴까요?”라고 묻지 마세요.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">자연스럽게 대화를 마무리하세요.</string>
     <string name="ai_duel_scene_label">무슨 이야기를 할까요?</string>
@@ -1902,7 +1902,7 @@
     <string name="ai_duel_wrap_up">마무리</string>
     <string name="ai_duel_retry">다시 시도</string>
     <string name="ai_duel_error_title">이 문장이 끝나지 않았습니다</string>
-    <string name="ai_duel_tokens_format">이번 세션 누적 %1$d tokens</string>
+    <string name="ai_duel_tokens_format">이번 세션 누적 %1$d Tokens</string>
     <string name="ai_duel_batch_finished">이번 배치 대화가 끝났습니다. 계속하려면 언제든지 누르세요.</string>
     <string name="ai_duel_paused_hint">일시정지됨, 계속하면 마지막 완전한 발언부터 이어서 대화합니다.</string>
     <string name="ai_duel_edit_role">편집</string>
@@ -2037,8 +2037,7 @@
     <string name="viewer_webview_older">이전 버전</string>
     <string name="viewer_epub_locked">이 책은 암호화되어 있습니다</string>
     <string name="viewer_epub_part_unreadable">이 부분의 내용을 읽을 수 없습니다.</string>
-    <string name="ai_duel_language_instruction">기본 응답 언어는 %1$s입니다.</string>
-    <string name="ai_duel_context_language">별도 지정이 없으면 대화나 주제의 언어를 따르고, 불분명하면 %1$s로 답하세요.</string>
+    <string name="ai_duel_context_language">언어 규칙: 주제, 역할 설정 또는 진행 중인 대화의 언어를 우선 따르고, 불분명하면 %1$s로 답하세요.</string>
     <string name="ai_test_failure_connect_failed">서버에 연결할 수 없습니다. URL과 네트워크를 확인하세요</string>
     <string name="ai_test_failure_response_timeout">서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도하세요</string>
     <string name="ai_test_failure_auth_invalid">키가 유효하지 않습니다. Token을 확인하세요</string>

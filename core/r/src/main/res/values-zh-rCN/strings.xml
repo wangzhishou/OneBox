@@ -130,7 +130,7 @@
     <string name="ai_prompt_picker_create_ai">AI 自动创建</string>
     <string name="ai_prompt_picker_create_ai_sub">根据场景智能生成提示词，省时省心更高效</string>
     <string name="ai_prompt_picker_create">创建提示词</string>
-    <string name="ai_duel_seed_start">开始。</string>
+    <string name="ai_duel_seed_start">请直接抛一个具体有趣的话题或观点开启这场对话，跳过客套寒暄和自我介绍。</string>
     <string name="ai_duel_selected_prompt">提示词：%s</string>
     <string name="ai_duel_open_config">打开配置</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -146,7 +146,7 @@
     <string name="ai_duel_error_stream_timeout">响应超时，请稍后重试</string>
     <string name="ai_duel_sensitive_blocked">输入内容包含违规信息，请修改后重试</string>
     <string name="ai_duel_message_stopped">已停止</string>
-    <string name="ai_duel_system_prompt">你是「%1$s」，与「%2$s」对话。只代表自己发言。</string>
+    <string name="ai_duel_system_prompt">你是「%1$s」，正在与「%2$s」进行自然对话。只代表自己发言，不要把自己当成客服助手或反问「有什么可以帮你的」。</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">请自然收尾。</string>
     <string name="ai_duel_scene_label">聊点什么？</string>
@@ -161,7 +161,7 @@
     <string name="ai_duel_pausing">等这句说完…</string>
     <string name="ai_duel_error_cannot_start">这一句没能开始，请检查登录、积分或模型设置。</string>
     <string name="ai_duel_error_title">这一句没说完</string>
-    <string name="ai_duel_tokens_format">本场累计 %1$d tokens</string>
+    <string name="ai_duel_tokens_format">本场累计 %1$d Tokens</string>
     <string name="ai_duel_batch_finished">这一批聊完了，想继续随时点。</string>
     <string name="ai_duel_paused_hint">已暂停，继续会从最后一句完整发言接着聊。</string>
     <string name="ai_duel_edit_role">编辑</string>
@@ -2268,8 +2268,7 @@
     <string name="viewer_epub_part_unreadable">这一部分内容读不出来。</string>
 
 
-    <string name="ai_duel_language_instruction">默认用%1$s回复。</string>
-    <string name="ai_duel_context_language">未指定时沿用对话或话题的语言，无法判断时用%1$s。</string>
+    <string name="ai_duel_context_language">语言规则：优先使用话题、角色人设或已有对话所用的语言回复；无法判断时默认使用%1$s。</string>
 
     <string name="translator">翻译</string>
     <string name="translator_description">支持云端与本地模型、语音输入和拍照取词的文本翻译</string>

@@ -102,7 +102,7 @@
     <string name="ai_prompt_picker_create_ai">Automatyczne tworzenie AI</string>
     <string name="ai_prompt_picker_create_ai_sub">Inteligentne generowanie promptów na podstawie scenariusza — oszczędza czas i zwiększa efektywność</string>
     <string name="ai_prompt_picker_create">Utwórz prompt</string>
-    <string name="ai_duel_seed_start">Start.</string>
+    <string name="ai_duel_seed_start">Rozpocznij rozmowę, od razu rzucając konkretny, ciekawy temat lub punkt widzenia, bez przedstawiania się i kurtuazji.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Otwórz konfigurację</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -118,7 +118,7 @@
     <string name="ai_duel_error_stream_timeout">Przekroczono limit czasu odpowiedzi, spróbuj ponownie później</string>
     <string name="ai_duel_sensitive_blocked">Wprowadzona treść zawiera niedozwolone informacje. Zmień ją i spróbuj ponownie.</string>
     <string name="ai_duel_message_stopped">Zatrzymano</string>
-    <string name="ai_duel_system_prompt">Jesteś „%1$s” i rozmawiasz z „%2$s”. Mów tylko w swoim imieniu.</string>
+    <string name="ai_duel_system_prompt">Jesteś „%1$s” w naturalnej rozmowie z „%2$s”. Mów wyłącznie we własnym imieniu — nie zachowuj się jak asystent obsługi i nie pytaj „W czym mogę pomóc?”.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Zakończ rozmowę w naturalny sposób.</string>
     <string name="ai_duel_scene_label">O czym porozmawiać?</string>
@@ -2061,8 +2061,7 @@
     <string name="viewer_webview_older">starsza wersja</string>
     <string name="viewer_epub_locked">Ta książka jest zaszyfrowana</string>
     <string name="viewer_epub_part_unreadable">Nie można odczytać tej części treści.</string>
-    <string name="ai_duel_language_instruction">Domyślny język odpowiedzi: %1$s.</string>
-    <string name="ai_duel_context_language">Jeśli nie wskazano języka, użyj języka rozmowy lub tematu. W razie wątpliwości wybierz %1$s.</string>
+    <string name="ai_duel_context_language">Język: dostosuj się do języka tematu, opisu postaci lub trwającej rozmowy; w razie wątpliwości odpowiadaj po %1$s.</string>
     <string name="translator">Tłumaczenie</string>
     <string name="translator_description">Tłumaczenie tekstu z obsługą modeli w chmurze i lokalnych, wprowadzania głosowego oraz rozpoznawania tekstu ze zdjęć</string>
     <string name="ai_chat_loading_byok_hint">Pomiń kolejkę dzięki własnemu kluczowi API</string>

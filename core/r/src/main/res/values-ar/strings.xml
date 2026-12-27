@@ -106,7 +106,7 @@
     <string name="ai_prompt_picker_create_ai">إنشاء بالذكاء الاصطناعي</string>
     <string name="ai_prompt_picker_create_ai_sub">أنشئ مُوجِّهًا من سيناريوك باستخدام الذكاء الاصطناعي</string>
     <string name="ai_prompt_picker_create">إنشاء مُوجِّه</string>
-    <string name="ai_duel_seed_start">ابدأ.</string>
+    <string name="ai_duel_seed_start">ابدأ المحادثة بطرح موضوع محدد ومثير للاهتمام أو وجهة نظر مباشرة، وتجاوز المجاملات والتعريف بالنفس.</string>
     <string name="ai_duel_selected_prompt">المُوجِّه: %s</string>
     <string name="ai_duel_open_config">فتح الإعدادات</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -2088,8 +2088,7 @@
     <string name="viewer_webview_older">أقدم</string>
     <string name="viewer_epub_locked">هذا الكتاب مشفّر</string>
     <string name="viewer_epub_part_unreadable">تعذّرت قراءة هذا الجزء من الكتاب.</string>
-    <string name="ai_duel_language_instruction">لغة الرد الافتراضية هي %1$s.</string>
-    <string name="ai_duel_context_language">ما لم تُحدّد لغة، اتبع لغة الحوار أو الموضوع. إن لم تتضح، استخدم %1$s.</string>
+    <string name="ai_duel_context_language">اللغة: استخدم لغة الموضوع أو وصف الشخصية أو المحادثة الجارية؛ وإن لم تتضح، أجب باللغة %1$s.</string>
     <string name="ai_test_failure_connect_failed">تعذر الاتصال بالخادم، يرجى التحقق من عنوان URL والشبكة</string>
     <string name="ai_test_failure_response_timeout">انتهت مهلة استجابة الخادم، يرجى المحاولة لاحقًا</string>
     <string name="ai_test_failure_auth_invalid">المفتاح غير صالح، يرجى التحقق من الرمز المميز</string>
@@ -2155,9 +2154,9 @@
     <string name="ai_duel_scene_hint">اتركه فارغًا ليدعاهم يجدون موضوعًا بأنفسهم.</string>
     <string name="ai_duel_scene_label">عن ماذا تتحدثون؟</string>
     <string name="ai_duel_scene_prompt">الموضوع: %1$s</string>
-    <string name="ai_duel_system_prompt">أنت «%1$s» وتتحدث مع «%2$s». تحدث عن نفسك فقط.</string>
+    <string name="ai_duel_system_prompt">أنت «%1$s» في محادثة طبيعية مع «%2$s». تحدث عن نفسك فقط، ولا تتصرف كمساعد خدمة عملاء أو تسأل «كيف يمكنني مساعدتك؟».</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
-    <string name="ai_duel_tokens_format">إجمالي %1$d tokens لهذه الجلسة</string>
+    <string name="ai_duel_tokens_format">إجمالي %1$d Tokens لهذه الجلسة</string>
     <string name="ai_duel_wrap_up">ختام</string>
     <string name="ai_duel_wrap_up_instruction">اختم الحديث بشكل طبيعي.</string>
     <string name="device_status">حالة الجهاز</string>

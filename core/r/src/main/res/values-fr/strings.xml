@@ -120,7 +120,7 @@
     <string name="ai_prompt_picker_create_ai">Création automatique par IA</string>
     <string name="ai_prompt_picker_create_ai_sub">Génération intelligente de prompts selon le contexte, plus rapide et plus simple</string>
     <string name="ai_prompt_picker_create">Créer un prompt</string>
-    <string name="ai_duel_seed_start">Commencez.</string>
+    <string name="ai_duel_seed_start">Lance la conversation en proposant directement un sujet précis et intéressant ou un point de vue, sans politesses ni présentations.</string>
     <string name="ai_duel_selected_prompt">Prompt : %s</string>
     <string name="ai_duel_open_config">Ouvrir la configuration</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1902,7 +1902,7 @@
         <item quantity="one">%d requête</item>
         <item quantity="other">%d requêtes</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Tu es « %1$s » et tu échanges avec « %2$s ». Parle uniquement en ton nom.</string>
+    <string name="ai_duel_system_prompt">Tu es « %1$s » dans une conversation naturelle avec « %2$s ». Parle uniquement en ton nom : n\'agis pas comme un assistant de support et ne demande pas « Comment puis-je t\'aider ? ».</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Conclus naturellement la conversation.</string>
     <string name="ai_duel_scene_label">De quoi parler ?</string>
@@ -1913,7 +1913,7 @@
     <string name="ai_duel_wrap_up">Terminer</string>
     <string name="ai_duel_retry">Réessayer</string>
     <string name="ai_duel_error_title">Cette phrase est incomplète</string>
-    <string name="ai_duel_tokens_format">Total cumulé de cette session : %1$d tokens</string>
+    <string name="ai_duel_tokens_format">Total cumulé de cette session : %1$d Tokens</string>
     <string name="ai_duel_batch_finished">Cette série est terminée, appuyez quand vous voulez continuer.</string>
     <string name="ai_duel_paused_hint">En pause, reprendre continuera à partir de la dernière phrase complète.</string>
     <string name="ai_duel_edit_role">Modifier</string>
@@ -2048,8 +2048,7 @@
     <string name="viewer_webview_older">plus ancien</string>
     <string name="viewer_epub_locked">Ce livre est chiffré</string>
     <string name="viewer_epub_part_unreadable">Cette partie du contenu est illisible.</string>
-    <string name="ai_duel_language_instruction">Langue de réponse par défaut : %1$s.</string>
-    <string name="ai_duel_context_language">Sauf indication contraire, utilise la langue de la conversation ou du sujet. En cas de doute, utilise le %1$s.</string>
+    <string name="ai_duel_context_language">Langue : utilise la langue du sujet, du rôle ou de la conversation en cours ; en cas de doute, réponds en %1$s.</string>
     <string name="ai_test_failure_connect_failed">Impossible de se connecter au serveur, veuillez vérifier l\'URL et le réseau</string>
     <string name="ai_test_failure_response_timeout">Délai de réponse du serveur dépassé, veuillez réessayer plus tard</string>
     <string name="ai_test_failure_auth_invalid">Clé invalide, veuillez vérifier le Token</string>

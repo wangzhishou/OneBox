@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">Mit KI erstellen</string>
     <string name="ai_prompt_picker_create_ai_sub">Prompt passend zum Szenario automatisch generieren</string>
     <string name="ai_prompt_picker_create">Prompt erstellen</string>
-    <string name="ai_duel_seed_start">Beginnen.</string>
+    <string name="ai_duel_seed_start">Eröffne das Gespräch direkt mit einem konkreten, interessanten Thema oder Standpunkt – ohne Smalltalk und Vorstellung.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Konfiguration öffnen</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1902,7 +1902,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d Anfragen</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Du bist „%1$s“ im Gespräch mit „%2$s“. Sprich nur für dich selbst.</string>
+    <string name="ai_duel_system_prompt">Du bist „%1$s“ in einem natürlichen Gespräch mit „%2$s“. Sprich nur für dich selbst und verhalte dich nicht wie ein Support-Assistent – frage nicht „Wie kann ich dir helfen?“.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Beende das Gespräch auf natürliche Weise.</string>
     <string name="ai_duel_scene_label">Worüber sollen sie reden?</string>
@@ -2048,8 +2048,7 @@
     <string name="viewer_webview_older">älter</string>
     <string name="viewer_epub_locked">Dieses Buch ist verschlüsselt</string>
     <string name="viewer_epub_part_unreadable">Dieser Teil des Inhalts kann nicht gelesen werden.</string>
-    <string name="ai_duel_language_instruction">Antworte standardmäßig auf %1$s.</string>
-    <string name="ai_duel_context_language">Wenn nichts vorgegeben ist, verwende die Sprache des Gesprächs oder Themas. Im Zweifel verwende %1$s.</string>
+    <string name="ai_duel_context_language">Sprache: Richte dich nach der Sprache des Themas, der Rollenbeschreibung oder des laufenden Gesprächs; im Zweifel antworte auf %1$s.</string>
     <string name="ai_test_failure_connect_failed">Keine Verbindung zum Server, bitte URL und Netzwerk prüfen</string>
     <string name="ai_test_failure_response_timeout">Zeitüberschreitung bei der Serverantwort, bitte später erneut versuchen</string>
     <string name="ai_test_failure_auth_invalid">Ungültiger Schlüssel, bitte Token prüfen</string>

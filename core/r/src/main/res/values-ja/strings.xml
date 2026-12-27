@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">AI で自動作成</string>
     <string name="ai_prompt_picker_create_ai_sub">シーンに合わせて AI がプロンプトを自動生成</string>
     <string name="ai_prompt_picker_create">プロンプトを作成</string>
-    <string name="ai_duel_seed_start">開始。</string>
+    <string name="ai_duel_seed_start">挨拶や自己紹介は省き、具体的で面白い話題や視点を1つ挙げて会話を始めてください。</string>
     <string name="ai_duel_selected_prompt">プロンプト：%s</string>
     <string name="ai_duel_open_config">設定を開く</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1895,7 +1895,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d リクエスト</item>
     </plurals>
-    <string name="ai_duel_system_prompt">あなたは「%1$s」で、相手は「%2$s」です。自分の分だけ発言してください。</string>
+    <string name="ai_duel_system_prompt">あなたは「%1$s」として「%2$s」と自然に会話しています。自分自身の発言だけを行い、サポート係のように「何かお手伝いできますか？」などと聞かないでください。</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">自然に会話を締めくくってください。</string>
     <string name="ai_duel_scene_label">何を話しますか？</string>
@@ -1906,7 +1906,7 @@
     <string name="ai_duel_wrap_up">終了</string>
     <string name="ai_duel_retry">再試行</string>
     <string name="ai_duel_error_title">この文は言い終わっていません</string>
-    <string name="ai_duel_tokens_format">今回の累計 %1$d tokens</string>
+    <string name="ai_duel_tokens_format">今回の累計 %1$d Tokens</string>
     <string name="ai_duel_batch_finished">このバッチは終了しました。続けたいときはいつでもタップしてください。</string>
     <string name="ai_duel_paused_hint">一時停止中。再開すると最後の完全な発言から会話を続けます。</string>
     <string name="ai_duel_edit_role">編集</string>
@@ -2041,8 +2041,7 @@
     <string name="viewer_webview_older">それより古い</string>
     <string name="viewer_epub_locked">この書籍は暗号化されています</string>
     <string name="viewer_epub_part_unreadable">この部分の内容を読み取れません。</string>
-    <string name="ai_duel_language_instruction">通常は%1$sで返信してください。</string>
-    <string name="ai_duel_context_language">指定がなければ会話や話題の言語に合わせ、不明な場合は%1$sで返信してください。</string>
+    <string name="ai_duel_context_language">言語ルール：話題・キャラクター設定・これまでの会話の言語を優先して返信し、判断できない場合は%1$sで返信してください。</string>
     <string name="ai_test_failure_connect_failed">サーバーに接続できません。URLとネットワークを確認してください</string>
     <string name="ai_test_failure_response_timeout">サーバーの応答がタイムアウトしました。しばらくしてから再試行してください</string>
     <string name="ai_test_failure_auth_invalid">キーが無効です。Tokenを確認してください</string>

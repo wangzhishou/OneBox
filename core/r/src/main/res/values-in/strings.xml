@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">Buat dengan AI</string>
     <string name="ai_prompt_picker_create_ai_sub">Hasilkan prompt sesuai skenario dengan AI</string>
     <string name="ai_prompt_picker_create">Buat Prompt</string>
-    <string name="ai_duel_seed_start">Mulai.</string>
+    <string name="ai_duel_seed_start">Mulai percakapan dengan langsung mengangkat topik atau sudut pandang yang spesifik dan menarik, tanpa basa-basi atau perkenalan.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Buka Konfigurasi</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1891,7 +1891,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d Permintaan</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Kamu adalah “%1$s” yang berbicara dengan “%2$s”. Bicaralah hanya atas namamu sendiri.</string>
+    <string name="ai_duel_system_prompt">Kamu adalah “%1$s” yang sedang berbincang santai dengan “%2$s”. Bicaralah hanya atas namamu sendiri—jangan bersikap seperti asisten layanan pelanggan atau bertanya “Ada yang bisa kubantu?”.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Akhiri percakapan secara alami.</string>
     <string name="ai_duel_scene_label">Mau bahas apa?</string>
@@ -1902,7 +1902,7 @@
     <string name="ai_duel_wrap_up">Akhiri</string>
     <string name="ai_duel_retry">Coba lagi</string>
     <string name="ai_duel_error_title">Kalimat ini belum selesai</string>
-    <string name="ai_duel_tokens_format">Total %1$d token sesi ini</string>
+    <string name="ai_duel_tokens_format">Total %1$d Tokens sesi ini</string>
     <string name="ai_duel_batch_finished">Batch ini sudah selesai, klik kapan saja untuk melanjutkan.</string>
     <string name="ai_duel_paused_hint">Dijeda, lanjutkan akan melanjutkan dari kalimat lengkap terakhir.</string>
     <string name="ai_duel_edit_role">Edit</string>
@@ -2037,8 +2037,7 @@
     <string name="viewer_webview_older">lebih lama</string>
     <string name="viewer_epub_locked">Buku ini terenkripsi</string>
     <string name="viewer_epub_part_unreadable">Bagian ini tidak dapat dibaca.</string>
-    <string name="ai_duel_language_instruction">Bahasa balasan bawaan: %1$s.</string>
-    <string name="ai_duel_context_language">Jika tidak ditentukan, ikuti bahasa percakapan atau topik. Jika tidak jelas, gunakan %1$s.</string>
+    <string name="ai_duel_context_language">Bahasa: ikuti bahasa dari topik, persona karakter, atau percakapan yang berlangsung; jika tidak jelas, balas dalam %1$s.</string>
     <string name="ai_test_failure_connect_failed">Tidak dapat terhubung ke server, periksa URL dan jaringan</string>
     <string name="ai_test_failure_response_timeout">Respons server habis waktu, coba lagi nanti</string>
     <string name="ai_test_failure_auth_invalid">Kunci tidak valid, periksa Token</string>

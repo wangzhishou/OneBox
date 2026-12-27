@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">AI ile oluştur</string>
     <string name="ai_prompt_picker_create_ai_sub">Senaryonuza uygun istemi AI ile oluşturun</string>
     <string name="ai_prompt_picker_create">Prompt Oluştur</string>
-    <string name="ai_duel_seed_start">Başla.</string>
+    <string name="ai_duel_seed_start">Selamlaşmayı ve kendini tanıtmayı atlayarak doğrudan somut, ilginç bir konu veya bakış açısıyla sohbeti başlat.</string>
     <string name="ai_duel_selected_prompt">İstem: %s</string>
     <string name="ai_duel_open_config">Yapılandırmayı Aç</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1902,7 +1902,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d İstek</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Sen “%1$s” olarak “%2$s” ile konuşuyorsun. Yalnızca kendi adına konuş.</string>
+    <string name="ai_duel_system_prompt">Sen “%1$s” olarak “%2$s” ile doğal bir sohbet ediyorsun. Yalnızca kendi adına konuş; destek asistanı gibi davranma ve “Nasıl yardımcı olabilirim?” diye sorma.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Sohbeti doğal bir şekilde bitir.</string>
     <string name="ai_duel_scene_label">Ne hakkında konuşsunlar?</string>
@@ -1913,7 +1913,7 @@
     <string name="ai_duel_wrap_up">Bitir</string>
     <string name="ai_duel_retry">Yeniden dene</string>
     <string name="ai_duel_error_title">Bu cümle tamamlanmadı</string>
-    <string name="ai_duel_tokens_format">Bu oturumda toplam %1$d token</string>
+    <string name="ai_duel_tokens_format">Bu oturumda toplam %1$d Tokens</string>
     <string name="ai_duel_batch_finished">Bu parti bitti, devam etmek isterseniz istediğiniz zaman dokunun.</string>
     <string name="ai_duel_paused_hint">Duraklatıldı, devam edildiğinde son tam cümlenin ardından sohbet sürer.</string>
     <string name="ai_duel_edit_role">Düzenle</string>
@@ -2048,8 +2048,7 @@
     <string name="viewer_webview_older">daha eski</string>
     <string name="viewer_epub_locked">Bu kitap şifrelenmiş</string>
     <string name="viewer_epub_part_unreadable">Kitabın bu bölümü okunamadı.</string>
-    <string name="ai_duel_language_instruction">Varsayılan yanıt dili: %1$s.</string>
-    <string name="ai_duel_context_language">Aksi belirtilmedikçe konuşmanın veya konunun dilini kullan. Belirsizse %1$s kullan.</string>
+    <string name="ai_duel_context_language">Dil: konunun, karakter tanımının veya süren sohbetin dilini izle; net değilse %1$s dilinde yanıtla.</string>
     <string name="ai_test_failure_connect_failed">Sunucuya bağlanılamıyor, lütfen URL\'yi ve ağı kontrol edin</string>
     <string name="ai_test_failure_response_timeout">Sunucu yanıtı zaman aşımına uğradı, lütfen daha sonra tekrar deneyin</string>
     <string name="ai_test_failure_auth_invalid">Anahtar geçersiz, lütfen Token\'ı kontrol edin</string>

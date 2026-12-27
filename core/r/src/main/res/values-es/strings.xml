@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">Crear con IA</string>
     <string name="ai_prompt_picker_create_ai_sub">Genera un prompt según el escenario con IA</string>
     <string name="ai_prompt_picker_create">Crear prompt</string>
-    <string name="ai_duel_seed_start">Comenzar.</string>
+    <string name="ai_duel_seed_start">Empieza la conversación planteando directamente un tema concreto e interesante o un punto de vista, sin presentaciones ni cortesías.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Abrir configuración</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1903,7 +1903,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d Solicitudes</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Eres «%1$s» y conversas con «%2$s». Habla solo en tu nombre.</string>
+    <string name="ai_duel_system_prompt">Eres «%1$s» en una conversación natural con «%2$s». Habla solo en tu nombre y no actúes como un asistente de soporte ni preguntes «¿En qué puedo ayudarte?».</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Cierra la conversación con naturalidad.</string>
     <string name="ai_duel_scene_label">¿De qué hablar?</string>
@@ -2049,8 +2049,7 @@
     <string name="viewer_webview_older">anterior</string>
     <string name="viewer_epub_locked">Este libro está cifrado</string>
     <string name="viewer_epub_part_unreadable">No se pudo leer esta parte del libro.</string>
-    <string name="ai_duel_language_instruction">Idioma de respuesta por defecto: %1$s.</string>
-    <string name="ai_duel_context_language">Si no se indica otro idioma, usa el de la conversación o el tema. En caso de duda, usa %1$s.</string>
+    <string name="ai_duel_context_language">Idioma: usa el idioma del tema, de la descripción del personaje o de la conversación en curso; si no está claro, responde en %1$s.</string>
     <string name="ai_test_failure_connect_failed">No se puede conectar al servidor, verifica la URL y la red</string>
     <string name="ai_test_failure_response_timeout">El servidor no respondió a tiempo, inténtalo de nuevo más tarde</string>
     <string name="ai_test_failure_auth_invalid">Clave no válida, verifica el Token</string>

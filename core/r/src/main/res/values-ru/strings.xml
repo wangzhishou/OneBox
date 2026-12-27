@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">Создать с ИИ</string>
     <string name="ai_prompt_picker_create_ai_sub">ИИ сгенерирует промпт под ваш сценарий</string>
     <string name="ai_prompt_picker_create">Создать промпт</string>
-    <string name="ai_duel_seed_start">Начать.</string>
+    <string name="ai_duel_seed_start">Начните беседу сразу с конкретной интересной темы или точки зрения, пропустив приветствия и представление.</string>
     <string name="ai_duel_selected_prompt">Промпт: %s</string>
     <string name="ai_duel_open_config">Открыть конфигурацию</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1936,7 +1936,7 @@
         <item quantity="many">%d запросов</item>
         <item quantity="other">%d запросов</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Вы — «%1$s», ваш собеседник — «%2$s». Говорите только от своего имени.</string>
+    <string name="ai_duel_system_prompt">Вы — «%1$s» в естественной беседе с «%2$s». Говорите только от своего имени, не ведите себя как ассистент поддержки и не спрашивайте «Чем я могу помочь?».</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Завершите разговор естественно.</string>
     <string name="ai_duel_scene_label">О чём поговорить?</string>
@@ -2082,8 +2082,7 @@
     <string name="viewer_webview_older">старше</string>
     <string name="viewer_epub_locked">Эта книга зашифрована</string>
     <string name="viewer_epub_part_unreadable">Эту часть книги не удалось прочитать.</string>
-    <string name="ai_duel_language_instruction">Язык ответа по умолчанию — %1$s.</string>
-    <string name="ai_duel_context_language">Если язык не указан, используйте язык беседы или темы. Если он неясен, используйте %1$s.</string>
+    <string name="ai_duel_context_language">Язык: следуйте языку темы, описания роли или текущей беседы; если язык неясен, отвечайте на %1$s.</string>
     <string name="ai_test_failure_connect_failed">Не удаётся подключиться к серверу, проверьте URL и сеть</string>
     <string name="ai_test_failure_response_timeout">Сервер не отвечает, повторите попытку позже</string>
     <string name="ai_test_failure_auth_invalid">Недействительный ключ, проверьте Token</string>

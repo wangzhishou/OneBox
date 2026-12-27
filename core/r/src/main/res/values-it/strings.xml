@@ -102,7 +102,7 @@
     <string name="ai_prompt_picker_create_ai">Creazione automatica con AI</string>
     <string name="ai_prompt_picker_create_ai_sub">Genera prompt intelligenti in base alla scena, risparmiando tempo ed energie</string>
     <string name="ai_prompt_picker_create">Crea prompt</string>
-    <string name="ai_duel_seed_start">Inizia.</string>
+    <string name="ai_duel_seed_start">Avvia la conversazione proponendo subito un argomento concreto e interessante o un punto di vista, saltando saluti e presentazioni.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Apri configurazione</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -118,7 +118,7 @@
     <string name="ai_duel_error_stream_timeout">Timeout della risposta, riprova più tardi</string>
     <string name="ai_duel_sensitive_blocked">Il contenuto inserito contiene informazioni non consentite, modificalo e riprova</string>
     <string name="ai_duel_message_stopped">Fermato</string>
-    <string name="ai_duel_system_prompt">Sei «%1$s» e parli con «%2$s». Parla solo a nome tuo.</string>
+    <string name="ai_duel_system_prompt">Sei «%1$s» in una conversazione naturale con «%2$s». Parla solo a nome tuo: non comportarti come un assistente di supporto e non chiedere «Come posso aiutarti?».</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Concludi la conversazione in modo naturale.</string>
     <string name="ai_duel_scene_label">Di cosa parlare?</string>
@@ -133,7 +133,7 @@
     <string name="ai_duel_pausing">Aspetta che finisca questa frase…</string>
     <string name="ai_duel_error_cannot_start">Questa frase non è potuta iniziare, controlla accesso, crediti o impostazioni del modello.</string>
     <string name="ai_duel_error_title">Questa frase non è stata completata</string>
-    <string name="ai_duel_tokens_format">Totale sessione %1$d token</string>
+    <string name="ai_duel_tokens_format">Totale sessione %1$d Tokens</string>
     <string name="ai_duel_batch_finished">Questo blocco è terminato, tocca quando vuoi per continuare.</string>
     <string name="ai_duel_paused_hint">In pausa, continuando riprenderà dall\'ultima frase completa.</string>
     <string name="ai_duel_edit_role">Modifica</string>
@@ -2016,8 +2016,7 @@
     <string name="viewer_webview_older">versione precedente</string>
     <string name="viewer_epub_locked">Questo libro è crittografato</string>
     <string name="viewer_epub_part_unreadable">Impossibile leggere questa parte del contenuto.</string>
-    <string name="ai_duel_language_instruction">Lingua di risposta predefinita: %1$s.</string>
-    <string name="ai_duel_context_language">Salvo indicazioni diverse, usa la lingua della conversazione o del tema. In caso di dubbio, usa %1$s.</string>
+    <string name="ai_duel_context_language">Lingua: usa la lingua dell\'argomento, del ruolo o della conversazione in corso; se non è chiara, rispondi in %1$s.</string>
     <string name="translator">Traduzione</string>
     <string name="translator_description">Traduzione di testi con modelli cloud e locali, input vocale e acquisizione testo da foto</string>
     <string name="ai_chat_loading_byok_hint">Usa la tua API Key per saltare la coda</string>

@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">Criar com IA</string>
     <string name="ai_prompt_picker_create_ai_sub">Gere um prompt conforme o cenário com IA</string>
     <string name="ai_prompt_picker_create">Criar Prompt</string>
-    <string name="ai_duel_seed_start">Começar.</string>
+    <string name="ai_duel_seed_start">Comece a conversa trazendo diretamente um assunto específico e interessante ou um ponto de vista, sem cumprimentos nem apresentações.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Abrir Configuração</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1902,7 +1902,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d Solicitações</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Você é “%1$s” e conversa com “%2$s”. Fale apenas em seu próprio nome.</string>
+    <string name="ai_duel_system_prompt">Você é “%1$s” em uma conversa natural com “%2$s”. Fale apenas por si mesmo—não aja como um assistente de suporte nem pergunte “Como posso ajudar?”.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Encerre a conversa naturalmente.</string>
     <string name="ai_duel_scene_label">Sobre o que conversar?</string>
@@ -1913,7 +1913,7 @@
     <string name="ai_duel_wrap_up">Encerrar</string>
     <string name="ai_duel_retry">Tentar novamente</string>
     <string name="ai_duel_error_title">Esta frase ficou incompleta</string>
-    <string name="ai_duel_tokens_format">Total acumulado nesta sessão: %1$d tokens</string>
+    <string name="ai_duel_tokens_format">Total acumulado nesta sessão: %1$d Tokens</string>
     <string name="ai_duel_batch_finished">Este lote terminou. Toque quando quiser continuar.</string>
     <string name="ai_duel_paused_hint">Pausado. Ao continuar, a conversa retomará a partir da última fala completa.</string>
     <string name="ai_duel_edit_role">Editar</string>
@@ -2048,8 +2048,7 @@
     <string name="viewer_webview_older">mais antiga</string>
     <string name="viewer_epub_locked">Este livro está bloqueado</string>
     <string name="viewer_epub_part_unreadable">Não foi possível ler esta parte do livro.</string>
-    <string name="ai_duel_language_instruction">Idioma padrão da resposta: %1$s.</string>
-    <string name="ai_duel_context_language">Salvo indicação em contrário, use o idioma da conversa ou do assunto. Em caso de dúvida, use %1$s.</string>
+    <string name="ai_duel_context_language">Idioma: siga o idioma do assunto, da persona do personagem ou da conversa em andamento; se não estiver claro, responda em %1$s.</string>
     <string name="ai_test_failure_connect_failed">Não foi possível conectar ao servidor. Verifique a URL e a rede</string>
     <string name="ai_test_failure_response_timeout">O servidor demorou para responder. Tente novamente mais tarde</string>
     <string name="ai_test_failure_auth_invalid">Chave inválida. Verifique o Token</string>

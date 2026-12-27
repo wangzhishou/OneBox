@@ -101,7 +101,7 @@
     <string name="ai_prompt_picker_create_ai">Gumawa gamit ang AI</string>
     <string name="ai_prompt_picker_create_ai_sub">Awtomatikong bumuo ng prompt ayon sa senaryo</string>
     <string name="ai_prompt_picker_create">Gumawa ng Prompt</string>
-    <string name="ai_duel_seed_start">Magsimula.</string>
+    <string name="ai_duel_seed_start">Simulan agad ang usapan sa paglalahad ng isang tiyak at kawili-wiling paksa o pananaw. Laktawan ang pormal na pagbati at pagpapakilala.</string>
     <string name="ai_duel_selected_prompt">Prompt: %s</string>
     <string name="ai_duel_open_config">Buksan ang Config</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1902,7 +1902,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d Mga Kahilingan</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Ikaw si “%1$s” at kausap mo si “%2$s”. Magsalita lang para sa sarili mo.</string>
+    <string name="ai_duel_system_prompt">Ikaw si “%1$s” sa isang natural na pag-uusap kasama si “%2$s”. Magsalita lang para sa sarili mo—huwag umastang customer-support assistant o magtanong ng “Paano kita matutulungan?”.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Tapusin nang natural ang usapan.</string>
     <string name="ai_duel_scene_label">Ano ang pag-uusapan?</string>
@@ -1913,7 +1913,7 @@
     <string name="ai_duel_wrap_up">Tapusin</string>
     <string name="ai_duel_retry">Subukang muli</string>
     <string name="ai_duel_error_title">Hindi natapos ang pangungusap na ito</string>
-    <string name="ai_duel_tokens_format">Kabuuang %1$d tokens sa sesyong ito</string>
+    <string name="ai_duel_tokens_format">Kabuuang %1$d Tokens sa sesyong ito</string>
     <string name="ai_duel_batch_finished">Tapos na ang batch na ito, pindutin lang kapag gusto mong magpatuloy.</string>
     <string name="ai_duel_paused_hint">Naka-pause, ang pagpapatuloy ay magsisimula sa huling kumpletong pahayag.</string>
     <string name="ai_duel_edit_role">I-edit</string>
@@ -2048,8 +2048,7 @@
     <string name="viewer_webview_older">mas luma</string>
     <string name="viewer_epub_locked">Naka-lock ang aklat na ito</string>
     <string name="viewer_epub_part_unreadable">Hindi mabasa ang bahaging ito ng aklat.</string>
-    <string name="ai_duel_language_instruction">Karaniwang wika ng tugon: %1$s.</string>
-    <string name="ai_duel_context_language">Kung walang tinukoy na wika, sundin ang wika ng usapan o paksa. Kung hindi malinaw, gamitin ang %1$s.</string>
+    <string name="ai_duel_context_language">Wika: sundin ang wika ng paksa, katauhan ng karakter, o kasalukuyang usapan; kung hindi malinaw, sumagot sa %1$s.</string>
     <string name="ai_test_failure_connect_failed">Hindi makakonekta sa server, pakisuri ang URL at network</string>
     <string name="ai_test_failure_response_timeout">Nag-timeout ang tugon ng server, pakisubukang muli mamaya</string>
     <string name="ai_test_failure_auth_invalid">Di-wasto ang key, pakisuri ang Token</string>

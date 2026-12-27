@@ -120,7 +120,7 @@
     <string name="ai_prompt_picker_create_ai">AI tự động tạo</string>
     <string name="ai_prompt_picker_create_ai_sub">Tạo gợi ý thông minh theo ngữ cảnh, tiết kiệm thời gian và hiệu quả hơn</string>
     <string name="ai_prompt_picker_create">Tạo gợi ý</string>
-    <string name="ai_duel_seed_start">Bắt đầu.</string>
+    <string name="ai_duel_seed_start">Bắt đầu cuộc trò chuyện bằng cách nêu thẳng một chủ đề hoặc góc nhìn cụ thể, thú vị; bỏ qua lời chào xã giao và tự giới thiệu.</string>
     <string name="ai_duel_selected_prompt">Gợi ý: %s</string>
     <string name="ai_duel_open_config">Mở cấu hình</string>
     <string name="ai_duel_speaker_a">A</string>
@@ -1889,7 +1889,7 @@
     <plurals name="token_usage_request_times">
         <item quantity="other">%d Số lần yêu cầu</item>
     </plurals>
-    <string name="ai_duel_system_prompt">Bạn là “%1$s” đang trò chuyện với “%2$s”. Chỉ nói thay cho chính mình.</string>
+    <string name="ai_duel_system_prompt">Bạn là “%1$s” trong cuộc trò chuyện tự nhiên với “%2$s”. Chỉ nói thay cho chính mình—đừng cư xử như trợ lý chăm sóc khách hàng hay hỏi “Tôi có thể giúp gì cho bạn?”.</string>
     <string name="ai_duel_title_format">%1$s × %2$s</string>
     <string name="ai_duel_wrap_up_instruction">Hãy kết thúc cuộc trò chuyện một cách tự nhiên.</string>
     <string name="ai_duel_scene_label">Trò chuyện về điều gì?</string>
@@ -1900,7 +1900,7 @@
     <string name="ai_duel_wrap_up">Kết thúc</string>
     <string name="ai_duel_retry">Thử lại</string>
     <string name="ai_duel_error_title">Câu này chưa nói xong</string>
-    <string name="ai_duel_tokens_format">Tổng cộng %1$d tokens trong phiên này</string>
+    <string name="ai_duel_tokens_format">Tổng cộng %1$d Tokens trong phiên này</string>
     <string name="ai_duel_batch_finished">Đã trò chuyện xong loạt này, muốn tiếp tục thì bấm bất cứ lúc nào.</string>
     <string name="ai_duel_paused_hint">Đã tạm dừng, tiếp tục sẽ nói tiếp từ câu nói hoàn chỉnh cuối cùng.</string>
     <string name="ai_duel_edit_role">Chỉnh sửa</string>
@@ -2035,8 +2035,7 @@
     <string name="viewer_webview_older">cũ hơn</string>
     <string name="viewer_epub_locked">Sách này đã được mã hóa</string>
     <string name="viewer_epub_part_unreadable">Không thể đọc phần nội dung này.</string>
-    <string name="ai_duel_language_instruction">Ngôn ngữ trả lời mặc định: %1$s.</string>
-    <string name="ai_duel_context_language">Nếu không có yêu cầu cụ thể, hãy dùng ngôn ngữ của cuộc trò chuyện hoặc chủ đề. Nếu chưa rõ, hãy dùng %1$s.</string>
+    <string name="ai_duel_context_language">Ngôn ngữ: ưu tiên dùng ngôn ngữ của chủ đề, thiết lập nhân vật hoặc cuộc trò chuyện hiện tại; nếu không rõ, trả lời bằng %1$s.</string>
     <string name="ai_test_failure_connect_failed">Không thể kết nối máy chủ, vui lòng kiểm tra URL và mạng</string>
     <string name="ai_test_failure_response_timeout">Máy chủ phản hồi quá thời gian, vui lòng thử lại sau</string>
     <string name="ai_test_failure_auth_invalid">Khóa không hợp lệ, vui lòng kiểm tra Token</string>
