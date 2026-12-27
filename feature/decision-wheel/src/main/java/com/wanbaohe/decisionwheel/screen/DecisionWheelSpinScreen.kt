@@ -63,6 +63,7 @@ import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -97,6 +98,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -662,15 +665,6 @@ private fun PortraitStageOverlay(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // 转盘下方居中放置单键循环 2D / 2.5D / 3D 切换按钮
-            if (!uiState.showResult) {
-                WheelViewModeCycleButton(
-                    mode = settings.viewMode,
-                    onClick = onCycleViewMode,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
-            }
-
             // 轻点某个扇区时的克制原位浮标（取代占满下半屏的 8 枚实色大药丸）
             AnimatedVisibility(
                 visible = inspectedIndex != null && !uiState.showResult && !uiState.isSpinning,
@@ -746,10 +740,12 @@ private fun PortraitStageOverlay(
                     )
                 } else {
                     PortraitControlDock(
+                        viewMode = settings.viewMode,
                         isSpinning = uiState.isSpinning,
                         canSpin = uiState.activeCount >= 2,
                         removedCount = removedCount,
                         removeOnSpin = settings.removeOnSpin,
+                        onCycleViewMode = onCycleViewMode,
                         onSpin = { onSpin(0f) },
                         onOpenEditor = onOpenEditor,
                         onOpenSwitch = onOpenQuickSwitch,
@@ -828,49 +824,35 @@ private fun LandscapeSplitStage(
                 ),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            // 左侧开放 3D 舞台区：转盘下方居中放置 2D/2.5D/3D 切换与原位结果卡
+            // 左侧开放 3D 舞台区：仅在停稳时底部轻浮原位结果卡，保持转盘区域完全纯净
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
             ) {
-                Column(
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = uiState.showResult && settledOption != null,
+                    enter = fadeIn() + slideInVertically { it / 3 },
+                    exit = fadeOut() + slideOutVertically { it / 3 },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
+                        .widthIn(max = 420.dp)
                         .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (!uiState.showResult) {
-                        WheelViewModeCycleButton(
-                            mode = settings.viewMode,
-                            onClick = onCycleViewMode,
+                    if (settledOption != null) {
+                        InPlaceResultGlassCard(
+                            option = settledOption,
+                            isDark = isDark,
+                            remaining = uiState.activeCount,
+                            removeOnSpin = settings.removeOnSpin,
+                            onCopy = { onCopyResult(settledOption.name) },
+                            onDismiss = onDismissResult,
+                            onSpinAgain = { onSpin(0f) },
+                            onRestoreAll = {
+                                onRestoreAll()
+                                onDismissResult()
+                            },
                         )
-                    }
-
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = uiState.showResult && settledOption != null,
-                        enter = fadeIn() + slideInVertically { it / 3 },
-                        exit = fadeOut() + slideOutVertically { it / 3 },
-                        modifier = Modifier
-                            .widthIn(max = 420.dp)
-                            .fillMaxWidth(),
-                    ) {
-                        if (settledOption != null) {
-                            InPlaceResultGlassCard(
-                                option = settledOption,
-                                isDark = isDark,
-                                remaining = uiState.activeCount,
-                                removeOnSpin = settings.removeOnSpin,
-                                onCopy = { onCopyResult(settledOption.name) },
-                                onDismiss = onDismissResult,
-                                onSpinAgain = { onSpin(0f) },
-                                onRestoreAll = {
-                                    onRestoreAll()
-                                    onDismissResult()
-                                },
-                            )
-                        }
                     }
                 }
             }
@@ -911,7 +893,14 @@ private fun LandscapeSplitStage(
                                 color = colorScheme.onSurfaceVariant,
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            WheelViewModeCycleButton(
+                                mode = settings.viewMode,
+                                onClick = onCycleViewMode,
+                            )
                             GlassIconButton(onClick = onOpenEditor) {
                                 Icon(
                                     imageVector = Icons.Outlined.Edit,
@@ -1295,16 +1284,29 @@ private fun PadWheelListPanel(
 
 @Composable
 private fun PortraitControlDock(
+    viewMode: WheelViewMode,
     isSpinning: Boolean,
     canSpin: Boolean,
     removedCount: Int,
     removeOnSpin: Boolean,
+    onCycleViewMode: () -> Unit,
     onSpin: () -> Unit,
     onOpenEditor: () -> Unit,
     onOpenSwitch: () -> Unit,
     onRestoreAll: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val dockAutoSize = remember(labelStyle.fontSize) {
+        val maxSize = labelStyle.fontSize.takeIf { it.isSpecified } ?: 14.sp
+        val minSize = 11.sp
+        TextAutoSize.StepBased(
+            minFontSize = if (maxSize > minSize) minSize else maxSize,
+            maxFontSize = maxSize,
+            stepSize = 0.5.sp,
+        )
+    }
+
     GlassSurface(
         shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
         style = GlassStyle.Regular,
@@ -1315,7 +1317,7 @@ private fun PortraitControlDock(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -1340,9 +1342,15 @@ private fun PortraitControlDock(
                     )
                 }
 
+                WheelViewModeCycleButton(
+                    mode = viewMode,
+                    onClick = onCycleViewMode,
+                )
+
                 OneSecondaryButton(
                     text = stringResource(R.string.edit_options),
                     leadingIcon = Icons.Outlined.Edit,
+                    textAutoSize = dockAutoSize,
                     onClick = onOpenEditor,
                     modifier = Modifier.weight(1f),
                 )
@@ -1351,6 +1359,7 @@ private fun PortraitControlDock(
                     OnePrimaryButton(
                         text = stringResource(R.string.restore_all_action),
                         leadingIcon = Icons.Outlined.Refresh,
+                        textAutoSize = dockAutoSize,
                         onClick = onRestoreAll,
                         modifier = Modifier.weight(1f),
                     )
@@ -1358,6 +1367,7 @@ private fun PortraitControlDock(
                     OnePrimaryButton(
                         text = stringResource(R.string.start),
                         leadingIcon = Icons.Outlined.LinePlay,
+                        textAutoSize = dockAutoSize,
                         enabled = !isSpinning && canSpin,
                         onClick = onSpin,
                         modifier = Modifier.weight(1f),
@@ -1803,8 +1813,9 @@ private fun WheelViewModeCycleButton(
     ) {
         Box(
             modifier = Modifier
-                .widthIn(min = 52.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .height(40.dp)
+                .widthIn(min = 48.dp)
+                .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
