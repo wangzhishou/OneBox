@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swap_images">이미지 교환</string>
+    <string name="rotate_images">이미지 회전</string>
+    <string name="toggle_image_labels">이미지 라벨 표시 전환</string>
+    <string name="compare_start_title">이미지 두 장 비교</string>
+    <string name="compare_start_subtitle">이미지 A와 B를 각각 선택하거나 두 장을 한 번에 고르세요</string>
+    <string name="compare_slot_a">이미지 A (기준)</string>
+    <string name="compare_slot_b">이미지 B (비교)</string>
+    <string name="compare_slot_hint">탭하여 선택</string>
+    <string name="compare_pick_pair">2장 한 번에 선택</string>
+    <string name="compare_replace_a">A 교체</string>
+    <string name="compare_replace_b">B 교체</string>
+    <string name="compare_auto_align">자동 정렬</string>
+    <string name="compare_aligning">정렬 중…</string>
+    <string name="compare_aligned">정렬 완료</string>
+    <string name="compare_align_failed">일치하는 특징점이 부족합니다</string>
+    <string name="compare_param_position">분할 %1$d%%</string>
+    <string name="compare_param_opacity">불투명도 %1$d%%</string>
+    <string name="compare_param_sensitivity">민감도 %1$d</string>
+    <string name="compare_tap_hint">이미지를 탭해 A / B 전환</string>
+    <string name="compare_mode_slide">슬라이드</string>
+    <string name="compare_mode_side_by_side">분할</string>
+    <string name="compare_mode_tap">탭</string>
+    <string name="compare_mode_transparency">블렌드</string>
+    <string name="compare_mode_diff">차이</string>
+    <string name="compare_immersive">전체 화면</string>
+</resources>
