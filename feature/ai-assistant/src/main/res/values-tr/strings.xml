@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  ~
+  ~ You should have received a copy of the Apache License
+  ~ along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+  -->
+
+<resources>
+    <string name="ai_assistant_hub_title">AI Asistan Merkezi</string>
+    <string name="ai_assistant_tab_whisper">AI Fısıltı</string>
+    <string name="ai_assistant_tab_settings">Ayarlar</string>
+    <string name="ai_assistant_robot_section_title">Yüzen Asistan</string>
+    <string name="ai_assistant_robot_section_desc">Yüzen AI asistanının görünürlüğünü ve sallayarak uyandırma hareketini yönetin.</string>
+    <string name="ai_assistant_show_robot_title">Yüzen AI Asistanını Göster</string>
+    <string name="ai_assistant_show_robot_desc">Etkileşimli yüzen asistanı ana ekranda ve tüm sayfalarda gösterir.</string>
+    <string name="ai_assistant_shake_wake_title">Sallayarak AI Asistanını Çağır</string>
+    <string name="ai_assistant_shake_wake_desc">AI sohbet asistanını hızlıca açmak için telefonunuzu hafifçe sallayın.</string>
+    <string name="ai_assistant_toggle_section_title">Sohbet Tercihleri</string>
+    <string name="ai_assistant_toggle_section_desc">AI sohbet deneyimi için otomatik davranışları ve özellik tercihlerini yönetin.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Geçmiş başlıklarını otomatik oluştur</string>
+    <string name="ai_assistant_title_summary_toggle_desc">İlk soru-cevap kaydedildikten sonra sohbet için AI tarafından özet başlık oluşturulur. Kapalıyken varsayılan veya ilk ileti başlığı korunur.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Akıl yürütmeyi varsayılan olarak aç</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">AI yanıtlarındaki akıl yürütme içeriği varsayılan olarak açık gösterilsin mi?</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">İstemleri varsayılan olarak aç</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Sohbetteki istem içeriği varsayılan olarak açık gösterilsin mi?</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Araç kartlarını varsayılan olarak aç</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">AI yanıtlarındaki araç çağrısı sonuç kartları varsayılan olarak açık gösterilsin mi?</string>
+    <string name="ai_assistant_agent_section_title">Ajan Yürütme</string>
+    <string name="ai_assistant_agent_section_desc">Tek bir Ajan otomatik çalıştırmasındaki en fazla ardışık adım sayısını belirler. Sınıra ulaşıldıktan sonra sohbet sayfasından elle devam edebilirsiniz.</string>
+    <string name="ai_assistant_max_iterations_title">En Fazla Ardışık Adım</string>
+    <string name="ai_assistant_max_iterations_desc">Tek bir Ajan otomatik çalıştırmasındaki azami adım sayısı. Ayarlanabilir aralık: %1$d–%2$d adım.</string>
+    <string name="ai_assistant_max_iterations_decrement">Adım sayısını azalt</string>
+    <string name="ai_assistant_max_iterations_increment">Adım sayısını artır</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Akıllı bağlam sıkıştırma</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Ajan bağlamı model sınırına yaklaştığında önceki sohbet AI ile özetlenip korunur; atılmaz. Kapalıyken eski iletiler doğrudan kırpılır.</string>
+</resources>
