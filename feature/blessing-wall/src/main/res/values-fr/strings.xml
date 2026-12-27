@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Touchez-moi, chance +1</string>
     <string name="blessing_stat_horseshoe">Chance du jour</string>
     <string name="blessing_merit_cycle">Tour complet</string>
-    <string name="blessing_filter_all">Tous</string>
-    <string name="blessing_filter_eastern">Orient</string>
-    <string name="blessing_filter_starlight">Talismans</string>
     <string name="blessing_continue_label">Reprendre · %1$s</string>
     <string name="blessing_today_total">%1$d aujourd\'hui</string>
     <string name="blessing_channel_release">Ferveur +3</string>

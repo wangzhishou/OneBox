@@ -70,9 +70,6 @@
     <string name="blessing_btn_horseshoe">Dotknij mnie, szczęście +1</string>
     <string name="blessing_stat_horseshoe">Dzisiejsze szczęście</string>
     <string name="blessing_merit_cycle">Zasługi dopełnione</string>
-    <string name="blessing_filter_all">Wszystkie</string>
-    <string name="blessing_filter_eastern">Wschód</string>
-    <string name="blessing_filter_starlight">Talizmany</string>
     <string name="blessing_continue_label">Kontynuuj · %1$s</string>
     <string name="blessing_today_total">%1$d dziś</string>
     <string name="blessing_channel_release">Serdecznie +3</string>

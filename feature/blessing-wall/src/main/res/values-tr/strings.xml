@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Dokun, şans +1</string>
     <string name="blessing_stat_horseshoe">Bugünkü şans</string>
     <string name="blessing_merit_cycle">Tam tur</string>
-    <string name="blessing_filter_all">Tümü</string>
-    <string name="blessing_filter_eastern">Doğu</string>
-    <string name="blessing_filter_starlight">Tılsımlar</string>
     <string name="blessing_continue_label">Devam et · %1$s</string>
     <string name="blessing_today_total">Bugün %1$d</string>
     <string name="blessing_channel_release">İçten +3</string>

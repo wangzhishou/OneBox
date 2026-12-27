@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">टैप करें, भाग्य +1</string>
     <string name="blessing_stat_horseshoe">आज का भाग्य</string>
     <string name="blessing_merit_cycle">पूर्ण चक्र</string>
-    <string name="blessing_filter_all">सभी</string>
-    <string name="blessing_filter_eastern">पूर्वी</string>
-    <string name="blessing_filter_starlight">ताबीज़</string>
     <string name="blessing_continue_label">जारी रखें · %1$s</string>
     <string name="blessing_today_total">आज %1$d</string>
     <string name="blessing_channel_release">श्रद्धा +3</string>

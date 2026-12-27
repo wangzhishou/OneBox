@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Tap, luck +1</string>
     <string name="blessing_stat_horseshoe">Today\'s luck</string>
     <string name="blessing_merit_cycle">A full round</string>
-    <string name="blessing_filter_all">All</string>
-    <string name="blessing_filter_eastern">Eastern</string>
-    <string name="blessing_filter_starlight">Charms</string>
     <string name="blessing_continue_label">Continue · %1$s</string>
     <string name="blessing_today_total">%1$d today</string>
     <string name="blessing_channel_release">Devout +3</string>

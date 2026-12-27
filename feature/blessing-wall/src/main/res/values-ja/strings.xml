@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">タップ、幸運+1</string>
     <string name="blessing_stat_horseshoe">今日の幸運</string>
     <string name="blessing_merit_cycle">功徳円満</string>
-    <string name="blessing_filter_all">すべて</string>
-    <string name="blessing_filter_eastern">東洋雅韻</string>
-    <string name="blessing_filter_starlight">お守り</string>
     <string name="blessing_continue_label">前回から続ける · %1$s</string>
     <string name="blessing_today_total">今日 %1$d 回</string>
     <string name="blessing_channel_release">真心 +3</string>

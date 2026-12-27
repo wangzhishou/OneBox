@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">点我一下，好运 +1</string>
     <string name="blessing_stat_horseshoe">今日好运</string>
     <string name="blessing_merit_cycle">功德圆满</string>
-    <string name="blessing_filter_all">全部</string>
-    <string name="blessing_filter_eastern">东方雅韵</string>
-    <string name="blessing_filter_starlight">星愿护符</string>
     <string name="blessing_continue_label">续上次祈福 · %1$s</string>
     <string name="blessing_today_total">今日已祈 %1$d 次</string>
     <string name="blessing_channel_release">诚心 +3</string>

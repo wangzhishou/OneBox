@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">انقر، الحظ +1</string>
     <string name="blessing_stat_horseshoe">حظ اليوم</string>
     <string name="blessing_merit_cycle">دورة كاملة</string>
-    <string name="blessing_filter_all">الكل</string>
-    <string name="blessing_filter_eastern">شرقي</string>
-    <string name="blessing_filter_starlight">تمائم</string>
     <string name="blessing_continue_label">متابعة · %1$s</string>
     <string name="blessing_today_total">%1$d اليوم</string>
     <string name="blessing_channel_release">بإخلاص +3</string>

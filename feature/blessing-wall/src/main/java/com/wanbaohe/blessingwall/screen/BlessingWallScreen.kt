@@ -162,12 +162,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-private enum class SanctuaryFilter {
-    ALL,
-    EASTERN,
-    CHARMS,
-}
-
 @Composable
 fun BlessingWallScreen(component: BlessingWallComponent) {
     val uiState by component.uiState.collectAsState()
@@ -240,7 +234,6 @@ fun BlessingWallScreen(component: BlessingWallComponent) {
 /**
  * 手机端「掌中静室」祈福长廊首页：
  * - 盘活 `lastSelectedType` 与今日累计，在顶部提供极简克制的「续上次祈福」微胶囊；
- * - 全部 / 东方雅韵 / 星愿护符 轻筛选；
  * - 每张供奉光龛卡采用零方形裁切的圆形柔焦光龛 + 今日点亮微光态，严格等高。
  */
 @Composable
@@ -251,14 +244,6 @@ private fun BlessingSanctuaryHome(
     onNavigateToRecord: () -> Unit,
     onGoBack: () -> Unit,
 ) {
-    var activeFilter by remember { mutableStateOf(SanctuaryFilter.ALL) }
-    val filteredSpecs = remember(orderedSpecs, activeFilter) {
-        when (activeFilter) {
-            SanctuaryFilter.ALL -> orderedSpecs
-            SanctuaryFilter.EASTERN -> orderedSpecs.filter { it.isEasternStyle }
-            SanctuaryFilter.CHARMS -> orderedSpecs.filter { !it.isEasternStyle }
-        }
-    }
     val todayTotal = remember(uiState.todayCounts) { uiState.todayCounts.values.sum() }
     val lastSpec = remember(uiState.lastSelectedType) {
         uiState.lastSelectedType?.let { BlessingThemeRegistry.specFor(it) }
@@ -359,38 +344,8 @@ private fun BlessingSanctuaryHome(
                 }
             }
 
-            // 文化脉络轻筛选栏
-            item(
-                key = "sanctuary_filter_row",
-                span = { GridItemSpan(maxLineSpan) },
-                contentType = "filter_row",
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SanctuaryFilter.entries.forEach { filter ->
-                        val labelRes = when (filter) {
-                            SanctuaryFilter.ALL -> R.string.blessing_filter_all
-                            SanctuaryFilter.EASTERN -> R.string.blessing_filter_eastern
-                            SanctuaryFilter.CHARMS -> R.string.blessing_filter_starlight
-                        }
-                        GlassFilterChip(
-                            selected = activeFilter == filter,
-                            onClick = { activeFilter = filter },
-                            label = {
-                                Text(
-                                    text = stringResource(labelRes),
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-
             items(
-                items = filteredSpecs,
+                items = orderedSpecs,
                 key = { it.type.key },
                 contentType = { "blessing_grid_card" },
             ) { spec ->

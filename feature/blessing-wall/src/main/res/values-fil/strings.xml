@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">I-tap, swerte +1</string>
     <string name="blessing_stat_horseshoe">Suwerte ngayong araw</string>
     <string name="blessing_merit_cycle">Isang buong ikot</string>
-    <string name="blessing_filter_all">Lahat</string>
-    <string name="blessing_filter_eastern">Silangan</string>
-    <string name="blessing_filter_starlight">Anting-anting</string>
     <string name="blessing_continue_label">Ituloy · %1$s</string>
     <string name="blessing_today_total">%1$d ngayon</string>
     <string name="blessing_channel_release">Taimtim +3</string>

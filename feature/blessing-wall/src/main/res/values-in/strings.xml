@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Ketuk, keberuntungan +1</string>
     <string name="blessing_stat_horseshoe">Keberuntungan hari ini</string>
     <string name="blessing_merit_cycle">Putaran penuh</string>
-    <string name="blessing_filter_all">Semua</string>
-    <string name="blessing_filter_eastern">Timur</string>
-    <string name="blessing_filter_starlight">Jimat</string>
     <string name="blessing_continue_label">Lanjutkan · %1$s</string>
     <string name="blessing_today_total">%1$d hari ini</string>
     <string name="blessing_channel_release">Tulus +3</string>

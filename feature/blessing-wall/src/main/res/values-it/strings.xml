@@ -70,9 +70,6 @@
     <string name="blessing_btn_horseshoe">Toccami, fortuna +1</string>
     <string name="blessing_stat_horseshoe">Fortuna di oggi</string>
     <string name="blessing_merit_cycle">Meriti completi</string>
-    <string name="blessing_filter_all">Tutti</string>
-    <string name="blessing_filter_eastern">Orientale</string>
-    <string name="blessing_filter_starlight">Talismani</string>
     <string name="blessing_continue_label">Continua · %1$s</string>
     <string name="blessing_today_total">%1$d oggi</string>
     <string name="blessing_channel_release">Devozione +3</string>

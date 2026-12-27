@@ -70,9 +70,6 @@
     <string name="blessing_btn_horseshoe">แตะฉันหน่อย โชคดี +1</string>
     <string name="blessing_stat_horseshoe">โชคดีวันนี้</string>
     <string name="blessing_merit_cycle">บุญบารมีเต็มเปี่ยม</string>
-    <string name="blessing_filter_all">ทั้งหมด</string>
-    <string name="blessing_filter_eastern">ตะวันออก</string>
-    <string name="blessing_filter_starlight">เครื่องราง</string>
     <string name="blessing_continue_label">ทำต่อ · %1$s</string>
     <string name="blessing_today_total">วันนี้ %1$d ครั้ง</string>
     <string name="blessing_channel_release">ตั้งจิต +3</string>

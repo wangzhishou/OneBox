@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Tippen, Glück +1</string>
     <string name="blessing_stat_horseshoe">Heutiges Glück</string>
     <string name="blessing_merit_cycle">Volle Runde</string>
-    <string name="blessing_filter_all">Alle</string>
-    <string name="blessing_filter_eastern">Östlich</string>
-    <string name="blessing_filter_starlight">Talismane</string>
     <string name="blessing_continue_label">Fortsetzen · %1$s</string>
     <string name="blessing_today_total">%1$d heute</string>
     <string name="blessing_channel_release">Innig +3</string>

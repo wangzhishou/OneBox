@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Нажми — удача +1</string>
     <string name="blessing_stat_horseshoe">Удача сегодня</string>
     <string name="blessing_merit_cycle">Полный круг</string>
-    <string name="blessing_filter_all">Все</string>
-    <string name="blessing_filter_eastern">Восток</string>
-    <string name="blessing_filter_starlight">Талисманы</string>
     <string name="blessing_continue_label">Продолжить · %1$s</string>
     <string name="blessing_today_total">%1$d сегодня</string>
     <string name="blessing_channel_release">От души +3</string>

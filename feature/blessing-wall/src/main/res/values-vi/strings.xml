@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Chạm vào tôi, may mắn +1</string>
     <string name="blessing_stat_horseshoe">May mắn hôm nay</string>
     <string name="blessing_merit_cycle">Tròn công đức</string>
-    <string name="blessing_filter_all">Tất cả</string>
-    <string name="blessing_filter_eastern">Phương Đông</string>
-    <string name="blessing_filter_starlight">Bùa may</string>
     <string name="blessing_continue_label">Tiếp tục · %1$s</string>
     <string name="blessing_today_total">%1$d hôm nay</string>
     <string name="blessing_channel_release">Thành tâm +3</string>

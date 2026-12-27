@@ -70,9 +70,6 @@
     <string name="blessing_btn_horseshoe">Торкнись мене, удача +1</string>
     <string name="blessing_stat_horseshoe">Удача на сьогодні</string>
     <string name="blessing_merit_cycle">Заслуги сповна</string>
-    <string name="blessing_filter_all">Усі</string>
-    <string name="blessing_filter_eastern">Схід</string>
-    <string name="blessing_filter_starlight">Талісмани</string>
     <string name="blessing_continue_label">Продовжити · %1$s</string>
     <string name="blessing_today_total">%1$d сьогодні</string>
     <string name="blessing_channel_release">Щиро +3</string>

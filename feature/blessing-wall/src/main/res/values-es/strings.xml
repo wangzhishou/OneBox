@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">Toca, suerte +1</string>
     <string name="blessing_stat_horseshoe">Suerte de hoy</string>
     <string name="blessing_merit_cycle">Ronda completa</string>
-    <string name="blessing_filter_all">Todos</string>
-    <string name="blessing_filter_eastern">Oriental</string>
-    <string name="blessing_filter_starlight">Amuletos</string>
     <string name="blessing_continue_label">Continuar · %1$s</string>
     <string name="blessing_today_total">%1$d hoy</string>
     <string name="blessing_channel_release">Devoción +3</string>

@@ -89,9 +89,6 @@
     <string name="blessing_btn_horseshoe">탭하여 행운 +1</string>
     <string name="blessing_stat_horseshoe">오늘의 행운</string>
     <string name="blessing_merit_cycle">공덕 원만</string>
-    <string name="blessing_filter_all">전체</string>
-    <string name="blessing_filter_eastern">동양 운치</string>
-    <string name="blessing_filter_starlight">행운 부적</string>
     <string name="blessing_continue_label">이어서 기원 · %1$s</string>
     <string name="blessing_today_total">오늘 %1$d회</string>
     <string name="blessing_channel_release">정성 +3</string>
