@@ -3,6 +3,36 @@
 <resources>
     <string name="calendar_era_date_full">%1$s %2$d · %3$s</string>
     <string name="calendar_list_separator">, </string>
+    <string-array name="calendar_bazi_dayun_descs">
+        <item>Płynny rozwój z pomocą mentorów i stały awans w karierze</item>
+        <item>Buduj doświadczenie systematycznie; skup się na swoim rzemiośle dla trwałych zysków</item>
+        <item>Pojawiają się nowe szanse; rozwijaj się z umiarem</item>
+        <item>Spokojny, wyważony postęp przynoszący trwałą stabilność</item>
+    </string-array>
+    <string-array name="calendar_bazi_fortune_descs">
+        <item>W tym roku Twój talent rozświetla się dzięki sprzyjającej energii. Uważaj na wahania nastroju i planuj przed działaniem.</item>
+        <item>Równomierny rozwój roczny, silne wsparcie w karierze i zdrowe finanse. Pamiętaj o odpoczynku i dbaniu o zdrowie.</item>
+        <item>Rosnąca tendencja w pracy, nauce i relacjach. Bierz inicjatywę i wykorzystuj obiecujące okazje.</item>
+        <item>Na początku lepiej umocnić podstawy niż się spieszyć. Dynamika rośnie w drugiej połowie roku, sprzyjając umiarkowanej ekspansji.</item>
+    </string-array>
+    <string-array name="calendar_bazi_fortune_titles">
+        <item>Wznoszący Smok · Rok przełomu</item>
+        <item>Zmiana biegu · Czyste niebo przed Tobą</item>
+        <item>Na fali wiatru · Szerokie horyzonty</item>
+        <item>Stały postęp · Głębokie fundamenty</item>
+    </string-array>
+    <string-array name="calendar_bazi_month_keywords">
+        <item>Kolizja Urzędnika</item>
+        <item>Szczyt Siedmiu Zabójstw</item>
+        <item>Harmonia Bezpośredniego Bogactwa</item>
+        <item>Zmiana Pośredniego wsparcia</item>
+    </string-array>
+    <string-array name="calendar_bazi_month_tags">
+        <item>Unikaj sporów</item>
+        <item>Sprzyja rozwojowi</item>
+        <item>Silne finanse</item>
+        <item>Doskonałe do nauki</item>
+    </string-array>
     <string-array name="calendar_directions">
         <item>Północ</item>
         <item>Północny wschód</item>
@@ -20,6 +50,45 @@
         <item>Ziemia</item>
         <item>Metal</item>
         <item>Woda</item>
+    </string-array>
+    <string-array name="calendar_foto_remarks">
+        <item>Rozpocznij obchody dzień wcześniej</item>
+        <item>W krótkich miesiącach obchodź 29. dnia</item>
+        <item>Obchodzone także 7. dnia</item>
+        <item>Wielkie tabu</item>
+        <item>Pal kadzidło i czuwaj</item>
+        <item>Pość i rozważaj dobro</item>
+        <item>Pość przez wszystkie dziewięć dni</item>
+        <item>Zalecana ścisła wstrzemięźliwość</item>
+    </string-array>
+    <string-array name="calendar_foto_results">
+        <item>Skraca cykl życia</item>
+        <item>Zmniejsza długowieczność</item>
+        <item>Przedwczesne niebezpieczeństwo i nieszczęście</item>
+        <item>Przynosi chorobę</item>
+        <item>Zmniejsza fortunę i długość życia</item>
+        <item>Ukraca życie</item>
+        <item>Ukraca życie i szkodzi potomstwu</item>
+        <item>Sprowadza nieszczęście</item>
+        <item>Ryzyko kłopotliwej ciąży</item>
+        <item>Ryzyko powikłań w ciąży</item>
+        <item>Ryzyko ciężkiego urazu</item>
+        <item>Poważne niebezpieczeństwo dla pary</item>
+        <item>Ryzyko pożaru</item>
+        <item>Ryzyko nagłego niebezpieczeństwa</item>
+        <item>Ryzyko ubóstwa i krótkiego życia</item>
+        <item>Pomniejsza liczbę lat życia</item>
+        <item>Ryzyko powodzi</item>
+        <item>Ryzyko ciężkiej choroby</item>
+        <item>Poważne ostrzeżenie w ciągu roku</item>
+        <item>Surowe tabu nocne</item>
+        <item>Sprowadza nietypowe nieszczęście</item>
+        <item>Szkoda dla rodu</item>
+        <item>Sprowadza wielkie nieszczęście</item>
+        <item>Ryzyko ciężkiej choroby</item>
+        <item>Skraca życie</item>
+        <item>Sprowadza wielką katastrofę</item>
+        <item>Poważne niebezpieczeństwo dla obojga</item>
     </string-array>
     <string-array name="calendar_jianchu_names">
         <item>Ustanowienie</item>
@@ -178,6 +247,32 @@
         <item>8 Biała Ziemia · Dongming</item>
         <item>9 Purpurowy Ogień · Yinyuan</item>
     </string-array>
+    <string-array name="calendar_pengzu_gan">
+        <item>Jia: Nie otwieraj spichlerzy, by bogactwo nie rozproszyło się</item>
+        <item>Yi: Nie sadź, by sadzonki nie uschły</item>
+        <item>Bing: Nie naprawiaj pieców, by nie ściągnąć nieszczęścia</item>
+        <item>Ding: Nie strzyż włosów, by nie dopuścić do przypadłości skóry głowy</item>
+        <item>Wu: Nie nabywaj ziemi, by nie przyciągnąć złej fortuny</item>
+        <item>Ji: Nie zrywaj umów, by obie strony nie straciły</item>
+        <item>Geng: Nie uruchamiaj krosien, by trud nie poszedł na marne</item>
+        <item>Xin: Nie fermentuj sosów, by gospodarz ich nie pożałował</item>
+        <item>Ren: Nie reguluj wód, by powódź nie zalała wszystkiego</item>
+        <item>Gui: Nie wdawaj się w spory sądowe, by przeciwnik nie wygrał</item>
+    </string-array>
+    <string-array name="calendar_pengzu_zhi">
+        <item>Zi (Szczur): Nie wróż, by nie sprowadzić kłopotów</item>
+        <item>Chou (Wół): Nie przyjmuj urzędu, by nie musieć wracać z daleka</item>
+        <item>Yin (Tygrys): Nie odprawiaj obrzędów, by duchy nie zostały pominięte</item>
+        <item>Mao (Królik): Nie kop studni, by woda nie miała złego smaku</item>
+        <item>Chen (Smok): Nie płacz, by nie nadejść podwójna żałoba</item>
+        <item>Si (Wąż): Nie wyruszaj w daleką drogę, by nie stracić bogactwa</item>
+        <item>Wu (Koń): Nie kryj dachu, by dom nie zmienił właściciela</item>
+        <item>Wei (Koza): Nie przyjmuj leków, by trucizna nie pozostała w ciele</item>
+        <item>Shen (Małpa): Nie ustawiaj łóżka, by duchy nie zakłóciły spokoju</item>
+        <item>You (Kogut): Nie przyjmuj gości, by zabawa nie wymknęła się spod kontroli</item>
+        <item>Xu (Pies): Nie jedz mięsa psiego, by koszmary nie zakłóciły snu</item>
+        <item>Hai (Świnia): Nie zawieraj małżeństw, by nieszczęście nie spotkało pana młodego</item>
+    </string-array>
     <string-array name="calendar_shishen_names">
         <item>Dzień Mistrza</item>
         <item>Przyjaciel</item>
@@ -259,6 +354,64 @@
         <item>Yang Woda</item>
         <item>Yin Woda</item>
     </string-array>
+    <string-array name="calendar_taishen_locs">
+        <item>Zewnętrzny południowy wschód</item>
+        <item>Zewnętrzne południe</item>
+        <item>Zewnętrzny południowy zachód</item>
+        <item>Zewnętrzny zachód</item>
+        <item>Zewnętrzny północny zachód</item>
+        <item>Zewnętrzna północ</item>
+        <item>Wewnętrzna północ</item>
+        <item>Wewnętrzny środek</item>
+        <item>Wewnętrzne południe</item>
+        <item>Wewnętrzny zachód</item>
+        <item>Wewnętrzny wschód</item>
+        <item>Zewnętrzny północny wschód</item>
+        <item>Zewnętrzny wschód</item>
+    </string-array>
+    <string-array name="calendar_taishen_places">
+        <item>Drzwi i stępa</item>
+        <item>Młyn i toaleta</item>
+        <item>Kuchnia i palenisko</item>
+        <item>Magazyn i drzwi</item>
+        <item>Sypialnia i kurnik</item>
+        <item>Drzwi i łóżko</item>
+        <item>Stępa i młyn</item>
+        <item>Kuchnia i toaleta</item>
+        <item>Magazyn i palenisko</item>
+        <item>Sypialnia i drzwi</item>
+        <item>Drzwi i kurnik</item>
+        <item>Młyn i łóżko</item>
+        <item>Kuchnia i stępa</item>
+        <item>Magazyn i toaleta</item>
+        <item>Sypialnia i palenisko</item>
+        <item>Brama główna</item>
+        <item>Młyn i kurnik</item>
+        <item>Kuchnia i łóżko</item>
+        <item>Magazyn i stępa</item>
+        <item>Sypialnia i toaleta</item>
+        <item>Drzwi i palenisko</item>
+        <item>Młyn i drzwi</item>
+        <item>Kuchnia i kurnik</item>
+        <item>Magazyn i łóżko</item>
+        <item>Sypialnia i stępa</item>
+        <item>Drzwi i toaleta</item>
+        <item>Młyn i palenisko</item>
+        <item>Kuchnia i drzwi</item>
+        <item>Magazyn i kurnik</item>
+        <item>Sypialnia i łóżko</item>
+    </string-array>
+    <string-array name="calendar_tao_remarks">
+        <item>Niebieskie La: Pięciu Cesarzy zbiera się we Wschodnim Błękitnym Niebie</item>
+        <item>Błogosławieństwa Górnego Yuan: Urzędnik Niebios rozpatruje zasługi z Urzędnikiem Ziemi i Wody</item>
+        <item>Ziemskie La: Pięciu Cesarzy zbiera się w Południowym Cynobrowym Niebie</item>
+        <item>La Dao-De: Pięciu Cesarzy zbiera się w Zachodnim Czystym Niebie</item>
+        <item>Rozgrzeszenie Środkowego Yuan: Urzędnik Ziemi rozpatruje zasługi z Urzędnikiem Niebios i Wody</item>
+        <item>La Ludzkiego Roku: Pięciu Cesarzy zbiera się w Północnym Ciemnym Niebie</item>
+        <item>Ulga Dolnego Yuan: Urzędnik Wody rozpatruje zasługi z Urzędnikiem Niebios i Ziemi</item>
+        <item>La Książąt: Pięciu Cesarzy zbiera się w Najwyższej Jadeitowej Stolicy</item>
+        <item>Idealny moment, by podziękować odchodzącemu Tai Sui i przywitać Tai Sui nowego roku</item>
+    </string-array>
     <string-array name="calendar_tianshen_names">
         <item>Błękitny Smok</item>
         <item>Jasna Sala</item>
@@ -272,5 +425,35 @@
         <item>Czarny Żółw</item>
         <item>Władca Losu</item>
         <item>Zakrzepły Szyk</item>
+    </string-array>
+    <string-array name="calendar_xiu_songs">
+        <item>Dwór Rogu przynosi pomyślność budowie, małżeństwom i sukcesom w nauce.</item>
+        <item>Dwór Szyi ostrzega przed budową; strzeż się strat i niepowodzeń.</item>
+        <item>Dwór Korzenia odradza budowę i pogrzeby; przedsięwzięcia niech będą skromne.</item>
+        <item>Dwór Komnaty błogosławi majątek, inwentarz, bogactwo i trwały pokój.</item>
+        <item>Dwór Serca radzi ostrożność w budowie i sporach prawnych.</item>
+        <item>Dwór Ogona przynosi niebieską łaskę, rosnącą fortunę i radosne małżeństwa.</item>
+        <item>Dwór Kosza sprzyja budowie, grobom i obfitym zbiorom.</item>
+        <item>Dwór Czerpaka przyciąga bogactwo, awans i zaszczyty.</item>
+        <item>Dwór Wołu ostrzega przed niepokojem w domu; unikaj większych budów.</item>
+        <item>Dwór Dziewczyny przestrzega przed rodzinnymi niezgodami i pośpiesznymi decyzjami.</item>
+        <item>Dwór Pustki radzi wstrzemięźliwość; unikaj budowy i sporów.</item>
+        <item>Dwór Dachu ostrzega przed wysokimi budynkami; stawiaj bezpieczeństwo na pierwszym miejscu.</item>
+        <item>Dwór Obrózu sprzyja budowie, przynosi trwałą pomyślność i długość życia.</item>
+        <item>Dwór Muru pomnaża bogactwo, daje dobre zbiory i przyciąga talenty.</item>
+        <item>Dwór Nóg przynosi pomyślną zgodę przy budowie; unikaj pogrzebów.</item>
+        <item>Dwór Wiązu sprzyja stawianiu bram i słupów, niosąc bogactwo i sławę.</item>
+        <item>Dwór Żołądka przynosi radość, zaszczyt i trwałą zgodę małżeńską.</item>
+        <item>Dwór Włochatej Głowy sprzyja inwentarzowi, lecz ostrzega przed pogrzebami i sporymi.</item>
+        <item>Dwór Sieci rozświetla dom bogactwem i obfitymi zbiorami.</item>
+        <item>Dwór Dzioba Żółwia ostrzega przed karami; unikaj budowy i pogrzebów.</item>
+        <item>Dwór Trzech Gwiazd sprzyja nauce i domowemu bogactwu; unikaj pogrzebów.</item>
+        <item>Dwór Studni sprzyja zbiorom i powodzeniu w egzaminach; strzeż się nagłych burz.</item>
+        <item>Dwór Ducha odradza budowę, choć sprzyja czci przodków.</item>
+        <item>Dwór Wierzby ostrzega przed sporami i stratami; unikaj dużych przedsięwzięć.</item>
+        <item>Dwór Gwiazdy sprzyja nowym domom i awansowi; unikaj pogrzebów i odwodnienia.</item>
+        <item>Dwór Rozciągniętej Sieci błogosławi wielką budowę, posiadłości i karierę.</item>
+        <item>Dwór Skrzydeł odradza wysokie konstrukcje i pogrzeby.</item>
+        <item>Dwór Rydwanu błogosławi budowę nad wodą, przynosząc godność, bogactwo i pełne spichlerze.</item>
     </string-array>
 </resources>
