@@ -549,6 +549,159 @@
         <item>Xu (Pies): Nie jedz mięsa psiego, by koszmary nie zakłóciły snu</item>
         <item>Hai (Świnia): Nie zawieraj małżeństw, by nieszczęście nie spotkało pana młodego</item>
     </string-array>
+    <string-array name="calendar_shensha_names">
+        <item>Niebieska Łaska</item>
+        <item>Kukuryk koguta</item>
+        <item>Spichlerz Matki</item>
+        <item>Bez kolizji</item>
+        <item>Cztery Fazy</item>
+        <item>Wezwanie Drugiej Połowy</item>
+        <item>Pięć Harmonii</item>
+        <item>Trzy Harmonie</item>
+        <item>Duch Usunięcia</item>
+        <item>Miesięczna Cnota</item>
+        <item>Miesięczna Pustka</item>
+        <item>Połączenie Miesięcznej Cnoty</item>
+        <item>Miesięczna Łaska</item>
+        <item>Godzinowy Yin</item>
+        <item>Pięć Bogactw</item>
+        <item>Żywotna Qi</item>
+        <item>Złota Skrzynia</item>
+        <item>Dzień Ministra</item>
+        <item>Ukryta Cnota</item>
+        <item>Sześć Harmonii</item>
+        <item>Korzyść dla Potomstwa</item>
+        <item>Błękitny Smok</item>
+        <item>Przedłużenie Rodu</item>
+        <item>Jasna Sala</item>
+        <item>Dzień Króla</item>
+        <item>Kluczowy Pokój</item>
+        <item>Dzień Urzędnika</item>
+        <item>Pomyślny Okres</item>
+        <item>Cnota Fortuny</item>
+        <item>Sześć Ceremonii</item>
+        <item>Złota Sala</item>
+        <item>Cenne Światło</item>
+        <item>Dzień Ludzi</item>
+        <item>Dzień Zbliżenia</item>
+        <item>Niebieski Koń</item>
+        <item>Czcigodny Pokój</item>
+        <item>Powszechna Ochrona</item>
+        <item>Koń Pocztowy</item>
+        <item>Niebieska Cesarzowa</item>
+        <item>Cnota Yang</item>
+        <item>Niebieska Radość</item>
+        <item>Niebieski Lekarz</item>
+        <item>Władca Losu</item>
+        <item>Święte Serce</item>
+        <item>Jadeitowy Baldachim</item>
+        <item>Dzień Straży</item>
+        <item>Godzinowa Cnota</item>
+        <item>Duch Ulgi</item>
+        <item>Godzinowy Yang</item>
+        <item>Niebieski Spichlerz</item>
+        <item>Niebieski Szaman</item>
+        <item>Jadeitowa Sala</item>
+        <item>Narodziny Fortuny</item>
+        <item>Niebieska Cnota</item>
+        <item>Połączenie Niebieskiej Cnoty</item>
+        <item>Niebieskie Życzenie</item>
+        <item>Niebieskie Przebaczenie</item>
+        <item>Niebieski Talizman</item>
+        <item>Duch Yin</item>
+        <item>Oczyszczenie</item>
+        <item>Pięć Pustek</item>
+        <item>Pięć Rozdzieleń</item>
+        <item>Podwójny Dzień</item>
+        <item>Powtórzony Dzień</item>
+        <item>Krwawa Gałąź</item>
+        <item>Niebieski Złodziej</item>
+        <item>Ziemski Talizman</item>
+        <item>Wędrowna Katastrofa</item>
+        <item>Biały Tygrys</item>
+        <item>Mała Strata</item>
+        <item>Gwiazda Śmierci</item>
+        <item>Władca Rzeki</item>
+        <item>Rabunek Sha</item>
+        <item>Miesięczne Sha</item>
+        <item>Miesięczne Ustanowienie</item>
+        <item>Odejście i Zagłada</item>
+        <item>Wielka Godzina</item>
+        <item>Wielka Porażka</item>
+        <item>Staw Brzoskwiniowego Kwiatu</item>
+        <item>Przeciwna Strona</item>
+        <item>Gwiazda Przywołania</item>
+        <item>Dziewięć Dołów</item>
+        <item>Dziewięć Oparzeń</item>
+        <item>Niebieski Wóz</item>
+        <item>Duch Śmierci</item>
+        <item>Miesięczna Szkoda</item>
+        <item>Martwa Qi</item>
+        <item>Miesięczne Pęknięcie</item>
+        <item>Wielka Strata</item>
+        <item>Niebieskie Więzienie</item>
+        <item>Czarny Wojownik</item>
+        <item>Miesięczna Awersja</item>
+        <item>Miesięczna Pustka</item>
+        <item>Tabu Powrotu</item>
+        <item>Mała Godzina</item>
+        <item>Niebieska Kara</item>
+        <item>Czerwony Ptak</item>
+        <item>Dziewięć Pustek</item>
+        <item>Niebieski Urzędnik</item>
+        <item>Ziemski Ogień</item>
+        <item>Cztery Uderzenia</item>
+        <item>Wielkie Sha</item>
+        <item>Zakrzepły Szyk</item>
+        <item>Osiem Wyłączności</item>
+        <item>Katastrofa Sha</item>
+        <item>Niebieski Ogień</item>
+        <item>Tabu Krwi</item>
+        <item>Ziemski Skarbiec</item>
+        <item>Miesięczna Kara</item>
+        <item>Kolizja Wodnego Smoka</item>
+        <item>Ziemski Wór</item>
+        <item>Osiem Wiatrów</item>
+        <item>Cztery Zmarnowania</item>
+        <item>Cztery Tabu</item>
+        <item>Cztery Ubóstwa</item>
+        <item>Pięć Grobów</item>
+        <item>Błąd Yin</item>
+        <item>Cztery Straty</item>
+        <item>Błąd Yang</item>
+        <item>Samotna Gwiazda</item>
+        <item>Małe Zgromadzenie</item>
+        <item>Wielkie Zgromadzenie</item>
+        <item>Osmiu Smoków</item>
+        <item>Siedmiu Ptaków</item>
+        <item>Dziewięć Tygrysów</item>
+        <item>Sześć Węży</item>
+        <item>Niebieski Pies</item>
+        <item>Okrutna Ścieżka</item>
+        <item>Uparta Kolizja</item>
+        <item>Roczne Ścieńczenie</item>
+        <item>Pogonia za Rangami</item>
+        <item>Trzy Żałoby</item>
+        <item>Trzy Yin</item>
+        <item>Yin przeciw Yang</item>
+        <item>Pozycja Yin</item>
+        <item>Rozerwanie Yin-Yang</item>
+        <item>Błąd Yin-Yang</item>
+        <item>Kolizja Yin-Yang</item>
+        <item>Płacz Ducha</item>
+        <item>Pojedynczy Yin</item>
+        <item>Odcięty Yin</item>
+        <item>Czysty Yang</item>
+        <item>Błąd Yang i kolizja Yin</item>
+        <item>Siedem Talizmanów</item>
+        <item>Dzień Sukcesu</item>
+        <item>Samotny Yang</item>
+        <item>Odcięty Yang</item>
+        <item>Czysty Yin</item>
+        <item>Wielkie Odstąpienie</item>
+        <item>Cztery Rozdzielenia</item>
+        <item>Pęknięcie Yang i kolizja Yin</item>
+    </string-array>
     <string-array name="calendar_shishen_names">
         <item>Dzień Mistrza</item>
         <item>Przyjaciel</item>
