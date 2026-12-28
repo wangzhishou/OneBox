@@ -61,15 +61,17 @@ internal object WheelDialTextureBaker {
         val cx = TEX_SIZE * 0.5f
         val cy = TEX_SIZE * 0.5f
         val radius = TEX_SIZE * 0.5f
-        val oval = RectF(0f, 0f, TEX_SIZE.toFloat(), TEX_SIZE.toFloat())
+        // Overscan arc by 16px beyond circle radius so mipmapping near rim never bleeds transparent black
+        val overscan = 16f
+        val oval = RectF(-overscan, -overscan, TEX_SIZE + overscan, TEX_SIZE + overscan)
 
         val ranges = computeWheelSectorRanges(options.map { it.weight })
 
         val sectorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         val groovePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 2.4f
-            color = if (isDark) 0x26FFFFFF else 0x1A000000
+            strokeWidth = 2.0f
+            color = if (isDark) 0x2EFFFFFF else 0x18000000
         }
         val hatchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -96,18 +98,20 @@ internal object WheelDialTextureBaker {
                 removedBaseColor
             }
             val bgArgb = if (option.enabled) bgColor.toArgb() else removedArgb
-            // Sector glass translucency (~74% opacity) encoded cleanly in alpha channel
-            // while radial text stays ~97% opaque for razor-sharp readability over any wallpaper.
-            val sectorAlpha = if (option.enabled) 188 else 156
+            // Crystal-glass translucency (~42% opacity) encoded cleanly in alpha channel
+            // while radial text stays ~99% opaque so the 3D glass shader can distinguish ink from glass.
+            val sectorAlpha = if (option.enabled) 108 else 80
             val bgTranslucent = (bgArgb and 0x00FFFFFF) or (sectorAlpha shl 24)
 
-            // Subtle radial satin glaze gradient per sector
-            val edgeColor = ColorGenerator.changeM3HCT(bgColor, tone = if (isDark) -3.5f else -4.0f).toArgb()
+            // Subtle optical glaze radial gradient (pure theme hue preserved; slightly richer near outer crystal rim)
+            val innerColor = ColorGenerator.changeM3HCT(bgColor, tone = if (isDark) 2.5f else 2.2f).toArgb()
+            val edgeColor = ColorGenerator.changeM3HCT(bgColor, tone = if (isDark) -2.5f else -3.0f).toArgb()
+            val innerTranslucent = (innerColor and 0x00FFFFFF) or (sectorAlpha shl 24)
             val edgeTranslucent = (edgeColor and 0x00FFFFFF) or (sectorAlpha shl 24)
             sectorPaint.shader = RadialGradient(
                 cx, cy, radius,
-                intArrayOf(bgTranslucent, bgTranslucent, edgeTranslucent),
-                floatArrayOf(0.0f, 0.72f, 1.0f),
+                intArrayOf(innerTranslucent, bgTranslucent, edgeTranslucent),
+                floatArrayOf(0.0f, 0.65f, 1.0f),
                 Shader.TileMode.CLAMP
             )
             canvas.drawArc(oval, startAngle, sweepAngle, true, sectorPaint)

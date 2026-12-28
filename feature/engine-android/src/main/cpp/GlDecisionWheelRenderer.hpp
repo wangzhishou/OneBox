@@ -25,6 +25,7 @@ private:
 
     bool ensureResources();
     void uploadDialTexture(const DecisionWheel3DScene& scene);
+    void buildCausticMesh();
     void buildDialMesh();
     void buildPegMesh();
     void buildHubMesh();
@@ -48,7 +49,18 @@ private:
     GLint bdParticlesALoc_ = -1;
     GLint bdParticlesBLoc_ = -1;
 
-    // Borderless, shadowless 2D / 2.5D / 3D precision wheel shader
+    // World-space stained-glass caustic & soft elevation cushion beneath 3D crystal disc
+    GLuint causticProgram_ = 0;
+    GLint cViewProjLoc_ = -1;
+    GLint cModelLoc_ = -1;
+    GLint cPrimaryLoc_ = -1;
+    GLint cTiltLoc_ = -1;
+    GLint cIsDarkLoc_ = -1;
+    GLint cHasTexLoc_ = -1;
+    GLint cDialTexLoc_ = -1;
+    GLint cDepthFactorLoc_ = -1;
+
+    // Sculpted translucent crystal 2D / 2.5D / 3D wheel shader
     GLuint meshProgram_ = 0;
     GLint mViewProjLoc_ = -1;
     GLint mModelLoc_ = -1;
@@ -65,7 +77,12 @@ private:
     GLint mSpinEnergyLoc_ = -1;
     GLint mDepthFactorLoc_ = -1;
     GLint mPartIdLoc_ = -1;
+    GLint mPassModeLoc_ = -1;
+    GLint mPegCountLoc_ = -1;
+    GLint mPegAnglesLoc_ = -1;
+    GLint mPointerDeflectLoc_ = -1;
 
+    MeshBuffer causticMesh_{};
     MeshBuffer dialMesh_{};
     MeshBuffer pegMesh_{};
     MeshBuffer hubMesh_{};
