@@ -82,6 +82,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
+import com.shifenmiao.model.event.PermissionRequest
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.icons.CameraAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashAuto
@@ -107,6 +108,7 @@ import com.wanbaohe.camera.watermark.presentation.screenLogic.CameraWatermarkCom
 import com.wanbaohe.base.ui.button.CancelButton
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
@@ -147,27 +149,24 @@ fun CameraWatermarkScreen(
     var requestRecordingAfterPermission by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
-    ) { result ->
-        hasCameraPermission = result[Manifest.permission.CAMERA] == true ||
-            context.hasPermission(Manifest.permission.CAMERA)
-        hasAudioPermission = result[Manifest.permission.RECORD_AUDIO] == true ||
-            context.hasPermission(Manifest.permission.RECORD_AUDIO)
-        hasLocationPermission = result[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
-            result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-            context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ||
+    ) {
+        hasLocationPermission = context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ||
             context.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
         if (requestLocationAfterPermission && hasLocationPermission) {
             component.toggleLocation(true)
         }
         requestLocationAfterPermission = false
-        if (requestRecordingAfterPermission && hasCameraPermission && hasAudioPermission) {
-            component.onShutter(true)
-        }
-        requestRecordingAfterPermission = false
     }
 
-    LaunchedEffect(Unit) {
-        if (!hasCameraPermission) permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA))
+    val requestCameraPermission: () -> Unit = {
+        activity.requestPermissions(
+            permissions = arrayOf(Manifest.permission.CAMERA),
+            permissionRequest = PermissionRequest.CAMERA,
+            onSuccess = { hasCameraPermission = true },
+            onFailed = {
+                hasCameraPermission = context.hasPermission(Manifest.permission.CAMERA)
+            },
+        )
     }
     LaunchedEffect(hasCameraPermission, hasLocationPermission) {
         if (hasCameraPermission && hasLocationPermission) component.refreshLocation()
@@ -219,7 +218,7 @@ fun CameraWatermarkScreen(
     if (!hasCameraPermission) {
         CameraPermissionContent(
             onBack = component.onGoBack,
-            onRequest = { permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA)) },
+            onRequest = requestCameraPermission,
         )
         return
     }
@@ -311,7 +310,21 @@ fun CameraWatermarkScreen(
                     state.settings.audioEnabled && !hasAudioPermission && !state.isRecording
                 ) {
                     requestRecordingAfterPermission = true
-                    permissionLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+                    activity.requestPermissions(
+                        permissions = arrayOf(Manifest.permission.RECORD_AUDIO),
+                        permissionRequest = PermissionRequest.MICROPHONE,
+                        onSuccess = {
+                            hasAudioPermission = true
+                            if (requestRecordingAfterPermission && hasCameraPermission) {
+                                component.onShutter(true)
+                            }
+                            requestRecordingAfterPermission = false
+                        },
+                        onFailed = {
+                            hasAudioPermission = context.hasPermission(Manifest.permission.RECORD_AUDIO)
+                            requestRecordingAfterPermission = false
+                        },
+                    )
                 } else {
                     component.onShutter(hasAudioPermission)
                 }

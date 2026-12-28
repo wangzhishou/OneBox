@@ -28,8 +28,6 @@ package com.t8rin.imagetoolbox.feature.media_picker.presentation.components
 import android.Manifest
 import android.net.Uri
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,7 +66,6 @@ import com.wanbaohe.core.ui.utils.permission.PermissionStatus
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.checkPermissions
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.hasMediaImagesAccess
 import com.wanbaohe.core.ui.utils.permission.PermissionUtils.isPartialMediaImagesAccess
-import com.wanbaohe.core.ui.utils.permission.PermissionUtils.markPermissionRequested
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.rememberCurrentLifecycleEvent
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
@@ -99,20 +96,6 @@ fun MediaPickerRootContentEmbeddable(
         mutableStateOf(context.isPartialMediaImagesAccess())
     }
 
-    // Android 14+ 部分授权后，在内置选图器内直接唤起系统管理面板选择更多照片，
-    // 并在当前 Activity 内直接接收回调刷新媒体列表。
-    val manageSelectedPhotosLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions(),
-        onResult = {
-            val allowed = context.hasMediaImagesAccess()
-            isPermissionAllowed = allowed
-            isPartialAccess = context.isPartialMediaImagesAccess()
-            if (allowed) {
-                component.init(allowedMedia)
-            }
-        }
-    )
-
     // 申请权限统一走全局流程: 先弹用途说明(同屏告知目的)再拉起系统权限框。
     // 不能直接 ActivityCompat.requestPermissions: 那样既没有说明, requestCode 也不是
     // 全局在用的那个, 结果没人接。
@@ -132,8 +115,7 @@ fun MediaPickerRootContentEmbeddable(
         )
     }
 
-    // 只在进入页面时自动问一次, 避免每次回到前台都弹
-    var autoPrompted by remember { mutableStateOf(false) }
+    // 只在进入与回到页面时静默检查权限, 不自动弹窗, 统一由空态「申请权限」按钮触发
     val lifecycleEvent = rememberCurrentLifecycleEvent()
     LaunchedEffect(lifecycleEvent) {
         if (context.hasMediaImagesAccess()) {
@@ -162,13 +144,7 @@ fun MediaPickerRootContentEmbeddable(
                     component.init(allowedMedia)
                 }
 
-                PermissionStatus.NOT_GIVEN -> {
-                    if (!autoPrompted) {
-                        autoPrompted = true
-                        permissions.forEach { context.markPermissionRequested(it) }
-                        requestMediaPermissions(permissions.toTypedArray())
-                    }
-                }
+                PermissionStatus.NOT_GIVEN -> Unit
 
                 PermissionStatus.DENIED_PERMANENTLY -> {
                     isPermissionAllowed = false
@@ -197,10 +173,10 @@ fun MediaPickerRootContentEmbeddable(
                         isPartialAccess = isPartialAccess,
                         onManagePartialAccess = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                                manageSelectedPhotosLauncher.launch(
+                                requestMediaPermissions(
                                     arrayOf(
                                         Manifest.permission.READ_MEDIA_IMAGES,
-                                        Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+                                        Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
                                     )
                                 )
                             }

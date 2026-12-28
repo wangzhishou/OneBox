@@ -28,8 +28,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.view.LifecycleCameraController
 import androidx.compose.animation.AnimatedContent
@@ -111,7 +109,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -122,6 +119,7 @@ import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.ImmersiveFadeContent
 import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.shifenmiao.model.event.PermissionRequest
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraswitch
@@ -139,7 +137,10 @@ import com.wanbaohe.base.ui.ClearHistoryConfirmDialog
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.utils.permission.PermissionStatus
+import com.wanbaohe.core.ui.utils.permission.PermissionUtils.checkPermissions
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -183,8 +184,6 @@ fun ScanCodeContent(component: ScanCodeComponent) {
         )
     }
     var isCameraActive by rememberSaveable { mutableStateOf(true) }
-    var autoPermissionRequested by rememberSaveable { mutableStateOf(false) }
-    var permissionDeniedOnce by rememberSaveable { mutableStateOf(false) }
     var cameraError by remember { mutableStateOf(false) }
     var torchOn by remember { mutableStateOf(false) }
     var useFrontCamera by rememberSaveable { mutableStateOf(false) }
@@ -227,44 +226,39 @@ fun ScanCodeContent(component: ScanCodeComponent) {
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasCameraPermission = granted
-        cameraError = false
-        if (granted) {
-            isCameraActive = true
-        } else {
-            permissionDeniedOnce = true
-            isCameraActive = false
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        if (isCameraActive && !hasCameraPermission && !autoPermissionRequested) {
-            autoPermissionRequested = true
-            permissionLauncher.launch(Manifest.permission.CAMERA)
-        }
-    }
-
+    // 进页只展示待机卡片，用户点击「开始扫描」后再走全局权限申请（国内先弹用途说明）
     val startCamera: () -> Unit = {
         cameraError = false
         if (hasCameraPermission) {
             isCameraActive = true
-        } else {
-            val showRationale = ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
-            if (permissionDeniedOnce && !showRationale) {
-                runCatching {
-                    context.startActivity(
-                        Intent(
-                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.parse("package:${context.packageName}"),
-                        )
+        } else if (context.checkPermissions(listOf(Manifest.permission.CAMERA)).finalStatus ==
+            PermissionStatus.DENIED_PERMANENTLY
+        ) {
+            runCatching {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${context.packageName}"),
                     )
-                }
-            } else {
-                permissionLauncher.launch(Manifest.permission.CAMERA)
+                )
             }
+        } else {
+            activity.requestPermissions(
+                permissions = arrayOf(Manifest.permission.CAMERA),
+                permissionRequest = PermissionRequest.CAMERA,
+                onSuccess = {
+                    hasCameraPermission = true
+                    cameraError = false
+                    isCameraActive = true
+                },
+                onFailed = {
+                    hasCameraPermission = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    isCameraActive = false
+                },
+            )
         }
     }
 

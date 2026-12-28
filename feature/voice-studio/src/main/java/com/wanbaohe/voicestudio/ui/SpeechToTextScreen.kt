@@ -80,10 +80,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shifenmiao.core.R
+import com.shifenmiao.model.event.PermissionRequest
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAudioFile
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
@@ -99,6 +99,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineUndo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
+import com.wanbaohe.core.ui.utils.permission.PermissionStatus
+import com.wanbaohe.core.ui.utils.permission.PermissionUtils.checkPermissions
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
@@ -133,17 +136,6 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
     val recognition = component.recognition
     var micPermanentlyDenied by remember { mutableStateOf(false) }
 
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            micPermanentlyDenied = false
-            recognition.start()
-        } else {
-            val activity = context.findActivity()
-            micPermanentlyDenied = activity != null &&
-                !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO)
-            AppToastHost.showToast(R.string.voice_studio_mic)
-        }
-    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(recognition::importAudio)
     }
@@ -219,7 +211,22 @@ internal fun SpeechToTextScreen(component: VoiceStudioComponent, state: VoiceStu
                     micPermanentlyDenied = false
                     recognition.start()
                 }
-                else -> permission.launch(Manifest.permission.RECORD_AUDIO)
+                else -> context.findActivity()?.let { host ->
+                    host.requestPermissions(
+                        permissions = arrayOf(Manifest.permission.RECORD_AUDIO),
+                        permissionRequest = PermissionRequest.MICROPHONE,
+                        onSuccess = {
+                            micPermanentlyDenied = false
+                            recognition.start()
+                        },
+                        onFailed = {
+                            micPermanentlyDenied = context.checkPermissions(
+                                listOf(Manifest.permission.RECORD_AUDIO),
+                            ).finalStatus == PermissionStatus.DENIED_PERMANENTLY
+                            AppToastHost.showToast(R.string.voice_studio_mic)
+                        },
+                    )
+                }
             }
         },
     )

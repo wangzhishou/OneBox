@@ -29,8 +29,6 @@ import android.net.Uri
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -84,13 +82,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.camera.view.PreviewView
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.shifenmiao.model.event.PermissionRequest
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.requestPermissions
+import com.wanbaohe.core.ui.utils.permission.PermissionStatus
+import com.wanbaohe.core.ui.utils.permission.PermissionUtils.checkPermissions
 import com.wanbaohe.selfielight.R
 import com.wanbaohe.selfielight.domain.SelfieLightUiState
 import com.wanbaohe.selfielight.domain.isLightFillBackground
@@ -138,19 +139,12 @@ fun SelfieLightScreen(
         }
     }
 
-    // 进入及每次回到页面时静默检查相机权限，不主动弹窗；点击预览卡片或快门时再申请
-    var cameraPermanentlyDenied by remember { mutableStateOf(false) }
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (granted) {
-            cameraPermanentlyDenied = false
-        } else {
-            val shouldShowRationale = activity != null &&
-                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
-            cameraPermanentlyDenied = !shouldShowRationale
-        }
-        component.updateCameraPermission(granted)
+    // 进入及每次回到页面时静默检查相机权限，不主动弹窗；点击预览卡片或快门时再走全局流程申请
+    var cameraPermanentlyDenied by remember {
+        mutableStateOf(
+            context.checkPermissions(listOf(Manifest.permission.CAMERA)).finalStatus ==
+                PermissionStatus.DENIED_PERMANENTLY
+        )
     }
     LifecycleResumeEffect(context) {
         val granted = ContextCompat.checkSelfPermission(
@@ -165,14 +159,32 @@ fun SelfieLightScreen(
     }
 
     val requestCameraPermissionOrOpenSettings: () -> Unit = {
+        val host = activity
         if (cameraPermanentlyDenied) {
             val intent = Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", context.packageName, null),
             )
             context.startActivity(intent)
-        } else {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
+        } else if (host != null) {
+            host.requestPermissions(
+                permissions = arrayOf(Manifest.permission.CAMERA),
+                permissionRequest = PermissionRequest.CAMERA,
+                onSuccess = {
+                    cameraPermanentlyDenied = false
+                    component.updateCameraPermission(true)
+                },
+                onFailed = {
+                    val granted = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    cameraPermanentlyDenied = context.checkPermissions(
+                        listOf(Manifest.permission.CAMERA),
+                    ).finalStatus == PermissionStatus.DENIED_PERMANENTLY
+                    component.updateCameraPermission(granted)
+                },
+            )
         }
     }
 

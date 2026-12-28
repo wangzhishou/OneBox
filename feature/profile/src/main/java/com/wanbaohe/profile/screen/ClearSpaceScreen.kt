@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
+import com.shifenmiao.model.event.PermissionRequest
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.domain.utils.humanFileSize
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExposurePlus1
@@ -51,6 +52,7 @@ import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.base.ui.ConfirmDialog
 import com.wanbaohe.core.storage.StorageTier
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.ContextUtils
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
 import com.wanbaohe.core.ui.widget.other.ToastDuration
@@ -88,12 +90,6 @@ fun ClearSpaceScreen(
                 duration = ToastDuration.Long,
             )
         }
-    }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) {
-        component.onPhotoPermissionResult()
     }
 
     val trashLauncher = rememberLauncherForActivityResult(
@@ -261,7 +257,12 @@ fun ClearSpaceScreen(
                             selectedCategory = state.selectedPhotoCategory,
                             selectedIds = state.selectedPhotoIds,
                             onRequestPermission = {
-                                permissionLauncher.launch(component.requiredImagePermission)
+                                ContextUtils.requestPermissionAndExecute(
+                                    permissions = arrayOf(component.requiredImagePermission),
+                                    permissionRequest = PermissionRequest.ALL,
+                                    onGranted = { component.onPhotoPermissionResult() },
+                                    onDenied = { component.onPhotoPermissionResult() },
+                                )
                             },
                             onStartScan = component::startPhotoScan,
                             onSelectCategory = component::selectPhotoCategory,
