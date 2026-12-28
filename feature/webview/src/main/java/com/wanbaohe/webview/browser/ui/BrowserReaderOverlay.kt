@@ -335,10 +335,13 @@ fun BrowserReaderOverlay(
                 .padding(top = 60.dp, end = pagePad),
         ) {
             GlassSurface(
-                modifier = Modifier.widthIn(min = 260.dp, max = 320.dp),
+                modifier = Modifier
+                    .widthIn(min = 260.dp, max = 320.dp)
+                    .background(scheme.surfaceContainerLowest, ThemeCorners(20.dp)),
                 shape = ThemeCorners(20.dp),
-                style = GlassStyle.Dense,
-                color = scheme.surfaceContainer,
+                // 悬浮于正文之上使用不透明实底，避免正文文字透过玻璃底干扰阅读
+                style = GlassStyle.None,
+                color = scheme.surfaceContainerLowest,
                 borderWidth = 0.dp,
             ) {
                 Column(
