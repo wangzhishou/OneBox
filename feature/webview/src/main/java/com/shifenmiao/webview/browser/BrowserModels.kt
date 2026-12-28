@@ -171,8 +171,9 @@ enum class TabViewMode {
 
 @Serializable
 enum class MoreMenuStyle {
-    GRID,
+    CAPSULE,
     LIST,
+    GRID,
 }
 
 @Serializable

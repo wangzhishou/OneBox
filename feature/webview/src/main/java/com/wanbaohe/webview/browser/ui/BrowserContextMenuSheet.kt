@@ -81,13 +81,15 @@ fun BrowserContextMenuSheet(
     EnhancedModalBottomSheet(
         visible = target != null,
         onDismiss = { if (!it) onDismiss() },
+        title = stringResource(R.string.browser_context_menu),
+        showCloseButton = true,
     ) {
         val current = target ?: return@EnhancedModalBottomSheet
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(

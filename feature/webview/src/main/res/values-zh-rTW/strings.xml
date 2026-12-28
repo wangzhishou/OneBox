@@ -298,5 +298,7 @@
     <string name="browser_menu_snapshot">快照</string>
     <string name="browser_menu_style_grid">網格</string>
     <string name="browser_menu_style_list">清單</string>
+    <string name="browser_menu_style_capsule">膠囊</string>
+    <string name="browser_context_menu">操作選單</string>
     <string name="browser_menu_translate">翻譯</string>
 </resources>

@@ -277,5 +277,7 @@
     <string name="browser_menu_snapshot">Snapshot</string>
     <string name="browser_menu_style_grid">Grid</string>
     <string name="browser_menu_style_list">List</string>
+    <string name="browser_menu_style_capsule">Capsula</string>
+    <string name="browser_context_menu">Menu contestuale</string>
     <string name="browser_menu_translate">Translate</string>
 </resources>

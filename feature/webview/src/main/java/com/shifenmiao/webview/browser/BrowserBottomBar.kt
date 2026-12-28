@@ -41,11 +41,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -82,7 +85,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDarkMode
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDevices
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkdownEdit
@@ -95,12 +97,11 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTab
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewList
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlin.math.abs
 
@@ -253,8 +254,8 @@ private data class MoreMenuAction(
 
 /**
  * 浏览器控制面板：
- * - 顶栏左置「网格 / 列表」样式切换胶囊，右置关闭按钮；
- * - 精简本地化操作术语，支持 4 列网格卡片模式与列表模式一键切换并记忆偏好。
+ * - 快捷开关、页面操作与工具操作合并为统一数据源，不再混排多种控件形态；
+ * - 顶部分段选择器切换「胶囊 / 列表 / 网格」三种纯净布局并记忆偏好，右上角统一关闭。
  */
 @Composable
 fun BrowserMoreSheet(
@@ -289,7 +290,6 @@ fun BrowserMoreSheet(
     val hasPage = !state.isHomePage
     val menuStyle = state.settings.moreMenuStyle
 
-    // 精简本地化操作标签
     val lblReader = stringResource(R.string.browser_menu_reader)
     val lblDark = stringResource(R.string.browser_menu_dark)
     val lblDesktop = stringResource(R.string.browser_desktop_site)
@@ -316,7 +316,19 @@ fun BrowserMoreSheet(
     val lblBookmarks = stringResource(R.string.browser_bookmarks)
     val lblSettings = stringResource(R.string.browser_settings)
 
-    val pageActions = buildList {
+    val allActions = buildList {
+        add(
+            MoreMenuAction(
+                icon = Icons.Outlined.LineBook,
+                label = lblReader,
+                active = state.isReaderModeActive,
+                enabled = hasPage,
+            ) { onDismiss(); onToggleReader() }
+        )
+        add(MoreMenuAction(Icons.Outlined.LineDarkMode, lblDark, active = state.settings.forceDarkWebContent) { onDismiss(); onToggleDarkWeb() })
+        add(MoreMenuAction(Icons.Outlined.LineDevices, lblDesktop, active = state.isDesktopSiteOverride) { onDismiss(); onToggleDesktop() })
+        add(MoreMenuAction(Icons.Outlined.LineShield, lblPrivate, active = state.settings.enablePrivacyMode) { onDismiss(); onTogglePrivacy() })
+
         if (hasPage) {
             if (isTabHost && state.canGoForward) {
                 add(MoreMenuAction(Icons.Outlined.LineArrowForwardIos, lblForward) { onDismiss(); onGoForward() })
@@ -340,11 +352,7 @@ fun BrowserMoreSheet(
             add(MoreMenuAction(Icons.Outlined.LineSearch, lblFind) { onDismiss(); onFindInPage() })
             add(MoreMenuAction(Icons.Outlined.LineShare, lblShare) { onDismiss(); onSharePage() })
             add(MoreMenuAction(Icons.Outlined.LineOpenInBrowser, lblExternal) { onDismiss(); onOpenExternal() })
-        }
-    }
 
-    val toolActions = buildList {
-        if (hasPage) {
             add(MoreMenuAction(Icons.Outlined.LineArchive, lblOffline) { onDismiss(); onSaveArchive() })
             add(MoreMenuAction(Icons.Outlined.LineImage, lblPng) { onDismiss(); onExportPng() })
             add(MoreMenuAction(Icons.Outlined.LinePdf, lblPdf) { onDismiss(); onExportPdf() })
@@ -362,82 +370,128 @@ fun BrowserMoreSheet(
         onDismiss = { if (!it) onDismiss() },
         title = stringResource(R.string.browser_more),
         showCloseButton = true,
-        startContent = {
-            val isGrid = menuStyle == MoreMenuStyle.GRID
-            GlassIconButton(
-                onClick = {
-                    onMenuStyleChange(if (isGrid) MoreMenuStyle.LIST else MoreMenuStyle.GRID)
-                },
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(
-                    imageVector = if (isGrid) Icons.Outlined.LineViewList else Icons.Outlined.LineGridOn,
-                    contentDescription = stringResource(
-                        if (isGrid) R.string.browser_menu_style_list else R.string.browser_menu_style_grid
-                    ),
-                    modifier = Modifier.size(20.dp),
-                    tint = scheme.onSurfaceVariant,
-                )
-            }
-        },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // 高频状态开关 4 格砖（两种样式均常驻顶排）
-            Row(
+            GlassSegmentedButtonRow(
+                options = MoreMenuStyle.entries,
+                selectedOption = menuStyle,
+                onOptionSelected = onMenuStyleChange,
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                QuickToggleTile(
-                    icon = Icons.Outlined.LineBook,
-                    label = lblReader,
-                    active = state.isReaderModeActive,
-                    enabled = hasPage,
-                    onClick = { onDismiss(); onToggleReader() },
-                    modifier = Modifier.weight(1f),
-                )
-                QuickToggleTile(
-                    icon = Icons.Outlined.LineDarkMode,
-                    label = lblDark,
-                    active = state.settings.forceDarkWebContent,
-                    onClick = { onDismiss(); onToggleDarkWeb() },
-                    modifier = Modifier.weight(1f),
-                )
-                QuickToggleTile(
-                    icon = Icons.Outlined.LineDevices,
-                    label = lblDesktop,
-                    active = state.isDesktopSiteOverride,
-                    onClick = { onDismiss(); onToggleDesktop() },
-                    modifier = Modifier.weight(1f),
-                )
-                QuickToggleTile(
-                    icon = Icons.Outlined.LineShield,
-                    label = lblPrivate,
-                    active = state.settings.enablePrivacyMode,
-                    onClick = { onDismiss(); onTogglePrivacy() },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+                rowStyle = GlassStyle.Thin,
+                selectedStyle = GlassStyle.Thick,
+                rowBorderWidth = 0.dp,
+                buttonBorderWidth = 0.dp,
+                label = { style ->
+                    Text(
+                        text = stringResource(
+                            when (style) {
+                                MoreMenuStyle.CAPSULE -> R.string.browser_menu_style_capsule
+                                MoreMenuStyle.LIST -> R.string.browser_menu_style_list
+                                MoreMenuStyle.GRID -> R.string.browser_menu_style_grid
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+            )
 
-            // 两种模式切换展示：网格模式 vs 列表模式
             AnimatedContent(
                 targetState = menuStyle,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "more_menu_style",
             ) { style ->
                 when (style) {
-                    MoreMenuStyle.GRID -> {
-                        val allGridActions = pageActions + toolActions
+                    MoreMenuStyle.CAPSULE -> {
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 420.dp)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            FlexBox(
+                                modifier = Modifier.fillMaxWidth(),
+                                config = {
+                                    wrap(FlexWrap.Wrap)
+                                    justifyContent(FlexJustifyContent.Start)
+                                    columnGap(8.dp)
+                                    rowGap(8.dp)
+                                },
+                            ) {
+                                allActions.forEach { action ->
+                                    GlassFilterChip(
+                                        selected = action.active,
+                                        onClick = action.onClick,
+                                        enabled = action.enabled,
+                                        shape = CircleShape,
+                                        pressedShape = CircleShape,
+                                        glassBorderWidth = 0.dp,
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = action.icon,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = action.label,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                maxLines = 1,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    MoreMenuStyle.LIST -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 420.dp)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            GlassSurface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = ThemeCorners(18.dp),
+                                style = GlassStyle.Regular,
+                                color = scheme.surfaceContainer,
+                                borderWidth = 0.dp,
+                            ) {
+                                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                                    allActions.forEach { action ->
+                                        SheetActionRow(
+                                            icon = action.icon,
+                                            label = action.label,
+                                            active = action.active,
+                                            enabled = action.enabled,
+                                            onClick = action.onClick,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    MoreMenuStyle.GRID -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 440.dp)
+                                .verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            allGridActions.chunked(4).forEach { rowItems ->
+                            allActions.chunked(4).forEach { rowItems ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -454,61 +508,6 @@ fun BrowserMoreSheet(
                                     }
                                     repeat(4 - rowItems.size) {
                                         Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    MoreMenuStyle.LIST -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            if (pageActions.isNotEmpty()) {
-                                GlassSurface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = ThemeCorners(18.dp),
-                                    style = GlassStyle.Regular,
-                                    color = scheme.surfaceContainer,
-                                    borderWidth = 0.dp,
-                                ) {
-                                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                                        pageActions.forEach { action ->
-                                            SheetActionRow(
-                                                icon = action.icon,
-                                                label = action.label,
-                                                active = action.active,
-                                                onClick = action.onClick,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            val compactBtnPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                            FlexBox(
-                                modifier = Modifier.fillMaxWidth(),
-                                config = {
-                                    wrap(FlexWrap.Wrap)
-                                    justifyContent(FlexJustifyContent.End)
-                                    columnGap(8.dp)
-                                    rowGap(8.dp)
-                                },
-                            ) {
-                                toolActions.forEach { action ->
-                                    GlassTonalButton(
-                                        onClick = action.onClick,
-                                        contentPadding = compactBtnPadding,
-                                    ) {
-                                        Icon(action.icon, null, Modifier.size(15.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text(
-                                            text = action.label,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                        )
                                     }
                                 }
                             }
@@ -577,13 +576,15 @@ private fun SheetActionRow(
     icon: ImageVector,
     label: String,
     active: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clip(ThemeCorners(14.dp))
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -592,12 +593,20 @@ private fun SheetActionRow(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
-            tint = if (active) scheme.primary else scheme.onPrimaryContainer,
+            tint = when {
+                !enabled -> scheme.onSurface.copy(alpha = 0.32f)
+                active -> scheme.primary
+                else -> scheme.onSurfaceVariant
+            },
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (active) scheme.primary else scheme.onSurface,
+            color = when {
+                !enabled -> scheme.onSurface.copy(alpha = 0.38f)
+                active -> scheme.primary
+                else -> scheme.onSurface
+            },
         )
     }
 }

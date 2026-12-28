@@ -30,10 +30,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -89,12 +92,16 @@ fun BrowserPageInfoSheet(
     EnhancedModalBottomSheet(
         visible = visible && host.isNotBlank(),
         onDismiss = { if (!it) onDismiss() },
+        title = stringResource(R.string.browser_page_info),
+        showCloseButton = true,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .heightIn(max = 520.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // 连接状态抬头
@@ -271,7 +278,7 @@ private fun SiteOverrideToggleRow(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(19.dp),
-                tint = scheme.onPrimaryContainer,
+                tint = scheme.primary,
             )
         }
         Spacer(modifier = Modifier.width(10.dp))

@@ -298,5 +298,7 @@
     <string name="browser_menu_snapshot">스냅샷</string>
     <string name="browser_menu_style_grid">그리드</string>
     <string name="browser_menu_style_list">목록</string>
+    <string name="browser_menu_style_capsule">캡슐</string>
+    <string name="browser_context_menu">컨텍스트 메뉴</string>
     <string name="browser_menu_translate">번역</string>
 </resources>

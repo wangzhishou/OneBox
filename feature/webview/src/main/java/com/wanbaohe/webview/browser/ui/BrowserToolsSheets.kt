@@ -107,33 +107,27 @@ fun BrowserDownloadsSheet(
     EnhancedModalBottomSheet(
         visible = visible,
         onDismiss = { if (!it) onDismiss() },
+        title = stringResource(R.string.browser_downloads),
+        showCloseButton = true,
+        confirmButton = if (downloads.isNotEmpty()) {
+            {
+                GlassTonalButton(onClick = onClearAll) {
+                    Icon(Icons.Outlined.LineDeleteOutline, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.browser_clear))
+                }
+            }
+        } else {
+            null
+        },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .then(if (downloads.isNotEmpty()) Modifier else Modifier.navigationBarsPadding())
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.browser_downloads),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = scheme.onSurface,
-                )
-                if (downloads.isNotEmpty()) {
-                    GlassTonalButton(onClick = onClearAll) {
-                        Icon(Icons.Outlined.LineDeleteOutline, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.browser_clear))
-                    }
-                }
-            }
-
             if (downloads.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -277,20 +271,16 @@ fun BrowserDevToolsSheet(
     EnhancedModalBottomSheet(
         visible = visible,
         onDismiss = { if (!it) onDismiss() },
+        title = stringResource(R.string.browser_devtools),
+        showCloseButton = true,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.browser_devtools),
-                style = MaterialTheme.typography.titleMedium,
-                color = scheme.onSurface,
-            )
-
             GlassSegmentedButtonRow(
                 options = listOf(0, 1, 2),
                 selectedOption = selectedTab,
@@ -507,21 +497,18 @@ fun BrowserBackForwardSheet(
     EnhancedModalBottomSheet(
         visible = visible && entries.isNotEmpty(),
         onDismiss = { if (!it) onDismiss() },
+        title = stringResource(
+            if (isBackward) R.string.browser_tab_history_back else R.string.browser_tab_history_forward
+        ),
+        showCloseButton = true,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = stringResource(
-                    if (isBackward) R.string.browser_tab_history_back else R.string.browser_tab_history_forward
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                color = scheme.onSurface,
-            )
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()

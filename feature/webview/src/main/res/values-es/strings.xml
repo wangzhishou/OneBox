@@ -298,5 +298,7 @@
     <string name="browser_menu_snapshot">Snapshot</string>
     <string name="browser_menu_style_grid">Cuadrícula</string>
     <string name="browser_menu_style_list">Lista</string>
+    <string name="browser_menu_style_capsule">Cápsula</string>
+    <string name="browser_context_menu">Menú contextual</string>
     <string name="browser_menu_translate">Traducir</string>
 </resources>

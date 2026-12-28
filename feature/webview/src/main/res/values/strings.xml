@@ -311,5 +311,7 @@
     <string name="browser_menu_snapshot">Snapshot</string>
     <string name="browser_menu_style_grid">Grid</string>
     <string name="browser_menu_style_list">List</string>
+    <string name="browser_menu_style_capsule">Capsule</string>
+    <string name="browser_context_menu">Context menu</string>
     <string name="browser_menu_translate">Translate</string>
 </resources>
