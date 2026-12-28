@@ -2258,4 +2258,5 @@
     <string name="scan_content_type_otp_auth">Klucz 2FA</string>
     <string name="scan_action_import_to_2fa">Importuj do sejfu 2FA</string>
     <string name="scan_otp_secret_masked">Wykryto klucz 2FA (ukryty ze względów bezpieczeństwa). Dotknij poniżej, aby zaimportować.</string>
+    <string name="rate_app_store_sub">Ta aplikacja jest całkowicie bezpłatna — jeśli jest Ci przydatna, zostaw ocenę w sklepie 😄.</string>
 </resources>
