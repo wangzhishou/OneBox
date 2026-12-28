@@ -14,9 +14,9 @@ namespace onebox::boardgame {
 namespace {
 
 enum class BoardCommand : std::uint32_t {
-    // int32[4]: gameKind, gridCols, gridRows, flipped; float[3]: boardAspect, targetTiltRad, targetYawRad
+    // int32[4]: gameKind, gridCols, gridRows, flipped; float[4]: boardAspect, targetTiltRad, targetYawRad, depthFactor
     SetBoardConfig = 256,
-    // float[59]: 14 RGBA colors (56 floats) + isDark + woodGrainStrength + isGlassTheme
+    // float[59..71]: 14 RGBA colors (56 floats) + isDark + woodGrainStrength + isGlassTheme [+ 3 theme RGBA colors (12 floats)]
     SetPalette = 257,
     // int32[1] count + count * PieceWire(40 bytes)
     SetPieces = 258,
@@ -219,9 +219,9 @@ public:
             case BoardCommand::SetBoardConfig: {
                 if (size < 28) return;
                 std::int32_t ints[4]{};
-                float floats[3]{};
+                float floats[4]{0.0F, 0.0F, 0.0F, -1.0F};
                 std::memcpy(ints, data, 16);
-                std::memcpy(floats, data + 16, 12);
+                std::memcpy(floats, data + 16, size >= 32 ? 16 : 12);
                 scene.gameKind = std::clamp(ints[0], 0, 3);
                 scene.gridCols = std::clamp(ints[1], 5, 19);
                 scene.gridRows = std::clamp(ints[2], 5, 19);
@@ -231,6 +231,9 @@ public:
                 st.targetYawRad = std::clamp(floats[2], -0.45F, 0.45F);
                 scene.tiltRad = st.targetTiltRad;
                 scene.yawRad = st.targetYawRad;
+                scene.depthFactor = (floats[3] >= 0.0F)
+                    ? std::clamp(floats[3], 0.0F, 1.0F)
+                    : std::clamp(scene.tiltRad / 0.44F, 0.0F, 1.0F);
                 st.configInitialized = true;
                 st.idleTimer = 0.25F;
                 context.idle = false;
@@ -259,6 +262,15 @@ public:
                 scene.isDarkTheme = f[56];
                 scene.woodGrainStrength = f[57];
                 scene.isGlassTheme = f[58];
+                if (size >= 71 * sizeof(float)) {
+                    scene.themePrimary = readColor(59);
+                    scene.themeSurface = readColor(63);
+                    scene.themeOnSurface = readColor(67);
+                } else {
+                    scene.themePrimary = scene.lastMoveAccent;
+                    scene.themeSurface = scene.surfacePrimary;
+                    scene.themeOnSurface = scene.gridLine;
+                }
                 st.idleTimer = 0.5F;
                 context.idle = false;
                 break;

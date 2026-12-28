@@ -61,6 +61,7 @@ import com.wanbaohe.boardgame.R
 import com.wanbaohe.boardgame.model.BoardCameraMode
 import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.model.BoardPalette
+import com.wanbaohe.boardgame.model.BoardViewMode
 import com.wanbaohe.boardgame.model.BoardVisualConfig
 import com.wanbaohe.boardgame.model.BoardVisualPrefs
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -132,15 +133,27 @@ data class GlGlideEvent(
 
 /**
  * 与 C++ `GlBoardGameRenderer.cpp` 严格一致的 3D 相机数学：
- * 支持 2.5D/3D 任意倾角下的精确屏幕点击 → 棋盘平面射线求交，以及棋盘 UV → 屏幕投影。
+ * 支持 2D/2.5D/3D 任意倾角下的精确屏幕点击 → 棋盘平面射线求交，以及棋盘 UV → 屏幕投影。
  */
 object BoardCameraProjection {
     private const val FOV_DEG = 34f
-    private const val MARGIN = 1.004f
+    private const val MARGIN = 1.008f
 
     fun tiltFor(mode: BoardCameraMode): Float = when (mode) {
-        BoardCameraMode.TOP_DOWN_2_5D -> 0.055f
+        BoardCameraMode.TOP_DOWN_2_5D -> 0.14f
         BoardCameraMode.TABLETOP_3D -> 0.44f
+    }
+
+    fun tiltFor(mode: BoardViewMode): Float = when (mode) {
+        BoardViewMode.FLAT_2D -> 0.0f
+        BoardViewMode.TOP_DOWN_2_5D -> 0.14f
+        BoardViewMode.TABLETOP_3D -> 0.44f
+    }
+
+    fun depthFor(mode: BoardViewMode): Float = when (mode) {
+        BoardViewMode.FLAT_2D -> 0.0f
+        BoardViewMode.TOP_DOWN_2_5D -> 0.55f
+        BoardViewMode.TABLETOP_3D -> 1.0f
     }
 
     private data class Basis(
@@ -165,23 +178,29 @@ object BoardCameraProjection {
         val tanHalf = tan(fovRad * 0.5f)
         val distH = MARGIN / tanHalf
         val distW = (halfW * MARGIN) / (tanHalf * aspect)
-        val dist = max(distH, distW) * (1f + tiltRad * 0.14f)
-        val tilt = tiltRad.coerceIn(0.001f, 0.72f)
-        val horiz = sin(tilt) * dist
-        val eyeX = sin(yawRad) * horiz
-        val eyeY = cos(tilt) * dist
-        val eyeZ = cos(yawRad) * horiz
+        val tilt = tiltRad.coerceIn(0.0f, 0.72f)
+        val dist = max(distH, distW) * (1f + tilt * 0.22f)
+        val sinT = sin(tilt)
+        val cosT = cos(tilt)
+        val sinY = sin(yawRad)
+        val cosY = cos(yawRad)
+        val horiz = sinT * dist
+        val eyeX = sinY * horiz
+        val eyeY = cosT * dist
+        val eyeZ = cosY * horiz
 
-        // Forward = normalize(target - eye), target = (0, -0.02, 0)
+        // Forward = normalize(target - eye), target = (0, -0.055 * clamp(tilt/0.44), 0)
+        val targetY = -0.055f * (tilt / 0.44f).coerceIn(0f, 1f)
         var fx = -eyeX
-        var fy = -0.02f - eyeY
+        var fy = targetY - eyeY
         var fz = -eyeZ
         val fLen = sqrt(fx * fx + fy * fy + fz * fz).coerceAtLeast(1e-6f)
         fx /= fLen; fy /= fLen; fz /= fLen
 
-        val upX = 0f
-        val upY = if (tilt < 0.08f) 0f else 1f
-        val upZ = if (tilt < 0.08f) -1f else 0f
+        // 连续无奇点上向量，与 C++ GlBoardGameRenderer / GlDecisionWheelRenderer 严格一致
+        val upX = -sinY * cosT
+        val upY = sinT
+        val upZ = -cosY * cosT
 
         // Right = normalize(cross(f, up))
         var rx = fy * upZ - fz * upY
@@ -251,12 +270,13 @@ object BoardCameraProjection {
 }
 
 /**
- * 在 Kotlin 侧驱动平滑弹簧倾角，同时供给 GL 相机与 Compose 覆盖层投影，消除 2.5D <-> 3D 过渡期间的错位漂移。
+ * 在 Kotlin 侧驱动平滑弹簧倾角与立体厚度因子，同时供给 GL 相机与 Compose 覆盖层投影，
+ * 消除 2D <-> 2.5D <-> 3D 过渡期间的错位漂移。
  */
 @Composable
-fun rememberAnimatedBoardTilt(cameraMode: BoardCameraMode): Float {
+fun rememberAnimatedBoardTilt(viewMode: BoardViewMode): Float {
     val tilt by animateFloatAsState(
-        targetValue = BoardCameraProjection.tiltFor(cameraMode),
+        targetValue = BoardCameraProjection.tiltFor(viewMode),
         animationSpec = spring(
             dampingRatio = 0.88f,
             stiffness = Spring.StiffnessMediumLow,
@@ -266,8 +286,34 @@ fun rememberAnimatedBoardTilt(cameraMode: BoardCameraMode): Float {
     return tilt
 }
 
+@Composable
+fun rememberAnimatedBoardDepth(viewMode: BoardViewMode): Float {
+    val depth by animateFloatAsState(
+        targetValue = BoardCameraProjection.depthFor(viewMode),
+        animationSpec = spring(
+            dampingRatio = 0.88f,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "boardgame_depth_factor",
+    )
+    return depth
+}
+
+@Composable
+fun rememberAnimatedBoardTilt(cameraMode: BoardCameraMode): Float {
+    val tilt by animateFloatAsState(
+        targetValue = BoardCameraProjection.tiltFor(cameraMode),
+        animationSpec = spring(
+            dampingRatio = 0.88f,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "boardgame_cam_tilt_rad",
+    )
+    return tilt
+}
+
 /**
- * 共享 OpenGL ES 3.0 3D 器物棋盘宿主视图：
+ * 共享 OpenGL ES 3.0 3D 器物棋盘宿主视图（统一承接 2D / 2.5D / 3D 渲染）：
  * - 透明 `GameTextureView` 无缝融入 OneBox Liquid Glass 与壁纸背景；
  * - 内置 `supportsIdle` 静止自动 0% GPU 休眠，声音/震动统一遵循各棋种原有静音设置避免双播。
  */
@@ -283,7 +329,8 @@ fun GlBoardGameStage(
     visualConfig: BoardVisualConfig,
     pieces: List<GlPieceSpec>,
     modifier: Modifier = Modifier,
-    tiltRad: Float = BoardCameraProjection.tiltFor(visualConfig.cameraMode),
+    tiltRad: Float = BoardCameraProjection.tiltFor(visualConfig.viewMode),
+    depthFactor: Float = BoardCameraProjection.depthFor(visualConfig.viewMode),
     atlas: GlBoardAtlas? = null,
     impactEvent: GlImpactEvent? = null,
     glideEvent: GlGlideEvent? = null,
@@ -293,13 +340,14 @@ fun GlBoardGameStage(
     overlayContent: @Composable BoxScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
     val controller = remember { EngineController("boardgame_3d") }
     DisposableEffect(controller) {
         onDispose { controller.close() }
     }
 
-    LaunchedEffect(kind, gridCols, gridRows, boardAspect, flipped, tiltRad) {
-        val buf = ByteBuffer.allocate(28).order(ByteOrder.LITTLE_ENDIAN)
+    LaunchedEffect(kind, gridCols, gridRows, boardAspect, flipped, tiltRad, depthFactor) {
+        val buf = ByteBuffer.allocate(32).order(ByteOrder.LITTLE_ENDIAN)
         buf.putInt(kind.id)
         buf.putInt(gridCols)
         buf.putInt(gridRows)
@@ -307,11 +355,12 @@ fun GlBoardGameStage(
         buf.putFloat(boardAspect)
         buf.putFloat(tiltRad)
         buf.putFloat(0f)
+        buf.putFloat(depthFactor)
         controller.dispatchPayload(GlBoardCmd.SET_BOARD_CONFIG, buf.array())
     }
 
-    LaunchedEffect(palette, isDark) {
-        val buf = ByteBuffer.allocate(59 * 4).order(ByteOrder.LITTLE_ENDIAN)
+    LaunchedEffect(palette, isDark, scheme.primary, scheme.surface, scheme.onSurface) {
+        val buf = ByteBuffer.allocate(71 * 4).order(ByteOrder.LITTLE_ENDIAN)
         fun putColor(c: Color) {
             buf.putFloat(c.red)
             buf.putFloat(c.green)
@@ -335,6 +384,9 @@ fun GlBoardGameStage(
         buf.putFloat(if (isDark) 1f else 0f)
         buf.putFloat(palette.woodGrainStrength)
         buf.putFloat(if (palette.isTranslucentGlass) 1f else 0f)
+        putColor(scheme.primary)
+        putColor(scheme.surface)
+        putColor(scheme.onSurface)
         controller.dispatchPayload(GlBoardCmd.SET_PALETTE, buf.array())
     }
 

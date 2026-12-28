@@ -262,31 +262,30 @@ fun resolveBoardPalette(
     if (theme == BoardMaterialTheme.GLASS) {
         val isChess = kind == BoardGameKind.CHESS
         val primaryGlass = if (isChess) {
-            Color.White.copy(alpha = if (isDark) 0.08f else 0.14f)
+            lerp(scheme.surfaceContainerLowest, scheme.primaryContainer, if (isDark) 0.20f else 0.22f)
         } else {
-            // 非国象棋盘底色仅用于导出图实色铺底（GL 玻璃与 2D 玻璃面板共享固定微霜配方）
-            lerp(scheme.surfaceContainerLowest, scheme.primaryContainer, 0.16f)
+            // 严格沿用当前主题色相，配合 GL 饱和度补偿避免浅色背景下发灰发白
+            lerp(scheme.surfaceContainerLow, scheme.primaryContainer, if (isDark) 0.56f else 0.68f)
         }
         val secondaryGlass = if (isChess) {
-            lerp(scheme.primaryContainer, scheme.primary, if (isDark) 0.32f else 0.18f)
-                .copy(alpha = if (isDark) 0.36f else 0.26f)
+            lerp(scheme.primaryContainer, scheme.primary, if (isDark) 0.38f else 0.30f)
         } else {
-            lerp(scheme.surfaceContainerLow, scheme.tertiaryContainer, 0.22f)
+            lerp(scheme.surfaceContainer, scheme.secondaryContainer, if (isDark) 0.52f else 0.62f)
         }
         return BoardPalette(
             surfacePrimary = primaryGlass,
             surfaceSecondary = secondaryGlass,
-            frameOuter = lerp(scheme.surfaceContainerHigh, scheme.primary, if (isDark) 0.24f else 0.18f),
+            frameOuter = lerp(scheme.surfaceContainerHigh, scheme.primary, if (isDark) 0.30f else 0.24f),
             frameInnerBevel = if (isDark) lerp(Color.White, scheme.primaryContainer, 0.35f) else Color.White,
-            gridLine = scheme.onSurface.copy(alpha = if (isDark) 0.62f else 0.56f),
+            gridLine = scheme.onSurface.copy(alpha = if (isDark) 0.82f else 0.76f),
             gridAccent = scheme.primary,
-            coordInk = scheme.onSurface.copy(alpha = if (isDark) 0.72f else 0.68f),
+            coordInk = scheme.onSurface.copy(alpha = if (isDark) 0.76f else 0.72f),
             pieceLightFill = if (isDark) Color(0xFFF0ECE4) else Color(0xFFFEFDFB),
             pieceLightEdge = lerp(scheme.outlineVariant, Color(0xFF9C958B), 0.55f),
             pieceDarkFill = Color(0xFF1E2126),
             pieceDarkEdge = Color(0xFF474C55),
-            redPieceInk = if (isDark) Color(0xFFD63B32) else Color(0xFFC0342C),
-            blackPieceInk = Color(0xFF1D252C),
+            redPieceInk = if (isDark) Color(0xFFE8483E) else Color(0xFFC42820),
+            blackPieceInk = Color(0xFF1A222A),
             lastMoveAccent = scheme.primary,
             selectionAccent = scheme.tertiary,
             checkAccent = Color(0xFFC9382F),

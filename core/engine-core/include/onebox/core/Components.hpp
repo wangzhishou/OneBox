@@ -552,9 +552,10 @@ struct BoardGame3DScene {
     float boardAspect = 1.0F; // width / height
     float flipped = 0.0F;
 
-    // 相机：2.5D 正俯 (tilt ~ 0.05 rad) <-> 3D 桌台 (tilt ~ 0.46 rad)
-    float tiltRad = 0.05F;
+    // 相机：2D 正俯 (tilt = 0, depth = 0) <-> 2.5D (tilt ~ 0.14, depth = 0.55) <-> 3D 桌台 (tilt ~ 0.44, depth = 1.0)
+    float tiltRad = 0.0F;
     float yawRad = 0.0F;
+    float depthFactor = 0.0F;
     float time = 0.0F;
     float isDarkTheme = 0.0F;
     float woodGrainStrength = 0.30F;
@@ -575,6 +576,9 @@ struct BoardGame3DScene {
     std::array<float, 4> lastMoveAccent{0.83F, 0.61F, 0.23F, 1.0F};
     std::array<float, 4> selectionAccent{0.20F, 0.52F, 0.36F, 1.0F};
     std::array<float, 4> checkAccent{0.80F, 0.20F, 0.16F, 1.0F};
+    std::array<float, 4> themePrimary{0.42F, 0.58F, 0.92F, 1.0F};
+    std::array<float, 4> themeSurface{0.96F, 0.97F, 0.99F, 1.0F};
+    std::array<float, 4> themeOnSurface{0.12F, 0.14F, 0.18F, 1.0F};
 
     // 五子连珠高光连线（起点/终点归一化 UV；winningActive > 0.5 时生效）
     float winningActive = 0.0F;

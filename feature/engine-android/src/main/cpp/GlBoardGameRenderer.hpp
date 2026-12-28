@@ -2,6 +2,7 @@
 
 #include <GLES3/gl3.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -19,22 +20,33 @@ public:
 private:
     bool ensureResources();
     void cacheUniforms();
-    void buildPlinthMesh();
+    void buildBoardCausticMesh();
+    void buildBoardSlabMesh();
     void buildPieceMesh();
     void ensureAtlasTexture(const BoardGame3DScene& scene);
 
-    struct SideUniforms {
+    struct BoardCausticUniforms {
         GLint viewProj = -1;
         GLint halfSize = -1;
         GLint cornerR = -1;
-        GLint frameOuter = -1;
+        GLint depthFactor = -1;
+        GLint tiltRad = -1;
+        GLint isDark = -1;
         GLint isGlass = -1;
-    } sideU_;
+        GLint gameKind = -1;
+        GLint themePrimary = -1;
+        GLint surfacePrimary = -1;
+        GLint surfaceSecondary = -1;
+    } causticU_;
 
     struct BoardUniforms {
         GLint viewProj = -1;
         GLint halfSize = -1;
+        GLint cornerR = -1;
         GLint camPos = -1;
+        GLint depthFactor = -1;
+        GLint tiltRad = -1;
+        GLint passMode = -1;
         GLint gameKind = -1;
         GLint cols = -1;
         GLint rows = -1;
@@ -51,6 +63,9 @@ private:
         GLint lastMoveAccent = -1;
         GLint selectionAccent = -1;
         GLint checkAccent = -1;
+        GLint themePrimary = -1;
+        GLint themeSurface = -1;
+        GLint themeOnSurface = -1;
         GLint ripples = -1;
         GLint winLine = -1;
         GLint winActive = -1;
@@ -62,12 +77,23 @@ private:
     struct ShadowUniforms {
         GLint viewProj = -1;
         GLint halfSize = -1;
+        GLint depthFactor = -1;
+        GLint isDark = -1;
+        GLint isGlass = -1;
+        GLint gameKind = -1;
+        GLint themePrimary = -1;
+        GLint redInk = -1;
     } shadowU_;
 
     struct PieceUniforms {
         GLint viewProj = -1;
         GLint halfSize = -1;
+        GLint depthFactor = -1;
+        GLint tiltRad = -1;
+        GLint passMode = -1;
         GLint gameKind = -1;
+        GLint isDark = -1;
+        GLint isGlass = -1;
         GLint camPos = -1;
         GLint pieceLight = -1;
         GLint pieceLightEdge = -1;
@@ -76,22 +102,26 @@ private:
         GLint redInk = -1;
         GLint blackInk = -1;
         GLint selectionAccent = -1;
+        GLint themePrimary = -1;
+        GLint themeSurface = -1;
+        GLint themeOnSurface = -1;
         GLint hasAtlas = -1;
         GLint atlasGrid = -1;
         GLint atlas = -1;
     } pieceU_;
 
     bool initialized_ = false;
+    GLuint causticProgram_ = 0;
     GLuint boardProgram_ = 0;
     GLuint shadowProgram_ = 0;
     GLuint pieceProgram_ = 0;
-    GLuint plinthSideProgram_ = 0;
+
+    GLuint causticVao_ = 0;
+    GLuint causticVbo_ = 0;
 
     GLuint boardVao_ = 0;
     GLuint boardVbo_ = 0;
-    GLuint sideVao_ = 0;
-    GLuint sideVbo_ = 0;
-    GLsizei sideVertexCount_ = 0;
+    GLsizei boardVertexCount_ = 0;
 
     GLuint pieceVao_ = 0;
     GLuint pieceVbo_ = 0;
@@ -109,6 +139,7 @@ private:
     int atlasHeight_ = 0;
 
     std::vector<float> instanceScratch_;
+    std::vector<std::size_t> sortOrder_;
 };
 
 }  // namespace onebox::android

@@ -66,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.model.BoardPalette
-import com.wanbaohe.boardgame.model.BoardRenderEngine
 import com.wanbaohe.boardgame.model.rememberBoardPalette
 import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
 import com.wanbaohe.boardgame.ui.BoardCameraProjection
@@ -81,6 +80,7 @@ import com.wanbaohe.boardgame.ui.bakeChessStauntonAtlas
 import com.wanbaohe.boardgame.ui.drawBoardFocus
 import com.wanbaohe.boardgame.ui.drawMoveHalo
 import com.wanbaohe.boardgame.ui.drawPulsingDot
+import com.wanbaohe.boardgame.ui.rememberAnimatedBoardDepth
 import com.wanbaohe.boardgame.ui.rememberAnimatedBoardTilt
 import com.wanbaohe.boardgame.ui.rememberBoardCueMotion
 import com.wanbaohe.chess.domain.GameArbiter
@@ -146,7 +146,7 @@ fun ChessBoard(
     }
 
     SoundEffectOnInteraction(enabled = false) {
-        if (!forExport && visualConfig.renderEngine == BoardRenderEngine.GL_3D) {
+        if (!forExport) {
             GlChessBoard(
                 boardState = boardState,
                 selectedPoint = selectedPoint,
@@ -514,7 +514,8 @@ private fun GlChessBoard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val isDark = scheme.background.luminance() < 0.42f
-    val tiltRad = rememberAnimatedBoardTilt(visualConfig.cameraMode)
+    val tiltRad = rememberAnimatedBoardTilt(visualConfig.viewMode)
+    val depthFactor = rememberAnimatedBoardDepth(visualConfig.viewMode)
     val onCellTapLatest by rememberUpdatedState(onCellTap)
     val onPieceDropLatest by rememberUpdatedState(onPieceDrop)
     val dragTargetsLatest by rememberUpdatedState(dragTargets)
@@ -689,6 +690,7 @@ private fun GlChessBoard(
                     pieces = piecesWithIndex.first,
                     modifier = Modifier.fillMaxSize(),
                     tiltRad = tiltRad,
+                    depthFactor = depthFactor,
                     atlas = atlas,
                     impactEvent = impactEvent,
                     glideEvent = glideEvent,

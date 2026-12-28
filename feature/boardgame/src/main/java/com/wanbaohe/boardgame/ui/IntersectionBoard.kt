@@ -62,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.model.BoardMaterialTheme
 import com.wanbaohe.boardgame.model.BoardPalette
-import com.wanbaohe.boardgame.model.BoardRenderEngine
 import com.wanbaohe.boardgame.model.rememberBoardPalette
 import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
 import com.wanbaohe.core.ui.widget.glass.FrostedGlassPanel
@@ -244,7 +243,7 @@ fun IntersectionBoard(
     }
 
     SoundEffectOnInteraction(enabled = false) {
-        if (!forExport && visualConfig.renderEngine == BoardRenderEngine.GL_3D) {
+        if (!forExport) {
             GlIntersectionBoard(
                 lines = lines,
                 stones = stones,
@@ -630,7 +629,8 @@ private fun GlIntersectionBoard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val isDark = scheme.background.luminance() < 0.42f
-    val tiltRad = rememberAnimatedBoardTilt(visualConfig.cameraMode)
+    val tiltRad = rememberAnimatedBoardTilt(visualConfig.viewMode)
+    val depthFactor = rememberAnimatedBoardDepth(visualConfig.viewMode)
     val onPointLatest by rememberUpdatedState(onPoint)
     val span = 1f - GL_INTERSECTION_PAD * 2f
     val worldGap = (2f * span) / (lines - 1).coerceAtLeast(1)
@@ -796,6 +796,7 @@ private fun GlIntersectionBoard(
             pieces = glPieces,
             modifier = Modifier.fillMaxSize(),
             tiltRad = tiltRad,
+            depthFactor = depthFactor,
             impactEvent = lastImpact,
             winningLine = winLine,
         ) {
