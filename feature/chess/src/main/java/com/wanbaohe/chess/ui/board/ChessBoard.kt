@@ -495,7 +495,7 @@ private fun chessGlyphIndex(piece: Piece): Int {
     return base + offset
 }
 
-private const val GL_CHESS_PAD = 0.026f
+private const val GL_CHESS_PAD = 0.018f
 
 @Composable
 private fun GlChessBoard(
@@ -522,7 +522,7 @@ private fun GlChessBoard(
 
     val span = 1f - GL_CHESS_PAD * 2f
     val cellWorld = (2f * span) / 8f
-    val worldRadius = cellWorld * 0.415f
+    val worldRadius = cellWorld * 0.455f
 
     val inCheckPoint = remember(boardState) {
         if (GameArbiter.isInCheck(boardState, boardState.sideToMove)) {
@@ -694,7 +694,7 @@ private fun GlChessBoard(
                     glideEvent = glideEvent,
                 ) {
                     Canvas(Modifier.fillMaxSize().then(inputMod)) {
-                        val approxRadiusPx = (w * span / 8f) * 0.44f
+                        val approxRadiusPx = (w * span / 8f) * 0.455f
                         inCheckPoint?.let { kp ->
                             drawBoardFocus(screenCenter(kp), approxRadiusPx * 1.12f, palette.checkAccent, motion.turn, capture = true)
                         }

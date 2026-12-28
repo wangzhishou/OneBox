@@ -136,7 +136,7 @@ data class GlGlideEvent(
  */
 object BoardCameraProjection {
     private const val FOV_DEG = 34f
-    private const val MARGIN = 1.012f
+    private const val MARGIN = 1.004f
 
     fun tiltFor(mode: BoardCameraMode): Float = when (mode) {
         BoardCameraMode.TOP_DOWN_2_5D -> 0.055f
@@ -165,7 +165,7 @@ object BoardCameraProjection {
         val tanHalf = tan(fovRad * 0.5f)
         val distH = MARGIN / tanHalf
         val distW = (halfW * MARGIN) / (tanHalf * aspect)
-        val dist = max(distH, distW) * (1f + tiltRad * 0.28f)
+        val dist = max(distH, distW) * (1f + tiltRad * 0.14f)
         val tilt = tiltRad.coerceIn(0.001f, 0.72f)
         val horiz = sin(tilt) * dist
         val eyeX = sin(yawRad) * horiz

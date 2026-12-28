@@ -622,8 +622,8 @@ private fun xiangqiGlyphIndex(piece: Piece): Int {
     return base + offset
 }
 
-private const val GL_XIANGQI_PAD_X = 0.072f
-private const val GL_XIANGQI_PAD_Y = 0.068f
+private const val GL_XIANGQI_PAD_X = 0.064f
+private const val GL_XIANGQI_PAD_Y = 0.058f
 
 @Composable
 private fun GlXiangqiBoard(
@@ -654,7 +654,7 @@ private fun GlXiangqiBoard(
     val spanY = 1f - GL_XIANGQI_PAD_Y * 2f
     val worldGapX = (2f * boardAspectRatio * spanX) / 8f
     val worldGapY = (2f * spanY) / 9f
-    val worldRadius = minOf(worldGapX, worldGapY) * 0.445f
+    val worldRadius = minOf(worldGapX, worldGapY) * 0.46f
 
     fun uvOf(point: BoardPoint): Offset {
         val (f, r) = boardPointToDisplay(point, bottomSide)

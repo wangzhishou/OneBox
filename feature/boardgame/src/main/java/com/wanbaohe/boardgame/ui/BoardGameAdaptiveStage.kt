@@ -148,13 +148,13 @@ fun BoardGameAdaptiveStage(
                             modifier = Modifier.padding(horizontal = hPad),
                         )
                     }
-                    // 玻璃材质保留 10dp 轻盈悬浮留白，让外侧柔影完整舒展；实体材质贴边最大化面积
+                    // 玻璃材质仅留 4dp 极窄呼吸边，最大化棋盘可视面积；实体材质贴边
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
                             .padding(
-                                horizontal = if (isGlassBoard) 10.dp else 0.dp,
+                                horizontal = if (isGlassBoard) 4.dp else 0.dp,
                                 vertical = if (isGlassBoard) 4.dp else 0.dp,
                             ),
                         contentAlignment = Alignment.Center,

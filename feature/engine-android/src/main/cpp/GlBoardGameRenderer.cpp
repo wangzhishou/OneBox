@@ -202,7 +202,7 @@ void main() {
 
     // 3. 国际象棋 8×8 棋格底面（玻璃态直接复用 palette 的 RGBA，与 2D 格子完全同色）
     if (uGameKind == 1) {
-        float pad = uIsGlass > 0.5 ? 0.0132 : 0.026;
+        float pad = 0.018;
         vec2 guv = (vUv - pad) / (1.0 - pad * 2.0);
         if (guv.x >= 0.0 && guv.x <= 1.0 && guv.y >= 0.0 && guv.y <= 1.0) {
             vec2 cell = floor(guv * 8.0);
@@ -240,7 +240,7 @@ void main() {
         col = mix(col, vec3(1.0), rimA);
         glassAlpha = glassAlpha + rimA * (1.0 - glassAlpha);
 
-        float innerMask = exp(-pow((boardSdf + 0.017) / 0.003, 2.0));
+        float innerMask = exp(-pow((boardSdf + 0.009) / 0.0025, 2.0));
         float innerA = innerMask * (uIsDark > 0.5 ? 0.14 : 0.12);
         col = mix(col, uGridLine.rgb, innerA);
         glassAlpha = glassAlpha + innerA * (1.0 - glassAlpha);
@@ -256,7 +256,7 @@ void main() {
     // 5. 棋盘格线 / 星位 / 河界刻字（叠在玻璃反光之上，保持高对比锐利清晰）
     if (uGameKind == 1) {
         if (uIsGlass > 0.5) {
-            float pad = 0.0132;
+            float pad = 0.018;
             vec2 guv = (vUv - pad) / (1.0 - pad * 2.0);
             float px = max(fwidth(guv.x), 0.0012);
             float borderDist = abs(max(abs(guv.x - 0.5) - 0.5, abs(guv.y - 0.5) - 0.5));
@@ -266,8 +266,8 @@ void main() {
         }
     } else if (uGameKind == 0) {
         // 中国象棋 9×10 宋刻双框 + 九宫 + 楚河汉界
-        float padX = 0.072;
-        float padY = 0.068;
+        float padX = 0.064;
+        float padY = 0.058;
         vec2 guv = (vUv - vec2(padX, padY)) / vec2(1.0 - padX * 2.0, 1.0 - padY * 2.0);
         float px = max(fwidth(guv.x), 0.0012);
         float py = max(fwidth(guv.y), 0.0012);
@@ -312,7 +312,7 @@ void main() {
         }
     } else {
         // 围棋 / 五子棋 N×N 交点盘
-        float pad = 0.052;
+        float pad = 0.048;
         vec2 guv = (vUv - pad) / (1.0 - pad * 2.0);
         float n = float(uCols - 1);
         float px = max(fwidth(guv.x), 0.0012);
@@ -652,10 +652,10 @@ Mat4 buildBoardCamera(const BoardGame3DScene& scene, float viewportAspect) {
     const float fovRad = 34.0F * (kPi / 180.0F);
     const float tanHalfFov = std::tan(fovRad * 0.5F);
     // 2.5D 贴边最大化棋盘可视面积，3D 倾斜时自动后退防前缘裁切
-    const float margin = 1.012F;
+    const float margin = 1.004F;
     const float distH = (halfH * margin) / tanHalfFov;
     const float distW = (halfW * margin) / (tanHalfFov * std::max(viewportAspect, 0.35F));
-    const float dist = std::max(distH, distW) * (1.0F + scene.tiltRad * 0.28F);
+    const float dist = std::max(distH, distW) * (1.0F + scene.tiltRad * 0.14F);
 
     const float tilt = std::clamp(scene.tiltRad, 0.001F, 0.72F);
     const float camY = std::cos(tilt) * dist;
@@ -676,10 +676,10 @@ Vec3 computeCamPos(const BoardGame3DScene& scene, float viewportAspect) {
     const float halfH = 1.0F;
     const float fovRad = 34.0F * (kPi / 180.0F);
     const float tanHalfFov = std::tan(fovRad * 0.5F);
-    const float margin = 1.012F;
+    const float margin = 1.004F;
     const float distH = (halfH * margin) / tanHalfFov;
     const float distW = (halfW * margin) / (tanHalfFov * std::max(viewportAspect, 0.35F));
-    const float dist = std::max(distH, distW) * (1.0F + scene.tiltRad * 0.28F);
+    const float dist = std::max(distH, distW) * (1.0F + scene.tiltRad * 0.14F);
     const float tilt = std::clamp(scene.tiltRad, 0.001F, 0.72F);
     const float horiz = std::sin(tilt) * dist;
     return {std::sin(scene.yawRad) * horiz, std::cos(tilt) * dist, std::cos(scene.yawRad) * horiz};

@@ -603,7 +603,7 @@ fun DrawScope.drawCraftBoardSurface(palette: BoardPalette, forExport: Boolean) {
     )
 }
 
-private const val GL_INTERSECTION_PAD = 0.052f
+private const val GL_INTERSECTION_PAD = 0.048f
 
 @Composable
 private fun GlIntersectionBoard(
@@ -634,7 +634,7 @@ private fun GlIntersectionBoard(
     val onPointLatest by rememberUpdatedState(onPoint)
     val span = 1f - GL_INTERSECTION_PAD * 2f
     val worldGap = (2f * span) / (lines - 1).coerceAtLeast(1)
-    val worldRadius = worldGap * 0.465f
+    val worldRadius = worldGap * 0.48f
 
     fun mapIdx(idx: Int) = if (flipped) lines * lines - 1 - idx else idx
     fun uvOf(idx: Int): Offset {
