@@ -289,4 +289,40 @@
         <item>Холодная роса</item><item>Выпадение инея</item><item>Начало зимы</item><item>Малый снег</item>
         <item>Большой снег</item><item>Зимнее солнцестояние</item><item>Малые холода</item><item>Большие холода</item>
     </string-array>
+    <string name="calendar_bazi_favorable_fmt">Благоприятствует %1$s и %2$s</string>
+    <string name="calendar_career_fair">Стабильно</string>
+    <string name="calendar_career_good">Хорошо</string>
+    <string name="calendar_career_top">Отлично</string>
+    <string name="calendar_chinese_hour_fmt">%1$s ч</string>
+    <string name="calendar_chong_animal_ganzhi_fmt">%1$s (%2$s)</string>
+    <string name="calendar_chong_fmt">Конфликт с %1$s</string>
+    <string name="calendar_day_master_fmt">%1$s (хозяин дня)</string>
+    <string name="calendar_era_date_full">%1$s, %2$d год, %3$s</string>
+    <string name="calendar_ganzhi_day_fmt">День %1$s</string>
+    <string name="calendar_ganzhi_hour_fmt">Час %1$s</string>
+    <string name="calendar_ganzhi_month_fmt">Месяц %1$s</string>
+    <string name="calendar_ganzhi_pair_fmt">%1$s%2$s</string>
+    <string name="calendar_ganzhi_summary_fmt">%1$s %2$s %3$s</string>
+    <string name="calendar_ganzhi_year_fmt">Год %1$s</string>
+    <string name="calendar_holiday_badge_rest">Вых</string>
+    <string name="calendar_jianchu_day_fmt">День %1$s</string>
+    <string name="calendar_leap_month_fmt">Висок. %1$s</string>
+    <string name="calendar_list_separator">, </string>
+    <string name="calendar_luck_auspicious">Благоприятно</string>
+    <string name="calendar_luck_inauspicious">Неблагоприятно</string>
+    <string name="calendar_lunar_compact_day">%1$d</string>
+    <string name="calendar_lunar_compact_leap_month">Висок. %1$d мес.</string>
+    <string name="calendar_lunar_compact_month">%1$d мес.</string>
+    <string name="calendar_lunar_daily_strip_fmt">Лунный календарь: %1$d-й месяц, %2$d-й день</string>
+    <string name="calendar_lunar_daily_strip_leap_fmt">Лунный календарь: висок. %1$d-й месяц, %2$d-й день</string>
+    <string name="calendar_lunar_month_day_inline">%1$s %2$s</string>
+    <string name="calendar_sha_fmt">Ша %1$s</string>
+    <string name="calendar_share_lunar_banner_fmt">%1$s %2$s</string>
+    <string name="calendar_share_zodiac_year_fmt">Год %1$s</string>
+    <string name="calendar_star28_fmt">Созвездие %1$s</string>
+    <string name="calendar_taishen_fmt">%1$s %2$s</string>
+    <string name="calendar_tao_full_chronicle">Даосская эра, %1$d год: %2$s · %3$s · %4$s · %5$s · %6$s</string>
+    <string name="calendar_tianshen_black_path">Чёрный путь</string>
+    <string name="calendar_tianshen_yellow_path">Жёлтый путь</string>
+    <string name="calendar_xiu_with_luck_fmt">%1$s (%2$s)</string>
 </resources>
