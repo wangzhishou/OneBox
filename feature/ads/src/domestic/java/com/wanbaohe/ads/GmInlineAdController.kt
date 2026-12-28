@@ -626,8 +626,8 @@ class GmInlineAdController @Inject constructor(
         val isReady = holder != null && holder.ready.value && !holder.closed.value
         val isClosedOrFailed = holder == null || holder.closed.value || holder.failedAtMs.longValue > 0L
         var loadTimedOut by remember(holder) { mutableStateOf(false) }
-        // 一旦本轮可见周期展示过「虚位以待」兜底卡（前台失败、7s 超时或用户 Dislike），即锁定本轮展示并停止本轮后续重试；
-        // 滑出再滑回后 remember(holder) 自然复位（若在 30s 冷却期内直接沿用兜底卡，冷却过后再次进入组合时可重新发起请求，已缓存素材直接 READY）。
+        // 前台失败、7s 超时或用户 Dislike 时展示「虚位以待」兜底卡并停止本轮后续网络重试；
+        // 已在途的请求若迟到渲染成功（ready=true），仍原位替换兜底卡展示真实广告。
         var fallbackLocked by remember(holder) { mutableStateOf(false) }
         LaunchedEffect(holder, request.unitId, request.widthDp, activity) {
             if (holder == null || holder.ready.value || holder.closed.value || holder.failedAtMs.longValue > 0L) {
@@ -639,6 +639,7 @@ class GmInlineAdController @Inject constructor(
         LaunchedEffect(holder, isReady, isClosedOrFailed) {
             if (isReady) {
                 loadTimedOut = false
+                fallbackLocked = false
             } else if (isClosedOrFailed) {
                 loadTimedOut = false
                 fallbackLocked = true

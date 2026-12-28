@@ -227,43 +227,51 @@ class AppComponent @AssistedInject internal constructor(
         )
     }
 
+    private val remoteConfigFetching = AtomicBoolean(false)
+
     private suspend fun initRemoteConfig() {
         withContext(ioDispatcher) {
             if (CoreUtils.isShowPrivacyPolicyDialog()) {
                 return@withContext
             }
-            // 持久化限流：10 分钟内不重复请求（避免冷启动频繁触发）
+            // 持久化限流：5 分钟内不重复成功请求；失败不记时间戳，下次 onResume 立即补拉
             if (!AppSharedStorage.shouldCheckRemoteConfig(java.util.concurrent.TimeUnit.MINUTES.toMillis(5))) {
                 return@withContext
             }
-
-            val response = NetworkUtils.safeApiCall {
-                apiService.updateRemoteConfig()
+            if (!remoteConfigFetching.compareAndSet(false, true)) {
+                return@withContext
             }
-            if (response != null && response.isSuccessful) {
-                val netRemoteConfigList = response.body()
-                if (netRemoteConfigList != null && netRemoteConfigList.data.isNotEmpty()) {
-                    val netRemoteConfig = netRemoteConfigList.data[0].config
-                    // 以本地（或默认）为底，网络字段作为 patch 合并：
-                    // 服务端没下发 / 与本地一致的字段保留本地值，避免被回填成 null。
-                    val currentConfig = RemoteConfigStorage.getRemoteConfig()
-                    val mergedConfig = currentConfig.mergeWithNetwork(netRemoteConfig)
-                    if (mergedConfig != currentConfig) {
-                        RemoteConfigStorage.saveRemoteConfigToLocalStorage(mergedConfig)
+
+            try {
+                val response = NetworkUtils.safeApiCall {
+                    apiService.updateRemoteConfig()
+                }
+                val requestSucceeded = response != null && response.isSuccessful
+                if (requestSucceeded) {
+                    AppSharedStorage.saveRemoteConfigLastCheckTime()
+                    val netRemoteConfigList = response?.body()
+                    if (netRemoteConfigList != null && netRemoteConfigList.data.isNotEmpty()) {
+                        val netRemoteConfig = netRemoteConfigList.data[0].config
+                        // 以本地（或默认）为底，网络字段作为 patch 合并：
+                        // 服务端没下发 / 与本地一致的字段保留本地值，避免被回填成 null。
+                        val currentConfig = RemoteConfigStorage.getRemoteConfig()
+                        val mergedConfig = currentConfig.mergeWithNetwork(netRemoteConfig)
+                        if (mergedConfig != currentConfig) {
+                            RemoteConfigStorage.saveRemoteConfigToLocalStorage(mergedConfig)
+                        }
                     }
                 }
-            }
 
-            // 无论网络成功/失败，都用本地（或刚合并的）remote config 应用 AI 引擎默认值
-            try {
-                val currentConfig = RemoteConfigStorage.getRemoteConfig()
-                aiEngineManagerLazy.get().applyRemoteConfigDefaults(currentConfig)
-            } catch (e: Exception) {
-                makeLog { "AppComponent: applyRemoteConfigDefaults failed: $e" }
+                // 无论网络成功/失败，都用本地（或刚合并的）remote config 应用 AI 引擎默认值
+                try {
+                    val currentConfig = RemoteConfigStorage.getRemoteConfig()
+                    aiEngineManagerLazy.get().applyRemoteConfigDefaults(currentConfig)
+                } catch (e: Exception) {
+                    makeLog { "AppComponent: applyRemoteConfigDefaults failed: $e" }
+                }
+            } finally {
+                remoteConfigFetching.set(false)
             }
-
-            // 记录本次检查时间
-            AppSharedStorage.saveRemoteConfigLastCheckTime()
         }
     }
 
