@@ -161,30 +161,73 @@ void main() {
     vec3 baseCol = mix(uSurfacePrimary.rgb, uSurfaceSecondary.rgb, clamp(vUv.x * 0.35 + vUv.y * 0.65, 0.0, 1.0));
     baseCol = mix(baseCol, baseCol * (0.86 + 0.26 * grain), uWoodStrength);
 
-    // 2. 倒角木框（外实内亮）
+    // 2. 倒角边框（实体态外实内亮；玻璃态为清透乳白/熏黑微霜 + 细腻外轮廓与内亮倒角）
     float frameW = 0.032;
     float frameMask = smoothstep(-frameW - aa, -frameW + aa, boardSdf);
     float bevelBand = exp(-pow((boardSdf + frameW) / 0.010, 2.0));
-    vec3 col = mix(baseCol, uFrameOuter.rgb * (0.90 + 0.18 * grain), frameMask * (uIsGlass > 0.5 ? 0.35 : 0.92));
-    col = mix(col, uFrameInnerBevel.rgb, bevelBand * (uIsGlass > 0.5 ? 0.25 : 0.52));
+    float rimEdge = exp(-pow((boardSdf + 0.012) / 0.008, 2.0));
+    float outerContour = exp(-pow((boardSdf + 0.003) / 0.004, 2.0));
+    vec3 glassFrost = uIsDark > 0.5
+        ? mix(uSurfacePrimary.rgb, vec3(0.08, 0.10, 0.14), 0.35)
+        : mix(uSurfacePrimary.rgb, vec3(0.97, 0.98, 1.0), 0.12);
+    vec3 col = uIsGlass > 0.5
+        ? mix(glassFrost, uFrameInnerBevel.rgb, rimEdge * (uIsDark > 0.5 ? 0.34 : 0.65))
+        : mix(baseCol, uFrameOuter.rgb * (0.90 + 0.18 * grain), frameMask * 0.92);
+    if (uIsGlass > 0.5) {
+        col = mix(col, uGridLine.rgb, outerContour * (uIsDark > 0.5 ? 0.22 : 0.28));
+    } else {
+        col = mix(col, uFrameInnerBevel.rgb, bevelBand * 0.52);
+    }
+    float glassAlpha = uIsDark > 0.5 ? 0.34 : 0.24;
+    float inkMask = 0.0;
 
-    // 3. 棋盘内部网格/棋格
+    // 3. 国际象棋 8×8 棋格底面（先于光照计算，使格子与玻璃反光自然融合）
     if (uGameKind == 1) {
-        // 国际象棋 8×8 交替胡桃/枫木拼花
         float pad = 0.026;
         vec2 guv = (vUv - pad) / (1.0 - pad * 2.0);
         if (guv.x >= 0.0 && guv.x <= 1.0 && guv.y >= 0.0 && guv.y <= 1.0) {
             vec2 cell = floor(guv * 8.0);
             float parity = mod(cell.x + cell.y, 2.0);
-            float sqGrain = fbmWood(guv * vec2(2.4, 2.4) + cell * 0.37);
-            vec3 lightSq = uSurfacePrimary.rgb * (0.94 + 0.12 * sqGrain * uWoodStrength);
-            vec3 darkSq = uSurfaceSecondary.rgb * (0.92 + 0.16 * sqGrain * uWoodStrength);
-            col = mix(lightSq, darkSq, parity);
-            // 细微拼花接缝阴影
-            vec2 f = fract(guv * 8.0);
-            float seam = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-            float seamShade = 1.0 - smoothstep(0.0, max(fwidth(guv.x) * 8.0 * 1.4, 0.018), seam);
-            col *= (1.0 - seamShade * 0.08);
+            if (uIsGlass > 0.5) {
+                vec3 lightSq = mix(glassFrost, vec3(1.0), uIsDark > 0.5 ? 0.05 : 0.16);
+                vec3 darkSq = mix(glassFrost, uSurfaceSecondary.rgb, uIsDark > 0.5 ? 0.65 : 0.55);
+                col = mix(lightSq, darkSq, parity);
+                glassAlpha = mix(uIsDark > 0.5 ? 0.26 : 0.18, uIsDark > 0.5 ? 0.42 : 0.32, parity);
+            } else {
+                float sqGrain = fbmWood(guv * vec2(2.4, 2.4) + cell * 0.37);
+                vec3 lightSq = uSurfacePrimary.rgb * (0.94 + 0.12 * sqGrain * uWoodStrength);
+                vec3 darkSq = uSurfaceSecondary.rgb * (0.92 + 0.16 * sqGrain * uWoodStrength);
+                col = mix(lightSq, darkSq, parity);
+                vec2 f = fract(guv * 8.0);
+                float seam = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+                float seamShade = 1.0 - smoothstep(0.0, max(fwidth(guv.x) * 8.0 * 1.4, 0.018), seam);
+                col *= (1.0 - seamShade * 0.08);
+            }
+        }
+    }
+
+    // 4. PBR 柔和自然窗光 + 漆面 Clearcoat / 玻璃菲涅尔高光（在网格线之前计算，绝不冲淡线条与星位）
+    vec3 N = normalize(vec3((grain - 0.5) * 0.04 * uWoodStrength, 1.0, (grain - 0.5) * 0.03 * uWoodStrength));
+    vec3 L = normalize(vec3(-0.32, 0.88, 0.36));
+    vec3 V = normalize(uCamPos - vWorldPos);
+    vec3 H = normalize(L + V);
+    float diff = 0.86 + 0.16 * max(dot(N, L), 0.0);
+    float spec = pow(max(dot(N, H), 0.0), uIsGlass > 0.5 ? 64.0 : 42.0) * (uIsGlass > 0.5 ? 0.14 : (0.09 + 0.07 * uWoodStrength));
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8) * (uIsGlass > 0.5 ? (uIsDark > 0.5 ? 0.14 : 0.18) : 0.0);
+    float sheen = smoothstep(0.55, 0.0, vUv.x * 0.65 + vUv.y * 0.55) * (uIsGlass > 0.5 ? (uIsDark > 0.5 ? 0.04 : 0.06) : 0.0);
+    float vig = 1.0 - 0.05 * dot((vUv - 0.5) * 1.4, (vUv - 0.5) * 1.4);
+    col = col * diff * vig + vec3(1.0, 0.99, 0.97) * (spec + fresnel + sheen);
+
+    // 5. 棋盘格线 / 星位 / 河界刻字（叠在玻璃反光之上，保持高对比锐利清晰）
+    if (uGameKind == 1) {
+        if (uIsGlass > 0.5) {
+            float pad = 0.026;
+            vec2 guv = (vUv - pad) / (1.0 - pad * 2.0);
+            float px = max(fwidth(guv.x), 0.0012);
+            float borderDist = abs(max(abs(guv.x - 0.5) - 0.5, abs(guv.y - 0.5) - 0.5));
+            float chessBorder = 1.0 - smoothstep(px * 0.6, px * 1.6, borderDist);
+            col = mix(col, uGridLine.rgb, chessBorder * 0.35);
+            inkMask = max(inkMask, chessBorder * 0.45);
         }
     } else if (uGameKind == 0) {
         // 中国象棋 9×10 宋刻双框 + 九宫 + 楚河汉界
@@ -195,7 +238,6 @@ void main() {
         float py = max(fwidth(guv.y), 0.0012);
         float lw = max(px, py) * 1.25;
 
-        // 外粗框
         float ox = 0.018;
         float oy = 0.016;
         float outerDist = abs(max(abs(guv.x - 0.5) - (0.5 + ox), abs(guv.y - 0.5) - (0.5 + oy)));
@@ -210,17 +252,15 @@ void main() {
         float lineH = (1.0 - smoothstep(lw * 0.45, lw * 1.15, distH)) * inGrid;
         float lineV = (1.0 - smoothstep(lw * 0.45, lw * 1.15, distV)) * inGrid * (1.0 - inRiver);
 
-        // 九宫斜线
         float p1 = segDist(guv, vec2(3.0/8.0, 0.0), vec2(5.0/8.0, 2.0/9.0));
         float p2 = segDist(guv, vec2(5.0/8.0, 0.0), vec2(3.0/8.0, 2.0/9.0));
         float p3 = segDist(guv, vec2(3.0/8.0, 7.0/9.0), vec2(5.0/8.0, 1.0));
         float p4 = segDist(guv, vec2(5.0/8.0, 7.0/9.0), vec2(3.0/8.0, 1.0));
         float palace = 1.0 - smoothstep(lw * 0.45, lw * 1.15, min(min(p1, p2), min(p3, p4)));
 
-        float inkMask = clamp(max(max(lineH, lineV), max(outerLine, palace)), 0.0, 1.0);
+        inkMask = clamp(max(max(lineH, lineV), max(outerLine, palace)), 0.0, 1.0);
         col = mix(col, uGridLine.rgb, inkMask * uGridLine.a);
 
-        // 河界书法刻字（按 1:1 比例居中采样，不横向拉伸）
         if (uHasAtlas > 0 && gy > 4.06 && gy < 4.94 && gx > 0.8 && gx < 7.2) {
             float isRight = step(4.0, gx);
             float localU = isRight > 0.5 ? (gx - 5.15) / 1.70 : (gx - 1.15) / 1.70;
@@ -231,7 +271,8 @@ void main() {
                 float ar = floor(cellIdx / uAtlasGrid.x);
                 vec2 auv = (vec2(ac, ar) + vec2(localU, localV)) / uAtlasGrid;
                 float riverInk = texture(uAtlas, auv).a;
-                col = mix(col, uGridLine.rgb, riverInk * 0.68 * uGridLine.a);
+                col = mix(col, uGridLine.rgb, riverInk * 0.72 * uGridLine.a);
+                inkMask = max(inkMask, riverInk * 0.75);
             }
         }
     } else {
@@ -253,7 +294,6 @@ void main() {
             1.0 - smoothstep(w * 0.45, w * 1.15, dy)
         ) * inGrid;
 
-        // 星位点
         float edge = (uCols == 9) ? 2.0 : 3.0;
         float mid = floor(float(uCols) * 0.5);
         float far = float(uCols - 1) - edge;
@@ -268,17 +308,19 @@ void main() {
                 starMask = max(starMask, 1.0 - smoothstep(starR - px, starR + px, d));
             }
         }
-        col = mix(col, uGridLine.rgb, clamp(max(lineMask, starMask), 0.0, 1.0) * uGridLine.a);
+        inkMask = clamp(max(lineMask, starMask), 0.0, 1.0);
+        col = mix(col, uGridLine.rgb, inkMask * uGridLine.a);
     }
 
-    // 4. 五子连珠金丝光脉
+    // 6. 五子连珠金丝光脉
     if (uWinActive > 0.5) {
         float dWin = segDist(vUv, uWinLine.xy, uWinLine.zw);
-        float beam = exp(-pow(dWin / 0.011, 2.0)) * 0.85 + exp(-pow(dWin / 0.028, 2.0)) * 0.35;
-        col = mix(col, uLastMoveAccent.rgb * 1.25, clamp(beam, 0.0, 1.0));
+        float beam = clamp(exp(-pow(dWin / 0.011, 2.0)) * 0.85 + exp(-pow(dWin / 0.028, 2.0)) * 0.35, 0.0, 1.0);
+        col = mix(col, uLastMoveAccent.rgb * 1.20, beam);
+        inkMask = max(inkMask, beam);
     }
 
-    // 5. 触盘声波涟漪 / 将军警示波
+    // 7. 触盘声波涟漪 / 将军警示波
     for (int i = 0; i < 4; ++i) {
         vec4 rip = uRipples[i];
         if (rip.z < 0.0 || rip.z > 0.95) continue;
@@ -288,20 +330,14 @@ void main() {
         float ring = exp(-pow(dist / (0.008 + t * 0.012), 2.0));
         float fade = (1.0 - t) * (1.0 - t) * smoothstep(0.0, 0.05, t);
         vec3 ripCol = rip.w > 0.5 ? uCheckAccent.rgb : uLastMoveAccent.rgb;
-        col = mix(col, ripCol * 1.15, clamp(ring * fade * 0.72, 0.0, 0.85));
+        float ripAmt = clamp(ring * fade * 0.72, 0.0, 0.85);
+        col = mix(col, ripCol * 1.15, ripAmt);
+        inkMask = max(inkMask, ripAmt);
     }
 
-    // 6. PBR 柔和自然窗光 + 漆面 Clearcoat 微高光（保持真实温润木色不过暗）
-    vec3 N = normalize(vec3((grain - 0.5) * 0.04 * uWoodStrength, 1.0, (grain - 0.5) * 0.03 * uWoodStrength));
-    vec3 L = normalize(vec3(-0.32, 0.88, 0.36));
-    vec3 V = normalize(uCamPos - vWorldPos);
-    vec3 H = normalize(L + V);
-    float diff = 0.86 + 0.18 * max(dot(N, L), 0.0);
-    float spec = pow(max(dot(N, H), 0.0), 42.0) * (uIsGlass > 0.5 ? 0.14 : (0.09 + 0.07 * uWoodStrength));
-    float vig = 1.0 - 0.05 * dot((vUv - 0.5) * 1.4, (vUv - 0.5) * 1.4);
-    col = col * diff * vig + vec3(1.0, 0.98, 0.94) * spec;
-
-    float finalAlpha = boardAlpha * (uIsGlass > 0.5 ? 0.78 : 1.0);
+    float finalAlpha = boardAlpha * (uIsGlass > 0.5
+        ? clamp(max(glassAlpha + fresnel * 0.30 + outerContour * 0.16, inkMask * 0.94), 0.18, 0.96)
+        : 1.0);
     fragColor = vec4(clamp(col, 0.0, 1.0), finalAlpha);
 }
 )";
@@ -340,8 +376,14 @@ void main() {
     vec3 L = normalize(vec3(-0.32, 0.88, 0.36));
     float diff = 0.48 + 0.45 * max(dot(N, L), 0.0);
     float heightShade = clamp((vWorldPos.y + 0.14) / 0.14, 0.0, 1.0);
+    if (uIsGlass > 0.5) {
+        // 玻璃侧壁是亮折射薄边，不画暗灰实体墩，避免浅色背景上出现一圈灰框
+        vec3 glassSide = mix(uFrameOuter.rgb, vec3(1.0), 0.55) * (0.88 + 0.12 * diff) * (0.90 + 0.10 * heightShade);
+        fragColor = vec4(glassSide, 0.22);
+        return;
+    }
     vec3 col = uFrameOuter.rgb * diff * (0.68 + 0.32 * heightShade);
-    fragColor = vec4(col, uIsGlass > 0.5 ? 0.55 : 1.0);
+    fragColor = vec4(col, 1.0);
 }
 )";
 
@@ -895,7 +937,7 @@ void GlBoardGameRenderer::draw(const BoardGame3DScene& scene, GLuint targetFbo, 
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glClear(GL_DEPTH_BUFFER_BIT);
 
     const float aspect = static_cast<float>(width) / static_cast<float>(height);

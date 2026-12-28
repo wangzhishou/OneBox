@@ -37,10 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.boardgame.model.BoardGameKind
+import com.wanbaohe.boardgame.model.BoardMaterialTheme
+import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
 
 /**
  * 四棋统一的响应式对弈/复盘舞台骨架：
- * - 手机竖屏：顶部席位条 -> 极简棋盘风格/视角快捷条 -> 左右全宽贴边大棋盘（最大化可视面积）-> 底部轻玻璃操作坞；
+ * - 手机竖屏：顶部席位条 -> 极简棋盘风格/视角快捷条 -> 主棋盘（玻璃态自动留出轻盈悬浮留白，让外侧柔影完整舒展）-> 底部轻玻璃操作坞；
  * - 平板/宽屏横屏（maxWidth >= 560dp 且 maxWidth > maxHeight）：
  *   左侧 62%-68% 全高主棋台 + 右侧 310-380dp 伴随侧栏（席位 + 风格快捷条 + 实时着法/分析面板 + 拇指区操作坞）。
  */
@@ -57,6 +59,9 @@ fun BoardGameAdaptiveStage(
     boardOverlay: (@Composable BoxScope.() -> Unit)? = null,
     board: @Composable BoxScope.() -> Unit,
 ) {
+    val isGlassBoard = boardKind != null &&
+        rememberBoardVisualConfig(boardKind).theme == BoardMaterialTheme.GLASS
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -75,7 +80,10 @@ fun BoardGameAdaptiveStage(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .padding(vertical = 2.dp)
+                        .padding(
+                            vertical = if (isGlassBoard) 8.dp else 2.dp,
+                            horizontal = if (isGlassBoard) 6.dp else 0.dp,
+                        )
                         .then(captureModifier),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -140,11 +148,15 @@ fun BoardGameAdaptiveStage(
                             modifier = Modifier.padding(horizontal = hPad),
                         )
                     }
-                    // 棋盘左右 0.dp 贴边，最大化每寸可视区域与落子触控面积；状态提示独立落在棋盘下方，绝不遮挡任何棋子
+                    // 玻璃材质保留 10dp 轻盈悬浮留白，让外侧柔影完整舒展；实体材质贴边最大化面积
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f),
+                            .weight(1f)
+                            .padding(
+                                horizontal = if (isGlassBoard) 10.dp else 0.dp,
+                                vertical = if (isGlassBoard) 4.dp else 0.dp,
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         board()

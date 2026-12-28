@@ -43,11 +43,11 @@ enum class BoardGameKind(val id: Int, val prefKey: String) {
 }
 
 enum class BoardMaterialTheme(val id: Int) {
+    GLASS(3),
     THEME(4),
     CRAFT(0),
     SLATE(1),
     PAPER(2),
-    GLASS(3),
 }
 
 enum class BoardCameraMode(val id: Int) {
@@ -68,7 +68,7 @@ enum class BoardViewMode(val id: Int) {
 
 @Immutable
 data class BoardVisualConfig(
-    val theme: BoardMaterialTheme = BoardMaterialTheme.THEME,
+    val theme: BoardMaterialTheme = BoardMaterialTheme.GLASS,
     val cameraMode: BoardCameraMode = BoardCameraMode.TOP_DOWN_2_5D,
     val renderEngine: BoardRenderEngine = BoardRenderEngine.CANVAS_2D,
 ) {
@@ -122,11 +122,11 @@ object BoardVisualPrefs {
     }
 
     private fun readConfig(p: android.content.SharedPreferences, kind: BoardGameKind): BoardVisualConfig {
-        val themeOrd = p.getInt("theme_${kind.prefKey}", BoardMaterialTheme.THEME.id)
+        val themeOrd = p.getInt("theme_${kind.prefKey}", BoardMaterialTheme.GLASS.id)
         val camOrd = p.getInt(KEY_CAMERA, BoardCameraMode.TOP_DOWN_2_5D.id)
         val engOrd = p.getInt(KEY_ENGINE, BoardRenderEngine.CANVAS_2D.id)
         return BoardVisualConfig(
-            theme = BoardMaterialTheme.entries.firstOrNull { it.id == themeOrd } ?: BoardMaterialTheme.THEME,
+            theme = BoardMaterialTheme.entries.firstOrNull { it.id == themeOrd } ?: BoardMaterialTheme.GLASS,
             cameraMode = BoardCameraMode.entries.firstOrNull { it.id == camOrd } ?: BoardCameraMode.TOP_DOWN_2_5D,
             renderEngine = BoardRenderEngine.entries.firstOrNull { it.id == engOrd } ?: BoardRenderEngine.CANVAS_2D,
         )
@@ -260,20 +260,33 @@ fun resolveBoardPalette(
         )
     }
     if (theme == BoardMaterialTheme.GLASS) {
+        val isChess = kind == BoardGameKind.CHESS
+        val primaryGlass = if (isChess) {
+            Color.White.copy(alpha = if (isDark) 0.08f else 0.14f)
+        } else {
+            // alpha 保持 1 供导出图实色铺底；3D 玻璃微霜底色仅取 RGB，多带主题色温
+            lerp(scheme.primaryContainer, scheme.primary, if (isDark) 0.18f else 0.10f)
+        }
+        val secondaryGlass = if (isChess) {
+            lerp(scheme.primaryContainer, scheme.primary, if (isDark) 0.32f else 0.18f)
+                .copy(alpha = if (isDark) 0.36f else 0.26f)
+        } else {
+            lerp(scheme.tertiaryContainer, scheme.tertiary, 0.12f)
+        }
         return BoardPalette(
-            surfacePrimary = scheme.surfaceContainer,
-            surfaceSecondary = scheme.secondaryContainer.copy(alpha = 0.65f),
-            frameOuter = scheme.surfaceContainerHigh,
-            frameInnerBevel = scheme.outlineVariant,
-            gridLine = scheme.onSurface.copy(alpha = 0.56f),
+            surfacePrimary = primaryGlass,
+            surfaceSecondary = secondaryGlass,
+            frameOuter = lerp(scheme.surfaceContainerHigh, scheme.primary, if (isDark) 0.24f else 0.18f),
+            frameInnerBevel = if (isDark) lerp(Color.White, scheme.primaryContainer, 0.35f) else Color.White,
+            gridLine = scheme.onSurface.copy(alpha = if (isDark) 0.62f else 0.56f),
             gridAccent = scheme.primary,
-            coordInk = scheme.onSurfaceVariant,
-            pieceLightFill = if (isDark) Color(0xFFEAE6DE) else Color(0xFFFDFBF7),
-            pieceLightEdge = Color(0xFF9C958B),
-            pieceDarkFill = Color(0xFF202226),
-            pieceDarkEdge = Color(0xFF474C54),
-            redPieceInk = Color(0xFFC0342C),
-            blackPieceInk = Color(0xFF1F272E),
+            coordInk = scheme.onSurface.copy(alpha = if (isDark) 0.72f else 0.68f),
+            pieceLightFill = if (isDark) Color(0xFFF0ECE4) else Color(0xFFFEFDFB),
+            pieceLightEdge = lerp(scheme.outlineVariant, Color(0xFF9C958B), 0.55f),
+            pieceDarkFill = Color(0xFF1E2126),
+            pieceDarkEdge = Color(0xFF474C55),
+            redPieceInk = if (isDark) Color(0xFFD63B32) else Color(0xFFC0342C),
+            blackPieceInk = Color(0xFF1D252C),
             lastMoveAccent = scheme.primary,
             selectionAccent = scheme.tertiary,
             checkAccent = Color(0xFFC9382F),

@@ -65,8 +65,7 @@ import com.wanbaohe.boardgame.model.BoardPalette
 import com.wanbaohe.boardgame.model.BoardRenderEngine
 import com.wanbaohe.boardgame.model.rememberBoardPalette
 import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.FrostedGlassPanel
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -341,11 +340,9 @@ fun IntersectionBoard(
 
             val boardContainer: @Composable (@Composable () -> Unit) -> Unit = { inner ->
                 if (palette.isTranslucentGlass && !forExport) {
-                    GlassSurface(
-                        modifier = Modifier.fillMaxSize(),
+                    FrostedGlassPanel(
                         shape = BoardShape,
-                        style = GlassStyle.Medium,
-                        color = Color.Unspecified,
+                        modifier = Modifier.fillMaxSize(),
                     ) { inner() }
                 } else {
                     Box(

@@ -71,6 +71,7 @@ import com.wanbaohe.boardgame.model.rememberBoardPalette
 import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
 import com.wanbaohe.boardgame.ui.BoardCameraProjection
 import com.wanbaohe.boardgame.ui.BoardDrag
+import com.wanbaohe.core.ui.widget.glass.FrostedGlassPanel
 import com.wanbaohe.boardgame.ui.BoardShape
 import com.wanbaohe.boardgame.ui.GlBoardGameStage
 import com.wanbaohe.boardgame.ui.GlGlideEvent
@@ -250,11 +251,9 @@ fun XiangqiBoard(
 
             val boardShell: @Composable (@Composable () -> Unit) -> Unit = { inner ->
                 if (palette.isTranslucentGlass && !forExport) {
-                    GlassSurface(
+                    FrostedGlassPanel(
                         shape = BoardShape,
                         modifier = Modifier.fillMaxSize(),
-                        style = GlassStyle.Medium,
-                        color = Color.Unspecified,
                     ) { inner() }
                 } else {
                     Box(

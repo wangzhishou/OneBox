@@ -71,6 +71,7 @@ import com.wanbaohe.boardgame.model.rememberBoardPalette
 import com.wanbaohe.boardgame.model.rememberBoardVisualConfig
 import com.wanbaohe.boardgame.ui.BoardCameraProjection
 import com.wanbaohe.boardgame.ui.BoardDrag
+import com.wanbaohe.core.ui.widget.glass.FrostedGlassPanel
 import com.wanbaohe.boardgame.ui.BoardShape
 import com.wanbaohe.boardgame.ui.GlBoardGameStage
 import com.wanbaohe.boardgame.ui.GlGlideEvent
@@ -246,7 +247,7 @@ fun ChessBoard(
                     val boardBody: @Composable () -> Unit = {
                         Box(modifier = Modifier.fillMaxSize()) {
                             Canvas(modifier = Modifier.fillMaxSize().then(inputModifier)) {
-                                // 外木框与内倒角
+                                // 外木框与内倒角（玻璃态仅保留克制内细框，让后景光晕连贯穿透整张盘面）
                                 if (!palette.isTranslucentGlass || forExport) {
                                     drawRoundRect(
                                         color = palette.frameOuter,
@@ -258,6 +259,14 @@ fun ChessBoard(
                                         size = Size(innerPx + 2f, innerPx + 2f),
                                         cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
                                         style = Stroke(width = 1.2.dp.toPx()),
+                                    )
+                                } else {
+                                    drawRoundRect(
+                                        color = palette.gridLine.copy(alpha = 0.24f),
+                                        topLeft = Offset(framePx - 0.5f, framePx - 0.5f),
+                                        size = Size(innerPx + 1f, innerPx + 1f),
+                                        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+                                        style = Stroke(width = 0.9.dp.toPx()),
                                     )
                                 }
 
@@ -317,8 +326,14 @@ fun ChessBoard(
                                             )
                                         }
 
-                                        // 格内极简角标（左列 1-8，底行 a-h；高对比取反格色）
-                                        val labelColor = if (isDarkSquare) palette.surfacePrimary else palette.surfaceSecondary
+                                        // 格内极简角标（左列 1-8，底行 a-h；玻璃态用高对比墨色，实体态取反格色）
+                                        val labelColor = if (palette.isTranslucentGlass && !forExport) {
+                                            palette.coordInk
+                                        } else if (isDarkSquare) {
+                                            palette.surfacePrimary
+                                        } else {
+                                            palette.surfaceSecondary
+                                        }
                                         coordPaint.color = labelColor.copy(alpha = 0.84f).toArgb()
                                         if (file == 0) {
                                             coordPaint.textAlign = Paint.Align.LEFT
@@ -446,11 +461,9 @@ fun ChessBoard(
                     }
 
                     if (palette.isTranslucentGlass && !forExport) {
-                        GlassSurface(
+                        FrostedGlassPanel(
                             shape = BoardShape,
                             modifier = containerModifier,
-                            style = GlassStyle.Medium,
-                            color = Color.Unspecified,
                         ) { boardBody() }
                     } else {
                         Box(modifier = containerModifier) { boardBody() }

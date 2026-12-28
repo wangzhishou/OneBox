@@ -48,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -137,11 +139,22 @@ fun BoardQuickStyleBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
+                            val glassSwatchBrush = if (theme == BoardMaterialTheme.GLASS) {
+                                Brush.linearGradient(
+                                    colors = listOf(
+                                        Color.White.copy(alpha = 0.85f),
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+                                    ),
+                                )
+                            } else null
                             Box(
                                 modifier = Modifier
                                     .size(9.dp)
                                     .clip(CircleShape)
-                                    .background(swatchPalette.surfacePrimary),
+                                    .then(
+                                        if (glassSwatchBrush != null) Modifier.background(glassSwatchBrush)
+                                        else Modifier.background(swatchPalette.surfacePrimary),
+                                    ),
                             )
                             Text(
                                 text = boardThemeLabel(theme),
@@ -187,11 +200,22 @@ fun BoardQuickStyleBar(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 if (!expanded) {
+                    val activeGlassBrush = if (config.theme == BoardMaterialTheme.GLASS) {
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.85f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+                            ),
+                        )
+                    } else null
                     Box(
                         modifier = Modifier
                             .size(9.dp)
                             .clip(CircleShape)
-                            .background(activePalette.surfacePrimary),
+                            .then(
+                                if (activeGlassBrush != null) Modifier.background(activeGlassBrush)
+                                else Modifier.background(activePalette.surfacePrimary),
+                            ),
                     )
                     Text(
                         text = boardThemeLabel(config.theme),
