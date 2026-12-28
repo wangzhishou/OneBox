@@ -34,12 +34,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
+import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.base.ui.icon.BuildCustomIcon
@@ -170,6 +173,7 @@ private fun CompactEntry(
 ) {
     val grid = LocalSettingsState.current.itemListStyle == ItemListStyle.Grid
     val lines = if (grid && Locale.current.language != "zh") 3 else 2
+    val haptic = LocalHapticFeedback.current
     var expanded by remember { mutableStateOf(false) }
     val container = modifier.glassBackground(
         shape = if (grid) MaterialTheme.shapes.large else OneBoxDesignSystem.pillShape,
@@ -178,7 +182,13 @@ private fun CompactEntry(
     )
     Box(container.combinedClickable(
         onClick = onClick,
-        onLongClick = menu?.let { { expanded = true } },
+        onLongClick = menu?.let {
+            {
+                AppSharedStorage.markOnboardingHintShown(AppSharedStorage.ONBOARDING_HINT_CARD_LONG_PRESS)
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                expanded = true
+            }
+        },
     )) {
         if (grid) {
             Column(

@@ -80,23 +80,30 @@ private const val DARK_CARD_CONTENT_TONE = 88f
 private const val ACHROMATIC_CHROMA = 8f
 
 /**
- * 三色轮换（主色 / 次要色 / 第三色）：严格保留主题原始色相，仅统一 HCT 明度并把色度收拢到温和区间，
- * 既忠实反映主题编辑器里选定的三色，又避免双列网格出现偏灰槽位或各色饱和度跳变。
+ * 三色轮换（主色 / 次要色 / 第三色）：遵循「90% 清透呼吸底 × 10% 聚焦色点」原则：
+ * - 大面积卡面保留主题色相但收拢至极轻透空气感微染，避免浅色下整屏粉雾发闷；
+ * - 图标微光底座与线性图标承接完整三色韵律，让第一眼既通透干净又有辨识度。
  */
-private const val CYCLE_LIGHT_CONTAINER_MIN_CHROMA = 18f
-private const val CYCLE_LIGHT_CONTAINER_MAX_CHROMA = 30f
-private const val CYCLE_LIGHT_CONTAINER_TONE = 84f
-private const val CYCLE_LIGHT_CONTENT_MIN_CHROMA = 24f
-private const val CYCLE_LIGHT_CONTENT_MAX_CHROMA = 42f
-private const val CYCLE_LIGHT_CONTENT_TONE = 30f
-private const val CYCLE_DARK_CONTAINER_MIN_CHROMA = 16f
-private const val CYCLE_DARK_CONTAINER_MAX_CHROMA = 24f
-private const val CYCLE_DARK_CONTAINER_TONE = 30f
-private const val CYCLE_DARK_CONTENT_MIN_CHROMA = 16f
-private const val CYCLE_DARK_CONTENT_MAX_CHROMA = 24f
-private const val CYCLE_DARK_CONTENT_TONE = 88f
-private const val CARD_DESCRIPTION_ALPHA = 0.72f
-private const val CARD_SUPPORTING_ALPHA = 0.68f
+private const val CYCLE_LIGHT_CONTAINER_MIN_CHROMA = 6f
+private const val CYCLE_LIGHT_CONTAINER_MAX_CHROMA = 12f
+private const val CYCLE_LIGHT_CONTAINER_TONE = 95f
+private const val CYCLE_LIGHT_ICON_BG_MIN_CHROMA = 26f
+private const val CYCLE_LIGHT_ICON_BG_MAX_CHROMA = 42f
+private const val CYCLE_LIGHT_ICON_BG_TONE = 86f
+private const val CYCLE_LIGHT_CONTENT_MIN_CHROMA = 34f
+private const val CYCLE_LIGHT_CONTENT_MAX_CHROMA = 50f
+private const val CYCLE_LIGHT_CONTENT_TONE = 34f
+private const val CYCLE_DARK_CONTAINER_MIN_CHROMA = 12f
+private const val CYCLE_DARK_CONTAINER_MAX_CHROMA = 20f
+private const val CYCLE_DARK_CONTAINER_TONE = 24f
+private const val CYCLE_DARK_ICON_BG_MIN_CHROMA = 18f
+private const val CYCLE_DARK_ICON_BG_MAX_CHROMA = 28f
+private const val CYCLE_DARK_ICON_BG_TONE = 34f
+private const val CYCLE_DARK_CONTENT_MIN_CHROMA = 22f
+private const val CYCLE_DARK_CONTENT_MAX_CHROMA = 34f
+private const val CYCLE_DARK_CONTENT_TONE = 90f
+private const val CARD_DESCRIPTION_ALPHA = 0.80f
+private const val CARD_SUPPORTING_ALPHA = 0.65f
 
 private fun normalizeInHct(
     color: Color,
@@ -161,19 +168,33 @@ private class TonalCardCycle(
 ) {
     private val isLight = scheme.surface.luminance() > 0.5f
 
-    private fun buildPalette(background: Color, foreground: Color): TonalCardPalette {
-        // 卡内文字与辅助元信息跟随各自卡片主色并分三阶（标题 100%、简介 72%、分类/评论/更多 68%）。
-        val description = foreground.copy(alpha = CARD_DESCRIPTION_ALPHA)
-        val supporting = foreground.copy(alpha = CARD_SUPPORTING_ALPHA)
+    private fun buildPalette(
+        background: Color,
+        iconBackground: Color,
+        foreground: Color,
+    ): TonalCardPalette {
+        // 常规模式正文走纯正高对比中性墨色（onSurface / onSurfaceVariant），色相聚焦在图标与卡面空气感微染；
+        // 高对比/反色/色觉辅助模式保留前景配对色以确保无障碍可读性。
+        val title = if (preserveContrast) foreground else scheme.onSurface
+        val description = if (preserveContrast) {
+            foreground.copy(alpha = CARD_DESCRIPTION_ALPHA)
+        } else {
+            scheme.onSurfaceVariant.copy(alpha = CARD_DESCRIPTION_ALPHA)
+        }
+        val supporting = if (preserveContrast) {
+            foreground.copy(alpha = CARD_SUPPORTING_ALPHA)
+        } else {
+            scheme.onSurfaceVariant.copy(alpha = CARD_SUPPORTING_ALPHA)
+        }
         return TonalCardPalette(
             containerColor = background,
             iconContentColor = foreground,
-            iconContainerColor = background,
+            iconContainerColor = iconBackground,
             actionContainerColor = scheme.surfaceContainer,
             actionContentColor = foreground,
-            tagBackgroundColor = background,
+            tagBackgroundColor = iconBackground,
             tagTextColor = supporting,
-            titleColor = foreground,
+            titleColor = title,
             descriptionColor = description,
             supportingContentColor = supporting,
             accentColor = foreground,
@@ -198,6 +219,16 @@ private class TonalCardCycle(
                 tone = if (isLight) CYCLE_LIGHT_CONTAINER_TONE else CYCLE_DARK_CONTAINER_TONE,
             )
         }
+        val iconBackground = if (preserveContrast) {
+            rawBg
+        } else {
+            harmonizeInHct(
+                color = rawBg,
+                minChroma = if (isLight) CYCLE_LIGHT_ICON_BG_MIN_CHROMA else CYCLE_DARK_ICON_BG_MIN_CHROMA,
+                maxChroma = if (isLight) CYCLE_LIGHT_ICON_BG_MAX_CHROMA else CYCLE_DARK_ICON_BG_MAX_CHROMA,
+                tone = if (isLight) CYCLE_LIGHT_ICON_BG_TONE else CYCLE_DARK_ICON_BG_TONE,
+            )
+        }
         val foreground = if (preserveContrast) {
             rawFg
         } else {
@@ -208,7 +239,7 @@ private class TonalCardCycle(
                 tone = if (isLight) CYCLE_LIGHT_CONTENT_TONE else CYCLE_DARK_CONTENT_TONE,
             )
         }
-        return buildPalette(background, foreground)
+        return buildPalette(background, iconBackground, foreground)
     }
 
     private val palettes: Array<TonalCardPalette> = with(scheme) {
@@ -387,8 +418,8 @@ object TonalCardPaletteDefaults {
 @Composable
 fun TonalCardIcon(
     palette: TonalCardPalette,
-    size: Dp = 36.dp,
-    iconSize: Dp = 22.dp,
+    size: Dp = 34.dp,
+    iconSize: Dp = 20.dp,
     content: @Composable (Modifier, Color) -> Unit,
 ) {
     Box(
@@ -396,7 +427,7 @@ fun TonalCardIcon(
             .size(size)
             .glassBackground(
                 style = GlassStyle.Regular,
-                shape = com.wanbaohe.core.ui.widget.modifier.ThemeCorners(12.dp),
+                shape = com.wanbaohe.core.ui.widget.modifier.ThemeCorners(11.dp),
                 color = palette.iconContainerColor,
                 borderWidth = 0.dp,
             ),

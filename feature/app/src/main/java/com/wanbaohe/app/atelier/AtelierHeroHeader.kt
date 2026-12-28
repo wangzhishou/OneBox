@@ -25,7 +25,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -125,17 +123,18 @@ fun AtelierHeroHeader(
     val density = LocalDensity.current
     val expandedContentHeight = with(density) {
         val typography = MaterialTheme.typography
-        typography.labelMedium.lineHeight.toDp() + 4.dp +
+        typography.labelSmall.lineHeight.toDp() + 2.dp +
             typography.headlineSmallEmphasized.lineHeight.toDp() +
             typography.bodySmall.lineHeight.toDp() + 4.dp +
-            6.dp + 4.dp
+            6.dp
     }
     val clamped = collapsedFraction.coerceIn(0f, 1f)
-    val headerHeight = lerp(expandedContentHeight, 50.dp, clamped)
-    val dockSlotSize = lerp(68.dp, 50.dp, clamped)
-    val headerTopPad = lerp(4.dp, 2.dp, clamped)
+    val headerHeight = lerp(expandedContentHeight, 48.dp, clamped)
+    val dockSlotSize = lerp(64.dp, 46.dp, clamped)
+    val headerTopPad = lerp(6.dp, 2.dp, clamped)
     val expandedAlpha = (1f - clamped * 1.6f).coerceIn(0f, 1f)
     val compactAlpha = ((clamped - 0.45f) / 0.55f).coerceIn(0f, 1f)
+    val compactDateText = rememberAtelierCompactDateSummary(clockRefreshTick)
 
     Row(
         modifier = modifier
@@ -145,7 +144,7 @@ fun AtelierHeroHeader(
                 start = AppTheme.dimens.pageHorizontal,
                 end = AppTheme.dimens.pageHorizontal,
                 top = headerTopPad,
-                bottom = 6.dp,
+                bottom = 8.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -166,36 +165,28 @@ fun AtelierHeroHeader(
                             alpha = expandedAlpha
                             translationY = -clamped * 14.dp.toPx()
                         },
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    // 1. 昼夜农历情境眉标（点击直达「日常」Tab）
-                    Row(
+                    // 1. 纯净编辑部风日期眉标（去圆点去灰胶囊，轻点直达「日常」Tab）
+                    Text(
+                        text = datePill,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            letterSpacing = 0.2.sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
-                            .clip(ThemeCorners(50))
+                            .clip(ThemeCorners(6.dp))
                             .clickable(onClick = onEyebrowClick)
-                            .padding(vertical = 2.dp, horizontal = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        )
-                        Text(
-                            text = datePill,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                            .padding(vertical = 1.dp),
+                    )
 
-                    // 2. 呼吸感品牌主标（点击收起/展开门厅）
+                    // 2. 品牌视觉锚点（克制有力，点击可手动切换收起/展开门厅）
                     Text(
                         text = stringResource(CoreR.string.app_name),
                         style = MaterialTheme.typography.headlineSmallEmphasized.copy(
-                            letterSpacing = (-0.3).sp,
+                            letterSpacing = (-0.4).sp,
                         ),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -205,72 +196,61 @@ fun AtelierHeroHeader(
                             .clickable(onClick = onTitleClick),
                     )
 
-                    // 3. 实时今日物语 / 昼夜问候（轻点直达 AI 助手中心）
+                    // 3. 今日物语 / 昼夜问候（克制低存在感，赋予第一眼人文温度；轻点直达物语）
                     Text(
                         text = subtitleText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .clip(ThemeCorners(8.dp))
                             .clickable(onClick = onWhisperClick)
-                            .padding(vertical = 2.dp),
+                            .padding(vertical = 1.dp),
                     )
                 }
             }
 
-            // 折叠吸顶层（常规冷启默认态：左品牌 + 日期徽标，与右侧直接停靠的机器人留足干净间距）
+            // 折叠吸顶层（上滑后平滑收敛：品牌主标 + 纯净无壳短日期，绝不喧宾夺主）
             if (compactAlpha > 0.01f) {
                 Row(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .height(48.dp)
                         .graphicsLayer { alpha = compactAlpha },
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
                         text = stringResource(CoreR.string.app_name),
-                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        style = MaterialTheme.typography.titleLargeEmphasized.copy(
+                            fontSize = 20.sp,
+                            letterSpacing = (-0.3).sp,
+                        ),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .clip(ThemeCorners(10.dp))
                             .clickable(onClick = onTitleClick)
-                            .padding(vertical = 4.dp, horizontal = 2.dp),
+                            .padding(vertical = 4.dp),
                     )
 
-                    Row(
+                    Text(
+                        text = compactDateText,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            letterSpacing = 0.15.sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.70f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .clip(ThemeCorners(50))
-                            .glassBackground(
-                                style = GlassStyle.Thin,
-                                shape = ThemeCorners(50),
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                borderWidth = 0.dp,
-                            )
+                            .clip(ThemeCorners(8.dp))
                             .clickable(onClick = onEyebrowClick)
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        )
-                        Text(
-                            text = datePill,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                            .padding(horizontal = 4.dp, vertical = 4.dp),
+                    )
                 }
             }
         }
@@ -304,16 +284,16 @@ fun UnifiedCommandBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
-            .padding(bottom = 8.dp),
+            .padding(bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // 搜索主胶囊（同时同步 RobotController 搜索锚点，兼容系统气泡定位）
-        val searchShape = ThemeCorners(16.dp)
+        // 搜索主胶囊：柔和全胶囊形态与下方矩形卡片拉开几何层次，同时同步 RobotController 锚点
+        val searchShape = ThemeCorners(50)
         Row(
             modifier = Modifier
                 .weight(1f)
-                .height(44.dp)
+                .height(42.dp)
                 .onGloballyPositionedDebounced { coords ->
                     if (coords.isAttached) {
                         val left = coords.positionInRoot().x
@@ -334,20 +314,20 @@ fun UnifiedCommandBar(
                 ) {
                     appComponent.onNavigate(Screen.Search())
                 }
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Icon(
                 imageVector = Icons.Outlined.LineSearch,
                 contentDescription = stringResource(CoreR.string.search),
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(17.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
             )
             Text(
                 text = stringResource(CoreR.string.home_command_search_hint),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.68f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -359,7 +339,7 @@ fun UnifiedCommandBar(
             enter = fadeIn(effectsSpec) + expandHorizontally(spatialSpec),
             exit = fadeOut(effectsSpec) + shrinkHorizontally(spatialSpec),
         ) {
-            HomeLayoutDensityButton(buttonSize = 44.dp)
+            HomeLayoutDensityButton(buttonSize = 42.dp)
         }
 
         // 抽屉开关按钮
@@ -368,7 +348,7 @@ fun UnifiedCommandBar(
             contentDescription = stringResource(
                 if (drawerOpen) CoreR.string.close else CoreR.string.open_menu
             ),
-            buttonSize = 44.dp,
+            buttonSize = 42.dp,
             onClick = {
                 if (!RateLimiter.isFastClick()) {
                     appComponent.toggleDrawer()
@@ -411,48 +391,37 @@ fun HorizontalAtelierHeader(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 text = stringResource(CoreR.string.app_name),
-                style = MaterialTheme.typography.titleLargeEmphasized,
+                style = MaterialTheme.typography.titleLargeEmphasized.copy(
+                    fontSize = 20.sp,
+                    letterSpacing = (-0.3).sp,
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(
+            Text(
+                text = datePill,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    letterSpacing = 0.15.sp,
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .clip(ThemeCorners(50))
-                    .glassBackground(
-                        style = GlassStyle.Thin,
-                        shape = ThemeCorners(50),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        borderWidth = 0.dp,
-                    )
+                    .clip(ThemeCorners(8.dp))
                     .clickable(onClick = onEyebrowClick)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(5.dp)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape),
-                )
-                Text(
-                    text = datePill,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+            )
         }
 
         Spacer(modifier = Modifier.weight(1f))
 
         // 紧凑横屏搜索胶囊
-        val searchShape = ThemeCorners(14.dp)
+        val searchShape = ThemeCorners(50)
         Row(
             modifier = Modifier
                 .widthIn(min = 160.dp, max = 280.dp)
@@ -531,7 +500,7 @@ private fun HomeLayoutDensityButton(
         ItemListStyle.Grid -> Icons.Outlined.LineGrid4x4
         ItemListStyle.Capsule -> Icons.Outlined.LinePill
     }
-    val shape = ThemeCorners(14.dp)
+    val shape = ThemeCorners(50)
 
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
@@ -568,8 +537,8 @@ private fun HomeLayoutDensityButton(
             Icon(
                 imageVector = targetIcon,
                 contentDescription = stringResource(CoreR.string.home_switch_layout_density),
-                modifier = Modifier.size(19.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
             )
         }
     }
@@ -582,7 +551,7 @@ private fun CommandBarIconButton(
     onClick: () -> Unit,
     buttonSize: Dp = 44.dp,
 ) {
-    val shape = ThemeCorners(14.dp)
+    val shape = ThemeCorners(50)
     Box(
         modifier = Modifier
             .size(buttonSize)
@@ -599,8 +568,8 @@ private fun CommandBarIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(19.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
         )
     }
 }
@@ -612,19 +581,55 @@ private fun rememberAtelierDateSummary(refreshTick: Int): String {
     val today = remember(refreshTick) { LocalDate.now() }
     val provider = remember { DailyCalendarInfoProvider() }
     val info = remember(today) { provider.getInfo(today) }
-    val solarText = remember(today, locale) {
-        val pattern = runCatching {
-            android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMEd")
-        }.getOrDefault("EEE, MMM d")
-        today.format(DateTimeFormatter.ofPattern(pattern, locale))
+    val isChinese = locale.language == Locale.CHINESE.language
+    val solarText = remember(today, locale, isChinese) {
+        if (isChinese) {
+            today.format(DateTimeFormatter.ofPattern("M月d日 · EEE", locale))
+        } else {
+            val pattern = runCatching {
+                android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMEd")
+            }.getOrDefault("EEE, MMM d")
+            today.format(DateTimeFormatter.ofPattern(pattern, locale))
+        }
     }
     val festival = if (!info.festivalName.isNullOrBlank() && info.festivalType != null) {
         localizer.festivalName(info.festivalName, info.festivalType)
     } else {
         null
     }
-    val lunar = if (locale.language == Locale.CHINESE.language) {
-        localizer.dailyStripLunarDate(info.lunarMonth, info.lunarDay, info.isLeapMonth)
+    val lunar = if (isChinese) {
+        localizer.lunarMonthDay(info.lunarMonth, info.lunarDay, info.isLeapMonth)
+    } else {
+        null
+    }
+    return listOfNotNull(solarText, festival ?: lunar).joinToString(" · ")
+}
+
+@Composable
+private fun rememberAtelierCompactDateSummary(refreshTick: Int): String {
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val localizer = rememberCalendarLocalizer()
+    val today = remember(refreshTick) { LocalDate.now() }
+    val provider = remember { DailyCalendarInfoProvider() }
+    val info = remember(today) { provider.getInfo(today) }
+    val isChinese = locale.language == Locale.CHINESE.language
+    val solarText = remember(today, locale, isChinese) {
+        if (isChinese) {
+            today.format(DateTimeFormatter.ofPattern("M月d日", locale))
+        } else {
+            val pattern = runCatching {
+                android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMEd")
+            }.getOrDefault("EEE, MMM d")
+            today.format(DateTimeFormatter.ofPattern(pattern, locale))
+        }
+    }
+    val festival = if (!info.festivalName.isNullOrBlank() && info.festivalType != null) {
+        localizer.festivalName(info.festivalName, info.festivalType)
+    } else {
+        null
+    }
+    val lunar = if (isChinese) {
+        localizer.lunarMonthDay(info.lunarMonth, info.lunarDay, info.isLeapMonth)
     } else {
         null
     }

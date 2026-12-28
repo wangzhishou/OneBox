@@ -2775,7 +2775,9 @@
     <string name="onboarding_appearance_subtitle">Puwedeng baguhin anumang oras sa side drawer o Mga Setting ng Display</string>
     <string name="onboarding_skip">Laktawan</string>
     <string name="onboarding_start_using">Magsimula</string>
-    <string name="onboarding_robot_intro_tip">Hilahin pababa o i-tap ang pamagat sa Home para tawagin ako — i-tap para makipag-chat sa AI, pindutin nang matagal para sa shortcuts</string>
+    <string name="onboarding_robot_intro_tip">I-tap ako para sa AI chat; pindutin nang matagal ang card para i-pin, paborito, o i-lock</string>
+    <string name="onboarding_card_long_press_hint">Pindutin nang matagal ang card para i-pin, paborito, i-lock, o idagdag sa Home screen</string>
+    <string name="home_card_long_press_pill_hint">Pindutin nang matagal: i-pin · paborito · i-lock</string>
     <string name="product_ranking">Mga Sikat na Produkto</string>
     <string name="product_ranking_description">Tuklasin ang mga trending na produkto mula sa Douyin E-commerce</string>
     <string name="product_ranking_featured">Mga Piling Produkto</string>

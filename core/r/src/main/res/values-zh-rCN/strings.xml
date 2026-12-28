@@ -2924,7 +2924,9 @@
     <string name="onboarding_appearance_subtitle">随时可在侧边栏或显示设置中修改</string>
     <string name="onboarding_skip">跳过</string>
     <string name="onboarding_start_using">开始使用</string>
-    <string name="onboarding_robot_intro_tip">下拉或点首页标题唤出我，点我聊 AI，长按打开快捷菜单</string>
+    <string name="onboarding_robot_intro_tip">点我聊 AI；长按任意卡片可置顶、收藏或加锁</string>
+    <string name="onboarding_card_long_press_hint">长按任意卡片可置顶、收藏、加锁或添加到桌面</string>
+    <string name="home_card_long_press_pill_hint">长按卡片可置顶 · 收藏 · 加锁</string>
     <string name="product_ranking">热门商品</string>
     <string name="product_ranking_description">抖音电商人气好物与今日榜单</string>
     <string name="product_ranking_featured">好物专享</string>
@@ -3031,7 +3033,7 @@
     <string name="home_recent_ribbon_title">最近常用</string>
     <string name="home_action_send_to_assistant">问助手</string>
     <string name="home_send_to_assistant_prompt">请围绕「%1$s」帮我进一步处理或提供使用建议：%2$s</string>
-    <string name="home_command_search_hint">搜索应用、笔记或直接问 AI…</string>
+    <string name="home_command_search_hint">搜索应用、笔记或问 AI</string>
     <string name="home_pad_toggle_assistant">切换 AI 助手栏</string>
     <string name="home_pad_collapse_assistant">收起 AI 助手栏</string>
     <string name="home_switch_layout_density">切换布局密度</string>

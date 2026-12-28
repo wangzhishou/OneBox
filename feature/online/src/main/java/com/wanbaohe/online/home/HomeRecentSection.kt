@@ -60,9 +60,10 @@ internal fun HomeRecentSectionHeader(
         titleColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
             .padding(top = topPadding)
-            .heightIn(min = 48.dp)
+            .heightIn(min = 44.dp)
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClickLabel = action, onClick = { navigate(Screen.RecentActivity()) })
+            .padding(horizontal = 8.dp)
             .semantics { heading() },
         trailing = {
             Icon(

@@ -2666,7 +2666,9 @@
     <string name="onboarding_appearance_subtitle">Modificabile in qualsiasi momento dal menu laterale o dalle Impostazioni display</string>
     <string name="onboarding_skip">Salta</string>
     <string name="onboarding_start_using">Inizia</string>
-    <string name="onboarding_robot_intro_tip">Scorri verso il basso o tocca il titolo per chiamarmi: tocca per chattare con l\'IA, tieni premuto per i comandi rapidi</string>
+    <string name="onboarding_robot_intro_tip">Toccami per chattare con l\'IA; tieni premuta una scheda per fissarla o bloccarla</string>
+    <string name="onboarding_card_long_press_hint">Tieni premuta una scheda per fissarla, aggiungerla ai preferiti, bloccarla o portarla in Home</string>
+    <string name="home_card_long_press_pill_hint">Tieni premuto: fissa · preferiti · blocca</string>
     <string name="product_ranking">Prodotti popolari</string>
     <string name="product_ranking_description">Scopri i prodotti di tendenza di Douyin E-commerce</string>
     <string name="product_ranking_featured">Selezione speciale</string>

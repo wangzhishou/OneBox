@@ -2762,7 +2762,9 @@
     <string name="onboarding_appearance_subtitle">Có thể đổi bất cứ lúc nào trong ngăn bên hoặc Cài đặt hiển thị</string>
     <string name="onboarding_skip">Bỏ qua</string>
     <string name="onboarding_start_using">Bắt đầu</string>
-    <string name="onboarding_robot_intro_tip">Kéo xuống hoặc chạm tiêu đề trang chủ để gọi tôi — chạm để trò chuyện AI, nhấn giữ để mở menu nhanh</string>
+    <string name="onboarding_robot_intro_tip">Chạm để trò chuyện AI; nhấn giữ thẻ bất kỳ để ghim, yêu thích hoặc khóa</string>
+    <string name="onboarding_card_long_press_hint">Nhấn giữ thẻ bất kỳ để ghim, yêu thích, khóa hoặc thêm ra màn hình chính</string>
+    <string name="home_card_long_press_pill_hint">Nhấn giữ thẻ để ghim · yêu thích · khóa</string>
     <string name="product_ranking">Sản phẩm phổ biến</string>
     <string name="product_ranking_description">Khám phá sản phẩm thịnh hành từ Douyin E-commerce</string>
     <string name="product_ranking_featured">Sản phẩm chọn lọc</string>

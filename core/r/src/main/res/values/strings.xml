@@ -2960,7 +2960,9 @@
     <string name="onboarding_appearance_subtitle">Change anytime in the drawer or Display Settings</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_start_using">Get started</string>
-    <string name="onboarding_robot_intro_tip">Pull down or tap the home title to summon me — tap to chat with AI, long-press for shortcuts</string>
+    <string name="onboarding_robot_intro_tip">Tap me to chat with AI; long-press any card to pin, favorite, or lock</string>
+    <string name="onboarding_card_long_press_hint">Long-press any card to pin, favorite, lock, or add to Home screen</string>
+    <string name="home_card_long_press_pill_hint">Long-press cards to pin · favorite · lock</string>
     <string name="product_ranking">Popular Products</string>
     <string name="product_ranking_description">Discover trending products from Douyin E-commerce</string>
     <string name="product_ranking_featured">Featured Finds</string>

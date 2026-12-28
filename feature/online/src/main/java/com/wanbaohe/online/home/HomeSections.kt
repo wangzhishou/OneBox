@@ -2,12 +2,15 @@ package com.wanbaohe.online.home
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,11 +32,13 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,8 +67,10 @@ import com.shifenmiao.model.ListItemType
 import com.shifenmiao.online.ui.CatalogItemBatch
 import com.shifenmiao.online.ui.itemGridContentPadding
 import com.shifenmiao.online.ui.itemGridSpec
+import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.PushPin
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
@@ -81,6 +88,9 @@ import com.wanbaohe.base.ui.card.GenericTonalCard
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
+import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import kotlinx.coroutines.delay
@@ -478,6 +488,110 @@ internal fun HomeSectionGrid(
                 }
             }
         }
+
+        // 一次性非阻断微胶囊：帮新老用户优雅建立「长按卡片」心智，绝不与首启外观弹窗或机器人欢迎气泡撞车。
+        HomeCardLongPressHintPill(
+            listType = listType,
+            isScrollInProgress = activeState.isScrollInProgress,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 14.dp),
+        )
+    }
+}
+
+@Composable
+private fun HomeCardLongPressHintPill(
+    listType: ListItemType,
+    isScrollInProgress: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val onboardingVersion by AppSharedStorage.onboardingAppearanceVersion.collectAsState()
+    val hintFlags by AppSharedStorage.onboardingHintFlags.collectAsState()
+    val appearanceDone = onboardingVersion >= AppSharedStorage.CURRENT_ONBOARDING_APPEARANCE_VERSION
+    val cardLongPressHintShown = (hintFlags and AppSharedStorage.ONBOARDING_HINT_CARD_LONG_PRESS) != 0
+    var startedDuringOnboarding by remember { mutableStateOf(!appearanceDone) }
+    var visible by remember { mutableStateOf(false) }
+
+    LaunchedEffect(listType, appearanceDone) {
+        if (listType != ListItemType.NORMAL || !appearanceDone) {
+            visible = false
+            return@LaunchedEffect
+        }
+        if (AppSharedStorage.hasOnboardingHintShown(AppSharedStorage.ONBOARDING_HINT_CARD_LONG_PRESS)) {
+            return@LaunchedEffect
+        }
+        val delayMs = if (startedDuringOnboarding && !AppSharedStorage.loadIsDisableRobot()) {
+            LONG_PRESS_HINT_AFTER_ROBOT_DELAY_MS
+        } else {
+            LONG_PRESS_HINT_INITIAL_DELAY_MS
+        }
+        delay(delayMs)
+        if (AppSharedStorage.hasOnboardingHintShown(AppSharedStorage.ONBOARDING_HINT_CARD_LONG_PRESS)) {
+            return@LaunchedEffect
+        }
+        visible = true
+        try {
+            delay(LONG_PRESS_HINT_DURATION_MS)
+        } finally {
+            visible = false
+            AppSharedStorage.markOnboardingHintShown(AppSharedStorage.ONBOARDING_HINT_CARD_LONG_PRESS)
+        }
+    }
+
+    LaunchedEffect(visible, isScrollInProgress, cardLongPressHintShown) {
+        if (visible && (isScrollInProgress || cardLongPressHintShown)) {
+            visible = false
+            AppSharedStorage.markOnboardingHintShown(AppSharedStorage.ONBOARDING_HINT_CARD_LONG_PRESS)
+        }
+    }
+
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn(motion.defaultEffectsSpec()) +
+            slideInVertically(
+                animationSpec = motion.defaultSpatialSpec(),
+                initialOffsetY = { it / 2 },
+            ),
+        exit = fadeOut(motion.fastEffectsSpec()) +
+            slideOutVertically(
+                animationSpec = motion.fastSpatialSpec(),
+                targetOffsetY = { it / 3 },
+            ),
+    ) {
+        val pillShape = ThemeCorners(50)
+        val glass = isOverlayGlassAvailable()
+        val containerColor = MaterialTheme.colorScheme.surfaceContainer
+        Surface(
+            shape = pillShape,
+            color = if (glass) androidx.compose.ui.graphics.Color.Transparent else containerColor,
+            shadowElevation = 4.dp,
+        ) {
+            Row(
+                modifier = Modifier
+                    .then(
+                        if (glass) Modifier.floatingPanelTint(pillShape, containerColor) else Modifier
+                    )
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.PushPin,
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                )
+                Text(
+                    text = stringResource(R.string.home_card_long_press_pill_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.90f),
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 
@@ -594,6 +708,9 @@ private fun computeAdSlotItemIndices(
 private const val END_OF_LIST_AD_SLOT_KEY = "end_of_list"
 private const val MAX_HOME_SECTION_PRELOAD = 2
 private const val HOME_AD_PRELOAD_SETTLE_DELAY_MS = 1_200L
+private const val LONG_PRESS_HINT_INITIAL_DELAY_MS = 1_200L
+private const val LONG_PRESS_HINT_AFTER_ROBOT_DELAY_MS = 7_200L
+private const val LONG_PRESS_HINT_DURATION_MS = 4_500L
 
 @Composable
 private fun LazyGridItemScope.catalogItemAnimation(): Modifier {
@@ -623,7 +740,7 @@ private fun LazyGridScope.homeSections(
         val key = group.key
         val count = group.items.size
         if (count == 0) continue
-        val headerTopPadding = if (compactFirstHeader && isFirstGroup) 0.dp else 16.dp
+        val headerTopPadding = if (compactFirstHeader && isFirstGroup) 4.dp else 20.dp
         isFirstGroup = false
         val expanded = key !in collapsed
         val title: @Composable () -> String = {
@@ -775,26 +892,28 @@ internal fun HomeSectionHeader(
         label = "HomeSectionArrow",
     )
     val action = stringResource(if (expanded) R.string.home_catalog_collapse else R.string.expand)
+    val trailingColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f)
     OneBoxSectionHeader(
         title = title,
-        titleColor = MaterialTheme.colorScheme.onSurface,
+        titleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
         modifier = modifier
             .padding(top = topPadding)
-            .heightIn(min = 48.dp)
+            .heightIn(min = 44.dp)
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
+            .padding(horizontal = 8.dp)
             .semantics { heading() },
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(action, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(action, style = MaterialTheme.typography.labelSmall, color = trailingColor)
             Icon(
                 Icons.Outlined.LineExpandMore,
                 contentDescription = null,
                 modifier = Modifier.size(OneBoxDesignSystem.chevronSize).graphicsLayer { rotationZ = rotation.value },
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = trailingColor,
             )
         }
     }

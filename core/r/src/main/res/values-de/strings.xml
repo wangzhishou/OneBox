@@ -2775,7 +2775,9 @@
     <string name="onboarding_appearance_subtitle">Jederzeit im Seitenmenü oder in den Anzeigeeinstellungen änderbar</string>
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_start_using">Loslegen</string>
-    <string name="onboarding_robot_intro_tip">Ziehe oben herunter oder tippe auf den Titel, um mich zu rufen — tippen für KI-Chat, lang drücken für Schnellmenü</string>
+    <string name="onboarding_robot_intro_tip">Tippe für KI-Chat; halte eine Karte gedrückt zum Anheften, Favorisieren oder Sperren</string>
+    <string name="onboarding_card_long_press_hint">Karte gedrückt halten zum Anheften, Favorisieren, Sperren oder Hinzufügen</string>
+    <string name="home_card_long_press_pill_hint">Karte gedrückt halten: Anheften · Favorit · Sperren</string>
     <string name="product_ranking">Angesagte Produkte</string>
     <string name="product_ranking_description">Entdecke angesagte Produkte von Douyin E-Commerce</string>
     <string name="product_ranking_featured">Ausgewählte Highlights</string>

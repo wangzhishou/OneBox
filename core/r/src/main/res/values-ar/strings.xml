@@ -2837,7 +2837,9 @@
     <string name="onboarding_appearance_subtitle">يمكنك التعديل في أي وقت من القائمة الجانبية أو إعدادات العرض</string>
     <string name="onboarding_skip">تخطي</string>
     <string name="onboarding_start_using">ابدأ الآن</string>
-    <string name="onboarding_robot_intro_tip">اسحب لأسفل أو انقر عنوان الرئيسية لاستدعائي — انقر للدردشة مع AI، واضغط مطولاً للقائمة السريعة</string>
+    <string name="onboarding_robot_intro_tip">انقر للدردشة مع AI؛ واضغط مطولاً على أي بطاقة للتثبيت أو المفضلة أو القفل</string>
+    <string name="onboarding_card_long_press_hint">اضغط مطولاً على أي بطاقة للتثبيت أو المفضلة أو القفل أو الإضافة للشاشة الرئيسية</string>
+    <string name="home_card_long_press_pill_hint">اضغط مطولاً على البطاقة للتثبيت · المفضلة · القفل</string>
     <string name="product_ranking">المنتجات الرائجة</string>
     <string name="product_ranking_description">اكتشف منتجات رائجة من التجارة الإلكترونية عبر Douyin</string>
     <string name="product_ranking_featured">مختارات مميزة</string>

@@ -99,10 +99,10 @@ fun NewAppScreen(
 
     val todayWhisperLine = LocalTodayWhisperLine.current
 
-    // 竖屏门厅折叠比例（0f = 开放展开态，1f = 极简吸顶态）：
-    // 日常冷启动默认收起（1f），保证首屏直达最高工具密度；仅首次引导完成（homeHeaderRevealToken）或用户下拉/点标题展开。
+    // 竖屏门厅折叠比例（0f = 轻呼吸三行门厅，1f = 极简吸顶态）：
+    // 冷启动以轻盈编辑部风门厅开篇，赋予第一眼情绪氛围，首次上滑即平滑收敛为紧凑顶栏。
     val collapsePxLimit = with(density) { 88.dp.toPx().coerceAtLeast(1f) }
-    var collapseProgress by rememberSaveable { mutableFloatStateOf(1f) }
+    var collapseProgress by rememberSaveable { mutableFloatStateOf(0f) }
     var collapseAnimateJob by remember { mutableStateOf<Job?>(null) }
 
     fun animateCollapseTo(target: Float) {

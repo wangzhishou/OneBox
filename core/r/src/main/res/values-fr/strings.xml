@@ -2775,7 +2775,9 @@
     <string name="onboarding_appearance_subtitle">Modifiable à tout moment depuis le tiroir latéral ou les paramètres d\'affichage</string>
     <string name="onboarding_skip">Ignorer</string>
     <string name="onboarding_start_using">Commencer</string>
-    <string name="onboarding_robot_intro_tip">Tirez vers le bas ou touchez le titre pour m\'appeler — touchez pour discuter avec l\'IA, appui long pour les raccourcis</string>
+    <string name="onboarding_robot_intro_tip">Touchez-moi pour discuter avec l\'IA ; appui long sur une carte pour épingler ou verrouiller</string>
+    <string name="onboarding_card_long_press_hint">Appui long sur une carte pour épingler, mettre en favori, verrouiller ou ajouter à l\'accueil</string>
+    <string name="home_card_long_press_pill_hint">Appui long : épingler · favori · verrouiller</string>
     <string name="product_ranking">Produits populaires</string>
     <string name="product_ranking_description">Découvrez les produits tendance de Douyin E-commerce</string>
     <string name="product_ranking_featured">Sélection privilégiée</string>

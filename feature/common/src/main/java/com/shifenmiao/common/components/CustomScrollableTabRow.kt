@@ -92,6 +92,8 @@ fun <T> GenericScrollableTabRow(
     selectedTrailingIconTintAlpha: Float = 1f,
     /** 是否为未选中 Tab 绘制背景药丸；false 时呈现更轻盈克制的纯文字排布，仅突出单枚滑动选中游标。 */
     showUnselectedPill: Boolean = false,
+    horizontalPadding: Dp = 14.dp,
+    tabSpacing: Dp = 6.dp,
 ) {
     val lastIndex = (items.size - 1).coerceAtLeast(0)
     val currentPage = pagerState.currentPage.coerceIn(0, lastIndex)
@@ -105,14 +107,12 @@ fun <T> GenericScrollableTabRow(
         derivedStateOf { pagerState.isScrollInProgress }
     }
 
-    val horizontalPadding = 14.dp
     val verticalPadding = 4.dp
-    val tabSpacing = 6.dp
 
     val unselectedBg = MaterialTheme.colorScheme.surfaceContainer
     val selectedBg = MaterialTheme.colorScheme.primaryContainer
     val selectedTextColor = TonalCardPaletteDefaults.tonedContent(selectedBg)
-    val unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f)
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
 
     // 边缘柔焦渐隐由底层 ScrollableTabRow.scrollEdgeFade(scrollState) 按可滚方向按需启用，

@@ -228,6 +228,7 @@ fun HomeCatalogScreen(
                         VerticalStaggeredCard(
                             index = index,
                             useHomeColorCycle = true,
+                            showCategoryFooter = false,
                             modifier = modifier,
                             itemListComponent = itemListComponent,
                             itemWithStats = item,
@@ -309,7 +310,7 @@ private fun SkeletonItemGrid(listStyle: ItemListStyle) {
 
 @Composable
 private fun SkeletonCard(seed: Int) {
-    val heights = listOf(200.dp, 204.dp, 204.dp, 208.dp, 200.dp, 204.dp)
+    val heights = listOf(148.dp, 148.dp, 148.dp, 148.dp, 148.dp, 148.dp)
     val shape = MaterialTheme.shapes.medium
     Box(
         modifier = Modifier

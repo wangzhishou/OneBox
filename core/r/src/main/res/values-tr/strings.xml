@@ -2775,7 +2775,9 @@
     <string name="onboarding_appearance_subtitle">Yan menüden veya Ekran Ayarları\'ndan istediğin zaman değiştirebilirsin</string>
     <string name="onboarding_skip">Atla</string>
     <string name="onboarding_start_using">Başla</string>
-    <string name="onboarding_robot_intro_tip">Beni çağırmak için aşağı çek veya ana başlığa dokun — AI sohbeti için dokun, kısayollar için basılı tut</string>
+    <string name="onboarding_robot_intro_tip">AI sohbeti için bana dokun; sabitlemek, favorilemek veya kilitlemek için karta basılı tut</string>
+    <string name="onboarding_card_long_press_hint">Sabitlemek, favorilere eklemek, kilitlemek veya ana ekrana eklemek için karta basılı tutun</string>
+    <string name="home_card_long_press_pill_hint">Kartlara basılı tut: sabitle · favori · kilitle</string>
     <string name="product_ranking">Popüler Ürünler</string>
     <string name="product_ranking_description">Douyin E-ticaret platformundaki popüler ürünleri keşfedin</string>
     <string name="product_ranking_featured">Seçili Ürünler</string>

@@ -2775,7 +2775,9 @@
     <string name="onboarding_appearance_subtitle">Altere quando quiser no menu lateral ou em Configurações de exibição</string>
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_start_using">Começar</string>
-    <string name="onboarding_robot_intro_tip">Puxe para baixo ou toque no título para me chamar — toque para conversar com IA, pressione para atalhos</string>
+    <string name="onboarding_robot_intro_tip">Toque em mim para falar com a IA; segure qualquer cartão para fixar, favoritar ou bloquear</string>
+    <string name="onboarding_card_long_press_hint">Pressione e segure um cartão para fixar, favoritar, bloquear ou adicionar à tela inicial</string>
+    <string name="home_card_long_press_pill_hint">Segure um cartão para fixar · favoritar · bloquear</string>
     <string name="product_ranking">Produtos populares</string>
     <string name="product_ranking_description">Descubra produtos em alta no Douyin E-commerce</string>
     <string name="product_ranking_featured">Seleção especial</string>

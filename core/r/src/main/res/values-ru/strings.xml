@@ -2809,7 +2809,9 @@
     <string name="onboarding_appearance_subtitle">Можно изменить в любое время в боковой панели или настройках экрана</string>
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_start_using">Начать</string>
-    <string name="onboarding_robot_intro_tip">Потяните вниз или нажмите на заголовок, чтобы вызвать меня — нажатие для чата с ИИ, удержание для быстрого меню</string>
+    <string name="onboarding_robot_intro_tip">Нажмите для чата с ИИ; удерживайте карточку, чтобы закрепить или заблокировать</string>
+    <string name="onboarding_card_long_press_hint">Удерживайте карточку, чтобы закрепить, добавить в избранное, заблокировать или на экран</string>
+    <string name="home_card_long_press_pill_hint">Удерживайте карточку: закрепить · избранное · замок</string>
     <string name="product_ranking">Популярные товары</string>
     <string name="product_ranking_description">Откройте для себя популярные товары Douyin E-commerce</string>
     <string name="product_ranking_featured">Избранные товары</string>

@@ -2764,7 +2764,9 @@
     <string name="onboarding_appearance_subtitle">Ubah kapan saja di laci samping atau Pengaturan Tampilan</string>
     <string name="onboarding_skip">Lewati</string>
     <string name="onboarding_start_using">Mulai</string>
-    <string name="onboarding_robot_intro_tip">Tarik ke bawah atau ketuk judul beranda untuk memanggil saya — ketuk untuk chat AI, tekan lama untuk menu cepat</string>
+    <string name="onboarding_robot_intro_tip">Ketuk untuk chat AI; tekan lama kartu mana saja untuk menyematkan, favorit, atau kunci</string>
+    <string name="onboarding_card_long_press_hint">Tekan lama kartu untuk menyematkan, memfavoritkan, mengunci, atau tambah ke layar utama</string>
+    <string name="home_card_long_press_pill_hint">Tekan lama kartu: sematkan · favorit · kunci</string>
     <string name="product_ranking">Produk Populer</string>
     <string name="product_ranking_description">Temukan produk populer dari Douyin E-commerce</string>
     <string name="product_ranking_featured">Pilihan Unggulan</string>

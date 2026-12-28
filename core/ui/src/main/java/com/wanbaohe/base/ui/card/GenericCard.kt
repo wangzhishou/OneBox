@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,12 +66,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.theme.AppFontMode
@@ -284,29 +287,32 @@ private data class GenericTonalCardSpec(
     val isHeightAdaptive: Boolean,
 )
 
+private val DenseScriptCardLanguages = setOf("zh", "ja", "ko")
+
 @Composable
-private fun genericTonalCardSpec(maxTitleLines: Int): GenericTonalCardSpec {
+private fun genericTonalCardSpec(
+    maxTitleLines: Int,
+    isDenseScript: Boolean,
+): GenericTonalCardSpec {
     val profile = AppTheme.uiProfile
     val contentPadding = TonalCardPaletteDefaults.contentPadding
 
-    return remember(profile, contentPadding, maxTitleLines) {
+    return remember(profile, contentPadding, maxTitleLines, isDenseScript) {
         val compactHeight = profile.heightMode == AppHeightMode.Compact
-        // 精干起步卡高 + 自适应上限：常规 1 行标题 + 1~2 行简介紧凑齐整于 166–170dp，
-        // 遇到 2 行长标题或 3 行丰富简介时由 heightIn(min) 平滑延展，彻底杜绝末行硬裁切与过早省略。
         val minHeight = when (profile.widthMode) {
-            AppWidthMode.Narrow -> if (maxTitleLines > 1) 160.dp else 148.dp
-            AppWidthMode.Standard -> if (compactHeight) 160.dp else 166.dp
+            AppWidthMode.Narrow -> if (maxTitleLines > 1) 160.dp else 140.dp
+            AppWidthMode.Standard -> if (compactHeight) 144.dp else 148.dp
             AppWidthMode.Medium,
-            AppWidthMode.Expanded -> 170.dp
+            AppWidthMode.Expanded -> 154.dp
         }
         GenericTonalCardSpec(
             contentPadding = contentPadding,
             height = minHeight,
-            iconAreaHeight = 36.dp,
-            iconTitleGap = 8.dp,
-            titleDescriptionGap = 4.dp,
+            iconAreaHeight = 34.dp,
+            iconTitleGap = if (isDenseScript) 10.dp else 10.dp,
+            titleDescriptionGap = if (isDenseScript) 5.dp else 4.dp,
             descriptionBottomGap = 6.dp,
-            descriptionLines = 3,
+            descriptionLines = if (isDenseScript) 2 else 3,
             isHeightAdaptive = false,
         )
     }
@@ -326,6 +332,7 @@ fun GenericTonalCard(
     shape: Shape = TonalCardPaletteDefaults.shape,
     iconName: String? = null,
     maxTitleLines: Int = 2,
+    compactDenseTitle: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     // 传 null 表示无动作菜单；非 null 时应返回非空列表，菜单内容延迟至面板展开时构建。
@@ -338,9 +345,14 @@ fun GenericTonalCard(
     highlightedDescription: AnnotatedString? = null,
     // 卡片右上角轻量化状态微标（如置顶、收藏、加锁），仅在有状态时呈现，替代噪点感装饰
     statusBadges: List<ImageVector> = emptyList(),
+    // 卡片右上角可选轻元数据插槽（如首页去底栏分类后的轻量化评论计数）
+    headerTrailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     var showActions by remember(id) { mutableStateOf(false) }
-    val spec = genericTonalCardSpec(maxTitleLines)
+    val language = LocalConfiguration.current.locales[0]?.language
+    val isDenseScript = language in DenseScriptCardLanguages
+    val resolvedTitleLines = if (isDenseScript && compactDenseTitle) 1 else maxTitleLines
+    val spec = genericTonalCardSpec(resolvedTitleLines, isDenseScript)
     val density = LocalDensity.current
     val colorScheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
@@ -417,19 +429,22 @@ fun GenericTonalCard(
     }
 
     // 按当前字体缩放比（sp -> dp）精确锁定标题、简介与底栏槽位高度，并由卡片外框固定总高：
-    // 彻底消除中英文/空行 minLines 字体度量差在瀑布流多行累积造成的左右列错位，同时大字体模式下等比增高不裁字。
-    val titleLineHeight = 20.sp
-    val descriptionLineHeight = 16.sp
-    val titleSlotHeight = with(density) { (titleLineHeight * maxTitleLines).toDp() } + 2.dp
-    val descriptionSlotHeight = with(density) { (descriptionLineHeight * spec.descriptionLines).toDp() } + 4.dp
+    // 中文/CJK 采用单行自适应标题 + 18sp 呼吸行高 2 行简介，彻底消灭中部空白断层；
+    // 拉丁语系保留 2 行标题 + 3 行简介，并随大字体倍率等比增高不裁字、两列严格齐平。
+    val titleLineHeight = if (isDenseScript) 22.sp else 20.sp
+    val descriptionLineHeight = if (isDenseScript) 18.sp else 16.sp
+    val titleSlotHeight = with(density) { (titleLineHeight * resolvedTitleLines).toDp() } + 2.dp
+    val descriptionSlotHeight = with(density) { (descriptionLineHeight * spec.descriptionLines).toDp() } +
+        if (isDenseScript) 2.dp else 4.dp
     val stateBarSlotHeight = with(density) { 16.sp.toDp() } + 8.dp
+    val bottomGap = if (stateBar != null) spec.descriptionBottomGap else 0.dp
     val exactCardHeight = spec.contentPadding * 2 +
         spec.iconAreaHeight +
         spec.iconTitleGap +
         titleSlotHeight +
         spec.titleDescriptionGap +
         descriptionSlotHeight +
-        spec.descriptionBottomGap +
+        bottomGap +
         if (stateBar != null) stateBarSlotHeight else 0.dp
 
     Box(modifier = cardModifier) {
@@ -473,6 +488,7 @@ fun GenericTonalCard(
                                         tint = resolvedPalette.supportingContentColor.copy(alpha = 0.78f),
                                     )
                                 }
+                                headerTrailing?.invoke(this)
                                 if (actions != null) {
                                     // 低干扰「更多」入口：兼顾静止克制感与可读对比度/触控热区
                                     IconButton(
@@ -502,20 +518,21 @@ fun GenericTonalCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(titleSlotHeight),
-                contentAlignment = Alignment.TopStart,
+                contentAlignment = if (resolvedTitleLines == 1) Alignment.CenterStart else Alignment.TopStart,
             ) {
-                if (maxTitleLines == 1) {
+                if (resolvedTitleLines == 1) {
                     val titleStyle = MaterialTheme.typography.titleMediumEmphasized.copy(
                         lineHeight = titleLineHeight,
+                        letterSpacing = if (isDenseScript) (-0.15).sp else 0.sp,
                     )
                     Text(
                         modifier = Modifier.fillMaxWidth(),
                         text = titleText,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(
-                            minFontSize = 14.sp,
+                            minFontSize = 13.5.sp,
                             maxFontSize = titleStyle.fontSize,
-                            stepSize = 1.sp,
+                            stepSize = 0.5.sp,
                         ),
                         style = titleStyle,
                         overflow = TextOverflow.Ellipsis,
@@ -525,7 +542,7 @@ fun GenericTonalCard(
                     Text(
                         modifier = Modifier.fillMaxWidth(),
                         text = titleText,
-                        maxLines = maxTitleLines,
+                        maxLines = resolvedTitleLines,
                         style = MaterialTheme.typography.titleMediumEmphasized.copy(
                             lineHeight = titleLineHeight,
                         ),
@@ -547,12 +564,12 @@ fun GenericTonalCard(
                     text = highlightedDescription ?: AnnotatedString(description),
                     color = resolvedPalette.descriptionColor,
                     maxLines = spec.descriptionLines,
+                    lineHeight = descriptionLineHeight,
                 )
             }
 
-            Spacer(modifier = Modifier.height(spec.descriptionBottomGap))
-
             if (stateBar != null) {
+                Spacer(modifier = Modifier.height(spec.descriptionBottomGap))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -583,9 +600,10 @@ private fun CardDescription(
     text: AnnotatedString,
     color: Color,
     maxLines: Int,
+    lineHeight: TextUnit,
     modifier: Modifier = Modifier,
 ) {
-    val descriptionStyle = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp)
+    val descriptionStyle = MaterialTheme.typography.bodySmall.copy(lineHeight = lineHeight)
     Text(
         text = text,
         modifier = modifier.fillMaxWidth(),

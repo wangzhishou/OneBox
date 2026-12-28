@@ -2711,7 +2711,9 @@
     <string name="onboarding_appearance_subtitle">Zmień w dowolnym momencie w panelu bocznym lub Ustawieniach wyświetlania</string>
     <string name="onboarding_skip">Pomiń</string>
     <string name="onboarding_start_using">Rozpocznij</string>
-    <string name="onboarding_robot_intro_tip">Pociągnij w dół lub stuknij tytuł, aby mnie przywołać — stuknij, by porozmawiać z AI, przytrzymaj po skróty</string>
+    <string name="onboarding_robot_intro_tip">Stuknij, by porozmawiać z AI; przytrzymaj kartę, by przypiąć, polubić lub zablokować</string>
+    <string name="onboarding_card_long_press_hint">Przytrzymaj kartę, aby przypiąć, dodać do ulubionych, zablokować lub dodać na ekran</string>
+    <string name="home_card_long_press_pill_hint">Przytrzymaj kartę: przypnij · ulubione · blokada</string>
     <string name="product_ranking">Popularne produkty</string>
     <string name="product_ranking_description">Odkryj popularne produkty z Douyin E-commerce</string>
     <string name="product_ranking_featured">Wybrane produkty</string>

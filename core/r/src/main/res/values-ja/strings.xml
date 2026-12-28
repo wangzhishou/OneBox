@@ -2764,7 +2764,9 @@
     <string name="onboarding_appearance_subtitle">サイドバーや表示設定からいつでも変更できます</string>
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_start_using">はじめる</string>
-    <string name="onboarding_robot_intro_tip">ホーム上部を引き下げるかタイトルをタップして呼び出し。タップで AI チャット、長押しでクイックメニュー</string>
+    <string name="onboarding_robot_intro_tip">タップで AI チャット、カードを長押しで固定・お気に入り・ロック</string>
+    <string name="onboarding_card_long_press_hint">カードを長押しすると固定・お気に入り・ロック・ホーム追加ができます</string>
+    <string name="home_card_long_press_pill_hint">カードを長押しで固定 · お気に入り · ロック</string>
     <string name="product_ranking">人気商品</string>
     <string name="product_ranking_description">Douyin Eコマースの話題の商品をチェック</string>
     <string name="product_ranking_featured">厳選アイテム</string>

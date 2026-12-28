@@ -83,6 +83,7 @@ object AppSharedStorage {
 
     /** 一次性轻提示 bitmask 标记（单 Int 最多承载 32 个轻提示，不新增 key/文件） */
     const val ONBOARDING_HINT_HOME_ROBOT_REVEAL = 1 shl 0
+    const val ONBOARDING_HINT_CARD_LONG_PRESS = 1 shl 1
 
     // ─── 启动关键设置 key（DataStore → MMKV 镜像缓存） ────────────────────────
     private const val S_FONT_SCALE = "s_font_scale"
@@ -141,6 +142,12 @@ object AppSharedStorage {
 
     private val _startEntryScreenId = MutableStateFlow(loadStartEntryScreenId())
     val startEntryScreenId: StateFlow<Int?> get() = _startEntryScreenId
+
+    private val _onboardingAppearanceVersion = MutableStateFlow(loadOnboardingAppearanceVersion())
+    val onboardingAppearanceVersion: StateFlow<Int> get() = _onboardingAppearanceVersion
+
+    private val _onboardingHintFlags = MutableStateFlow(load(ONBOARDING_HINT_FLAGS, 0) ?: 0)
+    val onboardingHintFlags: StateFlow<Int> get() = _onboardingHintFlags
 
     /**
      * 记账/金额展示币种。未设置过时按渠道+语言推导(国内人民币,海外跟随语言),
@@ -389,6 +396,7 @@ object AppSharedStorage {
 
     fun saveOnboardingAppearanceVersion(version: Int = CURRENT_ONBOARDING_APPEARANCE_VERSION) {
         save(ONBOARDING_APPEARANCE_VERSION, version)
+        _onboardingAppearanceVersion.value = version
     }
 
     fun shouldShowAppearanceOnboarding(): Boolean {
@@ -403,7 +411,9 @@ object AppSharedStorage {
     fun markOnboardingHintShown(flag: Int) {
         val mask = load(ONBOARDING_HINT_FLAGS, 0) ?: 0
         if ((mask and flag) == 0) {
-            save(ONBOARDING_HINT_FLAGS, mask or flag)
+            val next = mask or flag
+            save(ONBOARDING_HINT_FLAGS, next)
+            _onboardingHintFlags.value = next
         }
     }
 

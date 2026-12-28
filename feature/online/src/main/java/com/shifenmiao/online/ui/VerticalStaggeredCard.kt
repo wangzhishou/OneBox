@@ -19,21 +19,45 @@
 
 package com.shifenmiao.online.ui
 
-import com.wanbaohe.base.ui.card.TonalCardPalette
-import com.shifenmiao.common.components.CompactItem
-import androidx.compose.material3.Text
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.DropdownMenuItem
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.wanbaohe.base.ui.card.CardAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shifenmiao.common.components.CompactItem
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.base.ui.card.CardContextMenuContent
+import com.wanbaohe.base.ui.card.CardDropdownMenu
+import com.wanbaohe.base.ui.card.CardListMenuAction
+import com.wanbaohe.base.ui.card.CardQuickMenuAction
+import com.wanbaohe.base.ui.card.TonalCardPalette
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.base.ui.card.GenericTonalCard
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.base.ui.card.TonalCardVisualVariant
@@ -87,45 +111,29 @@ fun VerticalStaggeredCard(
     // 搜索结果场景传入搜索词, 对标题/描述做高亮; 默认 null 时渲染与列表页完全一致
     highlightKeyword: String? = null,
     useHomeColorCycle: Boolean = false,
+    // 首页已按分类分组时关闭底栏重复/冲突分类标签，并将真实评论计数轻量化收口至右上角
+    showCategoryFooter: Boolean = true,
 ) {
     val item = itemWithStats.item
     val title = remember(item.title) { item.title }
     val compact = LocalSettingsState.current.itemListStyle != ItemListStyle.Columns
-
-    @Composable
-    fun cardActions(palette: TonalCardPalette) = rememberItemCardActions(
-        itemListComponent = itemListComponent,
-        itemWithStats = itemWithStats,
-        resolvedPalette = palette,
-        index = index,
-        compact = compact,
-        commentCount = commentCount,
-        onCommentClick = onCommentClick,
-        onDeleteRequest = onDeleteRequest,
-    )
+    val haptic = LocalHapticFeedback.current
 
     @Composable
     fun actionMenu(palette: TonalCardPalette, dismiss: () -> Unit) {
-        cardActions(palette).forEach { action ->
-            DropdownMenuItem(
-                text = { Text(action.contentDescription) },
-                leadingIcon = { Icon(action.icon, contentDescription = null) },
-                onClick = {
-                    dismiss()
-                    action.onClick()
-                },
-            )
-        }
-        if (onCommentClick != null) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.comments_title)) },
-                leadingIcon = { Icon(Icons.Outlined.LineMessage, contentDescription = null) },
-                onClick = {
-                    dismiss()
-                    onCommentClick()
-                },
-            )
-        }
+        val (quickActions, listActions) = rememberItemContextMenuActions(
+            itemListComponent = itemListComponent,
+            itemWithStats = itemWithStats,
+            resolvedPalette = palette,
+            index = index,
+            onCommentClick = onCommentClick,
+            onDeleteRequest = onDeleteRequest,
+        )
+        CardContextMenuContent(
+            quickActions = quickActions,
+            listActions = listActions,
+            onDismiss = dismiss,
+        )
     }
 
     // 仅在传入搜索词时计算高亮(复用搜索卡片的同款高亮配色), 否则保持原样
@@ -191,59 +199,121 @@ fun VerticalStaggeredCard(
             if (itemWithStats.isFavorited) add(Icons.Outlined.LineFavoriteFilled)
         }
     }
-    GenericTonalCard(
-        id = item.id,
-        supportingContentColor = supportingContentColor,
-        themeColor = resolvedPalette.containerColor,
-        iconContentColor = resolvedPalette.iconContentColor,
-        iconContainerColor = resolvedPalette.iconContainerColor,
-        actionContainerColor = resolvedPalette.actionContainerColor,
-        actionContentColor = resolvedPalette.actionContentColor,
-        title = title,
-        description = description,
-        // iconName 只放图标注册表 key;为空(null/"")时回退为标题,由 LetterIcon 取当前语言标题首字
-        iconName = item.iconName?.takeIf { it.isNotEmpty() } ?: title,
-        maxTitleLines = maxTitleLines,
-        modifier = modifier,
-        shape = shape,
-        palette = resolvedPalette,
-        onClick = onClick,
-        onLongClick = onLongClick,
-        highlightedTitle = highlightedTitle,
-        highlightedDescription = highlightedDescription,
-        statusBadges = statusBadges,
-        stateBar = { _, _ ->
-            OperateBar(
-                dataItem = item,
-                palette = resolvedPalette,
-                tagText = category?.name,
-                onTagClick = onCategoryClick?.let { handler ->
-                    { handler(category?.id) }
-                },
-                commentCount = commentCount,
-                onCommentClick = onCommentClick,
+    val resolvedCommentCount = commentCount ?: 0
+    val showTopCommentPill = !showCategoryFooter && onCommentClick != null && resolvedCommentCount > 0
+    val commentDescription = if (resolvedCommentCount > 0) {
+        pluralStringResource(
+            R.plurals.comments_count_format,
+            resolvedCommentCount,
+            resolvedCommentCount,
+        )
+    } else {
+        stringResource(R.string.comment)
+    }
+
+    var showContextMenu by remember(item.id) { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        GenericTonalCard(
+            id = item.id,
+            supportingContentColor = supportingContentColor,
+            themeColor = resolvedPalette.containerColor,
+            iconContentColor = resolvedPalette.iconContentColor,
+            iconContainerColor = resolvedPalette.iconContainerColor,
+            actionContainerColor = resolvedPalette.actionContainerColor,
+            actionContentColor = resolvedPalette.actionContentColor,
+            title = title,
+            description = description,
+            // iconName 只放图标注册表 key;为空(null/"")时回退为标题,由 LetterIcon 取当前语言标题首字
+            iconName = item.iconName?.takeIf { it.isNotEmpty() } ?: title,
+            maxTitleLines = maxTitleLines,
+            modifier = Modifier.fillMaxWidth(),
+            shape = shape,
+            palette = resolvedPalette,
+            onClick = onClick,
+            onLongClick = {
+                AppSharedStorage.markOnboardingHintShown(AppSharedStorage.ONBOARDING_HINT_CARD_LONG_PRESS)
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                showContextMenu = true
+                onLongClick?.invoke()
+            },
+            highlightedTitle = highlightedTitle,
+            highlightedDescription = highlightedDescription,
+            statusBadges = statusBadges,
+            headerTrailing = if (showTopCommentPill) {
+                {
+                    Row(
+                        modifier = Modifier
+                            .clip(ThemeCorners(50))
+                            .clickable(onClick = onCommentClick)
+                            .clearAndSetSemantics { contentDescription = commentDescription }
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineChatBubble,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = resolvedPalette.supportingContentColor,
+                        )
+                        Text(
+                            text = if (resolvedCommentCount > 99) "99+" else resolvedCommentCount.toString(),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp,
+                            ),
+                            color = resolvedPalette.supportingContentColor,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+            stateBar = if (showCategoryFooter) {
+                { _, _ ->
+                    OperateBar(
+                        dataItem = item,
+                        palette = resolvedPalette,
+                        tagText = category?.name,
+                        onTagClick = onCategoryClick?.let { handler ->
+                            { handler(category?.id) }
+                        },
+                        commentCount = commentCount,
+                        onCommentClick = onCommentClick,
+                    )
+                }
+            } else {
+                null
+            },
+        )
+        if (showContextMenu) {
+            CardDropdownMenu(
+                onDismiss = { showContextMenu = false },
+                content = { dismiss -> actionMenu(resolvedPalette, dismiss) },
             )
         }
-    )
+    }
 }
 
 internal val primaryCategoryOrder = compareBy<Category>({ it.documentId == null }, { it.documentId }, { it.id })
 
 /**
- * 统一的首页卡片操作列表生成器，供标准卡片（[VerticalStaggeredCard]）与置顶焦点宽幅卡共用，
- * 保证编辑、删除、加锁、置顶、启动入口、快捷方式、评论与「问助手」全链路完全对等。
+ * 统一的卡片长按上下文操作生成器（多列 / 网格 / 胶囊全共用）：
+ * - 顶部 3 枚高频快钮：置顶、收藏、加锁（带激活态高亮）；
+ * - 下方精简列表：移到最前、问助手、设为启动入口、添加到桌面、评论、编辑、删除。
  */
 @Composable
-private fun rememberItemCardActions(
+private fun rememberItemContextMenuActions(
     itemListComponent: ItemListComponent,
     itemWithStats: ItemWithCategoriesAndStats,
     resolvedPalette: TonalCardPalette,
     index: Int,
-    compact: Boolean,
-    commentCount: Int?,
     onCommentClick: (() -> Unit)?,
     onDeleteRequest: ((itemId: Int, itemTitle: String) -> Unit)?,
-): List<CardAction> {
+): Pair<List<CardQuickMenuAction>, List<CardListMenuAction>> {
     val item = itemWithStats.item
     val title = item.title
     // 菜单关闭后，鉴权回调及编辑跳转仍需在当前页面完成。
@@ -255,16 +325,16 @@ private fun rememberItemCardActions(
     val onNavigator = LocalOnNavigate.current
     val dataDraftHelper = LocalDataDraftHelper.current
     val context = LocalContext.current
-    val favoriteLabel = stringResource(if (compact && isFavorited) R.string.cancel_favorite else R.string.favorite)
-    val unpinLabel = stringResource(if (compact) R.string.home_catalog_unpin else R.string.unpin)
-    val bringToTopLabel = stringResource(if (compact) R.string.home_catalog_move_first else R.string.bring_to_top)
+    val favoriteLabel = stringResource(if (isFavorited) R.string.cancel_favorite else R.string.favorite)
+    val unpinLabel = stringResource(R.string.home_catalog_unpin)
+    val bringToTopLabel = stringResource(R.string.home_catalog_move_first)
     val pinLabel = stringResource(R.string.pin)
     val editLabel = stringResource(R.string.edit)
     val deleteLabel = stringResource(R.string.delete)
-    val addToHomeScreenLabel = stringResource(if (compact) R.string.home_catalog_shortcut else R.string.add_to_home_screen)
+    val addToHomeScreenLabel = stringResource(R.string.home_catalog_shortcut)
     val lockLabel = stringResource(R.string.item_action_lock)
     val unlockLabel = stringResource(R.string.item_action_unlock)
-    val startEntryLabel = stringResource(if (compact) R.string.home_catalog_launch_screen else R.string.item_action_start_entry)
+    val startEntryLabel = stringResource(R.string.home_catalog_launch_screen)
     val sendToAssistant = LocalLandscapeAssistantSend.current
     val sendToAssistantLabel = stringResource(R.string.home_action_send_to_assistant)
     val sendToAssistantPrompt = stringResource(
@@ -272,13 +342,12 @@ private fun rememberItemCardActions(
         title,
         item.description.take(120),
     )
-    val commentLabel = stringResource(R.string.comment)
+    val commentLabel = stringResource(R.string.comments_title)
 
     return remember(
         item,
         index,
         title,
-        compact,
         isFavorited,
         isPinned,
         requiresAuth,
@@ -297,7 +366,6 @@ private fun rememberItemCardActions(
         sendToAssistantLabel,
         sendToAssistantPrompt,
         commentLabel,
-        commentCount,
         onCommentClick,
         itemListComponent,
         dataDraftHelper,
@@ -308,96 +376,127 @@ private fun rememberItemCardActions(
         resolvedPalette.iconContentColor,
         resolvedPalette.iconContainerColor,
     ) {
-        buildList {
-            if (sendToAssistant != null && !requiresAuth) {
+        val quick = listOf(
+            CardQuickMenuAction(
+                icon = if (isPinned) Icons.Outlined.LineRemove else Icons.Outlined.PushPin,
+                label = if (isPinned) unpinLabel else pinLabel,
+                active = isPinned,
+                onClick = { itemListComponent.togglePin(item.id, isPinned) },
+            ),
+            CardQuickMenuAction(
+                icon = if (isFavorited) Icons.Outlined.LineFavoriteFilled else Icons.Outlined.LineFavorite,
+                label = favoriteLabel,
+                active = isFavorited,
+                onClick = { itemListComponent.setFavorite(item) },
+            ),
+            CardQuickMenuAction(
+                icon = if (requiresAuth) Icons.Outlined.LineUnlock else Icons.Outlined.LineLock,
+                label = if (requiresAuth) unlockLabel else lockLabel,
+                active = requiresAuth,
+                onClick = {
+                    ActionUtils.showAuthCode(
+                        source = "item_lock_toggle_${item.id}",
+                        onSuccess = {
+                            itemListComponent.toggleRequiresAuth(item.id)
+                        },
+                    )
+                },
+            ),
+        )
+
+        val list = buildList {
+            if (isPinned && index > 0) {
                 add(
-                    CardAction(
-                        icon = Icons.Outlined.LineSend,
-                        contentDescription = sendToAssistantLabel,
-                        onClick = { sendToAssistant(sendToAssistantPrompt) }
+                    CardListMenuAction(
+                        icon = Icons.Outlined.LineVerticalAlignTop,
+                        label = bringToTopLabel,
+                        onClick = { itemListComponent.bringToTop(item.id) },
                     )
                 )
             }
 
-            if (!compact && onCommentClick != null && (commentCount ?: 0) <= 0) {
+            if (sendToAssistant != null && !requiresAuth) {
                 add(
-                    CardAction(
+                    CardListMenuAction(
+                        icon = Icons.Outlined.LineSend,
+                        label = sendToAssistantLabel,
+                        onClick = { sendToAssistant(sendToAssistantPrompt) },
+                    )
+                )
+            }
+
+            if (ListItemType.NORMAL == ListItemType.fromId(item.listType)) {
+                val target = item.miniProgramId.toIntOrNull()?.let { Screen.findById(it) }
+                target?.let { screen ->
+                    add(
+                        CardListMenuAction(
+                            icon = Icons.Outlined.LineLaunchEntry,
+                            label = startEntryLabel,
+                            onClick = {
+                                AppSharedStorage.saveStartEntryScreenId(screen.id)
+                                scope.launch {
+                                    AppToastHost.showToast(
+                                        AppContext.getString(R.string.start_entry_set_toast, title)
+                                    )
+                                }
+                            },
+                        )
+                    )
+                }
+                add(
+                    CardListMenuAction(
+                        icon = Icons.Outlined.LineAddToHome,
+                        label = addToHomeScreenLabel,
+                        onClick = {
+                            val screen = target
+                            if (screen == null) {
+                                scope.launch {
+                                    AppToastHost.showToast(
+                                        AppContext.getString(R.string.cannot_create_shortcut)
+                                    )
+                                }
+                                return@CardListMenuAction
+                            }
+                            scope.launch {
+                                context.createScreenShortcut(
+                                    screen = screen,
+                                    tint = resolvedPalette.iconContentColor,
+                                    backgroundColor = resolvedPalette.iconContainerColor,
+                                    onFailure = {
+                                        scope.launch {
+                                            AppToastHost.showToast(
+                                                AppContext.getString(R.string.cannot_create_shortcut)
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                        },
+                    )
+                )
+            }
+
+            if (onCommentClick != null) {
+                add(
+                    CardListMenuAction(
                         icon = Icons.Outlined.LineMessage,
-                        contentDescription = commentLabel,
+                        label = commentLabel,
                         onClick = onCommentClick,
                     )
                 )
             }
-            add(
-                CardAction(
-                    icon = if (isFavorited) Icons.Outlined.LineFavoriteFilled else Icons.Outlined.LineFavorite,
-                    contentDescription = favoriteLabel,
-                    onClick = {
-                        itemListComponent.setFavorite(item)
-                    }
-                )
-            )
-
-            if (isPinned) {
-                add(
-                    CardAction(
-                        icon = Icons.Outlined.LineRemove,
-                        contentDescription = unpinLabel,
-                        onClick = {
-                            itemListComponent.togglePin(item.id, true)
-                        }
-                    )
-                )
-
-                if (index > 0) {
-                    add(
-                        CardAction(
-                            icon = Icons.Outlined.LineVerticalAlignTop,
-                            contentDescription = bringToTopLabel,
-                            onClick = {
-                                itemListComponent.bringToTop(item.id)
-                            }
-                        )
-                    )
-                }
-            } else {
-                add(
-                    CardAction(
-                        icon = Icons.Outlined.PushPin,
-                        contentDescription = pinLabel,
-                        onClick = {
-                            itemListComponent.togglePin(item.id, false)
-                        }
-                    )
-                )
-            }
-
-            add(
-                CardAction(
-                    icon = if (requiresAuth) Icons.Outlined.LineUnlock else Icons.Outlined.LineLock,
-                    contentDescription = if (requiresAuth) unlockLabel else lockLabel,
-                    onClick = {
-                        ActionUtils.showAuthCode(
-                            source = "item_lock_toggle_${item.id}",
-                            onSuccess = {
-                                itemListComponent.toggleRequiresAuth(item.id)
-                            },
-                        )
-                    }
-                )
-            )
 
             if (canEdit) {
                 add(
-                    CardAction(
+                    CardListMenuAction(
                         icon = Icons.Outlined.Edit,
-                        contentDescription = editLabel,
+                        label = editLabel,
                         onClick = {
                             val openEditor: () -> Unit = {
                                 scope.launch {
                                     val resolution = ItemScreenResolver.resolveForEdit(
                                         item = item,
-                                        dataDraftHelper = dataDraftHelper
+                                        dataDraftHelper = dataDraftHelper,
                                     )
                                     val targetScreen = resolution.screen
                                     if (targetScreen != null) {
@@ -418,13 +517,14 @@ private fun rememberItemCardActions(
                             } else {
                                 openEditor()
                             }
-                        }
+                        },
                     )
                 )
                 add(
-                    CardAction(
+                    CardListMenuAction(
                         icon = Icons.Outlined.Delete,
-                        contentDescription = deleteLabel,
+                        label = deleteLabel,
+                        destructive = true,
                         onClick = {
                             if (requiresAuth) {
                                 ActionUtils.showAuthCode(
@@ -434,61 +534,12 @@ private fun rememberItemCardActions(
                             } else {
                                 onDeleteRequest?.invoke(item.id, title)
                             }
-                        }
-                    )
-                )
-            }
-
-            if (ListItemType.NORMAL == ListItemType.fromId(item.listType)) {
-                val target = item.miniProgramId.toIntOrNull()?.let { Screen.findById(it) }
-                target?.let { screen ->
-                    add(
-                        CardAction(
-                            icon = Icons.Outlined.LineLaunchEntry,
-                            contentDescription = startEntryLabel,
-                            onClick = {
-                                AppSharedStorage.saveStartEntryScreenId(screen.id)
-                                scope.launch {
-                                    AppToastHost.showToast(
-                                        AppContext.getString(R.string.start_entry_set_toast, title)
-                                    )
-                                }
-                            }
-                        )
-                    )
-                }
-                add(
-                    CardAction(
-                        icon = Icons.Outlined.LineAddToHome,
-                        contentDescription = addToHomeScreenLabel,
-                        onClick = {
-                            val screen = target
-                            if (screen == null) {
-                                scope.launch {
-                                    AppToastHost.showToast(
-                                        AppContext.getString(R.string.cannot_create_shortcut)
-                                    )
-                                }
-                                return@CardAction
-                            }
-                            scope.launch {
-                                context.createScreenShortcut(
-                                    screen = screen,
-                                    tint = resolvedPalette.iconContentColor,
-                                    backgroundColor = resolvedPalette.iconContainerColor,
-                                    onFailure = {
-                                        scope.launch {
-                                            AppToastHost.showToast(
-                                                AppContext.getString(R.string.cannot_create_shortcut)
-                                            )
-                                        }
-                                    }
-                                )
-                            }
-                        }
+                        },
                     )
                 )
             }
         }
+
+        quick to list
     }
 }

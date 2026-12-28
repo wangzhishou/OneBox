@@ -2775,7 +2775,9 @@
     <string name="onboarding_appearance_subtitle">साइड ड्रॉअर या डिस्प्ले सेटिंग्स में कभी भी बदलें</string>
     <string name="onboarding_skip">छोड़ें</string>
     <string name="onboarding_start_using">शुरू करें</string>
-    <string name="onboarding_robot_intro_tip">मुझे बुलाने के लिए नीचे खींचें या होम शीर्षक पर टैप करें — AI चैट के लिए टैप करें, शॉर्टकट के लिए देर तक दबाएं</string>
+    <string name="onboarding_robot_intro_tip">AI चैट के लिए टैप करें; पिन, पसंदीदा या लॉक करने के लिए कार्ड देर तक दबाएं</string>
+    <string name="onboarding_card_long_press_hint">पिन, पसंदीदा, लॉक या होम स्क्रीन पर जोड़ने के लिए किसी भी कार्ड को देर तक दबाएं</string>
+    <string name="home_card_long_press_pill_hint">कार्ड देर तक दबाएं: पिन · पसंदीदा · लॉक</string>
     <string name="product_ranking">लोकप्रिय उत्पाद</string>
     <string name="product_ranking_description">Douyin ई-कॉमर्स के ट्रेंडिंग उत्पाद देखें</string>
     <string name="product_ranking_featured">चुनिंदा उत्पाद</string>

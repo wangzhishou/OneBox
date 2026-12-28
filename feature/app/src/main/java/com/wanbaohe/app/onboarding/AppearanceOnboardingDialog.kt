@@ -204,7 +204,18 @@ fun AppearanceOnboardingDialog(
                     ) {
                         ThemePresetSelector(onNavigateToThemeSettings = null)
                         ThemeModeSelector()
-                        ItemListStyleSetting()
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            ItemListStyleSetting()
+                            Text(
+                                text = stringResource(CoreR.string.onboarding_card_long_press_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                modifier = Modifier.padding(horizontal = 2.dp),
+                            )
+                        }
                         OnboardingStartEntrySetting()
                     }
 

@@ -21,14 +21,15 @@ package com.shifenmiao.online.screen
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.GenericScrollableTabRow
 import com.shifenmiao.model.HomeTabKey
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.theme.AppTheme
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.CoroutineScope
 import com.shifenmiao.core.R as CoreR
 
@@ -84,14 +85,18 @@ fun HomeTabRow(
     coroutineScope: CoroutineScope,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
+    val language = LocalConfiguration.current.locales[0]?.language
+    val isDenseScript = language == "zh" || language == "ja" || language == "ko"
     GenericScrollableTabRow(
         pagerState = pagerState,
         items = tabs,
         coroutineScope = coroutineScope,
-        indicatorHeight = 40.dp,
+        indicatorHeight = 36.dp,
         trailingContent = trailingContent,
         edgePadding = AppTheme.dimens.pageHorizontal,
-        indicatorShape = MaterialTheme.shapes.large,
+        indicatorShape = ThemeCorners(50),
+        horizontalPadding = if (isDenseScript) 10.dp else 14.dp,
+        tabSpacing = if (isDenseScript) 2.dp else 6.dp,
         getTitle = { tab -> stringResource(id = tab.titleRes) },
     )
 }
