@@ -31,6 +31,7 @@ import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.gms.ads.rewarded.ServerSideVerificationOptions
 import com.shifenmiao.interfaces.ads.AdsConsentService
+import com.wanbaohe.adwatch.BuildConfig
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -95,9 +96,14 @@ class GmsRewardedAdController @Inject constructor(
                 _status.value = RewardedAdStatus.READY
                 return@initializeMobileAdsIfAllowed
             }
+            val adUnitId = if (BuildConfig.DEBUG) {
+                AdWatchAds.TEST_REWARDED_AD_UNIT_ID
+            } else {
+                AdWatchAds.REWARDED_AD_UNIT_ID
+            }
             RewardedAd.load(
                 context,
-                AdWatchAds.REWARDED_AD_UNIT_ID,
+                adUnitId,
                 AdRequest.Builder().build(),
                 object : RewardedAdLoadCallback() {
                     override fun onAdLoaded(ad: RewardedAd) {
@@ -133,7 +139,10 @@ class GmsRewardedAdController @Inject constructor(
             return@onMain
         }
         // 用户主动点「观看」时若尚未完成 UMP 同意或广告未就绪，串起同意→预载→展示，失败再回退错误提示。
-        if (consentAndShowInFlight) return@onMain
+        if (consentAndShowInFlight) {
+            onError()
+            return@onMain
+        }
         consentAndShowInFlight = true
         scope.launch {
             try {
@@ -148,8 +157,7 @@ class GmsRewardedAdController @Inject constructor(
                 }
                 preloadInternal()
                 val ready = withTimeoutOrNull(SHOW_LOAD_TIMEOUT_MS) {
-                    status.first { it == RewardedAdStatus.READY || it == RewardedAdStatus.FAILED } ==
-                        RewardedAdStatus.READY
+                    status.first { it != RewardedAdStatus.LOADING } == RewardedAdStatus.READY
                 } ?: false
                 val loaded = rewardedAd
                 if (ready && loaded != null) {
@@ -184,7 +192,6 @@ class GmsRewardedAdController @Inject constructor(
                 rewardedAd = null
                 _status.value = RewardedAdStatus.IDLE
                 onClosed()
-                preload(userId)
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {

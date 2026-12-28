@@ -68,6 +68,8 @@ data class LoginState(
     val totalRechargeAmount: Double = 0.0,
     /** 邮箱是否已验证(邮箱注册用户登录后为 false,验证成功后置 true) */
     val confirmed: Boolean = false,
+    /** 本地持久化登录态（含会员/充值字段）是否已从 MMKV 完成首次恢复；未恢复前不得按免费用户放行广告。 */
+    val isRestored: Boolean = false,
 ) {
     /** 是否有登录请求在跑（任一登录方式），UI 据此锁住表单避免并发登录 */
     val isLoggingIn: Boolean get() = loggingInMethod != null

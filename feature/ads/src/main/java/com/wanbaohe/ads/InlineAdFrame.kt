@@ -72,8 +72,11 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-/** 加载超时宽限：超时未回包先平滑切至自绘「虚位以待」卡片，避免弱网长时间空转骨架；后续就绪仍可无缝淡入。 */
-internal const val INLINE_AD_LOAD_FALLBACK_TIMEOUT_MS = 5_500L
+/**
+ * 加载超时宽限：给足冷启动配置拉取（如 GroMore 840040 一次快速重试）完成窗口，
+ * 超时未回包则平滑切至自绘「虚位以待」卡片并停止本轮后台重试，避免弱网长时间空转或白耗流量。
+ */
+internal const val INLINE_AD_LOAD_FALLBACK_TIMEOUT_MS = 7_000L
 
 internal val InlineAdInnerShape = RoundedCornerShape(14.dp)
 

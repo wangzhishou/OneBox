@@ -66,7 +66,7 @@ class LoginStateHolder @Inject constructor(
     private val analyticsManager: AnalyticsManager
 ) {
 
-    private val _loginState = MutableStateFlow(LoginState())
+    private val _loginState = MutableStateFlow(restoreInitialLoginState())
     val loginState: StateFlow<LoginState> = _loginState.asStateFlow()
 
     private val _registrationState = MutableStateFlow(RegistrationState())
@@ -83,32 +83,63 @@ class LoginStateHolder @Inject constructor(
         java.util.Collections.synchronizedSet(mutableSetOf())
 
     init {
-        CoroutineScope(Dispatchers.IO).launch {
-            val loginInfo = TokenStorage.getLoginInfoFromLocalStorage()
-            if (loginInfo?.jwt?.isNotEmpty() == true) {
-                val user = loginInfo.user
-                _loginState.value = _loginState.value.copy(
-                    jwt = loginInfo.jwt,
-                    isLogin = true,
-                    userId = user.id,
-                    username = user.username ?: "",
-                    nickname = user.nickname ?: "",
-                    avatar = user.avatar,
-                    emailOrMobile = user.email ?: "",
-                    points = user.points ?: 0,
-                    invitationCode = user.invitationCode ?: "",
-                    phone = user.phone ?: "",
-                    isWechat = user.openid?.isNotEmpty() ?: false,
-                    vipLevel = user.vipLevel ?: 0,
-                    totalRechargeAmount = user.totalRechargeAmount ?: 0.0,
-                    confirmed = user.confirmed,
-                )
-                syncAnalyticsUserProperties(
-                    vipLevel = user.vipLevel ?: 0,
-                    isWechat = user.openid?.isNotEmpty() ?: false
-                )
+        val current = _loginState.value
+        if (current.isRestored) {
+            if (current.isLogin) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    syncAnalyticsUserProperties(
+                        vipLevel = current.vipLevel,
+                        isWechat = current.isWechat
+                    )
+                }
+            }
+        } else {
+            CoroutineScope(Dispatchers.IO).launch {
+                val restored = restoreInitialLoginState(fallbackRestored = true)
+                synchronized(stateLock) {
+                    if (!_loginState.value.isRestored) {
+                        _loginState.value = restored
+                    }
+                }
+                if (restored.isLogin) {
+                    syncAnalyticsUserProperties(
+                        vipLevel = restored.vipLevel,
+                        isWechat = restored.isWechat
+                    )
+                }
             }
         }
+    }
+
+    /**
+     * 冷启动首帧同步从 MMKV（mmap 内存映射，耗时 <0.1ms）恢复登录与会员/充值字段，
+     * 消除异步 IO 恢复窗口期内付费用户被误判为免费用户的竞态；若 MMKV 尚未就绪则标记未恢复交由 IO 兜底。
+     */
+    private fun restoreInitialLoginState(fallbackRestored: Boolean = false): LoginState {
+        val loginInfo = runCatching { TokenStorage.getLoginInfoFromLocalStorage() }.getOrElse {
+            return LoginState(isRestored = fallbackRestored)
+        }
+        if (loginInfo?.jwt?.isNotEmpty() == true) {
+            val user = loginInfo.user
+            return LoginState(
+                jwt = loginInfo.jwt,
+                isLogin = true,
+                userId = user.id,
+                username = user.username ?: "",
+                nickname = user.nickname ?: "",
+                avatar = user.avatar,
+                emailOrMobile = user.email ?: "",
+                points = user.points ?: 0,
+                invitationCode = user.invitationCode ?: "",
+                phone = user.phone ?: "",
+                isWechat = user.openid?.isNotEmpty() ?: false,
+                vipLevel = user.vipLevel ?: 0,
+                totalRechargeAmount = user.totalRechargeAmount ?: 0.0,
+                confirmed = user.confirmed,
+                isRestored = true,
+            )
+        }
+        return LoginState(isRestored = true)
     }
 
     /** 为一次静默资料刷新 (/user/me) 签发守卫; 未登录时 userId=0 后续必然被拒绝写入。 */
@@ -161,6 +192,7 @@ class LoginStateHolder @Inject constructor(
             vipLevel = user.vipLevel ?: 0,
             totalRechargeAmount = user.totalRechargeAmount ?: 0.0,
             confirmed = user.confirmed,
+            isRestored = true,
         )
         syncAnalyticsUserProperties(
             vipLevel = user.vipLevel ?: 0,
@@ -192,6 +224,7 @@ class LoginStateHolder @Inject constructor(
                 vipLevel = user.vipLevel ?: 0,
                 totalRechargeAmount = user.totalRechargeAmount ?: 0.0,
                 confirmed = user.confirmed,
+                isRestored = true,
                 captchaRequired = false,
                 captchaToken = "",
                 captchaImageBase64 = null,
@@ -215,7 +248,7 @@ class LoginStateHolder @Inject constructor(
             authGeneration += 1
             lastAppliedRefreshSeq = 0L
             TokenStorage.clearLoginInfo()
-            _loginState.value = LoginState()
+            _loginState.value = LoginState(isRestored = true)
             analyticsManager.setUserProperty("vip_level", "0")
             analyticsManager.setUserProperty("login_method", null)
         }

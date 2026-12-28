@@ -36,6 +36,7 @@ import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -49,10 +50,12 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdListener
@@ -108,6 +111,7 @@ class GmsInlineAdController @Inject constructor(
         val unitId: String,
         val format: InlineAdFormat,
         val widthDp: Float,
+        private val mainHandler: Handler,
     ) {
         var adView: AdView? = null
         var nativeAdView: NativeAdView? = null
@@ -116,9 +120,20 @@ class GmsInlineAdController @Inject constructor(
         val ready = mutableStateOf(false)
         val failedAtMs = mutableLongStateOf(0L)
         var loading: Boolean = false
-        var retryCount: Int = 0
+        var retrySuppressed: Boolean = false
+        var pendingLoadRunnable: Runnable? = null
         var loadedAtMs: Long = 0L
         var refCount: Int = 0
+
+        fun cancelPendingLoad() {
+            pendingLoadRunnable?.let { mainHandler.removeCallbacks(it) }
+            pendingLoadRunnable = null
+        }
+
+        fun suppressRetries() {
+            retrySuppressed = true
+            cancelPendingLoad()
+        }
 
         fun isExpired(now: Long): Boolean =
             ready.value && loadedAtMs > 0L && now - loadedAtMs > AD_CACHE_TTL_MS
@@ -129,6 +144,7 @@ class GmsInlineAdController @Inject constructor(
         }
 
         fun destroy() {
+            cancelPendingLoad()
             adView?.let { view ->
                 (view.parent as? ViewGroup)?.removeView(view)
                 ignoreError { view.destroy() }
@@ -237,8 +253,7 @@ class GmsInlineAdController @Inject constructor(
             val wasDetached = holder.refCount == 0
             holder.refCount++
             if (wasDetached && !holder.ready.value) {
-                // 重试上限仅约束单次驻留，滑出再滑回时重置计数，避免断网恢复后锁死 45 分钟。
-                holder.retryCount = 0
+                holder.retrySuppressed = false
                 if (!holder.isInFailureCooldown(System.currentTimeMillis())) {
                     holder.failedAtMs.longValue = 0L
                 }
@@ -278,6 +293,12 @@ class GmsInlineAdController @Inject constructor(
             // 规格与宿主一致时才复用仍在屏的 Holder；widthDp 变化（折叠屏/分屏）允许 Banner 重建。
             if (cached.refCount > 0 && sameSpec && ownerValid) return cached
             if (sameSpec && ownerValid && !cached.isExpired(now)) {
+                if (cached.refCount == 0 && !cached.ready.value) {
+                    cached.retrySuppressed = false
+                    if (!cached.isInFailureCooldown(now)) {
+                        cached.failedAtMs.longValue = 0L
+                    }
+                }
                 if (activity != null && cached.ownerActivityRef == null) {
                     cached.ownerActivityRef = WeakReference(activity)
                 }
@@ -286,7 +307,7 @@ class GmsInlineAdController @Inject constructor(
             if (cached.refCount == 0) destroyHolder(cached)
         }
 
-        val holder = Holder(request.key, request.unitId, request.format, request.widthDp)
+        val holder = Holder(request.key, request.unitId, request.format, request.widthDp, mainHandler)
         if (activity != null) {
             holder.ownerActivityRef = WeakReference(activity)
         }
@@ -306,15 +327,16 @@ class GmsInlineAdController @Inject constructor(
 
     private fun ensureLoaded(holder: Holder, request: InlineAdRequest, viewContext: Context) {
         onMain {
-            if (holders[holder.key] !== holder) return@onMain
+            if (holders[holder.key] !== holder || holder.retrySuppressed) return@onMain
             val now = System.currentTimeMillis()
             if (holder.loading || holder.ready.value) return@onMain
-            if (holder.retryCount >= MAX_FAILED_RETRIES) return@onMain
             if (holder.isInFailureCooldown(now)) return@onMain
             if (!adsConsent.canRequestAds()) return@onMain
             adsConsent.initializeMobileAdsIfAllowed {
                 onMain {
-                    if (holders[holder.key] === holder) loadAd(holder, request, viewContext)
+                    if (holders[holder.key] === holder && !holder.retrySuppressed) {
+                        loadAd(holder, request, viewContext)
+                    }
                 }
             }
         }
@@ -322,7 +344,7 @@ class GmsInlineAdController @Inject constructor(
 
     private fun loadAd(holder: Holder, request: InlineAdRequest, viewContext: Context) {
         val now = System.currentTimeMillis()
-        if (holder.loading || holder.ready.value || holder.retryCount >= MAX_FAILED_RETRIES) return
+        if (holder.loading || holder.ready.value || holder.retrySuppressed) return
         if (holder.isInFailureCooldown(now)) return
         holder.loading = true
         val lastStart = lastLoadStartMs[holder.key] ?: 0L
@@ -331,12 +353,21 @@ class GmsInlineAdController @Inject constructor(
         if (delayMs == 0L) {
             startAdLoad(holder, request, viewContext)
         } else {
-            mainHandler.postDelayed({ startAdLoad(holder, request, viewContext) }, delayMs)
+            holder.cancelPendingLoad()
+            val runnable = Runnable {
+                holder.pendingLoadRunnable = null
+                startAdLoad(holder, request, viewContext)
+            }
+            holder.pendingLoadRunnable = runnable
+            mainHandler.postDelayed(runnable, delayMs)
         }
     }
 
     private fun startAdLoad(holder: Holder, request: InlineAdRequest, viewContext: Context) {
-        if (holders[holder.key] !== holder || !holder.loading) return
+        if (holders[holder.key] !== holder || holder.retrySuppressed || !holder.loading) {
+            holder.loading = false
+            return
+        }
         val adRequest = AdRequest.Builder().build()
         if (request.format == InlineAdFormat.BANNER) {
             val activity = holder.ownerActivityRef?.get() ?: findActivity(viewContext)
@@ -355,7 +386,6 @@ class GmsInlineAdController @Inject constructor(
             adView.adListener = object : AdListener() {
                 override fun onAdLoaded() {
                     holder.loading = false
-                    holder.retryCount = 0
                     holder.failedAtMs.longValue = 0L
                     if (holders[holder.key] === holder) {
                         holder.loadedAtMs = System.currentTimeMillis()
@@ -369,8 +399,10 @@ class GmsInlineAdController @Inject constructor(
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     holder.loading = false
                     holder.ready.value = false
-                    holder.retryCount++
-                    holder.failedAtMs.longValue = System.currentTimeMillis()
+                    // 仅在前台可见时标记冷却失败，避免后台预加载 NO_FILL 阻止用户首次滑入时发起正常前台加载。
+                    if (holder.refCount > 0) {
+                        holder.failedAtMs.longValue = System.currentTimeMillis()
+                    }
                     (adView.parent as? ViewGroup)?.removeView(adView)
                     ignoreError { adView.destroy() }
                     if (holder.adView === adView) holder.adView = null
@@ -381,7 +413,6 @@ class GmsInlineAdController @Inject constructor(
             val loader = AdLoader.Builder(context, request.unitId)
                 .forNativeAd { nativeAd ->
                     holder.loading = false
-                    holder.retryCount = 0
                     holder.failedAtMs.longValue = 0L
                     if (holders[holder.key] !== holder) {
                         nativeAd.destroy()
@@ -401,8 +432,9 @@ class GmsInlineAdController @Inject constructor(
                     override fun onAdFailedToLoad(error: LoadAdError) {
                         holder.loading = false
                         holder.ready.value = false
-                        holder.retryCount++
-                        holder.failedAtMs.longValue = System.currentTimeMillis()
+                        if (holder.refCount > 0) {
+                            holder.failedAtMs.longValue = System.currentTimeMillis()
+                        }
                         ignoreError { holder.nativeAd?.destroy() }
                         holder.nativeAd = null
                     }
@@ -416,6 +448,13 @@ class GmsInlineAdController @Inject constructor(
         if (holders.isEmpty()) return@onMain
         val idle = holders.values.filter { it.refCount == 0 }.toList()
         idle.forEach { destroyHolder(it) }
+    }
+
+    override fun releaseAll() = onMain {
+        if (holders.isEmpty()) return@onMain
+        val all = holders.values.toList()
+        holders.clear()
+        all.forEach { it.destroy() }
     }
 
     @Composable
@@ -440,45 +479,56 @@ class GmsInlineAdController @Inject constructor(
             }
         }
 
-        val failedAt = holder?.failedAtMs?.longValue ?: 0L
-        LaunchedEffect(holder, request.unitId, request.widthDp, failedAt) {
-            if (holder == null || holder.ready.value) return@LaunchedEffect
-            if (failedAt > 0L) {
-                if (holder.retryCount >= MAX_FAILED_RETRIES) return@LaunchedEffect
-                val remaining = (FAILED_RETRY_COOLDOWN_MS - (System.currentTimeMillis() - failedAt)).coerceAtLeast(0L)
-                if (remaining > 0L) delay(remaining)
-            }
-            ensureLoaded(holder, request, composeContext)
-        }
-
         val isReady = holder != null && holder.ready.value &&
             (if (holder.format == InlineAdFormat.CARD) holder.nativeAd != null else holder.adView != null)
         val hasFailed = holder != null && holder.failedAtMs.longValue > 0L
         var loadTimedOut by remember(holder) { mutableStateOf(false) }
+        // 本轮可见周期进入「虚位以待」兜底卡（前台失败或 7s 超时）后即锁定本轮展示并停止本轮重试，
+        // 避免迟到广告顶替引发误触（AdMob 政策红线）；滑出再滑回后 remember(holder) 复位，冷却过后可再发起请求。
+        var fallbackLocked by remember(holder) { mutableStateOf(false) }
+
+        LaunchedEffect(holder, request.unitId, request.widthDp) {
+            if (holder == null || holder.ready.value || holder.failedAtMs.longValue > 0L) return@LaunchedEffect
+            ensureLoaded(holder, request, composeContext)
+        }
+
         LaunchedEffect(holder, isReady, hasFailed) {
-            if (isReady || hasFailed) {
+            if (isReady) {
                 loadTimedOut = false
+            } else if (hasFailed) {
+                loadTimedOut = false
+                fallbackLocked = true
+                holder.suppressRetries()
             } else if (holder != null) {
                 delay(INLINE_AD_LOAD_FALLBACK_TIMEOUT_MS)
-                if (!holder.ready.value) loadTimedOut = true
+                if (!holder.ready.value) {
+                    loadTimedOut = true
+                    fallbackLocked = true
+                    holder.suppressRetries()
+                }
             }
         }
 
         val phase = when {
-            isReady -> InlineAdSlotPhase.READY
-            holder == null || hasFailed || loadTimedOut -> InlineAdSlotPhase.FALLBACK
+            isReady && !fallbackLocked -> InlineAdSlotPhase.READY
+            holder == null || hasFailed || loadTimedOut || fallbackLocked -> InlineAdSlotPhase.FALLBACK
             else -> InlineAdSlotPhase.LOADING
         }
 
+        val density = LocalDensity.current
+        val nativeCardHeightDp = remember(density.fontScale) {
+            (NATIVE_CARD_HEIGHT_DP * density.fontScale.coerceIn(1f, 1.35f))
+                .coerceAtMost(MAX_NATIVE_CARD_HEIGHT_DP)
+        }
         val bannerWidthDp = remember(request.widthDp) { innerBannerWidthDp(request.widthDp) }
-        val bannerHeightDp = remember(request.format, bannerWidthDp, composeContext) {
+        val bannerHeightDp = remember(request.format, bannerWidthDp, composeContext, nativeCardHeightDp) {
             if (request.format == InlineAdFormat.BANNER) {
                 bannerAdSize(composeContext, request.widthDp).height.takeIf { it > 0 }?.toFloat() ?: 90f
             } else {
-                NATIVE_CARD_HEIGHT_DP
+                nativeCardHeightDp
             }
         }
-        val contentHeightDp = if (request.format == InlineAdFormat.CARD) NATIVE_CARD_HEIGHT_DP else bannerHeightDp
+        val contentHeightDp = if (request.format == InlineAdFormat.CARD) nativeCardHeightDp else bannerHeightDp
 
         InlineAdGlassFrame(
             phase = phase,
@@ -541,29 +591,41 @@ class GmsInlineAdController @Inject constructor(
             } else if (holder != null) {
                 val adView = holder.adView
                 if (adView != null) {
-                    key(holder, adView) {
-                        AndroidView(
-                            factory = { FrameLayout(it) },
-                            onRelease = { wrapper -> wrapper.removeAllViews() },
-                            modifier = Modifier
-                                .width(bannerWidthDp.dp)
-                                .height(bannerHeightDp.dp)
-                                .clip(InlineAdInnerShape),
-                            update = { wrapper ->
-                                if (adView.parent !== wrapper) {
-                                    (adView.parent as? ViewGroup)?.removeView(adView)
-                                    wrapper.removeAllViews()
-                                    wrapper.addView(
-                                        adView,
-                                        FrameLayout.LayoutParams(
-                                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                                            Gravity.CENTER,
-                                        ),
-                                    )
-                                }
-                            },
-                        )
+                    GlassSurface(
+                        modifier = Modifier.fillMaxSize(),
+                        style = GlassStyle.Regular,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = InlineAdInnerShape,
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            key(holder, adView) {
+                                AndroidView(
+                                    factory = { FrameLayout(it) },
+                                    onRelease = { wrapper -> wrapper.removeAllViews() },
+                                    modifier = Modifier
+                                        .width(bannerWidthDp.dp)
+                                        .height(bannerHeightDp.dp)
+                                        .clip(InlineAdInnerShape),
+                                    update = { wrapper ->
+                                        if (adView.parent !== wrapper) {
+                                            (adView.parent as? ViewGroup)?.removeView(adView)
+                                            wrapper.removeAllViews()
+                                            wrapper.addView(
+                                                adView,
+                                                FrameLayout.LayoutParams(
+                                                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                                                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                                                    Gravity.CENTER,
+                                                ),
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -666,10 +728,10 @@ class GmsInlineAdController @Inject constructor(
 
     companion object {
         private const val NATIVE_CARD_HEIGHT_DP = 144f
+        private const val MAX_NATIVE_CARD_HEIGHT_DP = 196f
         private const val MAX_CACHE = 8
         private const val MIN_LOAD_INTERVAL_MS = 3_000L
         private const val FAILED_RETRY_COOLDOWN_MS = 30_000L
-        private const val MAX_FAILED_RETRIES = 3
         private const val AD_CACHE_TTL_MS = 45 * 60_000L
 
         private inline fun ignoreError(block: () -> Unit) {

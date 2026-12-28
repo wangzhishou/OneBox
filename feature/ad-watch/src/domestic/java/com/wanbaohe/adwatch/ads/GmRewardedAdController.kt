@@ -25,29 +25,30 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.bytedance.sdk.openadsdk.AdSlot
-import com.bytedance.sdk.openadsdk.TTAdConfig
 import com.bytedance.sdk.openadsdk.TTAdConstant
 import com.bytedance.sdk.openadsdk.TTAdLoadType
 import com.bytedance.sdk.openadsdk.TTAdNative
 import com.bytedance.sdk.openadsdk.TTAdSdk
-import com.bytedance.sdk.openadsdk.TTCustomController
 import com.bytedance.sdk.openadsdk.TTRewardVideoAd
 import com.shifenmiao.base.utils.CoreUtils
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.wanbaohe.ads.GroMoreSdkInitializer
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
-
-/** GroMore 聚合平台「万宝盒」应用 ID (gromore 后台, 2026-09-13 创建) */
-private const val GROMORE_APP_ID = "5882609"
 
 /** GroMore 聚合广告位 ID:「广告看看看激励视频」(瀑布流: 穿山甲竞价/兜底 + GroMore ADX 竞价) */
 private const val GROMORE_REWARD_SLOT_ID = "104527254"
@@ -56,12 +57,12 @@ private const val GROMORE_REWARD_SLOT_ID = "104527254"
  * 国内渠道真实实现: 封装 GroMore 聚合 SDK (mediation-sdk, 内含穿山甲 ADN) 懒初始化 + 激励视频加载/展示。
  * 仅 src/domestic 编译, google 渠道见 src/google, foss 见 src/nogms 的同签名 stub。
  *
- * 合规红线: 用户未同意隐私协议前不得调 TTAdSdk.init/start,
- * 首次 preload 时才检查并初始化 (正常路径入口页已在隐私弹窗之后, 此处为防御性跳过)。
+ * 合规红线: 复用 [GroMoreSdkInitializer] 统一初始化与隐私控制，用户未同意隐私协议前绝不触达 SDK。
  */
 @Singleton
 class GmRewardedAdController @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val sdkInitializer: GroMoreSdkInitializer,
 ) : RewardedAdController {
 
     private val _status = MutableStateFlow(RewardedAdStatus.IDLE)
@@ -69,12 +70,17 @@ class GmRewardedAdController @Inject constructor(
 
     override val isSupported: Boolean = true
 
+    /** 仅在 onRewardVideoCached(ad) 视频缓存完成后赋值，确保 rewardedAd 非空即绝对可播。 */
     private var rewardedAd: TTRewardVideoAd? = null
+    /** onRewardVideoAdLoad 阶段暂存引用防止 GC 回收，不参与 READY / 播放判定。 */
+    private var pendingCachingAd: TTRewardVideoAd? = null
     private var loadedForUserId: String? = null
     private var activeUserId: String? = null
-    private val sdkStarted = AtomicBoolean(false)
-    private var sdkStarting = false
     private var loading = false
+    private var loadGeneration = 0L
+    private var loadTimeoutRunnable: Runnable? = null
+    private var showWaitInFlight = false
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** 840040 (首次冷启动聚合配置未拉取到) 已自动重试过 */
     private var configRetried = false
@@ -84,7 +90,14 @@ class GmRewardedAdController @Inject constructor(
     private companion object {
         const val TAG = "GmRewardedAd"
         const val GROMORE_CONFIG_NOT_READY = 840040
-        const val CONFIG_RETRY_DELAY_MS = 3000L
+        const val CONFIG_RETRY_DELAY_MS = 3_000L
+        const val LOAD_CACHE_TIMEOUT_MS = 25_000L
+        const val SHOW_LOAD_TIMEOUT_MS = 25_000L
+    }
+
+    private fun cancelLoadTimeout() {
+        loadTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        loadTimeoutRunnable = null
     }
 
     override fun preload(userId: String?) {
@@ -96,67 +109,61 @@ class GmRewardedAdController @Inject constructor(
         }
         // 穿山甲系 SDK 要求 init/start 在主线程调用
         mainHandler.post {
-            activeUserId = normalizedUid
-            if (rewardedAd != null && loadedForUserId == normalizedUid) return@post
-            if (rewardedAd != null && loadedForUserId != normalizedUid) {
-                // 登录态或用户切换后作废旧广告, 重新按新 userId 预加载以保证 SSV 归属准确
-                rewardedAd = null
-                loadedForUserId = null
-            }
-            if (loading) return@post
-            ensureSdkStarted { loadAd(normalizedUid) }
+            preloadOnMain(normalizedUid)
         }
     }
 
-    /** init 一次 + start 回调成功后执行 onReady */
-    private fun ensureSdkStarted(onReady: () -> Unit) {
-        if (sdkStarted.get()) {
-            onReady()
+    private fun preloadOnMain(normalizedUid: String?) {
+        if (CoreUtils.isShowPrivacyPolicyDialog()) {
+            _status.value = RewardedAdStatus.FAILED
             return
         }
-        if (sdkStarting) return
-        sdkStarting = true
-        // init 幂等 (SDK 文档: 多次初始化以第一次配置为准), 无需先查 isInitSuccess (已弃用)
-        TTAdSdk.init(context, buildAdConfig())
-        TTAdSdk.start(object : TTAdSdk.Callback {
-            override fun success() {
-                sdkStarting = false
-                sdkStarted.set(true)
-                onReady()
-            }
-
-            override fun fail(code: Int, msg: String?) {
-                Log.w(TAG, "TTAdSdk.start fail: code=$code msg=$msg")
-                sdkStarting = false
-                _status.value = RewardedAdStatus.FAILED
-            }
-        })
-    }
-
-    private fun buildAdConfig(): TTAdConfig =
-        TTAdConfig.Builder()
-            .appId(GROMORE_APP_ID)
-            .appName(context.applicationInfo.loadLabel(context.packageManager).toString())
-            .titleBarTheme(TTAdConstant.TITLE_BAR_THEME_DARK)
-            .allowShowNotify(true)
-            .debug(false)
-            .supportMultiProcess(false)
-            // 聚合 SDK 必须显式开启聚合功能, 否则瀑布流不生效 (报 40006)
-            .useMediation(true)
-            // 合规: 关闭位置/应用列表/电话状态/WiFi 状态/外部存储等敏感采集
-            .customController(object : TTCustomController() {
-                override fun isCanUseLocation(): Boolean = false
-                override fun alist(): Boolean = false
-                override fun isCanUsePhoneState(): Boolean = false
-                override fun isCanUseWifiState(): Boolean = false
-                override fun isCanUseWriteExternal(): Boolean = false
-            })
-            .build()
-
-    private fun loadAd(userId: String?) {
-        if (rewardedAd != null || loading) return
+        activeUserId = normalizedUid
+        if (rewardedAd != null && loadedForUserId == normalizedUid) {
+            _status.value = RewardedAdStatus.READY
+            return
+        }
+        if (rewardedAd != null && loadedForUserId != normalizedUid) {
+            // 登录态或用户切换后作废旧广告, 重新按新 userId 预加载以保证 SSV 归属准确
+            rewardedAd = null
+            pendingCachingAd = null
+            loadedForUserId = null
+        }
+        if (loading) return
         loading = true
         _status.value = RewardedAdStatus.LOADING
+        sdkInitializer.ensureStarted(
+            onSuccess = { loadAd(activeUserId) },
+            onFailure = { _, _ ->
+                loading = false
+                _status.value = RewardedAdStatus.FAILED
+            },
+        )
+    }
+
+    private fun loadAd(userId: String?) {
+        if (rewardedAd != null && loadedForUserId == userId) {
+            loading = false
+            _status.value = RewardedAdStatus.READY
+            return
+        }
+        loading = true
+        _status.value = RewardedAdStatus.LOADING
+        val myGen = ++loadGeneration
+        cancelLoadTimeout()
+        val timeout = Runnable {
+            if (loadGeneration != myGen || !loading) return@Runnable
+            Log.w(TAG, "loadRewardVideoAd cache timeout (${LOAD_CACHE_TIMEOUT_MS}ms)")
+            loadGeneration++
+            rewardedAd = null
+            pendingCachingAd = null
+            loadedForUserId = null
+            loading = false
+            _status.value = RewardedAdStatus.FAILED
+        }
+        loadTimeoutRunnable = timeout
+        mainHandler.postDelayed(timeout, LOAD_CACHE_TIMEOUT_MS)
+
         val adNative: TTAdNative = TTAdSdk.getAdManager().createAdNative(context)
         val slotBuilder = AdSlot.Builder()
             .setCodeId(GROMORE_REWARD_SLOT_ID)
@@ -174,33 +181,47 @@ class GmRewardedAdController @Inject constructor(
         val adSlot = slotBuilder.build()
         adNative.loadRewardVideoAd(adSlot, object : TTAdNative.RewardVideoAdListener {
             override fun onError(code: Int, msg: String?) {
-                Log.w(TAG, "loadRewardVideoAd onError: code=$code msg=$msg")
-                rewardedAd = null
-                loadedForUserId = null
-                loading = false
-                // 840040: 首次冷启动聚合配置未拉取到, SDK 文档建议稍后重试; 自动重试一次, 仍失败再走手动重试
-                if (code == GROMORE_CONFIG_NOT_READY && !configRetried) {
-                    configRetried = true
-                    mainHandler.postDelayed({ loadAd(activeUserId) }, CONFIG_RETRY_DELAY_MS)
-                    return
+                mainHandler.post {
+                    if (loadGeneration != myGen) return@post
+                    Log.w(TAG, "loadRewardVideoAd onError: code=$code msg=$msg")
+                    cancelLoadTimeout()
+                    rewardedAd = null
+                    pendingCachingAd = null
+                    loadedForUserId = null
+                    // 840040: 首次冷启动聚合配置未拉取到, SDK 文档建议稍后重试; 自动重试一次, 仍失败再走手动重试
+                    if (code == GROMORE_CONFIG_NOT_READY && !configRetried) {
+                        configRetried = true
+                        mainHandler.postDelayed({
+                            if (loadGeneration == myGen) loadAd(activeUserId)
+                        }, CONFIG_RETRY_DELAY_MS)
+                        return@post
+                    }
+                    loading = false
+                    _status.value = RewardedAdStatus.FAILED
                 }
-                _status.value = RewardedAdStatus.FAILED
             }
 
             override fun onRewardVideoAdLoad(ad: TTRewardVideoAd) {
-                // 物料已下发, 视频缓存完成 (onRewardVideoCached) 后才置 READY
-                rewardedAd = ad
-                loadedForUserId = userId
+                mainHandler.post {
+                    if (loadGeneration != myGen) return@post
+                    // 物料已下发但视频尚未缓存完成，仅暂存防 GC，绝不提前写入 rewardedAd 或置 READY。
+                    pendingCachingAd = ad
+                }
             }
 
             @Deprecated("SDK 兼容回调, 以带参版本为准")
             override fun onRewardVideoCached() = Unit
 
             override fun onRewardVideoCached(ad: TTRewardVideoAd) {
-                rewardedAd = ad
-                loadedForUserId = userId
-                loading = false
-                _status.value = RewardedAdStatus.READY
+                mainHandler.post {
+                    if (loadGeneration != myGen) return@post
+                    cancelLoadTimeout()
+                    pendingCachingAd = null
+                    rewardedAd = ad
+                    loadedForUserId = userId
+                    loading = false
+                    _status.value = RewardedAdStatus.READY
+                }
             }
         })
     }
@@ -225,36 +246,71 @@ class GmRewardedAdController @Inject constructor(
         onClosed: () -> Unit,
         onError: () -> Unit,
     ) {
-        activeUserId = userId
-        val ad = rewardedAd
-        if (ad == null || (userId != null && loadedForUserId != userId)) {
-            rewardedAd = null
-            loadedForUserId = null
+        if (CoreUtils.isShowPrivacyPolicyDialog()) {
             onError()
-            preload(userId)
             return
         }
+        activeUserId = userId
+        val ad = rewardedAd
+        if (ad != null && (userId == null || loadedForUserId == userId)) {
+            presentAd(activity, ad, onEarned, onClosed, onError)
+            return
+        }
+        // 尚未就绪或切号作废时：触发加载并等待就绪后自动展示（避免 IDLE 状态下直接报错）
+        if (showWaitInFlight) {
+            onError()
+            return
+        }
+        showWaitInFlight = true
+        preloadOnMain(userId)
+        scope.launch {
+            try {
+                val ready = withTimeoutOrNull(SHOW_LOAD_TIMEOUT_MS) {
+                    status.first { it != RewardedAdStatus.LOADING } == RewardedAdStatus.READY
+                } ?: false
+                val loaded = rewardedAd
+                if (ready && loaded != null && !activity.isDestroyed && !activity.isFinishing) {
+                    presentAd(activity, loaded, onEarned, onClosed, onError)
+                } else {
+                    onError()
+                }
+            } finally {
+                showWaitInFlight = false
+            }
+        }
+    }
+
+    private fun presentAd(
+        activity: Activity,
+        ad: TTRewardVideoAd,
+        onEarned: () -> Unit,
+        onClosed: () -> Unit,
+        onError: () -> Unit,
+    ) {
         ad.setRewardAdInteractionListener(object : TTRewardVideoAd.RewardAdInteractionListener {
             override fun onAdShow() = Unit
 
             override fun onAdVideoBarClick() = Unit
 
             override fun onAdClose() {
-                rewardedAd = null
-                loadedForUserId = null
-                _status.value = RewardedAdStatus.IDLE
-                onClosed()
-                preload(activeUserId)
+                mainHandler.post {
+                    rewardedAd = null
+                    loadedForUserId = null
+                    _status.value = RewardedAdStatus.IDLE
+                    onClosed()
+                }
             }
 
             override fun onVideoComplete() = Unit
 
             override fun onVideoError() {
                 Log.w(TAG, "showRewardVideoAd onVideoError")
-                rewardedAd = null
-                loadedForUserId = null
-                _status.value = RewardedAdStatus.FAILED
-                onError()
+                mainHandler.post {
+                    rewardedAd = null
+                    loadedForUserId = null
+                    _status.value = RewardedAdStatus.FAILED
+                    onError()
+                }
             }
 
             @Deprecated("SDK 兼容回调, 以 onRewardArrived 为准")

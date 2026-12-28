@@ -48,6 +48,7 @@ dependencies {
     api(projects.core.theme)
     api(projects.core.storage)
     api(projects.feature.common)
+    implementation(projects.feature.ads)
 
     // MMKV (by ABI, 每日观看计数持久化)
     "arm64Api"(libs.com.tencent.mmkv)

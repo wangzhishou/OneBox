@@ -19,10 +19,8 @@
 
 package com.wanbaohe.ads
 
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -30,11 +28,14 @@ import androidx.compose.ui.platform.LocalContext
 import com.shifenmiao.base.utils.CoreUtils
 import com.shifenmiao.interfaces.ads.AdsConsentEntryPoint
 import com.shifenmiao.model.ListItemType
+import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.remote.HomeFeedAdsConfig
 import com.shifenmiao.storage.RemoteConfigStorage
+import com.tencent.mmkv.MMKV
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.delay
 import java.util.Random
 import java.util.concurrent.atomic.AtomicReference
 
@@ -61,8 +62,9 @@ private const val INLINE_AD_DEFAULT_START_INDEX = 8
 private const val INLINE_AD_DEFAULT_INTERVAL = 12
 private const val INLINE_AD_DEFAULT_MAX_ADS = 2
 
-private const val ROLLOUT_PREFS_NAME = "inline_ad_rollout"
+private const val ROLLOUT_MMKV_ID = "inline_ad_rollout"
 private const val ROLLOUT_BUCKET_KEY = "bucket_v1"
+private const val HOME_CONSENT_DELAY_MS = 1_200L
 private val rolloutBucketMemoryCache = AtomicReference<Int?>(null)
 
 fun HomeFeedAdsConfig.effectiveStartIndex(): Int =
@@ -110,7 +112,7 @@ private fun HomeFeedAdsConfig.isListTypeAllowed(listType: ListItemType): Boolean
 
 /**
  * 组合层统一门控：渠道支持 + 总开关 + tab 白名单（默认排除笔记） + 隐私协议已同意 +
- * 稳定分桶灰度命中 + 会员/任意充值免广告（默认开启，vipFree=false 可显式关闭）。
+ * 稳定分桶灰度命中 + 会员/任意充值永久免广告（客户端强制兜底，不受远端误配影响）。
  */
 private fun isInlineAdsAllowed(
     config: HomeFeedAdsConfig?,
@@ -120,34 +122,47 @@ private fun isInlineAdsAllowed(
     rolloutBucket: Int,
     vipLevel: Int,
     totalRechargeAmount: Double,
+    privacyAccepted: Boolean,
 ): Boolean {
     if (config == null || config.enabled != true) return false
     if (!controller.isSupported) return false
     if (controller.unitIdFor(format, config) == null) return false
-    if (CoreUtils.isShowPrivacyPolicyDialog()) return false
+    if (!privacyAccepted) return false
     if (!config.isListTypeAllowed(listType)) return false
     val rollout = config.effectiveRolloutPercent()
     if (rollout <= 0 || (rollout < 100 && rolloutBucket >= rollout)) return false
-    if (config.vipFree != false && hasAdFreeMembership(vipLevel, totalRechargeAmount)) return false
+    if (hasAdFreeMembership(vipLevel, totalRechargeAmount)) return false
     return true
 }
 
 private fun hasAdFreeMembership(vipLevel: Int, totalRechargeAmount: Double): Boolean =
     vipLevel > 0 || totalRechargeAmount > 0.0
 
-/** 本机稳定的灰度分桶（0~99），进程内内存缓存 + 首次读 SharedPreferences 同步持久化。 */
-private fun inlineAdRolloutBucket(context: Context): Int {
+/** 本机稳定的灰度分桶（0~99），内存缓存 + MMKV 持久化（零主线程磁盘 IO）。 */
+private fun inlineAdRolloutBucket(): Int {
     rolloutBucketMemoryCache.get()?.let { return it }
     return synchronized(rolloutBucketMemoryCache) {
         rolloutBucketMemoryCache.get()?.let { return@synchronized it }
-        val prefs = context.applicationContext
-            .getSharedPreferences(ROLLOUT_PREFS_NAME, Context.MODE_PRIVATE)
-        val existing = prefs.getInt(ROLLOUT_BUCKET_KEY, -1)
+        val mmkv = runCatching { MMKV.mmkvWithID(ROLLOUT_MMKV_ID) }.getOrNull()
+        val existing = mmkv?.decodeInt(ROLLOUT_BUCKET_KEY, -1) ?: -1
         val value = if (existing in 0..99) existing else Random().nextInt(100)
-        if (existing !in 0..99) prefs.edit().putInt(ROLLOUT_BUCKET_KEY, value).apply()
+        if (existing !in 0..99) mmkv?.encode(ROLLOUT_BUCKET_KEY, value)
         rolloutBucketMemoryCache.set(value)
         value
     }
+}
+
+@Composable
+private fun rememberPrivacyPolicyAccepted(): Boolean {
+    val accepted by produceState(initialValue = !CoreUtils.isShowPrivacyPolicyDialog()) {
+        if (value) return@produceState
+        AppEventBus.agreePrivacyPolicyEvents.collect { event ->
+            if (event.isAgreed) {
+                value = !CoreUtils.isShowPrivacyPolicyDialog()
+            }
+        }
+    }
+    return accepted
 }
 
 @Composable
@@ -172,8 +187,8 @@ class InlineAdsGate internal constructor(
 
 /**
  * 首页分组 Banner 广告统一门控入口（胶囊/网格/多列统一使用 Banner）：
- * 广告关闭、灰度为 0、未过隐私协议或已是 VIP 时，提前短路返回 enabled=false，
- * 不实例化控制器、不读分桶 SharedPreferences、不订阅额外状态；仅全量放量(rollout=100)不读分桶。
+ * 登录态未恢复、广告关闭、未命中灰度、未过隐私协议或已充值/VIP 时，提前短路返回 enabled=false，
+ * 既不实例化 AdsConsentService（避免首帧主线程 UMP IO）、也不实例化控制器，零启动开销。
  */
 @Composable
 fun rememberInlineAdsGate(
@@ -182,28 +197,59 @@ fun rememberInlineAdsGate(
     val context = LocalContext.current.applicationContext
     val activity = LocalComponentActivity.current
     val config = rememberHomeFeedAdsConfig()
-    val adsConsent = remember(context) {
-        EntryPointAccessors.fromApplication(context, AdsConsentEntryPoint::class.java).adsConsentService()
-    }
-    val canRequestAds by remember(adsConsent) { adsConsent.canRequestAdsFlow }
-        .collectAsState(initial = adsConsent.canRequestAds())
+    val privacyAccepted = rememberPrivacyPolicyAccepted()
     val loginState = LocalLoginState.current
     val hasMembership = hasAdFreeMembership(loginState.vipLevel, loginState.totalRechargeAmount)
-    val needsInlineAdsForUser = config?.vipFree == false || !hasMembership
-    LaunchedEffect(activity, config?.enabled, needsInlineAdsForUser) {
-        if (config?.enabled == true && needsInlineAdsForUser && !CoreUtils.isShowPrivacyPolicyDialog()) {
-            adsConsent.requestConsentIfNeeded(activity)
+    val rolloutPercent = config?.effectiveRolloutPercent() ?: 0
+
+    // 先用纯内存廉价判断做前置门控：VIP/已充值、未登录态恢复、未同意隐私、开关关闭或灰度外直接短路，
+    // 绝不在首帧触达 AdsConsentService / UMP / InlineAdController。
+    val basicEligible = loginState.isRestored &&
+        privacyAccepted &&
+        config?.enabled == true &&
+        rolloutPercent > 0 &&
+        !hasMembership &&
+        config.isListTypeAllowed(listType)
+    val bucket = if (basicEligible && rolloutPercent in 1..99) {
+        inlineAdRolloutBucket()
+    } else {
+        0
+    }
+    val inRollout = basicEligible && (rolloutPercent >= 100 || bucket < rolloutPercent)
+
+    val adsConsent = remember(inRollout, context) {
+        if (!inRollout) {
+            null
+        } else {
+            EntryPointAccessors.fromApplication(context, AdsConsentEntryPoint::class.java)
+                .adsConsentService()
         }
     }
-    val rolloutPercent = config?.effectiveRolloutPercent() ?: 0
-    val preAllowed = config?.enabled == true &&
-        rolloutPercent > 0 &&
-        canRequestAds &&
-        (config.vipFree == false || !hasMembership) &&
-        config.isListTypeAllowed(listType) &&
-        !CoreUtils.isShowPrivacyPolicyDialog()
+    val canRequestAds by produceState(
+        initialValue = false,
+        key1 = adsConsent,
+    ) {
+        val service = adsConsent ?: run {
+            value = false
+            return@produceState
+        }
+        service.canRequestAdsFlow.collect { allowed ->
+            value = allowed
+        }
+    }
+    LaunchedEffect(activity, adsConsent, inRollout) {
+        val service = adsConsent ?: return@LaunchedEffect
+        if (!inRollout) return@LaunchedEffect
+        // 避开冷启动首帧与首屏交互窗口，再请求 UMP 同意态（非 google 渠道为无副作用空实现）。
+        delay(HOME_CONSENT_DELAY_MS)
+        if (!CoreUtils.isShowPrivacyPolicyDialog()) {
+            service.requestConsentIfNeeded(activity)
+        }
+    }
 
-    val controller = remember(preAllowed) {
+    val preAllowed = inRollout && canRequestAds
+
+    val controller = remember(preAllowed, context) {
         if (!preAllowed) {
             null
         } else {
@@ -212,16 +258,11 @@ fun rememberInlineAdsGate(
         }
     }
     val preferredFormat = controller?.preferredHomeFormat ?: InlineAdFormat.BANNER
-    val bucket = if (controller != null && config != null && rolloutPercent in 1..99) {
-        inlineAdRolloutBucket(context)
-    } else {
-        0
-    }
     val resolvedPair: Pair<InlineAdFormat, String>? = if (controller != null && config != null) {
         val preferredUnitId = if (
             isInlineAdsAllowed(
                 config, controller, listType, preferredFormat, bucket,
-                loginState.vipLevel, loginState.totalRechargeAmount,
+                loginState.vipLevel, loginState.totalRechargeAmount, privacyAccepted,
             )
         ) {
             controller.unitIdFor(preferredFormat, config)
@@ -233,7 +274,7 @@ fun rememberInlineAdsGate(
             preferredFormat != InlineAdFormat.BANNER &&
                 isInlineAdsAllowed(
                     config, controller, listType, InlineAdFormat.BANNER, bucket,
-                    loginState.vipLevel, loginState.totalRechargeAmount,
+                    loginState.vipLevel, loginState.totalRechargeAmount, privacyAccepted,
                 ) -> {
                 controller.unitIdFor(InlineAdFormat.BANNER, config)?.let { InlineAdFormat.BANNER to it }
             }
@@ -248,8 +289,13 @@ fun rememberInlineAdsGate(
 
     val lastController = remember { AtomicReference<InlineAdController?>(null) }
     if (controller != null) lastController.set(controller)
-    LaunchedEffect(enabled, controller) {
-        if (!enabled) lastController.get()?.releaseDetached()
+    val shouldReleaseAll = hasMembership || config?.enabled != true
+    LaunchedEffect(enabled, shouldReleaseAll, controller) {
+        if (shouldReleaseAll) {
+            lastController.get()?.releaseAll()
+        } else if (!enabled) {
+            lastController.get()?.releaseDetached()
+        }
     }
 
     return InlineAdsGate(
@@ -258,6 +304,6 @@ fun rememberInlineAdsGate(
         controller = if (enabled) controller else null,
         format = format,
         unitId = unitId,
-        showVipPromo = enabled && config?.vipFree != false && !hasMembership,
+        showVipPromo = enabled && !hasMembership,
     )
 }

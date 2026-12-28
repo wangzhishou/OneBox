@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -243,32 +244,73 @@ internal fun HomeSectionGrid(
                 chosen.mapTo(mutableSetOf()) { keys[it] }
             }
         }
-        // 首屏绘制稳定后即静默预加载广告（避开冷启动首帧抢占），确保用户滑到广告槽前大概率已就绪。
-        LaunchedEffect(adGate.enabled, adGate.controller, adGate.format, adGate.unitId, adSlotKeys, width.value) {
+        val adSlotItemIndices = remember(
+            adSlotKeys,
+            adGate.enabled,
+            style,
+            hasRecent,
+            recentItems.size,
+            sections,
+            actions.size,
+            collapsed,
+        ) {
+            if (!adGate.enabled || adSlotKeys.isEmpty()) {
+                emptyMap()
+            } else {
+                computeAdSlotItemIndices(
+                    style = style,
+                    hasRecent = hasRecent,
+                    recentCount = recentItems.size,
+                    sections = sections,
+                    actionsCount = actions.size,
+                    collapsed = collapsed,
+                    adSlotKeys = adSlotKeys,
+                )
+            }
+        }
+        // 按滚动接近度按需预加载（避开冷启动首帧且绝不为未滑到底部的会话盲目拉取广告，兼顾流畅度与展示率/eCPM）。
+        LaunchedEffect(
+            adGate.enabled,
+            adGate.controller,
+            adGate.format,
+            adGate.unitId,
+            adSlotItemIndices,
+            activeState,
+            width.value,
+        ) {
             val controller = adGate.controller ?: return@LaunchedEffect
             val unitId = adGate.unitId ?: return@LaunchedEffect
-            if (!adGate.enabled || adSlotKeys.isEmpty() || width.value <= 0f) return@LaunchedEffect
-            delay(HOME_AD_PRELOAD_DELAY_MS)
-            val preloadKeys = buildList(MAX_HOME_SECTION_PRELOAD) {
-                if (END_OF_LIST_AD_SLOT_KEY in adSlotKeys) add(END_OF_LIST_AD_SLOT_KEY)
-                for (key in adSlotKeys) {
-                    if (size >= MAX_HOME_SECTION_PRELOAD) break
-                    if (key != END_OF_LIST_AD_SLOT_KEY) add(key)
-                }
-            }
+            if (!adGate.enabled || adSlotItemIndices.isEmpty() || width.value <= 0f) return@LaunchedEffect
+            delay(HOME_AD_PRELOAD_SETTLE_DELAY_MS)
             val formatTag = adGate.format.name.lowercase()
-            preloadKeys.forEach { slotKey ->
-                controller.preload(
-                    request = InlineAdRequest(
-                        key = "home_${formatTag}_${listType.id}_${unitId}_$slotKey",
-                        format = adGate.format,
-                        unitId = unitId,
-                        widthDp = width.value,
-                        heightDp = 150f,
-                        showVipPromo = adGate.showVipPromo,
-                    ),
-                    context = context,
-                )
+            val preloaded = HashSet<String>(MAX_HOME_SECTION_PRELOAD)
+            snapshotFlow {
+                val layout = activeState.layoutInfo
+                val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
+                val visibleCount = layout.visibleItemsInfo.size
+                lastVisible to visibleCount
+            }.collect { (lastVisible, visibleCount) ->
+                if (lastVisible < 0 || preloaded.size >= MAX_HOME_SECTION_PRELOAD) return@collect
+                // 仅当距离广告槽 <= 1.5 屏（至少 6 个 grid 项）时触发预加载，滑到可见区前就绪。
+                val leadItems = ((visibleCount.coerceAtLeast(4)) * 3 / 2).coerceAtLeast(6)
+                for ((slotKey, itemIndex) in adSlotItemIndices) {
+                    if (preloaded.size >= MAX_HOME_SECTION_PRELOAD) break
+                    if (slotKey in preloaded) continue
+                    if (itemIndex - lastVisible <= leadItems) {
+                        preloaded.add(slotKey)
+                        controller.preload(
+                            request = InlineAdRequest(
+                                key = "home_${formatTag}_${listType.id}_${unitId}_$slotKey",
+                                format = adGate.format,
+                                unitId = unitId,
+                                widthDp = width.value,
+                                heightDp = 150f,
+                                showVipPromo = adGate.showVipPromo,
+                            ),
+                            context = context,
+                        )
+                    }
+                }
             }
         }
 
@@ -505,9 +547,53 @@ private fun findAnchorIndex(
     return 0
 }
 
+private fun computeAdSlotItemIndices(
+    style: ItemListStyle,
+    hasRecent: Boolean,
+    recentCount: Int,
+    sections: List<HomeSection>,
+    actionsCount: Int,
+    collapsed: List<String>,
+    adSlotKeys: Set<String>,
+): Map<String, Int> {
+    val result = LinkedHashMap<String, Int>(adSlotKeys.size)
+    var idx = 0
+    if (hasRecent) {
+        idx++
+        idx += when (style) {
+            ItemListStyle.Capsule, ItemListStyle.Columns -> 1
+            ItemListStyle.Grid -> recentCount
+        }
+    }
+    val batch = if (style == ItemListStyle.Capsule) 24 else 1
+    for (s in sections) {
+        val count = s.items.size
+        if (count == 0) continue
+        idx++
+        if (s.key !in collapsed) {
+            idx += (count + batch - 1) / batch
+            val slotKey = "after_${s.key}"
+            if (slotKey in adSlotKeys) {
+                result[slotKey] = idx
+                idx++
+            }
+        }
+    }
+    if (actionsCount > 0) {
+        idx++
+        if ("home_actions" !in collapsed) {
+            idx += if (style == ItemListStyle.Capsule) 1 else actionsCount
+        }
+    }
+    if (END_OF_LIST_AD_SLOT_KEY in adSlotKeys) {
+        result[END_OF_LIST_AD_SLOT_KEY] = idx
+    }
+    return result
+}
+
 private const val END_OF_LIST_AD_SLOT_KEY = "end_of_list"
 private const val MAX_HOME_SECTION_PRELOAD = 2
-private const val HOME_AD_PRELOAD_DELAY_MS = 450L
+private const val HOME_AD_PRELOAD_SETTLE_DELAY_MS = 1_200L
 
 @Composable
 private fun LazyGridItemScope.catalogItemAnimation(): Modifier {

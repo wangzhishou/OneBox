@@ -46,9 +46,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -116,7 +114,9 @@ class AdWatchComponent @AssistedInject internal constructor(
     }
 
     init {
-        rewardedAdController.preload(currentUserId())
+        if (remainingToday() > 0) {
+            rewardedAdController.preload(currentUserId())
+        }
         if (TokenStorage.isLogin()) {
             flushPending()
             syncCurrentPointsFromServer()
@@ -167,8 +167,7 @@ class AdWatchComponent @AssistedInject internal constructor(
         return latest
     }
 
-    private fun todayKey(): String =
-        "count_" + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    private fun todayKey(): String = "count_${LocalDate.now()}"
 
     private fun watchedToday(): Int = mmkv.decodeInt(todayKey(), 0)
 
@@ -261,6 +260,9 @@ class AdWatchComponent @AssistedInject internal constructor(
         val shouldSettle = settleAfterClose
         settleAfterClose = false
         _uiState.update { it.copy(isShowing = false) }
+        if (remainingToday() > 0) {
+            rewardedAdController.preload(currentUserId())
+        }
         if (shouldSettle) {
             scheduleSettle(pointsBaseline)
         }

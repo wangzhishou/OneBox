@@ -19,7 +19,6 @@
 
 package com.wanbaohe.adwatch.screen
 
-import android.app.Activity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -76,7 +75,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -85,20 +83,21 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.t8rin.imagetoolbox.core.resources.Icons as OneBoxIcons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
-import com.wanbaohe.core.ui.widget.glass.glassRegular
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.wanbaohe.adwatch.R
 import com.wanbaohe.adwatch.ads.AdWatchAds
 import com.wanbaohe.adwatch.ads.RewardedAdStatus
 import com.wanbaohe.adwatch.component.AdWatchComponent
+import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
+import com.wanbaohe.core.ui.widget.glass.glassRegular
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 
 
 @Composable
@@ -107,8 +106,7 @@ fun AdWatchScreen(
 ) {
     val state by component.uiState.collectAsState()
     val adStatus by component.adStatus.collectAsState()
-    val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = LocalComponentActivity.current
 
     BaseScreen(
         title = stringResource(R.string.ad_watch_title),
@@ -144,7 +142,7 @@ fun AdWatchScreen(
                 unclaimedPoints = state.unclaimedPoints,
                 adStatus = adStatus,
                 isShowing = state.isShowing,
-                onWatch = { activity?.let(component::onWatchClick) },
+                onWatch = { component.onWatchClick(activity) },
                 onRetry = component::retryLoad,
             )
             Spacer(modifier = Modifier.height(32.dp))
@@ -435,8 +433,8 @@ private fun WatchCta(
     val ctaColors = ButtonDefaults.buttonColors(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        disabledContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     when {
         remainingToday <= 0 && unclaimedPoints > 0 -> {
@@ -495,10 +493,14 @@ private fun WatchCta(
 
         else -> {
             val isBusy = adStatus == RewardedAdStatus.LOADING || isShowing
+            // IDLE 也允许点击：Google 渠道首次未走过 UMP 时由 show() 串联同意→加载→展示，避免死锁；
+            // UNAVAILABLE（foss stub）明确保持不可点击。
+            val canTriggerWatch =
+                (adStatus == RewardedAdStatus.READY || adStatus == RewardedAdStatus.IDLE) && !isShowing
             Button(
                 onClick = onWatch,
                 modifier = buttonModifier,
-                enabled = adStatus == RewardedAdStatus.READY && !isShowing,
+                enabled = canTriggerWatch,
                 colors = ctaColors,
                 shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
             ) {

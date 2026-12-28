@@ -37,10 +37,13 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,8 +66,19 @@ class GmsAdConsentService @Inject constructor(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val mutex = Mutex()
 
-    private val _canRequestAdsFlow = MutableStateFlow(consentInfo.canRequestAds())
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // 构造期不在主线程触发 consentInfo.canRequestAds()，避免冷启动首帧主线程加载 UMP 与读 SharedPreferences；
+    // 改为在 IO 线程立即异步读取本地已缓存的 UMP 同意态并回填，让老用户/非 EEA 用户无需干等 1200ms + 网络往返。
+    private val _canRequestAdsFlow = MutableStateFlow(false)
     override val canRequestAdsFlow: StateFlow<Boolean> = _canRequestAdsFlow.asStateFlow()
+
+    init {
+        ioScope.launch {
+            runCatching { syncConsentStateNow() }
+                .onFailure { e -> Log.w(TAG, "cached UMP consent sync failed: ${e.message}") }
+        }
+    }
 
     private val sdkInitialized = AtomicBoolean(false)
     private var sdkInitializing = false
@@ -112,7 +126,8 @@ class GmsAdConsentService @Inject constructor(
             }
         }
         val allowed = syncConsentStateNow()
-        if (allowed) initializeMobileAdsIfAllowed { }
+        // 不在此处提前调 MobileAds.initialize()：真正请求/预加载广告时再由控制器按需懒初始化，
+        // 避免仅完成 UMP 检查但用户从未滑到广告位时白白承担 AdMob SDK 初始化开销。
         allowed
     }
 
@@ -130,9 +145,7 @@ class GmsAdConsentService @Inject constructor(
                 }
             }
         }
-        val allowed = syncConsentStateNow()
-        if (allowed) initializeMobileAdsIfAllowed { }
-        allowed
+        syncConsentStateNow()
     }
 
     private suspend fun updateConsentInfo(activity: Activity): Boolean =

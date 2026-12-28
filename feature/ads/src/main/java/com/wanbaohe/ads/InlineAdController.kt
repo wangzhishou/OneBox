@@ -79,6 +79,13 @@ interface InlineAdController {
         modifier: Modifier = Modifier,
     )
 
-    /** 释放已脱离窗口的广告缓存（广告总开关关闭、VIP 生效等场景调用），不影响仍在屏上的广告。 */
+    /** 释放已脱离窗口的广告缓存（单个 tab 关闭等场景调用），不影响仍在屏上的广告。 */
     fun releaseDetached() = Unit
+
+    /**
+     * 释放全部广告缓存（包括仍挂载中的 Holder）。
+     * 约束：仅限广告位即将整体退出组合的场景调用（如 VIP/充值生效或广告总开关关闭）；
+     * 若广告仍留在组合树中请使用 [releaseDetached]，避免把在屏 Holder 销毁后卡在骨架屏。
+     */
+    fun releaseAll() = releaseDetached()
 }
