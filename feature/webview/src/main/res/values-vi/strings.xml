@@ -299,4 +299,5 @@
     <string name="browser_menu_style_capsule">Viên nang</string>
     <string name="browser_context_menu">Menu ngữ cảnh</string>
     <string name="browser_menu_translate">Translate</string>
+    <string name="browser_ua_default">Mặc định</string>
 </resources>

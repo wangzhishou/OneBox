@@ -101,7 +101,7 @@ data class UserAgentPreset(
     val userAgent: String
 ) {
     companion object {
-        val DEFAULT = UserAgentPreset("default", "默认", "")
+        val DEFAULT = UserAgentPreset("default", "Default", "")
 
         val all = listOf(
             DEFAULT,

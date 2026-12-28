@@ -265,7 +265,13 @@ fun BrowserSettingsPage(
                 entries = allUaEntries,
                 title = stringResource(R.string.browser_user_agent),
                 titleIcon = Icons.Outlined.LineDevices,
-                itemContentText = { if (it.id == BrowserSettings.CUSTOM_PRESET_ID) customLabel else it.displayName },
+                itemContentText = {
+                    when (it.id) {
+                        BrowserSettings.CUSTOM_PRESET_ID -> customLabel
+                        UserAgentPreset.DEFAULT.id -> stringResource(R.string.browser_ua_default)
+                        else -> it.displayName
+                    }
+                },
                 itemEqualityDelegate = { a, b -> a.id == b.id },
                 wrapItems = true,
                 initialExpanded = false,

@@ -301,4 +301,5 @@
     <string name="browser_menu_style_capsule">Kapsul</string>
     <string name="browser_context_menu">Menu konteks</string>
     <string name="browser_menu_translate">Translate</string>
+    <string name="browser_ua_default">Bawaan</string>
 </resources>

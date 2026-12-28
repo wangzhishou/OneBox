@@ -280,4 +280,5 @@
     <string name="browser_menu_style_capsule">Капсули</string>
     <string name="browser_context_menu">Контекстне меню</string>
     <string name="browser_menu_translate">Translate</string>
+    <string name="browser_ua_default">За замовчуванням</string>
 </resources>

@@ -301,4 +301,5 @@
     <string name="browser_menu_style_capsule">كبسولة</string>
     <string name="browser_context_menu">قائمة السياق</string>
     <string name="browser_menu_translate">Translate</string>
+    <string name="browser_ua_default">افتراضي</string>
 </resources>

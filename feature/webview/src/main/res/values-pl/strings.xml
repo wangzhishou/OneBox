@@ -280,4 +280,5 @@
     <string name="browser_menu_style_capsule">Kapsuła</string>
     <string name="browser_context_menu">Menu kontekstowe</string>
     <string name="browser_menu_translate">Translate</string>
+    <string name="browser_ua_default">Domyślny</string>
 </resources>

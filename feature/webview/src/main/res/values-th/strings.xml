@@ -280,4 +280,5 @@
     <string name="browser_menu_style_capsule">แคปซูล</string>
     <string name="browser_context_menu">เมนูบริบท</string>
     <string name="browser_menu_translate">Translate</string>
+    <string name="browser_ua_default">ค่าเริ่มต้น</string>
 </resources>

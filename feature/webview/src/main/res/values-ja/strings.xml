@@ -301,4 +301,5 @@
     <string name="browser_menu_style_capsule">カプセル</string>
     <string name="browser_context_menu">コンテキストメニュー</string>
     <string name="browser_menu_translate">翻訳</string>
+    <string name="browser_ua_default">デフォルト</string>
 </resources>

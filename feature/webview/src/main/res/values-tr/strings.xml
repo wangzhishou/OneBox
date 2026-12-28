@@ -301,4 +301,5 @@
     <string name="browser_menu_style_capsule">Kapsül</string>
     <string name="browser_context_menu">Bağlam menüsü</string>
     <string name="browser_menu_translate">Translate</string>
+    <string name="browser_ua_default">Varsayılan</string>
 </resources>

@@ -301,4 +301,5 @@
     <string name="browser_menu_style_capsule">Kapsel</string>
     <string name="browser_context_menu">Kontextmenü</string>
     <string name="browser_menu_translate">Übersetzen</string>
+    <string name="browser_ua_default">Standard</string>
 </resources>
