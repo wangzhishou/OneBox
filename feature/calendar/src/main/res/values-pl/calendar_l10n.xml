@@ -677,6 +677,132 @@
         <item>Magazyn i kurnik</item>
         <item>Sypialnia i łóżko</item>
     </string-array>
+    <string-array name="calendar_tao_names">
+        <item>Święto Niebieskiego La</item>
+        <item>Urodziny Mistrza Hao</item>
+        <item>Urodziny Mistrza Sun</item>
+        <item>Urodziny Sun Buera</item>
+        <item>Zgromadzenie awansu i nagrody</item>
+        <item>Urodziny Cesarza Jadeitowego</item>
+        <item>Wstąpienie Pana Guana</item>
+        <item>Urodziny Niebieskiego Urzędnika Górnego Yuan</item>
+        <item>Urodziny Pierwszego Niebieskiego Mistrza</item>
+        <item>Urodziny Mistrza Qiu Chuji</item>
+        <item>Urodziny Mistrza Xu Xuna</item>
+        <item>Urodziny Cesarza Gouchena</item>
+        <item>Urodziny Mistrza Liu Yuanrana</item>
+        <item>Urodziny Bóstwa Ziemi</item>
+        <item>Urodziny Jiang Ziyi</item>
+        <item>Urodziny Cesarza Wenchanga</item>
+        <item>Urodziny Cesarza Donghua</item>
+        <item>Urodziny Mistrza Ge Xuana</item>
+        <item>Urodziny Laoziego (Daode Tianzun)</item>
+        <item>Urodziny Nieśmiertelnej Cihang</item>
+        <item>Urodziny Mistrza Tan Chuduana</item>
+        <item>Urodziny Cesarza Xuantiana</item>
+        <item>Urodziny Bogini Wzroku</item>
+        <item>Urodziny Niebieskiego Mistrza Zhanga</item>
+        <item>Urodziny Marszałka Zhao (Bóstwa Bogactwa)</item>
+        <item>Osiągnięcie Trzech Panów Mao</item>
+        <item>Urodziny Cesarza Środkowego Szczytu</item>
+        <item>Urodziny Mistrza Wang Chuyi</item>
+        <item>Urodziny Cesarzowej Houtu</item>
+        <item>Urodziny Pana Gwiazdy Słońca</item>
+        <item>Urodziny Bogini Płodności</item>
+        <item>Urodziny Bogini Mazu</item>
+        <item>Urodziny Mistrza Guiguziego</item>
+        <item>Urodziny Cesarza Wschodniego Szczytu</item>
+        <item>Osiągnięcie Mistrza Tana</item>
+        <item>Urodziny Nieśmiertelnej He Xiangu</item>
+        <item>Urodziny Patriarchy Lu Dongbina</item>
+        <item>Urodziny Patriarchy Zhongli Quana</item>
+        <item>Urodziny Cesarza Ziwei Bieguna Północnego</item>
+        <item>Urodziny Pani Bixia z Góry Tai</item>
+        <item>Urodziny Boskiego Lekarza Hua Tuo</item>
+        <item>Urodziny Świętej Matki Wzroku</item>
+        <item>Urodziny Cesarza Shennonga</item>
+        <item>Urodziny Cesarza Długowieczności Bieguna Południowego</item>
+        <item>Święto Ziemskiego La</item>
+        <item>Urodziny Południowego Przodka Piorunów</item>
+        <item>Urodziny Marszałka Wena</item>
+        <item>Urodziny Pana Piorunów Denga</item>
+        <item>Urodziny Boga Miasta</item>
+        <item>Objawienie Pana Guana</item>
+        <item>Urodziny Księcia Guan Pinga</item>
+        <item>Urodziny Niebieskiego Mistrza Zhanga</item>
+        <item>Urodziny Mistrza Ma Danyanga</item>
+        <item>Urodziny Patriarchy Bai Yuchana</item>
+        <item>Zejście Południowego Wozu</item>
+        <item>Urodziny Patriarchy Liu Haichana</item>
+        <item>Urodziny Marszałka Wang Lingguana</item>
+        <item>Dzień Oświecenia Cihang</item>
+        <item>Urodziny Bóstwa Ognia</item>
+        <item>Urodziny Środkowego Przodka Piorunów</item>
+        <item>Urodziny Pana Guana</item>
+        <item>Urodziny Pana Erlanga</item>
+        <item>Święto La Dao-De</item>
+        <item>Środkowe Zgromadzenie Życia</item>
+        <item>Urodziny Zachodniego Przodka Piorunów</item>
+        <item>Urodziny Urzędnika Ziemi Środkowego Yuan</item>
+        <item>Urodziny Królowej Matki Zachodu</item>
+        <item>Urodziny Mistrza Liu Chuxuana</item>
+        <item>Urodziny Cywilnego Bóstwa Bogactwa Li Guizu</item>
+        <item>Urodziny Patriarchy Zhang Sanfenga</item>
+        <item>Dzień Wstąpienia Mistrza Xu</item>
+        <item>Urodziny Bóstwa Kuchni Dziewięciu Niebios</item>
+        <item>Urodziny Północnego Przodka Piorunów</item>
+        <item>Urodziny Cesarza Północnego Szczytu</item>
+        <item>Urodziny Pana Gwiazdy Księżyca</item>
+        <item>Zejście Dziewięciu Cesarzy Wozu</item>
+        <item>Urodziny Bogini Doumu</item>
+        <item>Urodziny Cesarza Podwójnej Dziewiątki</item>
+        <item>Wstąpienie Cesarza Xuantiana</item>
+        <item>Urodziny Cesarza Fengdu</item>
+        <item>Urodziny Bóstwa Bogactwa</item>
+        <item>Urodziny Doskonałego Pana Sa</item>
+        <item>Urodziny Marszałka Ma Lingguana</item>
+        <item>Święto La Ludzkiego Roku</item>
+        <item>Urodziny Wschodniego Władcy</item>
+        <item>Urodziny Trzech Panów Mao</item>
+        <item>Urodziny Pięciu Szczytów i Pięciu Cesarzy</item>
+        <item>Urodziny Urzędnika Wód Dolnego Yuan</item>
+        <item>Wielkie Zgromadzenie Życia</item>
+        <item>Urodziny Matki Ziemi</item>
+        <item>Wstąpienie Mistrza Qiu</item>
+        <item>Urodziny 30. Niebieskiego Mistrza Zhanga</item>
+        <item>Urodziny Cesarza Zachodniego Szczytu</item>
+        <item>Urodziny Nieśmiertelnego Han Xiangzi</item>
+        <item>Urodziny Pana Wybawiciela Taiyi</item>
+        <item>Urodziny Północnego Bóstwa Pięciu Dróg</item>
+        <item>Święto La Książąt</item>
+        <item>Urodziny Cesarza Południowego Szczytu</item>
+        <item>Urodziny Bóstwa Ziemi</item>
+        <item>Urodziny Mistrza Lu Bana</item>
+        <item>Urodziny Cesarza Tianyou</item>
+        <item>Urodziny Patriarchy Wang Chongyanga</item>
+        <item>Ofiara dla Bóstwa Kuchni</item>
+        <item>Niebieski Patrol Cesarza Jadeitowego</item>
+        <item>Zejście Niebieskich Bóstw</item>
+        <item>Osiągnięcie Mistrza Sun Buera</item>
+        <item>Urodziny Yuanshi Tianzuna</item>
+        <item>Urodziny Lingbao Tianzuna</item>
+        <item>Zgromadzenie Niebios</item>
+        <item>Zgromadzenie Ziemi</item>
+        <item>Zgromadzenie Ludzi</item>
+        <item>Zgromadzenie Słońca</item>
+        <item>Zgromadzenie Księżyca</item>
+        <item>Zgromadzenie Gwiazd</item>
+        <item>Zgromadzenie Pięciu Żywiołów</item>
+        <item>Zgromadzenie Czterech Pór Roku</item>
+        <item>Zejście Północno-Wschodniego Czcigodnego Niebios</item>
+        <item>Zejście Wschodniego Czcigodnego Jadeitowego Skarbu</item>
+        <item>Zejście Południowo-Wschodniego Czcigodnego Żywiciela Życia</item>
+        <item>Zejście Południowego Czcigodnego Xuanzhen</item>
+        <item>Zejście Południowo-Zachodniego Czcigodnego Tailing</item>
+        <item>Zejście Zachodniego Czcigodnego Taimiao</item>
+        <item>Zejście Północno-Zachodniego Czcigodnego Taihua</item>
+        <item>Zejście Północnego Czcigodnego Xuanshang</item>
+    </string-array>
     <string-array name="calendar_tao_remarks">
         <item>Niebieskie La: Pięciu Cesarzy zbiera się we Wschodnim Błękitnym Niebie</item>
         <item>Błogosławieństwa Górnego Yuan: Urzędnik Niebios rozpatruje zasługi z Urzędnikiem Ziemi i Wody</item>
