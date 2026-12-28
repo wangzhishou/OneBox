@@ -2775,13 +2775,13 @@
     <string name="piano_section_timbre">Barwa</string>
     <string name="piano_section_keyboard">Klawiatura i oznaczenia</string>
     <string name="piano_section_acoustics">Akustyka i rytm</string>
-    <string name="piano_section_demos">Wbudowane melodie</string>
+    <string name="piano_section_demos">Melodie</string>
     <string name="piano_timbre_grand">Fortepian</string>
-    <string name="piano_timbre_electric">Piano elektryczne</string>
+    <string name="piano_timbre_electric">E-Piano</string>
     <string name="piano_timbre_music_box">Pozytywka</string>
     <string name="piano_timbre_pad">Pad</string>
-    <string name="piano_layout_dual">Dwa rzędy klawiszy</string>
-    <string name="piano_layout_single">Jeden rząd klawiszy</string>
+    <string name="piano_layout_dual">Dwa rzędy</string>
+    <string name="piano_layout_single">Jeden rząd</string>
     <string name="piano_label_note">Nuta</string>
     <string name="piano_label_solfege">Solfeż</string>
     <string name="piano_label_number">1–7</string>
