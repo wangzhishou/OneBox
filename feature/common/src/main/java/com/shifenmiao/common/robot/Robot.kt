@@ -434,7 +434,7 @@ fun AnimatedBubbleTip(message: String, isVisible: Boolean) {
         AdaptiveSpeechBubble(
             text = message,
             isStreaming = false,
-            arrowOnBottom = true,
+            arrowSide = com.wanbaohe.common.robot.SpeechBubbleArrowSide.Bottom,
         )
     }
 }

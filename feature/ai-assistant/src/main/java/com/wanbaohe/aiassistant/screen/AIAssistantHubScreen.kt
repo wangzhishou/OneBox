@@ -736,7 +736,7 @@ private fun WhisperHeroBubble(
     AdaptiveSpeechBubble(
         text = displayText,
         isStreaming = isGenerating,
-        arrowOnBottom = true,
+        arrowSide = com.wanbaohe.common.robot.SpeechBubbleArrowSide.Bottom,
         maxWidth = 280.dp,
         modifier = Modifier.padding(horizontal = 8.dp),
     )

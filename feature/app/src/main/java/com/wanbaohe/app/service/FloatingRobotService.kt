@@ -105,16 +105,16 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiState
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.logger.Logger.makeLog
-import com.wanbaohe.common.robot.ASSISTANT_STREAMING_HEAD_TOP_FRACTION
-import com.wanbaohe.common.robot.ASSISTANT_VISUAL_BOTTOM_FRACTION
 import com.wanbaohe.common.robot.ASSISTANT_VISUAL_HEAD_TOP_FRACTION
 import com.wanbaohe.common.robot.AdaptiveSpeechBubble
 import com.wanbaohe.common.robot.AssistantKiteAction
 import com.wanbaohe.common.robot.AssistantKiteQuickMenuStage
 import com.wanbaohe.common.robot.AssistantLiveStatusBus
 import com.wanbaohe.common.robot.QuickLaunchAction
+import com.wanbaohe.common.robot.SpeechBubbleArrowSide
 import com.wanbaohe.common.robot.kiteHoldingPoseModifier
 import com.wanbaohe.common.robot.resolveKitesOnLeft
+import com.wanbaohe.common.robot.resolveSpeechBubblePlacement
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import com.wanbaohe.core.ui.widget.enhanced.rememberEnhancedHapticFeedback
 import kotlinx.coroutines.CoroutineScope
@@ -200,8 +200,10 @@ class FloatingRobotService : Service() {
     private lateinit var bubbleLayoutParams: WindowManager.LayoutParams
     private var bubbleMeasuredW = 0
     private var bubbleMeasuredH = 0
-    private var bubbleArrowOnBottom by mutableStateOf(true)
-    private var bubbleArrowXFraction by mutableFloatStateOf(0.5f)
+    private var bubbleMeasuredArrowSide: SpeechBubbleArrowSide? = null
+    private var bubbleArrowSide by mutableStateOf(SpeechBubbleArrowSide.Bottom)
+    private var bubbleArrowFraction by mutableFloatStateOf(0.5f)
+    private var bubbleMaxWidthDp by mutableStateOf(228.dp)
     private var isDraggingOrFlinging by mutableStateOf(false)
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -502,14 +504,18 @@ class FloatingRobotService : Service() {
                         AdaptiveSpeechBubble(
                             text = activeText,
                             isStreaming = isStreaming,
-                            arrowOnBottom = bubbleArrowOnBottom,
-                            arrowCenterXFraction = bubbleArrowXFraction,
-                            maxWidth = 228.dp,
+                            arrowSide = bubbleArrowSide,
+                            arrowCenterFraction = bubbleArrowFraction,
+                            maxWidth = bubbleMaxWidthDp,
                             onClick = activeClick,
                             modifier = Modifier.onSizeChanged { size ->
-                                if (size.width != bubbleMeasuredW || size.height != bubbleMeasuredH) {
+                                if (size.width != bubbleMeasuredW ||
+                                    size.height != bubbleMeasuredH ||
+                                    bubbleMeasuredArrowSide != bubbleArrowSide
+                                ) {
                                     bubbleMeasuredW = size.width
                                     bubbleMeasuredH = size.height
+                                    bubbleMeasuredArrowSide = bubbleArrowSide
                                     updateBubbleWindowLayout()
                                 }
                             },
@@ -733,7 +739,7 @@ class FloatingRobotService : Service() {
         mainHandler.postDelayed(dismiss, durationMs.coerceAtLeast(1800L))
     }
 
-    /** 独立气泡窗口四向自适应定位：不挤压机器人、贴顶自动翻转下方、贴边夹紧且箭头指向机器人中心 */
+    /** 独立气泡窗口四向自适应定位：上方安全区 → 左侧 → 右侧 → 保底底部 */
     private fun updateBubbleWindowVisibilityAndPosition() {
         if (!::bubbleView.isInitialized) return
         val hasBubble = AssistantLiveStatusBus.status.value.isActiveOutsideChat || !overlayBubbleText.isNullOrBlank()
@@ -741,6 +747,10 @@ class FloatingRobotService : Service() {
         bubbleView.visibility = if (visible) View.VISIBLE else View.GONE
         if (visible) {
             updateBubbleWindowLayout()
+        } else {
+            bubbleMeasuredW = 0
+            bubbleMeasuredH = 0
+            bubbleMeasuredArrowSide = null
         }
     }
 
@@ -749,46 +759,42 @@ class FloatingRobotService : Service() {
             return
         }
         val density = resources.displayMetrics.density
-        val robotPx = (COLLAPSED_SIZE_DP * density).roundToInt()
-        val edgeMarginPx = (10 * density).roundToInt()
-        val gapPx = (2 * density).roundToInt()
-
-        val estW = if (bubbleMeasuredW > 0) bubbleMeasuredW else (180 * density).roundToInt()
-        val estH = if (bubbleMeasuredH > 0) bubbleMeasuredH else (52 * density).roundToInt()
-
-        val robotCenterX = this@FloatingRobotService.layoutParams.x + robotPx / 2f
-        val maxBubbleX = (cachedUsableW - estW - edgeMarginPx).coerceAtLeast(edgeMarginPx)
-        val bubbleX = (robotCenterX - estW / 2f).roundToInt().coerceIn(edgeMarginPx, maxBubbleX)
-
+        val robotPx = COLLAPSED_SIZE_DP * density
         val isStreaming = AssistantLiveStatusBus.status.value.isActiveOutsideChat
-        val headTopFraction = if (isStreaming) {
-            ASSISTANT_STREAMING_HEAD_TOP_FRACTION
-        } else {
-            ASSISTANT_VISUAL_HEAD_TOP_FRACTION
-        }
-        val visualHeadTopY = this@FloatingRobotService.layoutParams.y + (robotPx * headTopFraction).roundToInt()
-        val visualBottomY = this@FloatingRobotService.layoutParams.y + (robotPx * ASSISTANT_VISUAL_BOTTOM_FRACTION).roundToInt()
 
-        // 允许头顶气泡探入顶部状态栏区域（负向 Y 坐标），仅触及屏幕物理顶边时才向下翻转
-        val minBubbleTopY = -cachedTopInsetPx + (4 * density).roundToInt()
-        val aboveY = visualHeadTopY - estH - gapPx
-        val placeAbove = aboveY >= minBubbleTopY
-        val maxBubbleY = (cachedUsableH - estH - 4).coerceAtLeast(minBubbleTopY)
-        val bubbleY = if (placeAbove) {
-            aboveY.coerceIn(minBubbleTopY, maxBubbleY)
-        } else {
-            (visualBottomY + gapPx).coerceIn(4, maxBubbleY)
+        val placement = resolveSpeechBubblePlacement(
+            containerWidth = cachedUsableW.toFloat(),
+            safeTopY = 0f,
+            safeBottomY = cachedUsableH.toFloat(),
+            anchorLeft = this@FloatingRobotService.layoutParams.x.toFloat(),
+            anchorTop = this@FloatingRobotService.layoutParams.y.toFloat(),
+            anchorWidth = robotPx,
+            anchorHeight = robotPx,
+            measuredWidth = bubbleMeasuredW.toFloat(),
+            measuredHeight = bubbleMeasuredH.toFloat(),
+            previousArrowSide = bubbleMeasuredArrowSide,
+            isStreaming = isStreaming,
+            arrowPx = 8f * density,
+            defaultBubbleWidthPx = 180f * density,
+            defaultBubbleHeightPx = 52f * density,
+            maxBubbleWidthPx = 228f * density,
+            minBubbleWidthPx = 64f * density,
+            minSideBubbleWidthPx = 148f * density,
+            edgeMarginPx = 10f * density,
+            verticalSafeMarginPx = 4f * density,
+            verticalGapPx = 2f * density,
+            horizontalGapPx = 4f * density,
+        )
+
+        bubbleArrowSide = placement.arrowSide
+        bubbleArrowFraction = placement.arrowCenterFraction
+        val nextMaxWidthDp = (placement.maxWidthPx / density).dp
+        if (kotlin.math.abs(bubbleMaxWidthDp.value - nextMaxWidthDp.value) > 0.5f) {
+            bubbleMaxWidthDp = nextMaxWidthDp
         }
 
-        bubbleArrowOnBottom = placeAbove
-        bubbleArrowXFraction = if (estW > 0) {
-            ((robotCenterX - bubbleX) / estW.toFloat()).coerceIn(0.14f, 0.86f)
-        } else {
-            0.5f
-        }
-
-        bubbleLayoutParams.x = bubbleX
-        bubbleLayoutParams.y = bubbleY
+        bubbleLayoutParams.x = placement.x.roundToInt()
+        bubbleLayoutParams.y = placement.y.roundToInt()
         runCatching { windowManager.updateViewLayout(bubbleView, bubbleLayoutParams) }
     }
 
