@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,8 +122,16 @@ fun AtelierHeroHeader(
     val greeting = rememberTimeOfDayGreeting(clockRefreshTick)
     val subtitleText = whisperLine?.takeIf { it.isNotBlank() } ?: greeting
 
+    val density = LocalDensity.current
+    val expandedContentHeight = with(density) {
+        val typography = MaterialTheme.typography
+        typography.labelMedium.lineHeight.toDp() + 4.dp +
+            typography.headlineSmallEmphasized.lineHeight.toDp() +
+            typography.bodySmall.lineHeight.toDp() + 4.dp +
+            6.dp + 4.dp
+    }
     val clamped = collapsedFraction.coerceIn(0f, 1f)
-    val headerHeight = lerp(92.dp, 50.dp, clamped)
+    val headerHeight = lerp(expandedContentHeight, 50.dp, clamped)
     val dockSlotSize = lerp(68.dp, 50.dp, clamped)
     val headerTopPad = lerp(4.dp, 2.dp, clamped)
     val expandedAlpha = (1f - clamped * 1.6f).coerceIn(0f, 1f)
@@ -137,8 +146,7 @@ fun AtelierHeroHeader(
                 end = AppTheme.dimens.pageHorizontal,
                 top = headerTopPad,
                 bottom = 6.dp,
-            )
-            .height(headerHeight),
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -147,7 +155,7 @@ fun AtelierHeroHeader(
                 .weight(1f)
                 .height(headerHeight)
                 .clipToBounds(),
-            contentAlignment = Alignment.CenterStart,
+            contentAlignment = Alignment.TopStart,
         ) {
             // 展开开放式门厅层（随滚动连续淡出并轻微上移）
             if (expandedAlpha > 0.01f) {
@@ -216,6 +224,7 @@ fun AtelierHeroHeader(
             if (compactAlpha > 0.01f) {
                 Row(
                     modifier = Modifier
+                        .align(Alignment.CenterStart)
                         .fillMaxWidth()
                         .height(50.dp)
                         .graphicsLayer { alpha = compactAlpha },
