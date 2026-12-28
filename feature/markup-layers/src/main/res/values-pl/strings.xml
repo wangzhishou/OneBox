@@ -251,10 +251,10 @@
     <string name="markup_tpl_wechat_subtitle">Podtytuł lub główna myśl w jednym zdaniu</string>
     <string name="markup_tpl_quote_body">„Zachowaj pasję i ruszaj ku kolejnym horyzontom.”</string>
     <string name="markup_tpl_quote_signature">— Cytat dnia · OneBox</string>
-    <string name="markup_tpl_tech_badge">NEW RELEASE</string>
+    <string name="markup_tpl_tech_badge">NOWA WERSJA</string>
     <string name="markup_tpl_tech_title">Nowa generacja procesu twórczego</string>
     <string name="markup_tpl_tech_tagline">Szybciej · Stabilniej · Lokalnie</string>
-    <string name="markup_tpl_story_label">WEEKEND STORY</string>
+    <string name="markup_tpl_story_label">HISTORIA WEEKENDU</string>
     <string name="markup_tpl_story_headline">Uchwyć światło i chwilę\ntego momentu</string>
     <string name="markup_tpl_promo_cta">Oferta ograniczona czasowo · Kup teraz</string>
     <string name="markup_tpl_promo_title">Tytuł głównej zalety produktu</string>

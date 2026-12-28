@@ -90,7 +90,7 @@
     <string name="label_android_id">Android ID</string>
     <string name="label_baseband">Wersja modemu</string>
     <string name="label_fingerprint">Odcisk kompilacji</string>
-    <string name="label_bootloader">Bootloader</string>
+    <string name="label_bootloader">Program rozruchowy</string>
     <string name="label_gles">OpenGL ES</string>
     <string name="label_android_version">Wersja Androida</string>
     <string name="label_security_patch">Poprawka zabezpieczeń</string>

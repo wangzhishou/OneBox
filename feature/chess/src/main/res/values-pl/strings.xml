@@ -35,7 +35,7 @@
     <string name="chess_resign_confirm_message">Po poddaniu się partia zostanie przegrana. Czy na pewno chcesz się poddać?</string>
     <string name="chess_restart_confirm_title">Nowa partia?</string>
     <string name="chess_restart_confirm_message">Zachować tę partię i przygotować nową od tego samego początkowego ustawienia?</string>
-    <string name="chess_start_action">Start</string>
+    <string name="chess_start_action">Rozpocznij</string>
     <string name="chess_resume_action">Kontynuuj</string>
     <string name="chess_game_over_review">Analiza</string>
     <string name="chess_game_over_restart">Od nowa</string>

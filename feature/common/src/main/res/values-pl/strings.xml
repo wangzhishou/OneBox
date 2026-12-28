@@ -159,7 +159,7 @@
     <string name="note_ai_generate">Generuj przez AI</string>
     <string name="note_ai_generating">AI generuje…</string>
     <string name="note_ai_generate_failed">AI jest chwilowo niedostępne — użyto lokalnego podsumowania.</string>
-    <string name="native_editor_title_formatting">Format</string>
+    <string name="native_editor_title_formatting">Formatowanie</string>
     <string name="native_editor_title_insert">Wstaw</string>
     <string name="native_editor_style_quote">Cytat</string>
     <string name="native_editor_style_heading_1">Nagłówek 1</string>

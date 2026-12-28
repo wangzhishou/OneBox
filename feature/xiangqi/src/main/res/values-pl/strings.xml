@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="xiangqi_library_title">Xiangqi</string>
+    <string name="xiangqi_library_title">Szachy chińskie</string>
     <string name="xiangqi_library_subtitle">Xiangqi oparty na migawkach FEN — lokalna gra dla dwóch osób i z LLM</string>
     <string name="xiangqi_tab_play">Gra</string>
     <string name="xiangqi_tab_analyze">Analiza</string>
@@ -109,7 +109,7 @@
     <string name="xiangqi_export">Eksportuj</string>
     <string name="xiangqi_undo">Cofnij</string>
     <string name="xiangqi_redo">Ponów</string>
-    <string name="xiangqi_restart">Restart</string>
+    <string name="xiangqi_restart">Zacznij od nowa</string>
     <string name="xiangqi_confirm">OK</string>
     <string name="xiangqi_cancel">Anuluj</string>
     <string name="xiangqi_close">Zamknij</string>
@@ -139,7 +139,7 @@
     <string name="xiangqi_settings_tts_current_voice">Bieżący głos</string>
     <string name="xiangqi_settings_tts_provider_mimo">Xiaomi MiMo</string>
     <string name="xiangqi_settings_tts_provider_openai">Zgodny z OpenAI</string>
-    <string name="xiangqi_settings_tts_provider_system">System TTS</string>
+    <string name="xiangqi_settings_tts_provider_system">Systemowy TTS</string>
     <string name="xiangqi_settings_generate">Generuj</string>
     <string name="xiangqi_settings_generate_loading">Generowanie…</string>
     <string name="xiangqi_settings_regenerate">Wygeneruj ponownie</string>

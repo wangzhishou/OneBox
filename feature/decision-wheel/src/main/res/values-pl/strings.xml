@@ -9,7 +9,7 @@
     <string name="result_is">Wynik to</string>
     <string name="close">Zamknij</string>
     <string name="spin_again_action">Zakręć jeszcze raz</string>
-    <string name="start">Start</string>
+    <string name="start">Rozpocznij</string>
     <string name="wheel_title">Tytuł koła</string>
     <string name="options_list_count">Lista opcji (%1$d)</string>
     <string name="save">Zapisz</string>
@@ -147,8 +147,8 @@
     <string name="blame_network">Zakłócenia sieci</string>
     <string name="blame_legacy">Problem zaszły z przeszłości</string>
     <string name="preset_category_daily">Codzienne dylematy</string>
-    <string name="preset_category_party">Przełamanie lodów na imprezie</string>
-    <string name="preset_category_work">Praca i chwile wytchnienia</string>
+    <string name="preset_category_party">Przełamanie lodów</string>
+    <string name="preset_category_work">Praca i odpoczynek</string>
     <string name="preset_category_couple">Pary i rodzina</string>
     <string name="food_malatang">Mala tang</string>
     <string name="food_noodles">Ramen / makaron</string>

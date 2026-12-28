@@ -4,7 +4,7 @@
     <string name="demo_markdown_engine_kmp">KMP Markdown 1.7.2</string>
     <string name="demo_markdown_media_sample">Przykłady multimediów</string>
     <string name="demo_glass_showcase_title">Prezentacja komponentów Glass</string>
-    <string name="demo_glass_showcase_button_title">Glass Showcase</string>
+    <string name="demo_glass_showcase_button_title">Pokaz szkła</string>
     <string name="demo_glass_showcase_sheet_subtitle">Prezentuje efekt płaskich szklanych kart, przycisków, kontenerów, selektorów i kontenerów wejściowych w bieżącym motywie; wszystkie kolory przykładów zmieniają się wraz z motywem.</string>
     <string name="demo_glass_showcase_mode_title">Poziom stylu</string>
     <string name="demo_glass_showcase_mode_desc">Przełączaj intensywność szkła tego samego zestawu komponentów za pomocą przycisków segmentowych i obserwuj zmiany warstw w jasnym / ciemnym motywie.</string>
@@ -24,7 +24,7 @@
     <string name="demo_glass_showcase_colored_liquid_body">Odpowiednie dla warstw pływających, stanów zaznaczenia i wyróżnionej treści.</string>
     <string name="demo_glass_showcase_consistency_title">Porównanie spójności potoku</string>
     <string name="demo_glass_showcase_consistency_desc">Ten sam odcień i ten sam poziom renderowane odpowiednio przez GlassCard, GlassSurface i coloredGlass — wygląd wszystkich trzech musi być identyczny przy włączonym i wyłączonym szkle.</string>
-    <string name="demo_glass_showcase_cards_title">Card</string>
+    <string name="demo_glass_showcase_cards_title">Karta</string>
     <string name="demo_glass_showcase_cards_desc">`GlassCard` jest teraz podzielony na przeciążenia klikalne i nieklikalne, a kolejność parametrów jest jak najbliższa systemowemu Card.</string>
     <string name="demo_glass_showcase_primary_card_title">Karta treści zintegrowana z motywem</string>
     <string name="demo_glass_showcase_primary_card_body">Kolor kontenera i kolor treści pochodzą z bieżącego motywu i nie są zakodowane na stałe; po wyłączeniu szkła automatycznie wraca do zwykłego Material Card.</string>

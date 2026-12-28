@@ -355,7 +355,7 @@
     <string name="auth_code_settings_action_back">Wstecz</string>
     <string name="auth_code_settings_pin_label">Hasło</string>
     <string name="auth_code_settings_status_awaiting">Wprowadź</string>
-    <string name="auth_code_settings_dialog_ok">OK</string>
+    <string name="auth_code_settings_dialog_ok">Zatwierdź</string>
     <string name="auth_code_settings_dialog_cancel">Anuluj</string>
     <string name="auth_code_settings_action_submit">Potwierdź</string>
     <string name="auth_code_settings_failed">Operacja nie powiodła się, spróbuj ponownie</string>
