@@ -161,38 +161,58 @@ void main() {
     vec3 baseCol = mix(uSurfacePrimary.rgb, uSurfaceSecondary.rgb, clamp(vUv.x * 0.35 + vUv.y * 0.65, 0.0, 1.0));
     baseCol = mix(baseCol, baseCol * (0.86 + 0.26 * grain), uWoodStrength);
 
-    // 2. 倒角边框（实体态外实内亮；玻璃态为清透乳白/熏黑微霜 + 细腻外轮廓与内亮倒角）
+    // 2. 倒角边框与玻璃面板基底（玻璃态三层配方与 2D FrostedGlassPanel 严格同源）
     float frameW = 0.032;
     float frameMask = smoothstep(-frameW - aa, -frameW + aa, boardSdf);
     float bevelBand = exp(-pow((boardSdf + frameW) / 0.010, 2.0));
-    float rimEdge = exp(-pow((boardSdf + 0.012) / 0.008, 2.0));
-    float outerContour = exp(-pow((boardSdf + 0.003) / 0.004, 2.0));
-    vec3 glassFrost = uIsDark > 0.5
-        ? mix(uSurfacePrimary.rgb, vec3(0.08, 0.10, 0.14), 0.35)
-        : mix(uSurfacePrimary.rgb, vec3(0.97, 0.98, 1.0), 0.12);
-    vec3 col = uIsGlass > 0.5
-        ? mix(glassFrost, uFrameInnerBevel.rgb, rimEdge * (uIsDark > 0.5 ? 0.34 : 0.65))
-        : mix(baseCol, uFrameOuter.rgb * (0.90 + 0.18 * grain), frameMask * 0.92);
+
+    vec3 col;
+    float glassAlpha = 1.0;
     if (uIsGlass > 0.5) {
-        col = mix(col, uGridLine.rgb, outerContour * (uIsDark > 0.5 ? 0.22 : 0.28));
+        float aspectSq = uHalfSize.x * uHalfSize.x;
+        float diag = clamp((vUv.x * aspectSq + vUv.y) / (aspectSq + 1.0), 0.0, 1.0);
+
+        vec3 washCol = diag < 0.5 ? uLastMoveAccent.rgb : uSelectionAccent.rgb;
+        float washA = 0.0;
+        if (diag <= 0.44) washA = mix(uIsDark > 0.5 ? 0.20 : 0.16, 0.0, diag / 0.44);
+        else if (diag >= 0.68) washA = mix(0.0, uIsDark > 0.5 ? 0.16 : 0.15, (diag - 0.68) / 0.32);
+
+        vec3 frostCol = uIsDark > 0.5
+            ? mix(vec3(0.1373, 0.1608, 0.2118), vec3(0.0902, 0.1059, 0.1490), vUv.y)
+            : vec3(1.0);
+        float frostA = mix(uIsDark > 0.5 ? 0.28 : 0.14, uIsDark > 0.5 ? 0.34 : 0.10, vUv.y);
+
+        float sheenA = 0.0;
+        if (diag <= 0.36) sheenA = mix(uIsDark > 0.5 ? 0.09 : 0.20, 0.0, diag / 0.36);
+        else if (diag >= 0.78) sheenA = mix(0.0, uIsDark > 0.5 ? 0.05 : 0.08, (diag - 0.78) / 0.22);
+
+        // src-over 顺序与 2D drawOutline 一致：wash 最底 -> frost -> sheen
+        float aWf = frostA + washA * (1.0 - frostA);
+        vec3 pWf = frostCol * frostA + washCol * washA * (1.0 - frostA);
+        float aPanel = sheenA + aWf * (1.0 - sheenA);
+        vec3 pPanel = vec3(1.0) * sheenA + pWf * (1.0 - sheenA);
+
+        col = pPanel / max(aPanel, 0.0001);
+        glassAlpha = aPanel;
     } else {
+        col = mix(baseCol, uFrameOuter.rgb * (0.90 + 0.18 * grain), frameMask * 0.92);
         col = mix(col, uFrameInnerBevel.rgb, bevelBand * 0.52);
     }
-    float glassAlpha = uIsDark > 0.5 ? 0.34 : 0.24;
     float inkMask = 0.0;
 
-    // 3. 国际象棋 8×8 棋格底面（先于光照计算，使格子与玻璃反光自然融合）
+    // 3. 国际象棋 8×8 棋格底面（玻璃态直接复用 palette 的 RGBA，与 2D 格子完全同色）
     if (uGameKind == 1) {
-        float pad = 0.026;
+        float pad = uIsGlass > 0.5 ? 0.0132 : 0.026;
         vec2 guv = (vUv - pad) / (1.0 - pad * 2.0);
         if (guv.x >= 0.0 && guv.x <= 1.0 && guv.y >= 0.0 && guv.y <= 1.0) {
             vec2 cell = floor(guv * 8.0);
             float parity = mod(cell.x + cell.y, 2.0);
             if (uIsGlass > 0.5) {
-                vec3 lightSq = mix(glassFrost, vec3(1.0), uIsDark > 0.5 ? 0.05 : 0.16);
-                vec3 darkSq = mix(glassFrost, uSurfaceSecondary.rgb, uIsDark > 0.5 ? 0.65 : 0.55);
-                col = mix(lightSq, darkSq, parity);
-                glassAlpha = mix(uIsDark > 0.5 ? 0.26 : 0.18, uIsDark > 0.5 ? 0.42 : 0.32, parity);
+                vec4 cellRgba = mix(uSurfacePrimary, uSurfaceSecondary, parity);
+                vec3 basePremul = col * glassAlpha;
+                float mergedA = cellRgba.a + glassAlpha * (1.0 - cellRgba.a);
+                col = (cellRgba.rgb * cellRgba.a + basePremul * (1.0 - cellRgba.a)) / max(mergedA, 0.0001);
+                glassAlpha = mergedA;
             } else {
                 float sqGrain = fbmWood(guv * vec2(2.4, 2.4) + cell * 0.37);
                 vec3 lightSq = uSurfacePrimary.rgb * (0.94 + 0.12 * sqGrain * uWoodStrength);
@@ -206,28 +226,43 @@ void main() {
         }
     }
 
-    // 4. PBR 柔和自然窗光 + 漆面 Clearcoat / 玻璃菲涅尔高光（在网格线之前计算，绝不冲淡线条与星位）
+    // 4. 光照与玻璃边缘高光（玻璃态不乘实体光照压暗面板色温，保持与 2D 一致）
     vec3 N = normalize(vec3((grain - 0.5) * 0.04 * uWoodStrength, 1.0, (grain - 0.5) * 0.03 * uWoodStrength));
     vec3 L = normalize(vec3(-0.32, 0.88, 0.36));
     vec3 V = normalize(uCamPos - vWorldPos);
     vec3 H = normalize(L + V);
     float diff = 0.86 + 0.16 * max(dot(N, L), 0.0);
-    float spec = pow(max(dot(N, H), 0.0), uIsGlass > 0.5 ? 64.0 : 42.0) * (uIsGlass > 0.5 ? 0.14 : (0.09 + 0.07 * uWoodStrength));
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8) * (uIsGlass > 0.5 ? (uIsDark > 0.5 ? 0.14 : 0.18) : 0.0);
-    float sheen = smoothstep(0.55, 0.0, vUv.x * 0.65 + vUv.y * 0.55) * (uIsGlass > 0.5 ? (uIsDark > 0.5 ? 0.04 : 0.06) : 0.0);
-    float vig = 1.0 - 0.05 * dot((vUv - 0.5) * 1.4, (vUv - 0.5) * 1.4);
-    col = col * diff * vig + vec3(1.0, 0.99, 0.97) * (spec + fresnel + sheen);
+    float spec = pow(max(dot(N, H), 0.0), uIsGlass > 0.5 ? 64.0 : 42.0) * (uIsGlass > 0.5 ? 0.08 : (0.09 + 0.07 * uWoodStrength));
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8) * (uIsGlass > 0.5 ? (uIsDark > 0.5 ? 0.12 : 0.14) : 0.0);
+    if (uIsGlass > 0.5) {
+        float rimLine = exp(-pow((boardSdf + 0.004) / 0.0025, 2.0));
+        float rimA = rimLine * (uIsDark > 0.5 ? 0.30 : 0.50);
+        col = mix(col, vec3(1.0), rimA);
+        glassAlpha = glassAlpha + rimA * (1.0 - glassAlpha);
+
+        float innerMask = exp(-pow((boardSdf + 0.017) / 0.003, 2.0));
+        float innerA = innerMask * (uIsDark > 0.5 ? 0.14 : 0.12);
+        col = mix(col, uGridLine.rgb, innerA);
+        glassAlpha = glassAlpha + innerA * (1.0 - glassAlpha);
+
+        float glassGlow = spec + fresnel * 0.5;
+        col = col + vec3(1.0) * glassGlow;
+        glassAlpha = clamp(glassAlpha + glassGlow * 0.5, 0.0, 0.96);
+    } else {
+        float vig = 1.0 - 0.05 * dot((vUv - 0.5) * 1.4, (vUv - 0.5) * 1.4);
+        col = col * diff * vig + vec3(1.0, 0.99, 0.97) * spec;
+    }
 
     // 5. 棋盘格线 / 星位 / 河界刻字（叠在玻璃反光之上，保持高对比锐利清晰）
     if (uGameKind == 1) {
         if (uIsGlass > 0.5) {
-            float pad = 0.026;
+            float pad = 0.0132;
             vec2 guv = (vUv - pad) / (1.0 - pad * 2.0);
             float px = max(fwidth(guv.x), 0.0012);
             float borderDist = abs(max(abs(guv.x - 0.5) - 0.5, abs(guv.y - 0.5) - 0.5));
-            float chessBorder = 1.0 - smoothstep(px * 0.6, px * 1.6, borderDist);
-            col = mix(col, uGridLine.rgb, chessBorder * 0.35);
-            inkMask = max(inkMask, chessBorder * 0.45);
+            float chessBorder = 1.0 - smoothstep(px * 0.5, px * 1.3, borderDist);
+            col = mix(col, uGridLine.rgb, chessBorder * 0.24);
+            inkMask = max(inkMask, chessBorder * 0.24);
         }
     } else if (uGameKind == 0) {
         // 中国象棋 9×10 宋刻双框 + 九宫 + 楚河汉界
@@ -238,8 +273,8 @@ void main() {
         float py = max(fwidth(guv.y), 0.0012);
         float lw = max(px, py) * 1.25;
 
-        float ox = 0.018;
-        float oy = 0.016;
+        float ox = uIsGlass > 0.5 ? 0.0075 : 0.018;
+        float oy = uIsGlass > 0.5 ? 0.0075 : 0.016;
         float outerDist = abs(max(abs(guv.x - 0.5) - (0.5 + ox), abs(guv.y - 0.5) - (0.5 + oy)));
         float outerLine = 1.0 - smoothstep(lw * 0.9, lw * 2.2, outerDist);
 
@@ -336,7 +371,7 @@ void main() {
     }
 
     float finalAlpha = boardAlpha * (uIsGlass > 0.5
-        ? clamp(max(glassAlpha + fresnel * 0.30 + outerContour * 0.16, inkMask * 0.94), 0.18, 0.96)
+        ? clamp(max(glassAlpha, inkMask * 0.80), 0.06, 0.96)
         : 1.0);
     fragColor = vec4(clamp(col, 0.0, 1.0), finalAlpha);
 }

@@ -264,14 +264,14 @@ fun resolveBoardPalette(
         val primaryGlass = if (isChess) {
             Color.White.copy(alpha = if (isDark) 0.08f else 0.14f)
         } else {
-            // alpha 保持 1 供导出图实色铺底；3D 玻璃微霜底色仅取 RGB，多带主题色温
-            lerp(scheme.primaryContainer, scheme.primary, if (isDark) 0.18f else 0.10f)
+            // 非国象棋盘底色仅用于导出图实色铺底（GL 玻璃与 2D 玻璃面板共享固定微霜配方）
+            lerp(scheme.surfaceContainerLowest, scheme.primaryContainer, 0.16f)
         }
         val secondaryGlass = if (isChess) {
             lerp(scheme.primaryContainer, scheme.primary, if (isDark) 0.32f else 0.18f)
                 .copy(alpha = if (isDark) 0.36f else 0.26f)
         } else {
-            lerp(scheme.tertiaryContainer, scheme.tertiary, 0.12f)
+            lerp(scheme.surfaceContainerLow, scheme.tertiaryContainer, 0.22f)
         }
         return BoardPalette(
             surfacePrimary = primaryGlass,

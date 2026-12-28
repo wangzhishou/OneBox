@@ -133,14 +133,9 @@ fun FrostedGlassPanel(
         Modifier.clip(shape)
     }
 
-    val hasLiveBlur = backdrop != null
     val surfaceModifier = Modifier.frostedGlassVeil(
         shape = shape,
         isDark = isDark,
-        hasLiveBlur = hasLiveBlur,
-        surfaceContainerLowest = scheme.surfaceContainerLowest,
-        surfaceContainerLow = scheme.surfaceContainerLow,
-        surfaceContainerHigh = scheme.surfaceContainerHigh,
         primary = scheme.primary,
         primaryContainer = scheme.primaryContainer,
         tertiary = scheme.tertiary,
@@ -206,10 +201,6 @@ private fun Modifier.frostedOuterShadow(
 private fun Modifier.frostedGlassVeil(
     shape: Shape,
     isDark: Boolean,
-    hasLiveBlur: Boolean,
-    surfaceContainerLowest: Color,
-    surfaceContainerLow: Color,
-    surfaceContainerHigh: Color,
     primary: Color,
     primaryContainer: Color,
     tertiary: Color,
@@ -218,26 +209,19 @@ private fun Modifier.frostedGlassVeil(
 ): Modifier = drawWithCache {
     val outline = shape.createOutline(size, layoutDirection, this)
 
+    // 以下三层玻璃配方与 GlBoardGameRenderer.cpp 玻璃态严格同源，保证 2D / 2.5D / 3D 配色一致
     // 1. 主磨砂微霜层：极薄白纱，保留背景原有渐变层次不抹平
-    val frostTop = if (isDark) {
-        lerp(surfaceContainerHigh, Color(0xFF14181F), 0.60f).copy(alpha = if (hasLiveBlur) 0.22f else 0.28f)
-    } else {
-        Color.White.copy(alpha = if (hasLiveBlur) 0.10f else 0.14f)
-    }
-    val frostBottom = if (isDark) {
-        lerp(surfaceContainerLow, Color(0xFF0B0E14), 0.60f).copy(alpha = if (hasLiveBlur) 0.28f else 0.34f)
-    } else {
-        lerp(Color.White, surfaceContainerLowest, 0.35f).copy(alpha = if (hasLiveBlur) 0.06f else 0.10f)
-    }
+    val frostTop = if (isDark) Color(0xFF232936).copy(alpha = 0.28f) else Color.White.copy(alpha = 0.14f)
+    val frostBottom = if (isDark) Color(0xFF171B26).copy(alpha = 0.34f) else Color.White.copy(alpha = 0.10f)
     val frostBrush = Brush.verticalGradient(colors = listOf(frostTop, frostBottom))
 
     // 2. 对角主题微光晕染：四角淡主题色呼吸，中段透明窗口完整透出后方真实背景
     val themeWashBrush = Brush.linearGradient(
         colorStops = arrayOf(
-            0.0f to primary.copy(alpha = if (isDark) 0.20f else (if (hasLiveBlur) 0.14f else 0.16f)),
-            0.44f to Color.Transparent,
-            0.68f to Color.Transparent,
-            1.0f to tertiary.copy(alpha = if (isDark) 0.16f else (if (hasLiveBlur) 0.12f else 0.15f)),
+            0.0f to primary.copy(alpha = if (isDark) 0.20f else 0.16f),
+            0.44f to primary.copy(alpha = 0f),
+            0.68f to tertiary.copy(alpha = 0f),
+            1.0f to tertiary.copy(alpha = if (isDark) 0.16f else 0.15f),
         ),
         start = Offset.Zero,
         end = Offset(size.width, size.height),
@@ -245,21 +229,12 @@ private fun Modifier.frostedGlassVeil(
 
     // 3. 左上斜向窗光玻璃反光层（克制不洗白）
     val sheenBrush = Brush.linearGradient(
-        colorStops = if (isDark) {
-            arrayOf(
-                0.0f to lerp(Color.White, primaryContainer, 0.25f).copy(alpha = 0.09f),
-                0.36f to Color.Transparent,
-                0.78f to Color.Transparent,
-                1.0f to lerp(Color.White, tertiary, 0.30f).copy(alpha = 0.05f),
-            )
-        } else {
-            arrayOf(
-                0.0f to Color.White.copy(alpha = 0.22f),
-                0.36f to Color.Transparent,
-                0.78f to Color.Transparent,
-                1.0f to Color.White.copy(alpha = 0.09f),
-            )
-        },
+        colorStops = arrayOf(
+            0.0f to Color.White.copy(alpha = if (isDark) 0.09f else 0.20f),
+            0.36f to Color.White.copy(alpha = 0f),
+            0.78f to Color.White.copy(alpha = 0f),
+            1.0f to Color.White.copy(alpha = if (isDark) 0.05f else 0.08f),
+        ),
         start = Offset.Zero,
         end = Offset(size.width, size.height),
     )
