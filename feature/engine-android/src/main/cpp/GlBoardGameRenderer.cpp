@@ -78,110 +78,7 @@ GLuint linkProgram(const char* vertSrc, const char* fragSrc) {
     return prog;
 }
 
-// ─── 1. 悬浮彩色透光焦散与柔和托底（3D/2.5D 显示，2D 自动隐藏，严禁脏灰黑圈） ────
-
-constexpr const char* kBoardCausticVert = R"(#version 300 es
-precision highp float;
-layout(location = 0) in vec2 aQuad; // -1..+1
-uniform mat4 uViewProj;
-uniform vec2 uHalfSize;
-uniform float uDepthFactor;
-uniform float uTiltRad;
-
-out vec2 vLocalXZ;
-out vec2 vUv;
-
-void main() {
-    float d = clamp(uDepthFactor, 0.0, 1.0);
-    vec2 pad = uHalfSize + vec2(0.16);
-    vec2 localXZ = aQuad * pad;
-    float floorY = (-0.145 - 0.036) * mix(0.10, 1.0, d);
-    vec3 world = vec3(
-        localXZ.x + (0.024 + uTiltRad * 0.014) * d,
-        floorY,
-        localXZ.y + (0.010 + uTiltRad * 0.016) * d
-    );
-    vLocalXZ = localXZ;
-    vUv = localXZ / (2.0 * uHalfSize) + 0.5;
-    gl_Position = uViewProj * vec4(world, 1.0);
-}
-)";
-
-constexpr const char* kBoardCausticFrag = R"(#version 300 es
-precision highp float;
-in vec2 vLocalXZ;
-in vec2 vUv;
-out vec4 fragColor;
-
-uniform vec2 uHalfSize;
-uniform float uCornerR;
-uniform float uDepthFactor;
-uniform float uIsDark;
-uniform float uIsGlass;
-uniform int uGameKind;
-uniform vec4 uThemePrimary;
-uniform vec4 uSurfacePrimary;
-uniform vec4 uSurfaceSecondary;
-
-float roundedBoxSdf(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + vec2(r);
-    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
-
-void main() {
-    float d = clamp(uDepthFactor, 0.0, 1.0);
-    if (d < 0.04) discard;
-
-    float sdf = roundedBoxSdf(vLocalXZ, uHalfSize, uCornerR);
-    if (sdf > 0.15) discard;
-
-    if (uIsGlass > 0.5) {
-        // 严格沿用当前主题色，叠加柔和彩色透光焦散与外缘晶亮折射环（零脏灰黑圈）
-        vec3 causticCol = mix(uThemePrimary.rgb, mix(uSurfacePrimary.rgb, uSurfaceSecondary.rgb, clamp(vUv.x * 0.4 + vUv.y * 0.6, 0.0, 1.0)), 0.35);
-        if (uGameKind == 1) {
-            vec2 guv = clamp((vUv - 0.018) / (1.0 - 0.036), 0.0, 1.0);
-            vec2 cell = floor(guv * 8.0);
-            float parity = mod(cell.x + cell.y, 2.0);
-            vec3 chessTint = mix(mix(uThemePrimary.rgb, vec3(1.0), 0.45), uThemePrimary.rgb, parity);
-            causticCol = mix(causticCol, chessTint, 0.48);
-        }
-        float luma = dot(causticCol, vec3(0.299, 0.587, 0.114));
-        causticCol = clamp(mix(vec3(luma), causticCol, 1.24), 0.0, 1.0);
-
-        float insideMask = 1.0 - smoothstep(-0.08, 0.11, sdf);
-        float rimCaustic = exp(-pow((sdf - 0.008) / 0.048, 2.0)) * (1.0 - smoothstep(0.08, 0.145, sdf));
-        float outerCushion = (1.0 - smoothstep(0.0, 0.14, sdf)) * smoothstep(-0.20, 0.02, sdf);
-
-        vec3 cushionTint = uIsDark > 0.5
-            ? mix(vec3(0.01, 0.015, 0.03), causticCol * 0.34, 0.42)
-            : mix(causticCol * 0.62, mix(uThemePrimary.rgb * 0.50, vec3(0.24, 0.29, 0.38), 0.40), 0.36);
-
-        vec3 glowTint = uIsDark > 0.5
-            ? mix(causticCol, vec3(1.0), 0.18)
-            : mix(causticCol, vec3(1.0), 0.14);
-
-        float cushionA = outerCushion * (uIsDark > 0.5 ? 0.22 : 0.125) * d;
-        float causticA = (insideMask * 0.12 + rimCaustic * 0.14) * (uIsDark > 0.5 ? 1.18 : 1.02) * d;
-
-        float outAlpha = clamp(cushionA + causticA * (1.0 - cushionA), 0.0, 0.34);
-        if (outAlpha < 0.003) discard;
-
-        vec3 premul = cushionTint * cushionA + glowTint * causticA * (1.0 - cushionA);
-        premul = min(clamp(premul, 0.0, 1.0), vec3(outAlpha));
-        fragColor = vec4(premul, outAlpha);
-    } else {
-        // 实体木/石/宣纸棋盘：极柔和桌台托底投影（无焦散发光，2D 自动隐藏）
-        float soft = 1.0 - smoothstep(-0.04, 0.14, sdf);
-        float tight = 1.0 - smoothstep(-0.02, 0.055, sdf);
-        float outAlpha = clamp((soft * 0.18 + tight * 0.12) * d, 0.0, 0.30);
-        if (outAlpha < 0.003) discard;
-        vec3 shadowCol = vec3(0.06, 0.05, 0.04);
-        fragColor = vec4(shadowCol * outAlpha, outAlpha);
-    }
-}
-)";
-
-// ─── 2. 单层闭合 90° 直壁棋盘着色器（分法线 + 双 Pass 透射 + 解析 V 型凹槽） ────────
+// ─── 1. 单层闭合 90° 直壁棋盘着色器（分法线 + 双 Pass 透射 + 解析 V 型凹槽） ────────
 
 constexpr const char* kBoardVert = R"(#version 300 es
 precision highp float;
@@ -1470,16 +1367,14 @@ GlBoardGameRenderer::~GlBoardGameRenderer() {
 
 bool GlBoardGameRenderer::ensureResources() {
     if (initialized_) return true;
-    causticProgram_ = linkProgram(kBoardCausticVert, kBoardCausticFrag);
     boardProgram_ = linkProgram(kBoardVert, kBoardFrag);
     shadowProgram_ = linkProgram(kShadowVert, kShadowFrag);
     pieceProgram_ = linkProgram(kPieceVert, kPieceFrag);
-    if (!causticProgram_ || !boardProgram_ || !shadowProgram_ || !pieceProgram_) {
+    if (!boardProgram_ || !shadowProgram_ || !pieceProgram_) {
         destroy();
         return false;
     }
 
-    buildBoardCausticMesh();
     buildBoardSlabMesh();
     buildPieceMesh();
     cacheUniforms();
@@ -1508,21 +1403,6 @@ bool GlBoardGameRenderer::ensureResources() {
 
     initialized_ = true;
     return true;
-}
-
-void GlBoardGameRenderer::buildBoardCausticMesh() {
-    const float quad[] = {
-        -1.0F, -1.0F,  1.0F, -1.0F, -1.0F,  1.0F,
-         1.0F, -1.0F,  1.0F,  1.0F, -1.0F,  1.0F,
-    };
-    glGenVertexArrays(1, &causticVao_);
-    glGenBuffers(1, &causticVbo_);
-    glBindVertexArray(causticVao_);
-    glBindBuffer(GL_ARRAY_BUFFER, causticVbo_);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
-    glBindVertexArray(0);
 }
 
 void GlBoardGameRenderer::buildBoardSlabMesh() {
@@ -1728,18 +1608,6 @@ void GlBoardGameRenderer::buildPieceMesh() {
 }
 
 void GlBoardGameRenderer::cacheUniforms() {
-    causticU_.viewProj = glGetUniformLocation(causticProgram_, "uViewProj");
-    causticU_.halfSize = glGetUniformLocation(causticProgram_, "uHalfSize");
-    causticU_.cornerR = glGetUniformLocation(causticProgram_, "uCornerR");
-    causticU_.depthFactor = glGetUniformLocation(causticProgram_, "uDepthFactor");
-    causticU_.tiltRad = glGetUniformLocation(causticProgram_, "uTiltRad");
-    causticU_.isDark = glGetUniformLocation(causticProgram_, "uIsDark");
-    causticU_.isGlass = glGetUniformLocation(causticProgram_, "uIsGlass");
-    causticU_.gameKind = glGetUniformLocation(causticProgram_, "uGameKind");
-    causticU_.themePrimary = glGetUniformLocation(causticProgram_, "uThemePrimary");
-    causticU_.surfacePrimary = glGetUniformLocation(causticProgram_, "uSurfacePrimary");
-    causticU_.surfaceSecondary = glGetUniformLocation(causticProgram_, "uSurfaceSecondary");
-
     boardU_.viewProj = glGetUniformLocation(boardProgram_, "uViewProj");
     boardU_.halfSize = glGetUniformLocation(boardProgram_, "uHalfSize");
     boardU_.cornerR = glGetUniformLocation(boardProgram_, "uCornerR");
@@ -1856,27 +1724,7 @@ void GlBoardGameRenderer::draw(const BoardGame3DScene& scene, GLuint targetFbo, 
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-    // ─── Pass 1: 棋盘悬浮彩色透光焦散与柔和托底（3D/2.5D 显示，2D 自动隐藏） ────
-    if (depthFactor > 0.04F) {
-        glDisable(GL_DEPTH_TEST);
-        glDisable(GL_CULL_FACE);
-        glUseProgram(causticProgram_);
-        glUniformMatrix4fv(causticU_.viewProj, 1, GL_FALSE, viewProj.m.data());
-        glUniform2f(causticU_.halfSize, halfW, halfH);
-        glUniform1f(causticU_.cornerR, kBoardCornerR);
-        glUniform1f(causticU_.depthFactor, depthFactor);
-        glUniform1f(causticU_.tiltRad, scene.tiltRad);
-        glUniform1f(causticU_.isDark, scene.isDarkTheme);
-        glUniform1f(causticU_.isGlass, scene.isGlassTheme);
-        glUniform1i(causticU_.gameKind, scene.gameKind);
-        glUniform4fv(causticU_.themePrimary, 1, scene.themePrimary.data());
-        glUniform4fv(causticU_.surfacePrimary, 1, scene.surfacePrimary.data());
-        glUniform4fv(causticU_.surfaceSecondary, 1, scene.surfaceSecondary.data());
-        glBindVertexArray(causticVao_);
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-    }
-
-    // ─── Pass 2 & 3: 单层闭合 90° 直壁晶体棋盘（双 Pass 透射） ─────────────────
+    // ─── Pass 1 & 2: 单层闭合 90° 直壁晶体棋盘（双 Pass 透射，无底部外溢阴影） ──
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
     glClear(GL_DEPTH_BUFFER_BIT);
@@ -2059,12 +1907,9 @@ void GlBoardGameRenderer::draw(const BoardGame3DScene& scene, GLuint targetFbo, 
 }
 
 void GlBoardGameRenderer::destroy() {
-    if (causticProgram_) glDeleteProgram(causticProgram_);
     if (boardProgram_) glDeleteProgram(boardProgram_);
     if (shadowProgram_) glDeleteProgram(shadowProgram_);
     if (pieceProgram_) glDeleteProgram(pieceProgram_);
-    if (causticVao_) glDeleteVertexArrays(1, &causticVao_);
-    if (causticVbo_) glDeleteBuffers(1, &causticVbo_);
     if (boardVao_) glDeleteVertexArrays(1, &boardVao_);
     if (boardVbo_) glDeleteBuffers(1, &boardVbo_);
     if (pieceVao_) glDeleteVertexArrays(1, &pieceVao_);
@@ -2075,8 +1920,7 @@ void GlBoardGameRenderer::destroy() {
     if (shadowQuadVbo_) glDeleteBuffers(1, &shadowQuadVbo_);
     if (atlasTex_) glDeleteTextures(1, &atlasTex_);
 
-    causticProgram_ = boardProgram_ = shadowProgram_ = pieceProgram_ = 0;
-    causticVao_ = causticVbo_ = 0;
+    boardProgram_ = shadowProgram_ = pieceProgram_ = 0;
     boardVao_ = boardVbo_ = 0;
     boardVertexCount_ = 0;
     pieceVao_ = pieceVbo_ = pieceIbo_ = instanceVbo_ = 0;

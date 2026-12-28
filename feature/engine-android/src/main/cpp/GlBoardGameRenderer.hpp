@@ -20,24 +20,9 @@ public:
 private:
     bool ensureResources();
     void cacheUniforms();
-    void buildBoardCausticMesh();
     void buildBoardSlabMesh();
     void buildPieceMesh();
     void ensureAtlasTexture(const BoardGame3DScene& scene);
-
-    struct BoardCausticUniforms {
-        GLint viewProj = -1;
-        GLint halfSize = -1;
-        GLint cornerR = -1;
-        GLint depthFactor = -1;
-        GLint tiltRad = -1;
-        GLint isDark = -1;
-        GLint isGlass = -1;
-        GLint gameKind = -1;
-        GLint themePrimary = -1;
-        GLint surfacePrimary = -1;
-        GLint surfaceSecondary = -1;
-    } causticU_;
 
     struct BoardUniforms {
         GLint viewProj = -1;
@@ -111,13 +96,9 @@ private:
     } pieceU_;
 
     bool initialized_ = false;
-    GLuint causticProgram_ = 0;
     GLuint boardProgram_ = 0;
     GLuint shadowProgram_ = 0;
     GLuint pieceProgram_ = 0;
-
-    GLuint causticVao_ = 0;
-    GLuint causticVbo_ = 0;
 
     GLuint boardVao_ = 0;
     GLuint boardVbo_ = 0;
