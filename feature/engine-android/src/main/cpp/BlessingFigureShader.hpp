@@ -13,6 +13,7 @@ uniform vec4 pose;     // yaw, pitch, elapsed fraction, clock
 uniform vec4 burst;    // launch yaw & pitch, age, strength
 uniform vec4 action;   // character, charge, batch, seed
 out vec3 n;
+out vec3 viewVector;
 out vec3 base;
 out vec3 localPos;
 flat out int finish;
@@ -37,7 +38,7 @@ float hash(float v) {
     return fract((p.x+p.y)*p.z);
 }
 const int GUANYIN=9, ANGEL=10, CUPID=11;
-const int HEAD=1, WING=2, HALO=3, BRANCH=4, BLOOM=5, HAND=6, STRING=7, ARROW=8, SCARF=9, HEM=10;
+const int HEAD=1, WING=2, HALO=3, BRANCH=4, BLOOM=5, HAND=6, STRING=7, ARROW=8, SCARF=9, HEM=10, BOW_LIMB=11;
 const int FACE=3;
 
 float windupAt(float t) { return smoothstep(0.,.19,t)*(1.-smoothstep(.19,.29,t)); }
@@ -65,25 +66,42 @@ void character(inout vec3 p, int id) {
         vec2 root=id==ANGEL?vec2(0.):vec2(-14.,-8.2);
         float side=sign(p.x-root.x);
         float shoulder=root.x+side*(id==ANGEL?12.:7.);
+        // 飞羽比翼根迟半拍，翼尖在展翅时向反方向回弯。
+        float reach=abs(p.x-shoulder)/(id==ANGEL?94.:55.);
+        float lag=smoothstep(.28,1.,reach);
+        float flap=.15*breath+(id==CUPID?.41:.62)*windup-.20*release;
+        float bend=lag*(.085*breath+.14*windup-.18*unfold((t-.036)/.964));
         pivot(p.xy,n.xy,vec2(shoulder,root.y),side*(.04*breath+.12*windup-.13*release));
-        pivot(p.xz,n.xz,vec2(shoulder,-14),side*(.15*breath+(id==CUPID?.41:.62)*windup-.20*release));
+        pivot(p.xz,n.xz,vec2(shoulder,-14),side*(flap-bend));
     }
     if (id==CUPID) {
         float snap=smoothstep(.21,.325,t);
         float relax=.66*smoothstep(.5,.67,t)+.34*smoothstep(.67,.92,t);
         float pull=-10.*windup;
         if(j==HAND) {
-            float reach=14.*smoothstep(.48,.67,t)*(1.-smoothstep(.67,.92,t));
+            float reach=18.*smoothstep(.48,.67,t)*(1.-smoothstep(.67,.92,t));
             p.xy+=vec2(1.,.125)*(pull-4.*release+reach)*smoothstep(4.,31.,p.z);
         }
-        if(j==STRING) {
-            // 沿弓弦长度插值，释放到垂直位置时截面仍有厚度。
-            float span=p.y>12.?50.5:51.5;
-            float x=clamp(1.-abs(p.y-12.)/span,0.,1.);
-            p.xy+=vec2(1.,.125)*(pull+41.*snap*(1.-relax))*x;
+        // 两段弓臂绕握柄两端弯曲，弦端跟随弓梢，搭箭点跟随拉弦手。
+        const float travel=50.;
+        if(j==BOW_LIMB || j==STRING) {
+            float side=p.y>12.?1.:-1.;
+            vec2 hinge=vec2(57.,11.5+side*11.5);
+            float flex=side*(.14*windup-.20*snap*(1.-relax));
+            if(j==BOW_LIMB) {
+                pivot(p.xy,n.xy,hinge,flex);
+            } else {
+                vec2 tip=vec2(42.,11.5+side*51.);
+                vec2 end=hinge+rot(flex)*(tip-hinge);
+                vec2 nock=vec2(0.,12.);
+                vec2 draw=nock+vec2(1.,.125)*(pull+travel*snap*(1.-relax));
+                vec2 line=tip-nock;
+                float u=clamp(dot(p.xy-nock,line)/dot(line,line),0.,1.);
+                p.xy+=mix(draw-nock,end-tip,u);
+            }
         }
         if(j==ARROW) {
-            float flight=41.*snap+85.*smoothstep(.325,.47,t);
+            float flight=travel*snap+85.*smoothstep(.325,.47,t);
             p=vec3(0,12,39)+(p-vec3(0,12,39))*(1.-smoothstep(.36,.46,t)+smoothstep(.92,1.,t));
             p.xy+=vec2(1.,.125)*(pull+flight*(1.-smoothstep(.5,.64,t)));
         }
@@ -93,9 +111,17 @@ void character(inout vec3 p, int id) {
     } else if (id==GUANYIN) {
         if (j==BRANCH) pivot(p.xy,n.xy,grip,willowAngle(windup,release));
         if (j==BLOOM) {
-            float open=release*smoothstep(6.,55.,length(p.xz));
-            p.xz*=1.+.135*open;
-            p.y+=4.*open;
+            // 莲心固定，外瓣先舒展，内瓣随之向外翻。
+            float radius=length(p.xz);
+            float high=smoothstep(-81.,-46.,p.y);
+            float open=mix(release,unfold((t-.045)/.955),high)*smoothstep(14.,59.,radius);
+            vec2 outward=p.xz/max(radius,.001);
+            vec2 section=vec2(radius,p.y), normal=vec2(dot(n.xz,outward),n.y);
+            pivot(section,normal,vec2(24.,-82.),-.19*open);
+            p.xz=outward*section.x;
+            p.y=section.y+4.*open;
+            n.xz+=outward*(normal.x-dot(n.xz,outward));
+            n.y=normal.y;
         }
         if (j==HEAD) pivot(p.yz,n.yz,vec2(37,4),.088*windup-.032*release);
         if (j==HALO) p.xy=vec2(0,54)+(p.xy-vec2(0,54))*(1.+.29*release);
@@ -200,7 +226,8 @@ void main() {
     finish=int(material.a*255.+.5);
     int id=int(action.x);
     if(action.z==0.) character(p,id); else shower(p,id);
-    float w=1.-p.z/640.;
+    viewVector=vec3(0,0,640)-p;
+    float w=viewVector.z/640.;
     gl_Position=vec4((2.*stage.xy-1.)*w+2.*p.xy*stage.zw,-p.z/286.*w,w);
 }
 )";
@@ -208,6 +235,7 @@ void main() {
 constexpr const char* figureFrag=R"(#version 300 es
 precision highp float;
 in vec3 n;
+in vec3 viewVector;
 in vec3 base;
 in vec3 localPos;
 uniform vec4 action;
@@ -219,7 +247,7 @@ out vec4 color;
 float stroke(float d, float aa) { return 1.-smoothstep(-aa,aa,d); }
 vec3 complexion(vec3 skin,vec2 p) {
     p.x=abs(p.x);
-    float aa=max(.035,.54*fwidth(p.y));
+    float aa=clamp(.54*max(fwidth(p.x),fwidth(p.y)),.035,.72);
     vec2 cheek=(p-vec2(7.6,40.5))/vec2(3.84,2.55);
     skin=mix(skin,vec3(1.,.49,.43),.42*exp(-dot(cheek,cheek)));
     float x=(p.x-5.94)/3.04;
@@ -228,26 +256,27 @@ vec3 complexion(vec3 skin,vec2 p) {
     float lid=max(abs(p.y-44.46+1.13*arch-.16*x)-.55*arch,abs(x)-1.);
     skin=mix(skin,vec3(.105,.068,.084),stroke(min(brow,lid),aa));
     float u=p.x/2.86;
-    float lip=34.14+.91*u*u;
-    float bow=.57*(1.-u*u)+.14*exp(-25.*(u-.38)*(u-.38));
+    float lip=33.86+.85*u*u;
+    float bow=.65*(1.-u*u)+.14*exp(-25.*(u-.38)*(u-.38));
     float mouth=max(abs(p.y-lip)-bow,u-1.);
-    skin=mix(skin,vec3(.94,.32,.35),stroke(mouth,aa));
-    return mix(skin,vec3(.68,.16,.18),.74*stroke(abs(p.y-lip)-.13*(1.-u*u),aa)*stroke(u-1.,aa));
+    skin=mix(skin,vec3(.918,.363,.39),stroke(mouth,aa));
+    return mix(skin,vec3(.68,.22,.24),.74*stroke(abs(p.y-lip)-.13*(1.-u*u),aa)*stroke(u-1.,aa));
 }
 
 // 以眼眶切线为基准画弧形睫毛、琥珀色虹膜和双高光。
 vec3 cherubFace(vec2 p,bool cupid) {
-    float aa=max(.04,.56*fwidth(p.y));
+    float aa=clamp(.52*max(fwidth(p.x),fwidth(p.y)),.04,1.);
     bool wink=cupid && p.x>0.;
+    float side=sign(p.x);
     p.x=abs(p.x);
     vec2 cheek=(p-vec2(18.1,-11.6))/vec2(6.8,4.95);
     vec3 skin=mix(base,vec3(1.,.54,.44),.65*exp(-dot(cheek,cheek)));
     vec2 e=p-vec2(13.75,-3.8);
     float u=e.x/5.55;
     float brow=1.-(u+.19)*(u+.19);
-    skin=mix(skin,cupid?vec3(.71,.29,.12):vec3(.69,.365,.145),
+    skin=mix(skin,cupid?vec3(.55,.23,.11):vec3(.52,.284,.123),
         stroke(abs(e.y-(cupid?9.12:9.45)-1.48*brow+.55*u)-.76*brow,aa));
-    vec3 coffee=vec3(.265,.115,.069);
+    vec3 coffee=vec3(.216,.099,.069);
     float line;
     if(wink) {
         float arc=1.-u*u;
@@ -257,14 +286,15 @@ vec3 cherubFace(vec2 p,bool cupid) {
         float upper=6.35*sqrt(max(0.,1.-u*u));
         float closed=-2.13+1.94*u*u;
         float lidHeight=mix(upper,closed,blink);
-        vec2 iris=e+vec2(.92,1.04);
+        vec2 iris=e+vec2(cupid?1.24:.73,.87);
         float r=length(iris*vec2(1.,.865));
         vec3 amber=mix(vec3(.23,.087,.04),vec3(.56,.283,.115),smoothstep(-1.,5.,-iris.y));
         amber=mix(amber,coffee,stroke(r-3.57,aa));
         vec3 eye=mix(amber,vec3(1.,.985,.942),smoothstep(4.73-aa,4.73+aa,r));
-        vec2 sparkle=vec2(cupid?1.45:1.15,-2.27);
-        eye=mix(eye,vec3(1.),stroke(length(iris+sparkle)-1.26,aa));
-        eye=mix(eye,vec3(1.,.86,.55),stroke(length(iris-vec2(1.94,-2.56))-.56,aa));
+        // 两只眼反射同一扇窗。瞳孔随五官镜像，反光仍落在同侧。
+        vec2 cornea=iris*vec2(side,1.);
+        eye=mix(eye,vec3(1.),stroke(length(cornea-vec2(1.59,2.21))-1.23,aa));
+        eye=mix(eye,vec3(1.,.86,.55),stroke(length(cornea-vec2(-1.82,-2.61))-.57,aa));
         skin=mix(skin,eye,stroke(max(socket,e.y-lidHeight),aa)*(1.-blink*blink));
         line=max(abs(e.y-lidHeight)-.91*(1.-.62*u*u),abs(e.x)-5.56);
         // 睁眼时保留外眼角的弧长，眨眼时保留弧线而收起高光。
@@ -272,7 +302,7 @@ vec3 cherubFace(vec2 p,bool cupid) {
     }
     vec2 lash=e-vec2(5.,1.24);
     float tip=clamp(lash.x/2.48,0.,1.);
-    float flick=max(abs(lash.y-1.69*tip*tip)-.92*(1.-tip),max(-lash.x,lash.x-2.48));
+    float flick=max(abs(lash.y-1.69*tip*tip)-.84*(1.-tip),max(-lash.x,lash.x-2.48));
     float lid=stroke(min(line,flick+blink),aa);
     skin=mix(skin,coffee,lid);
     float x=p.x/4.51;
@@ -280,118 +310,171 @@ vec3 cherubFace(vec2 p,bool cupid) {
     return mix(skin,vec3(.77,.264,.158),stroke(smile,aa));
 }
 
-vec3 figureLight(vec3 N,float key,float h,float edge) {
+const int SATIN=0, METAL=1, GLOSS=2, FACE=3, LIGHT=4, SKIN=5, HAIR=6, FEATHER=7;
+
+// 在与财神相同的暖主光、冷补光下以线性光强混合，亮部平滑过渡，白衣仍能看出褶皱。
+vec3 displayColor(vec3 light) {
+    vec3 excess=max(light-.76,0.);
+    return pow(min(light,.76)+excess/(1.+4.167*excess),vec3(1./2.2));
+}
+
+vec3 polishedGold(vec3 R,float edge,float h) {
+    vec3 env=mix(vec3(.93,.57,.21),vec3(1.46,1.28,1.13),smoothstep(-.17,.16,R.y));
+    env*=.51+.49*smoothstep(.0,.27,abs(R.y+.12));
+    float strip=abs(.88*R.x-.39*R.z+.15*R.y-.65);
+    env+=1.85*(1.-smoothstep(.01,.17,strip))*smoothstep(-.5,-.26,R.z);
+    env+=1.28*pow(max(0.,dot(R,normalize(vec3(-.45,-.71,.67)))),6.);
+    env+=9.*pow(h,52.)+1.28*smoothstep(.77,.94,-R.x)*smoothstep(-.05,.53,R.y);
+    return env*mix(vec3(1.,.55,.099),vec3(1.),edge*edge);
+}
+
+vec3 figureLight(vec3 N,vec3 V,float key,float h,float edge) {
     // 光背两面共用莲纹，背面的刻纹更深，正面降低对比度给面部留白。
-    if(finish==4) {
+    if(finish==LIGHT) {
         vec2 q=localPos.xy-vec2(0.,54.);
         float r=length(q);
         float angle=atan(q.y,q.x+1.e-5);
         float ray=.5+.5*cos(angle*32.);
         float ridge=abs(r-30.-6.*cos(8.*angle));
         float line=1.-smoothstep(.09,.52,ridge);
-        float strength=localPos.z < -31. ? 1. : .32;
-        return mix(vec3(1.,.77,.38),vec3(1.,.937,.78),smoothstep(0.,40.,r))
+        float strength=localPos.z < -27. ? 1. : .32;
+        return mix(vec3(1.,.815,.55),vec3(1.,.936,.774),smoothstep(0.,40.,r))
             +strength*(.035*ray+line*.13)*vec3(0.,1.,1.2)
-            -vec3(.0,.12,.18)*smoothstep(36.,42.,r);
+            -vec3(.0,.12,.18)*smoothstep(37.,43.,r);
     }
-    vec3 R=reflect(vec3(0,0,-1),N);
-    if(finish==1) {
-        vec3 gold=mix(vec3(.68,.32,.06),vec3(1.,.77,.29),smoothstep(-.38,.34,R.y));
-        gold+=vec3(.31,.21,.09)*smoothstep(.42,.95,-R.y);
-        float strip=1.-smoothstep(.025,.29,abs(R.x-.57*R.z+.1));
-        return gold+vec3(1.,.86,.53)*(.54*strip+.78*pow(h,18.)+.38*edge);
-    }
-    vec3 albedo=base;
+    vec3 R=reflect(-V,N);
+    if(finish==METAL) return displayColor(polishedGold(R,edge,h));
+
     bool guanyin=action.x==9.;
-    if(finish==3 && localPos.z>6.) {
+    bool skin=finish==FACE || finish==SKIN;
+    vec3 albedo=base;
+    if(finish==FACE && localPos.z>6.)
         albedo=guanyin ? complexion(base,localPos.xy) : cherubFace(localPos.xy,action.x==11.);
+
+    float wrap=skin?.56:(finish==FEATHER?.24:.09);
+    float direct=max(0.,(key+wrap)/(1.+wrap));
+    float fill=max(dot(N,normalize(vec3(.92,.24,.36))),0.);
+    vec3 sky=mix(vec3(.334,.264,.347),vec3(.31,.34,.48),.5+.5*N.y);
+    vec3 irradiance=sky+vec3(.31,.285,.305)*fill+vec3(.98,.925,.825)*direct;
+    vec3 light=pow(albedo,vec3(2.2))*irradiance;
+    float gloss=finish==GLOSS?.94:(skin?.13:.18);
+    if(skin) {
+        light=light*vec3(.926,.837,.82)+vec3(.14,.049,.035)*albedo*(1.-direct);
+        if(finish==FACE) {
+            float shadow=guanyin?smoothstep(48.,57.,localPos.y):smoothstep(4.,17.,localPos.y);
+            light*=1.-vec3(.28,.37,.45)*shadow;
+        }
+    } else if(finish==HAIR) {
+        gloss=.32;
+        light=light*vec3(1.,.887,.864)+vec3(.14,.044,.009)*albedo*(1.-direct);
+    } else if(finish==GLOSS) {
+        // 弧面宝石的下半部透光，主光在上半部形成小面积亮斑。
+        light+=albedo*vec3(.32,.21,.16)*max(-N.y,0.)+vec3(.94,.84,.69)*smoothstep(.978,.999,h);
+    } else if(finish==FEATHER) {
+        // 翼根藏于躯干后方，外层飞羽较薄，逆光更通透。
+        float reach=action.x==10.?abs(localPos.x)/104.:abs(localPos.x+14.)/63.;
+        light*=mix(vec3(.72,.68,.72),vec3(1.04),smoothstep(.19,.94,reach));
+    } else if(finish==SATIN) {
+        float sheen=max(0.,dot(N,normalize(vec3(-.79,.2,.59))));
+        light+=vec3(.12,.104,.085)*albedo*pow(sheen,9.);
     }
-    float wrap=clamp(.49+.51*key,0.,1.);
-    float fill=max(dot(N,normalize(vec3(.92,.26,.38))),0.);
-    vec3 diffuse=mix(vec3(.54,.49,.59),vec3(1.06,1.036,.998),wrap);
-    diffuse+=vec3(.1,.13,.185)*fill;
-    // 白纱与冠冕挡住部分顶光，颏下留一段柔和半影。
-    if(finish==3) {
-        float shadow=guanyin?smoothstep(48.,58.,localPos.y):smoothstep(4.,17.,localPos.y);
-        diffuse*=1.-vec3(.16,.20,.23)*shadow;
+    if(finish==SKIN || finish==SATIN) {
+        vec3 chin=guanyin?vec3(0.,28.,11.):(action.x==10.?vec3(0,10,5):vec3(-8,17,6));
+        vec3 radius=guanyin?vec3(13,10,11):vec3(26,15,21);
+        float d=length((localPos-chin)/radius);
+        light*=1.-vec3(.35,.49,.55)*(1.-smoothstep(.26,1.,d));
     }
-    if(!guanyin && finish==0 && localPos.y>-3. && localPos.y<19.) {
-        vec3 chin=action.x==10.?vec3(0,10,5):vec3(-8,17,6);
-        float d=length((localPos-chin)*vec3(.043,.085,.051));
-        diffuse*=1.-vec3(.18,.24,.25)*(1.-smoothstep(.35,1.,d));
-    }
-    if(guanyin && finish==0 && localPos.y>18. && localPos.y<33.) {
-        float d=length((localPos-vec3(0.,28.,11.))*vec3(.074,.13,.10));
-        diffuse*=1.-vec3(.17,.25,.29)*(1.-smoothstep(.28,1.,d));
-    }
-    vec3 lit=albedo*diffuse;
-    lit+=vec3(.084,.047,.032)*max(0.,-N.y)*albedo;
-    lit+=vec3(.32,.226,.136)*edge*(.6+.4*N.y);
-    lit+=(finish==2?.52:.064)*pow(h,finish==2?49.:24.);
-    return lit;
+    float strip=pow(max(0.,dot(R,normalize(vec3(.86,.38,-.32)))),16.);
+    light+=gloss*(.19*pow(h,19.)+.21*pow(h,80.)+.13*strip);
+    light+=vec3(1.,.84,.68)*edge*(.068+.05*N.y+.08*action.y);
+    return displayColor(light);
 }
 void main() {
     vec3 N=normalize(n);
-    vec3 L=normalize(vec3(-.48,.76,.65));
+    vec3 V=normalize(viewVector);
+    vec3 L=normalize(vec3(-.5,.76,.65));
     float key=dot(N,L);
-    float edge=pow(max(0.,1.-abs(N.z)),3.);
+    float edge=pow(1.-min(abs(dot(N,V)),1.),2.6);
     float fill=clamp(.46+.54*key,0.,1.);
-    vec3 halfDir=normalize(L+vec3(0,0,1));
-    float h=max(dot(N,halfDir),0.);
+    vec3 halfDir=normalize(L+V);
+    float h=clamp(dot(N,halfDir),0.,1.);
     if(action.z==0.) {
-        color=vec4(figureLight(N,key,h,edge),1.);
+        color=vec4(figureLight(N,V,key,h,edge),1.);
         return;
     }
     vec3 lit=base*mix(vec3(.69,.56,.57),vec3(1.065,1.035,1.02),fill);
     lit+=vec3(.12,.15,.19)*max(0.,dot(N,vec3(.82,.24,.34)));
     lit+=edge*vec3(.26,.19,.09)*(.6+.4*N.y);
-    lit+=(finish==2?.45:.069)*pow(h,finish==2?60.:19.);
-    if(finish==1) {
-        vec3 R=reflect(vec3(0,0,-1),N);
+    lit+=(finish==GLOSS?.45:.069)*pow(h,finish==GLOSS?60.:19.);
+    if(finish==METAL) {
+        vec3 R=reflect(-V,N);
         lit=base*(.66+.34*key+.26*sin(R.y*8.));
         lit+=vec3(.76,.54,.26)*pow(abs(R.x),5.)+.55*vec3(1.,.79,.35)*edge;
         lit+=vec3(1.,.95,.62)*(.57*pow(h,24.)+.48*smoothstep(.7,1.,R.y));
     }
-    if(finish==4) lit=base;
+    if(finish==LIGHT) lit=base;
     color=vec4(lit,1);
 }
 )";
 
 // 深度差的对向采样消除斜面自身遮蔽，在手掌、发卷、羽毛与衣褶交接处保留接触暗部。
+constexpr const char* occlusionFrag=R"(#version 300 es
+precision highp float;
+uniform highp sampler2D depthMap;
+uniform vec2 scale;
+out float mask;
+
+float horizon(vec2 uv,float z,float r) {
+    float d=(z-texture(depthMap,uv).r)*572.;
+    return d*inversesqrt(d*d+r*r)*(1.-smoothstep(7.,31.,abs(d)));
+}
+void main() {
+    vec2 texels=vec2(textureSize(depthMap,0));
+    vec2 uv=(2.*gl_FragCoord.xy-.5)/texels;
+    float z=texture(depthMap,uv).r;
+    mask=0.;
+    if(z>=1.) return;
+    // 对称取整后再采样，避免平坦斜面出现自遮蔽。
+    float angle=2.4*(mod(floor(gl_FragCoord.x),2.)+2.*mod(floor(gl_FragCoord.y),2.));
+    vec2 axis=vec2(cos(angle),sin(angle));
+    for(int i=0;i<10;++i) {
+        float r=.94+float(i)*.84;
+        vec2 delta=round(axis*r*scale*texels)/texels;
+        mask+=max(0.,horizon(uv+delta,z,r)+horizon(uv-delta,z,r)-.055);
+        axis=mat2(.363,.932,-.932,.363)*axis;
+    }
+    mask*=.105;
+}
+)";
+
 constexpr const char* finishFrag=R"(#version 300 es
 precision highp float;
 in vec2 vUv;
-uniform highp sampler2D depthMap;
+uniform sampler2D mask;
 uniform sampler2D paint;
 uniform vec4 stage;
 uniform vec4 aura;
-uniform bool isGuanyin;
 out vec4 color;
-float occluder(vec2 offset, float z, float radius) {
-    float d=(z-texture(depthMap,vUv+offset).r)*572.;
-    return clamp(d/radius,-1.,1.)*(1.-smoothstep(6.,25.,abs(d)));
-}
 void main() {
-    float z=texture(depthMap,vUv).r;
-    vec2 p=(vUv-stage.xy)/stage.zw;
-    if(z<1.) {
-        vec3 c=texture(paint,vUv).rgb;
-        float ao=0.;
-        float phi=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-        vec2 axis=vec2(cos(phi),sin(phi));
-        for(int i=0;i<8;i++) {
-            float r=1.15+float(i)*1.18;
-            vec2 delta=axis*r*stage.zw;
-            ao+=max(0.,occluder(delta,z,r)+occluder(-delta,z,r)-.145);
-            axis=mat2(.363,.932,-.932,.363)*axis;
-        }
-        color=vec4(c*exp(-ao*(isGuanyin ? vec3(.031,.038,.044) : vec3(.039,.058,.072))),1.);
-    } else {
+    // 以亚像素偏移重建金线、弓弦和羽缘，透明像素同样按覆盖率参与合成。
+    vec2 t=.24/vec2(textureSize(paint,0));
+    vec4 surface=.25*(texture(paint,vUv+t)+texture(paint,vUv-t)
+                     +texture(paint,vUv+vec2(t.x,-t.y))+texture(paint,vUv+vec2(-t.x,t.y)));
+    if(surface.a>0.) {
+        vec2 d=.71/vec2(textureSize(mask,0));
+        float ao=texture(mask,vUv).r*.4;
+        ao+=.15*(texture(mask,vUv+d).r+texture(mask,vUv-d).r
+                +texture(mask,vUv+vec2(d.x,-d.y)).r+texture(mask,vUv+vec2(-d.x,d.y)).r);
+        surface.rgb*=exp(-ao*vec3(.453,.545,.68));
+    }
+    color=surface;
+    if(surface.a<1.) {
+        vec2 p=(vUv-stage.xy)/stage.zw;
         float d=length(p);
         float q=length(vec2(p.x*.025,(p.y+99.)*.147));
         float shadow=.16*exp(-q*q);
         if (aura.w<.001) {
-            color=vec4(vec3(.18,.09,.14)*shadow,shadow);
+            color+=(1.-surface.a)*vec4(vec3(.18,.09,.14)*shadow,shadow);
             return;
         }
         float angle=atan(p.y,p.x);
@@ -399,7 +482,7 @@ void main() {
         float ring=d-70.-(1.-aura.w)*91.;
         float glow=aura.w*((.21+spoke*.50)*exp(-.00022*(d-76.)*(d-76.))
                          +.36*exp(-.3*ring*ring)+.13*exp(-.01*ring*ring));
-        color=vec4(aura.rgb*glow+vec3(.18,.09,.14)*shadow,glow+shadow);
+        color+=(1.-surface.a)*vec4(aura.rgb*glow+vec3(.18,.09,.14)*shadow,glow+shadow);
     }
 }
 )";

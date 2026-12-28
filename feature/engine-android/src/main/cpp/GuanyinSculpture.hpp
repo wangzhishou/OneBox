@@ -7,31 +7,31 @@ namespace onebox::android::blessing::guanyinArt {
 // 原图 724 × 724，正投影每单位约 3.1 个图稿单位。控制点沿纵向取截面，
 // 左右共用轮廓；深度、衣褶及手势独立建模，绕到背面仍是完整的实体。
 constexpr Color porcelain = 0xfffcf6, silk = 0xf2f5ff, flesh = 0xffd8b4, hair = 0x221d24;
-constexpr float haloY = 54, haloZ = -31;
+constexpr float haloY = 54, haloZ = -27;
 
 inline void aureole(Mesh& m) {
     m.joint = Halo;
     Point center{0, haloY, haloZ};
     m.surface(0xffe4bb, Light, 16, 96, [=](float t, float a) {
         float b = pi * t;
-        return center + Point{42 * sinf(b) * sinf(a), 42 * sinf(b) * cosf(a), -1.65f * cosf(b)};
+        return center + Point{43 * sinf(b) * sinf(a), 43 * sinf(b) * cosf(a), -1.65f * cosf(b)};
     });
-    m.ring(gold, center, 42, 42, .86f, pi / 2, 0, 112);
+    m.ring(gold, center, 43, 43, .94f, pi / 2, 0, 112);
     for (float s : {-1.f, 1.f})
-        m.ring(gold, center + Point{0, 0, s * .61f}, 39.7f, 39.7f, .31f, pi / 2, 0, 96);
+        m.ring(gold, center + Point{0, 0, s * .61f}, 40.9f, 40.9f, .37f, pi / 2, 0, 96);
 }
 
 inline void face(Mesh& m) {
     // 截面从颏尖过下颌、颧弓到额头，鼻梁和唇峰直接塑在同一张皮肤上。
-    constexpr Point skull[] = {{0, 27, 0},         {4.8f, 28.35f, 8.62f}, {9, 31, 11.46f}, {11.9f, 36, 12.1f},
-                               {12.8f, 42, 12.9f}, {12.65f, 48, 12.7f},   {11.1f, 54, 11}, {7, 58, 7},
-                               {0, 60, 0}};
+    constexpr Point skull[] = {{0, 25.6f, 0},      {5, 27.3f, 8.62f},  {9.6f, 31, 11.46f},
+                               {12.4f, 36, 12.6f}, {13.4f, 42, 13.2f}, {13.1f, 48, 13.f},
+                               {11.4f, 54, 11.6f}, {7, 58, 7},         {0, 60, 0}};
     m.surface(flesh, Face, 60, 80, [&](float t, float a) {
         Point r = spline(skull, t);
         float x = r.x * sinf(a), y = r.y, z = cosf(a);
         float u = std::abs(x);
         float relief =
-            1.48f * bell(x / 1.42f, (y - 38.1f) / 1.17f) + 1.13f * bell(x / 1.19f, (y - 40.4f) / 3.9f) +
+            1.84f * bell(x / 1.5f, (y - 38.1f) / 1.26f) + 1.27f * bell(x / 1.24f, (y - 40.4f) / 3.9f) +
             .34f * bell((u - 1.26f) / .65f, (y - 37.9f) / .71f) +
             .64f * bell((u - 6.85f) / 3.6f, (y - 39.2f) / 2.97f) -
             .49f * bell((u - 5.8f) / 3.5f, (y - 44) / 1.92f) + .64f * bell(x / 3.46f, (y - 34.2f) / 1.86f) +
@@ -39,23 +39,23 @@ inline void face(Mesh& m) {
         return Point{x, y, 6.46f + r.z * z + std::max(z, 0.f) * relief};
     });
     for (float s : {-1.f, 1.f}) {
-        m.oval(flesh, {s * 14.45f, 40, 8.05f}, {2.51f, 7.85f, 2.6f}, Satin, -s * .18f, 22);
+        m.oval(flesh, {s * 14.45f, 40, 8.05f}, {2.51f, 7.85f, 2.6f}, Skin, -s * .18f, 22);
         m.arc(0xf39d94, {s * 13.1f, 35, 9.6f}, {s * 14.9f, 38, 11.1f}, {s * 13.8f, 48, 11.1f},
               {s * 16, 45, 9}, .67f, .05f, 0);
         m.bead(gold, {s * 13.51f, 33.3f, 10.1f}, 1.19f);
         m.oval(0xfff1d4, {s * 13.51f, 31.85f, 10.1f}, {.88f, 1.3f, .88f}, Gloss, 0, 12);
     }
-    m.bead(gold, {0, 50.4f, 18.51f}, .94f);
-    m.oval(0xff7958, {0, 50.4f, 19.16f}, {.57f, .68f, .35f}, Gloss, 0, 12);
+    m.bead(gold, {0, 50.4f, 19.08f}, .94f);
+    m.oval(0xff7958, {0, 50.4f, 19.83f}, {.57f, .68f, .35f}, Gloss, 0, 12);
 }
 
 inline void coiffure(Mesh& m) {
     // 发际线沿额头起伏，向两鬓折下；发髻与宝冠随低眉一起转动。
-    m.oval(hair, {0, 44, -3}, {15.55f, 21, 13}, Satin, 0, 40);
-    m.oval(hair, {0, 64, -1}, {9.1f, 9.3f, 9.3f}, Satin, 0, 26);
-    m.surface(hair, Satin, 25, 72, [](float t, float a) {
+    m.oval(hair, {0, 44, -3}, {15.55f, 21, 13}, Hair, 0, 40);
+    m.oval(hair, {0, 64, -1}, {9.1f, 9.3f, 9.3f}, Hair, 0, 26);
+    m.surface(hair, Hair, 25, 72, [](float t, float a) {
         float c = cosf(a), s = sinf(a);
-        float brow = 54.8f + 1.4f * bell((std::abs(s) - .39f) / .28f, 0) - 16 * powf(std::abs(s), 8.f);
+        float brow = 55.6f + 1.15f * bell((std::abs(s) - .39f) / .28f, 0) - 16 * powf(std::abs(s), 8.f);
         float y = 39 + (brow - 39) * std::clamp(c * 3, 0.f, 1.f);
         // 向内翻卷发际，低视角也看不到冠底。
         float edge = std::max(0.f, 1 - 12 * t);
@@ -75,9 +75,14 @@ inline void coiffure(Mesh& m) {
               .81f, Metal, 12);
         m.bead(0xffe9a3, {s * 4.85f, 65.7f, 10.15f}, .84f, Gloss);
     }
-    m.arc(gold, {0, 62, 11}, {0, 66, 12}, {0, 72, 10}, {0, 75, 8}, 3.85f, .68f, 0, .54f, Metal);
-    m.oval(0xd94254, {0, 67, 13.1f}, {1.89f, 2.61f, 1.2f}, Gloss, 0, 22);
-    m.bead(0xfff4d9, {0, 71.4f, 11.84f}, .84f, Gloss);
+    m.arc(gold, {0, 62, 11}, {0, 66, 12}, {0, 72, 10}, {0, 76, 8}, 4.08f, .68f, 0, .54f, Metal);
+    m.ring(gold, {0, 67.4f, 13.02f}, 2.34f, 3.17f, .54f, 1.25f, 0, 36);
+    m.oval(0xcf244b, {0, 67.4f, 13.3f}, {2.12f, 2.98f, 1.53f}, Gloss, 0, 24);
+    m.bead(0xfff4d9, {0, 72.15f, 11.84f}, .87f, Gloss);
+    for (int i = -3; i <= 3; ++i) {
+        float a = .28f * i;
+        m.bead(gold, {9.4f * sinf(a), 60.7f + .15f * i * i, 1.8f + 10.55f * cosf(a)}, .79f);
+    }
 }
 
 // 以从后脑内侧到外侧的半截面围成白纱，前缘沿额角向下垂至肩部。
@@ -107,9 +112,9 @@ inline Point veilSection(float t, float u) {
     Point p = spline(half, u);
     float fold = sinf(pi * u) * cosf(36 * u + 1.8f * t) * (.48f + 1.36f * hem);
     z *= 1 - .38f * hem * hem;
-    return {p.x * (1 + fold * .056f),
+    return {p.x * (1 + fold * .046f),
             r.y + p.y * (1 - top) - hem * (4 + 3 * cosf(7 * u)) +
-                top * (3.1f * sinf(pi * (u - .46f)) - 2.86f * p.z * p.z),
+                top * (3.1f * sinf(pi * (u - .46f)) - 2.86f * p.z * p.z + 1.4f),
             p.z * z + fold * (1 - top)};
 }
 
@@ -125,9 +130,9 @@ inline void veil(Mesh& m) {
             gold, Metal,
             [=](float t) {
                 Point p = veilSection(t, 5.4f / 12);
-                return Point{s * p.x, p.y, p.z + .09f};
+                return Point{s * p.x, p.y, p.z + .16f};
             },
-            [](float t) { return .37f * std::min(1.f, t * 6); }, 1, 56, 8);
+            [](float t) { return .48f * std::min(1.f, t * 6); }, 1, 56, 8);
     }
 }
 
@@ -140,14 +145,14 @@ inline void mantle(Mesh& m) {
         float c = cosf(a), s = sinf(a);
         float pleat = cosf(12 * a + 1.7f * t) + .42f * cosf(19 * a - 4 * t);
         float lap = bell((r.y + 42) / 17, 0) * std::max(c, 0.f);
-        float wave = .64f * r.y + 5 * s + 9 * c;
-        r.z += lap * (6.4f + 1.26f * sinf(wave) + .42f * sinf(2 * wave));
+        float wave = .56f * r.y + 4 * s + 8 * c;
+        r.z += lap * (6.4f + 1.72f * sinf(wave) + .33f * sinf(2 * wave));
         float fold = 1 + .027f * pleat * sinf(pi * t);
         return Point{r.x * s * fold, r.y - 4 * c, r.z * c * fold - 3};
     });
     constexpr Point neck[] = {{0, -6, 0},      {11, 1, 11},      {16, 5, 13.6f},   {15, 11, 13.6f},
                               {11, 18, 10.2f}, {7.4f, 24, 7.2f}, {7.5f, 33, 6.8f}, {0, 36, 0}};
-    m.surface(flesh, Satin, 32, 48, [&](float t, float a) {
+    m.surface(flesh, Skin, 32, 48, [&](float t, float a) {
         Point r = spline(neck, t);
         return Point{r.x * sinf(a), r.y, 4 + r.z * cosf(a)};
     });
@@ -155,12 +160,12 @@ inline void mantle(Mesh& m) {
     // 两侧衣襟错落交叠，领缘的金线共用衣襟中心线和宽度。
     for (float s : {-1.f, 1.f}) {
         Point collar[] = {{s * 7, 21, 4},
-                          {s * 12.5f, 15, 12},
-                          {s * 11.6f, 5, 18},
-                          {s * 4, -1, 21.25f + s * .56f},
-                          {-s * 10, -9, 23.3f + s * .62f},
-                          {-s * 24, -24, 19.6f},
-                          {-s * 34, -42, 9}};
+                          {s * 12.6f, 16, 12},
+                          {s * 12.4f, 6.6f, 18},
+                          {s * 5.2f, .7f, 21.25f + s * .78f},
+                          {-s * 10, -7.5f, 23.3f + s * 1.13f},
+                          {-s * 23, -19.6f, 19.6f},
+                          {-s * 31, -39, 9}};
         // 内侧滚边向外摊成宽幅披帛，褶线从锁骨顺势向对侧膝盖展开。
         auto drape = [&](float t, float a) {
             Point p = spline(collar, t);
@@ -174,7 +179,7 @@ inline void mantle(Mesh& m) {
         m.surface(porcelain, Satin, 38, 32, [&](float t, float a) { return drape(t, s * a); });
         m.sweep(
             gold, Metal, [&](float t) { return drape(t, .91f) + Point{0, 0, .08f}; },
-            [](float t) { return .4f * std::min(1.f, 5 * t); }, 1, 38, 8);
+            [](float t) { return .52f * std::min(1.f, 5 * t); }, 1, 38, 8);
         constexpr Point arm[] = {{0, -51, 0},  {9, -46, 11}, {14, -34, 20}, {15, -20, 21},
                                  {14, -5, 20}, {11, 7, 18},  {8, 15, 12},   {0, 19, 0}};
         m.surface(silk, Satin, 30, 42, [&](float t, float a) {
@@ -193,7 +198,7 @@ inline void mantle(Mesh& m) {
     m.sweep(gold, Metal, chain, [](float) { return .45f; }, 1, 36, 8);
     for (int i = -4; i <= 4; i++) m.bead(gold, chain(.5f + i * .092f), i == 0 ? 1.94f : .87f);
     m.bead(0xffefc9, {0, 12.2f, 19.35f}, 1.23f, Gloss);
-    m.oval(jade, {0, 9.22f, 18.72f}, {1.27f, 2.06f, 1.27f}, Gloss, 0, 18);
+    m.oval(jade, {0, 9.22f, 18.72f}, {1.45f, 2.41f, 1.43f}, Gloss, 0, 18);
 }
 
 // 从袖内翻过袖口再沿前臂回落；袖边金环与翻边截面同轴。
@@ -217,22 +222,24 @@ inline void sleeve(Mesh& m, bool raised) {
 
 inline void hands(Mesh& m) {
     sleeve(m, false);
-    m.oval(flesh, {9, -34.45f, 34}, {12.1f, 3.96f, 5.11f}, Satin, .22f, 24);
+    m.oval(flesh, {9, -34.45f, 34}, {12.1f, 3.96f, 5.11f}, Skin, .22f, 24);
     for (int i = 0; i < 4; i++) {
         float z = 36.85f - i * 2.02f, y = -36.05f + i * .36f;
         m.arc(flesh, {10, y, z}, {4, y - 1.46f, z}, {1, y - 1.16f, z}, {-5.6f - 2 * sinf(i), y + .2f, z},
-              1.56f, 1.f, .39f, 1, Satin, 12);
+              1.56f, 1.f, .39f, 1, Skin, 12);
     }
-    m.arc(flesh, {13, -33.5f, 36}, {8, -29, 37}, {6, -32.4f, 38}, {-.65f, -32.3f, 37}, 1.73f, 1.55f, .39f);
+    m.arc(flesh, {13, -33.5f, 36}, {8, -29, 37}, {6, -32.4f, 38}, {-.65f, -32.3f, 37}, 1.73f, 1.55f, .39f, 1,
+          Skin);
     sleeve(m, true);
-    m.arc(flesh, {-25, -27, 30}, {-23, -20, 33}, {-20, -17, 34}, {-19, -11, 35}, 3.86f, 1.11f, .94f);
-    m.oval(flesh, {-19.7f, -11, 35}, {4.65f, 7, 3.5f}, Satin, -.16f, 24);
-    m.arc(flesh, {-21, -9, 34}, {-22, -5, 34}, {-18, 1, 34}, {-19, 4.2f, 35}, 1.45f, 1.3f, .21f);
-    m.arc(flesh, {-18, -14, 36}, {-14, -10, 37}, {-17, -5, 37}, {-15.6f, -.5f, 36}, 1.63f, 1.2f, .27f);
+    m.arc(flesh, {-25, -27, 30}, {-23, -20, 33}, {-20, -17, 34}, {-19, -11, 35}, 3.86f, 1.11f, .94f, 1, Skin);
+    m.oval(flesh, {-19.7f, -11, 35}, {4.65f, 7, 3.5f}, Skin, -.16f, 24);
+    m.arc(flesh, {-21, -9, 34}, {-22, -5, 34}, {-18, 1, 34}, {-19, 4.2f, 35}, 1.45f, 1.3f, .21f, 1, Skin);
+    m.arc(flesh, {-18, -14, 36}, {-14, -10, 37}, {-17, -5, 37}, {-15.6f, -.5f, 36}, 1.63f, 1.2f, .27f, 1,
+          Skin);
     for (int i = 0; i < 3; i++) {
         float y = -5.5f - i * 2.51f;
         m.arc(flesh, {-23.3f, y - 3, 35}, {-24, y + .5f, 38}, {-20.4f, y + .8f, 40},
-              {-17.2f - i * .65f, y - 1.7f, 38.4f}, 1.31f, 1, .21f, 1, Satin, 12);
+              {-17.2f - i * .65f, y - 1.7f, 38.4f}, 1.31f, 1, .21f, 1, Skin, 12);
     }
 }
 
@@ -271,31 +278,33 @@ inline void lotus(Mesh& m) {
         bool leaf = row == 0;
         int count = leaf ? 8 : 10;
         float reach = leaf ? 76.f : (row == 1 ? 64.f : 59.f);
-        float width = leaf ? 24.f : 19.65f;
+        float width = leaf ? 26.f : (row == 1 ? 21.7f : 20.8f);
         for (int i = 0; i < count; i++) {
             float angle = (i + (row == 2 ? 0.f : .5f)) * 2 * pi / count;
-            float height = leaf ? 15.f : (row == 1 ? 22.f : 33.f);
-            Color color = leaf ? 0x559d70 : (row == 1 ? 0xff9ca7 : 0xff7288);
+            float height = leaf ? 15.f : (row == 1 ? 23.f : 36.f);
+            Color color = leaf ? 0x529874 : (row == 1 ? 0xff9fb4 : 0xff6689);
             auto first = m.vertices.size();
             constexpr int rows = 17, sides = 16;
             m.surface(color, Satin, rows, sides, [=](float t, float a) {
-                float h = sinf(pi * .5f * t) * .77f + .23f * t;
+                float h = sinf(pi * .5f * t) * .82f + .18f * t;
                 float r = (leaf ? 0 : 17) + (reach - (leaf ? 0 : 17)) * h;
-                float f = powf(std::max(0.f, sinf(pi * t)), leaf ? .91f : .78f);
-                float x = -width * f * sinf(a);
-                float y = (leaf ? -88 : -81) + height * t * t + f * cosf(a) * (leaf ? 4.7f : 6.3f);
+                // 莲瓣最宽处靠近外缘，瓣尖朝内回扣，曲面中脊一直延伸到顶点。
+                float f = powf(std::max(0.f, sinf(pi * t)), leaf ? .91f : .84f);
+                float x = -width * f * sinf(a) * (.78f + .38f * t);
+                float y = (leaf ? -88 : -81) + height * t * t + f * cosf(a) * (leaf ? 4.2f : 6.f);
+                if (!leaf) y -= 1.4f * sinf(pi * t);
                 float z =
-                    r - f * cosf(a) * t * (leaf ? 2 : 6) + f * (.48f * cosf(4 * a) + .16f * cosf(8 * a));
-                return turn({x, y + x * x * .006f, z - x * x * .009f}, angle);
+                    r - f * cosf(a) * t * (leaf ? 2 : 6.6f) + f * (.8f * cosf(4 * a) + .27f * cosf(8 * a));
+                return turn({x, y + x * x * .004f, z - x * x * .012f}, angle);
             });
             // 瓣根受相邻花瓣遮光，瓣尖更薄、更透。渐色写入已有顶点，不增加逐帧采样。
             for (int j = 0; j <= rows; j++) {
                 float t = float(j) / rows;
                 for (int k = 0; k < sides; k++) {
                     auto& v = m.vertices[first + j * sides + k];
-                    v.red = uint8_t(v.red * (.68f + .32f * t));
-                    v.green = uint8_t(v.green * (.39f + .76f * t));
-                    v.blue = uint8_t(v.blue * (.64f + .53f * t));
+                    v.red = uint8_t(v.red * (.57f + .43f * t));
+                    v.green = uint8_t(v.green * (.22f + .99f * t));
+                    v.blue = uint8_t(v.blue * (.55f + .61f * t));
                 }
             }
         }

@@ -43,8 +43,8 @@ using Color = uint32_t;
 constexpr Color gold = 0xffbd43, milk = 0xfff9ef, pearl = 0xfffaff, rose = 0xf44a72,
                 jade = 0x38b595;
 // 数值与 BlessingFigureShader.hpp 中的材质、关节编号对应。
-enum Finish { Satin, Metal, Gloss, Face, Light };
-enum Joint { Body, Head, Wing, Halo, Branch, Bloom, DrawHand, String, Arrow, Scarf, Hem };
+enum Finish { Satin, Metal, Gloss, Face, Light, Skin, Hair, Feather };
+enum Joint { Body, Head, Wing, Halo, Branch, Bloom, DrawHand, String, Arrow, Scarf, Hem, BowLimb };
 struct Vertex {
     Point position, normal;
     uint8_t red, green, blue, finish;

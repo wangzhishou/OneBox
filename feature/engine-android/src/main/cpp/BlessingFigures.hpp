@@ -12,8 +12,8 @@ inline void angel(Mesh& m) {
     cherub::prayer(m);
     cherub::head(m, false);
     m.joint = Halo;
-    m.ring(gold, {-3, 92, 2}, 32, 29, 1.72f, .48f, .085f, 88);
-    m.ring(0xffdf94, {-3, 92, 2}, 34, 31, .49f, .48f, .085f, 88);
+    m.ring(gold, {-3, 91, 2}, 32, 29, 1.64f, .36f, .085f, 88);
+    m.ring(0xffdf94, {-3, 91, 2}, 34, 31, .49f, .36f, .085f, 88);
 }
 
 inline void cupid(Mesh& m) {

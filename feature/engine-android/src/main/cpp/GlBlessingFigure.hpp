@@ -5,7 +5,7 @@
 
 namespace onebox::android {
 
-// Shared by the three articulated figures. One indexed mesh, one depth/colour pair,
+// Shared by the three articulated figures. One indexed mesh, a half-resolution occlusion mask,
 // and a bounded number of instanced draws irrespective of tap frequency.
 class GlBlessingFigure {
    public:
@@ -15,7 +15,9 @@ class GlBlessingFigure {
    private:
     GLuint program_ = 0, finish_ = 0, vao_ = 0, vbo_ = 0, ibo_ = 0;
     GLuint fbo_ = 0, paint_ = 0, depth_ = 0;
-    GLint stage_ = -1, pose_ = -1, action_ = -1, burst_ = -1, finishStage_ = -1, aura_ = -1, isGuanyin_ = -1;
+    GLuint occlusion_ = 0, maskFbo_ = 0, mask_ = 0;
+    GLint maskScale_ = -1;
+    GLint stage_ = -1, pose_ = -1, action_ = -1, burst_ = -1, finishStage_ = -1, aura_ = -1;
     int width_ = 0, height_ = 0, id_ = -1;
     GLsizei offsets_[5]{};
 

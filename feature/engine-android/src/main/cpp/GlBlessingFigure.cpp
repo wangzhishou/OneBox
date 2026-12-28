@@ -10,7 +10,7 @@ using namespace blessing;
 
 void GlBlessingFigure::upload(int id) {
     Mesh m;
-    // 当前最大模型含特效约 53k 顶点，切换时一次分配。
+    // 当前最大模型含特效约 54k 顶点，切换时一次分配。
     m.vertices.reserve(55000);
     m.indices.reserve(320000);
     if (id == Blessing3DScene::kGuanyin)
@@ -53,19 +53,23 @@ void GlBlessingFigure::upload(int id) {
 
 void GlBlessingFigure::resize(int width, int height) {
     if (width == width_ && height == height_) return;
-    for (GLuint texture : {paint_, depth_}) {
-        bool depth = texture == depth_;
+    auto attach = [](GLuint texture, int w, int h, GLenum format, GLenum channels) {
+        bool depth = format == GL_DEPTH_COMPONENT16;
         glBindTexture(GL_TEXTURE_2D, texture);
-        glTexImage2D(GL_TEXTURE_2D, 0, depth ? GL_DEPTH_COMPONENT16 : GL_RGBA8, width, height, 0,
-                     depth ? GL_DEPTH_COMPONENT : GL_RGBA, depth ? GL_UNSIGNED_SHORT : GL_UNSIGNED_BYTE,
+        glTexImage2D(GL_TEXTURE_2D, 0, format, w, h, 0, channels, depth ? GL_UNSIGNED_SHORT : GL_UNSIGNED_BYTE,
                      nullptr);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, depth ? GL_NEAREST : GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, depth ? GL_NEAREST : GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glFramebufferTexture2D(GL_FRAMEBUFFER, depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0,
                                GL_TEXTURE_2D, texture, 0);
-    }
+    };
+    glBindFramebuffer(GL_FRAMEBUFFER, maskFbo_);
+    attach(mask_, (width + 1) / 2, (height + 1) / 2, GL_R8, GL_RED);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo_);
+    attach(paint_, width, height, GL_RGBA8, GL_RGBA);
+    attach(depth_, width, height, GL_DEPTH_COMPONENT16, GL_DEPTH_COMPONENT);
     glBindTexture(GL_TEXTURE_2D, 0);
     width_ = width;
     height_ = height;
@@ -74,7 +78,7 @@ void GlBlessingFigure::resize(int width, int height) {
 void GlBlessingFigure::draw(const Blessing3DScene& scene, GLuint target, int width, int height,
                             GLuint emptyVao) {
     if (!vao_) initialize();
-    if (!program_ || !finish_) return;
+    if (!program_ || !finish_ || !occlusion_) return;
     glBindVertexArray(vao_);
     if (id_ != scene.artifactId) upload(scene.artifactId);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo_);
@@ -83,7 +87,10 @@ void GlBlessingFigure::draw(const Blessing3DScene& scene, GLuint target, int wid
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
     glDepthFunc(GL_LESS);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    // 后处理使用预乘透明度判断覆盖范围，不能沿用舞台的清屏颜色。
+    constexpr GLfloat transparent[4]{};
+    glClearBufferfv(GL_COLOR, 0, transparent);
+    glClear(GL_DEPTH_BUFFER_BIT);
     glUseProgram(program_);
     float scale = std::min(float(width), .54f * height) / (id_ == Blessing3DScene::kAngel ? 246.f : 232.f);
     float stage[] = {scene.heroCenterX, scene.heroCenterY, scale / width, scale / height};
@@ -98,6 +105,7 @@ void GlBlessingFigure::draw(const Blessing3DScene& scene, GLuint target, int wid
 
 void GlBlessingFigure::initialize() {
     program_ = linkProgram({figureVert}, {figureFrag});
+    occlusion_ = linkProgram({kFullscreenVert}, {occlusionFrag});
     finish_ = linkProgram({kFullscreenVert}, {finishFrag});
     glGenVertexArrays(1, &vao_);
     glGenBuffers(1, &vbo_);
@@ -105,32 +113,41 @@ void GlBlessingFigure::initialize() {
     glGenFramebuffers(1, &fbo_);
     glGenTextures(1, &paint_);
     glGenTextures(1, &depth_);
-    if (!program_ || !finish_) return;
+    glGenFramebuffers(1, &maskFbo_);
+    glGenTextures(1, &mask_);
+    if (!program_ || !finish_ || !occlusion_) return;
+    maskScale_ = glGetUniformLocation(occlusion_, "scale");
     stage_ = glGetUniformLocation(program_, "stage");
     pose_ = glGetUniformLocation(program_, "pose");
     action_ = glGetUniformLocation(program_, "action");
     burst_ = glGetUniformLocation(program_, "burst");
     finishStage_ = glGetUniformLocation(finish_, "stage");
     aura_ = glGetUniformLocation(finish_, "aura");
-    isGuanyin_ = glGetUniformLocation(finish_, "isGuanyin");
     glUseProgram(finish_);
-    glUniform1i(glGetUniformLocation(finish_, "depthMap"), 1);
+    glUniform1i(glGetUniformLocation(finish_, "mask"), 1);
 }
 
 void GlBlessingFigure::finishFrame(GLuint target, GLuint emptyVao, const float* stage, const float* tint,
                                    float glow) {
     glDisable(GL_DEPTH_TEST);
-    glBindFramebuffer(GL_FRAMEBUFFER, target);
     glBindVertexArray(emptyVao);
+    // 半分辨率估计接触阴影。合成时以线性过滤重建柔和的半影。
+    glBindFramebuffer(GL_FRAMEBUFFER, maskFbo_);
+    glViewport(0, 0, (width_ + 1) / 2, (height_ + 1) / 2);
+    glUseProgram(occlusion_);
+    glUniform2f(maskScale_, stage[2], stage[3]);
+    glBindTexture(GL_TEXTURE_2D, depth_);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindFramebuffer(GL_FRAMEBUFFER, target);
+    glViewport(0, 0, width_, height_);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glUseProgram(finish_);
     glUniform4fv(finishStage_, 1, stage);
     glUniform4f(aura_, tint[0], tint[1], tint[2], glow);
-    glUniform1i(isGuanyin_, id_ == Blessing3DScene::kGuanyin);
     glBindTexture(GL_TEXTURE_2D, paint_);
     glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, depth_);
+    glBindTexture(GL_TEXTURE_2D, mask_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glBindTexture(GL_TEXTURE_2D, 0);
     glActiveTexture(GL_TEXTURE0);
@@ -162,6 +179,9 @@ void GlBlessingFigure::destroy() {
     if (!vao_) return;
     glDeleteProgram(program_);
     glDeleteProgram(finish_);
+    glDeleteProgram(occlusion_);
+    glDeleteTextures(1, &mask_);
+    glDeleteFramebuffers(1, &maskFbo_);
     glDeleteVertexArrays(1, &vao_);
     glDeleteBuffers(1, &vbo_);
     glDeleteBuffers(1, &ibo_);

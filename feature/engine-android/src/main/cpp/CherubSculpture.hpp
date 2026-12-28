@@ -24,38 +24,52 @@ inline Point roll(Point p, float a) {
 
 inline void cheeks(Mesh& m) {
     // 额头、颊肉、下颌共用闭合截面。鼻尖与眼球的起伏直接参与光照。
-    constexpr Point skull[] = {{0, -26, 0},      {10, -24, 10.6f},   {21, -19, 18},
-                               {28, -11, 21.6f}, {29.7f, -3, 22.8f}, {29.5f, 7, 23.4f},
-                               {26, 17, 21},     {18, 23, 15},       {0, 27, 0}};
+    constexpr Point skull[] = {{0, -27, 0},      {10, -25.6f, 11.7f}, {21, -20, 18.6f},
+                               {28, -11, 21.6f}, {29.7f, -3, 22.8f},  {29.5f, 7, 23.4f},
+                               {26, 17, 21},     {18, 23, 15},        {0, 27, 0}};
     m.surface(peach, Face, 50, 72, [&](float t, float a) {
         Point r = spline(skull, t);
         float x = r.x * sinf(a), y = r.y, c = cosf(a), u = std::abs(x);
-        float shape = 1.74f * bell((u - 17) / 6, (y + 11) / 4.9f) +
+        float shape = 1.39f * bell((u - 17) / 7, (y + 11) / 4.9f) +
                       2.2f * bell((u - 13.6f) / 5.64f, (y + 3) / 5.4f) +
-                      1.35f * bell(x / 2.16f, (y + 7.46f) / 1.64f) + .73f * bell(x / 1.8f, (y + 5) / 3.f) +
+                      1.94f * bell(x / 2.24f, (y + 7.46f) / 1.82f) + .73f * bell(x / 1.8f, (y + 5) / 3.f) +
                       1.34f * bell(x / 8, (y + 14.7f) / 4.7f);
         return Point{x, y, 2.5f + r.z * c + shape * std::max(c, 0.f)};
     });
     for (float s : {-1.f, 1.f}) {
-        m.oval(peach, {29.7f * s, -5.55f, 9}, {5.12f, 7.04f, 4.1f}, Satin, -.48f * s, 22);
+        m.oval(peach, {29.7f * s, -5.55f, 9}, {5.12f, 7.04f, 4.1f}, Skin, -.48f * s, 22);
         m.oval(0xffae8a, {30.6f * s, -5.46f, 12.1f}, {2.64f, 4.36f, 1.1f}, Satin, -.48f * s, 16);
         m.arc(peach, {s * 28, -7.4f, 12.25f}, {s * 32, -6, 13.75f}, {s * 29, -4, 13.75f}, {s * 32, -3, 13},
-              .94f, 1.2f, 0, 1, Satin, 10);
+              .94f, 1.2f, 0, 1, Skin, 10);
     }
 }
 
 // 一绺头发从发根展开再向内回卷，收笔处保留高光棱。
 template <size_t N>
-inline void lock(Mesh& m, Color tone, const Point (&path)[N], float width, float depth = .87f) {
+inline void lock(Mesh& m, Color tone, const Point (&path)[N], float width, float depth = .87f,
+                 bool glint = false) {
+    auto line = [&](float t) { return spline(path, t); };
+    auto radius = [=](float t) {
+        return width * powf(std::max(0.f, sinf(pi * t)), .54f) * (1.16f - .36f * t);
+    };
+    m.sweep(tone, Hair, line, radius, depth, 28, 16);
+    if (!glint) return;
+    // 亮丝跟随发束的弧度和深度，从侧面看也贴着发卷。
     m.sweep(
-        tone, Satin, [&](float t) { return spline(path, t); },
-        [=](float t) { return width * powf(std::max(0.f, sinf(pi * t)), .53f) * (1.16f - .36f * t); }, depth,
-        24, 14);
+        0xffe3a2, Satin,
+        [&](float u) {
+            float t = .265f + .43f * u;
+            Point tangent = unit(line(t + .001f) - line(t - .001f));
+            Point side = unit(cross(tangent, {0, 0, 1}));
+            float a = .16f + .12f * sinf(pi * u);
+            return line(t) + (side * sinf(a) + cross(side, tangent) * (depth * cosf(a))) * radius(t);
+        },
+        [](float u) { return .8f * sinf(pi * u); }, .34f, 18, 8);
 }
 
 inline void hairCap(Mesh& m, bool cupid) {
     // 发际从额头经耳后延伸到后颈，背面的波纹与两鬓发绺连续。
-    m.surface(cupid ? honey : blonde, Satin, 30, 76, [=](float t, float a) {
+    m.surface(cupid ? honey : blonde, Hair, 30, 76, [=](float t, float a) {
         float c = cosf(a), s = sinf(a);
         float fringe = std::clamp((c - .16f) * 1.67f, 0.f, 1.f);
         float edge = (cupid ? -9.f : -16.f) + (cupid ? 29.f : 33.f) * fringe;
@@ -73,37 +87,37 @@ inline void hairCap(Mesh& m, bool cupid) {
         lock(m, cupid ? honey : blonde, temple, 5.6f);
         if (cupid) continue;
         Point sides[] = {{s * 26, 25, -6}, {s * 38, 18, 2}, {s * 42, 9, 5}, {s * 47, 3, 4}, {s * 47, -5, 2}};
-        Point lower[] = {{s * 32, 9, -8},  {s * 38, 1, -2},  {s * 41, -8, 1},
-                         {s * 37, -16, 4}, {s * 32, -19, 6}, {s * 33, -22, 5}};
-        lock(m, blonde, sides, 7.16f, 1.4f);
-        lock(m, 0xffbf71, lower, 8.7f, 1.29f);
+        Point lower[] = {{s * 32, 9, -8},  {s * 39, 2, 1},   {s * 42, -8, 3}, {s * 37, -16, 5},
+                         {s * 31, -17, 6}, {s * 30, -12, 6}, {s * 35, -11, 6}};
+        lock(m, blonde, sides, 8.46f, 1.31f);
+        lock(m, 0xffbf71, lower, 7.95f, 1.25f);
         Point nape[] = {
             {s * 31, -6, -8}, {s * 30, -16, -4}, {s * 24, -24, -2}, {s * 20, -24, 0}, {s * 17, -21, 1}};
         lock(m, 0xf3af61, nape, 7.5f, 1.43f);
-        Point flick[] = {{s * 30, 19, 0}, {s * 42, 10, 7}, {s * 48, 14, 9}, {s * 49, 18, 9}, {s * 46, 21, 8}};
+        Point flick[] = {
+            {s * 30, 19, 0}, {s * 42, 10, 7}, {s * 49, 14, 10}, {s * 50, 18, 10}, {s * 46, 22, 9}};
         lock(m, blonde, flick, 3.2f);
     }
 }
 
 inline void angelHair(Mesh& m) {
     hairCap(m, false);
-    constexpr Point fringe[] = {{13, 35, -1},     {8, 31, 17},      {0, 23.8f, 25},
-                                {-12, 19.2f, 24}, {-26, 16.7f, 15}, {-34, 20, 6}};
-    constexpr Point part[] = {{9, 34, 0}, {14, 27, 16}, {20, 21, 21}, {29, 14, 13}, {39, 12, 6}};
+    constexpr Point fringe[] = {{9, 35, -1},      {8, 30, 17},   {3, 23.8f, 24}, {-9, 21.2f, 25},
+                                {-22, 18.1f, 19}, {-31, 16, 12}, {-35, 21, 7}};
+    constexpr Point part[] = {{8, 34, 0},   {13, 27, 16}, {18, 21, 21},
+                              {26, 14, 17}, {34, 12, 10}, {39, 16, 6}};
     constexpr Point side[] = {{7, 36, 3}, {-12, 31, 12}, {-26, 22, 14}, {-37, 16, 2}};
     lock(m, blonde, side, 9);
-    lock(m, 0xffce85, fringe, 10.2f);
-    lock(m, blonde, part, 9.65f);
+    lock(m, 0xffce85, fringe, 10.15f, .88f, true);
+    lock(m, blonde, part, 10.45f);
     for (int i = -2; i <= 2; ++i) {
-        float b = i * .44f;
-        Point back[] = {{0, 35, -8},   {0, 18, -30},   {5, -5, -34},
-                        {4, -19, -33}, {-2, -24, -23}, {-4, -22, -11}};
+        float b = i * .44f + .04f * sinf(i * 2.f);
+        Point back[] = {{0, 36, -6},    {-3, 24, -25},  {3, 9, -33},   {5, -6, -35},
+                        {-1, -18, -32}, {-4, -23, -23}, {2, -25, -18}, {6, -20, -18}};
         auto start = m.vertices.size();
         lock(m, i % 2 ? 0xffc778 : blonde, back, 10.2f, .59f);
         m.transform(start, [=](Point p) { return turn(p, b); });
     }
-    m.arc(0xffe7b4, {7, 29, 26}, {3, 27, 39}, {-11, 19, 38}, {-23, 20, 25}, .86f, 0, 0, .48f);
-    m.arc(0xffe2a3, {14, 31, 21}, {16, 27, 28}, {21, 18, 31}, {26, 16, 20}, .73f, 0, 0, .47f);
 }
 
 inline void curls(Mesh& m) {
@@ -127,16 +141,15 @@ inline void curls(Mesh& m) {
             });
         }
     }
-    constexpr Point forelock[] = {{6, 36, 5},    {8, 28, 20},   {3, 20, 26}, {-6, 15, 28},
-                                  {-14, 18, 26}, {-13, 24, 24}, {-8, 24, 24}};
+    constexpr Point forelock[] = {{6, 36, 5},    {8, 29, 21},   {4, 19, 26}, {-5, 15, 28},
+                                  {-12, 17, 26}, {-13, 23, 24}, {-8, 24, 24}};
     constexpr Point lift[] = {{-7, 33, 4},   {-17, 26, 18}, {-22, 18, 21},
                               {-30, 16, 17}, {-32, 23, 13}, {-28, 26, 13}};
     constexpr Point part[] = {{2, 34, 6},   {13, 30, 19}, {16, 20, 24}, {22, 15, 21},
                               {30, 17, 16}, {31, 23, 12}, {25, 25, 12}};
     lock(m, 0xffbd5d, lift, 7.45f);
     lock(m, 0xffc05b, part, 7.5f);
-    lock(m, 0xffca66, forelock, 6.35f, 1.15f);
-    m.arc(0xffe69e, {5, 28, 26}, {2, 17, 37}, {-9, 13, 37}, {-13, 20, 29}, .87f, 0, 0, .59f);
+    lock(m, 0xffca66, forelock, 7.65f, 1.12f, true);
 }
 
 inline void head(Mesh& m, bool cupid) {
@@ -160,31 +173,36 @@ inline void wings(Mesh& m, bool small) {
     constexpr Point primary[] = {{105, 94, -32}, {111, 72, -32}, {111, 50, -31}, {107, 29, -30},
                                  {98, 9, -29},   {86, -5, -28},  {73, -15, -27}, {60, -23, -25},
                                  {47, -29, -24}, {34, -33, -22}};
+    constexpr Point secondary[] = {{77, 53, -25}, {82, 34, -25},  {80, 18, -24},  {72, 4, -23},
+                                   {62, -7, -22}, {50, -15, -21}, {39, -21, -20}, {26, -24, -19}};
+    constexpr Point coverts[] = {{62, 16, -19},  {61, 4, -18},   {55, -6, -17},
+                                 {47, -13, -16}, {36, -17, -15}, {25, -18, -14}};
     for (float side : {-1.f, 1.f}) {
         for (int row = 0; row < 3; row++) {
             int count = small ? 6 - row : 10 - 2 * row;
             for (int i = 0; i < count; i++) {
                 float f = float(i) / (count - 1);
-                Point tip = spline(primary, f);
-                float size = 1 - row * .25f;
-                tip = {tip.x * size,
-                       tip.y * size - (row == 0   ? 0.f
-                                       : row == 1 ? 17.f
-                                                  : 39.f) *
-                                          (1 - f),
-                       tip.z + row * 5.4f};
+                Point tip =
+                    row == 0 ? spline(primary, f) : (row == 1 ? spline(secondary, f) : spline(coverts, f));
                 Point root{12, -4 * f, -12 + row * 1.7f};
-                float width = (small ? 13.4f : 9.66f) - row * 1.59f;
+                if (small) tip.y += side * 16 * (1 - f);
+                float width = (small ? 13.1f : 9.43f) - row * 1.38f;
+                // 翼根向后拱，外侧飞羽在末端上挑，覆羽沿同一弧面叠压。
+                float bend = (1 - f) * (1 - f) * (row == 0 ? 21.f : (row == 1 ? 11.f : 4.f));
                 auto path = [=](float t) {
-                    float bend = (1 - f) * (1 - f) * size * (row ? 13.f : 23.f);
-                    return root + (tip - root) * t + Point{.44f * bend, -bend - 2, -5} * sinf(pi * t);
+                    return root + (tip - root) * t + Point{.32f * bend, -bend - 3, -8 + 5 * f} * sinf(pi * t);
                 };
-                m.surface(row == 1 ? 0xfffcf3 : 0xf5f7ff, Satin, 21, 12, [=](float v, float a) {
+                m.surface(row == 1 ? 0xfffcf3 : 0xf5f7ff, Feather, 21, 16, [=](float v, float a) {
                     float t = (1 - cosf(pi * v)) * .5f;
                     Point p = path(t), axis = unit(cross(path(t + .002f) - path(t - .002f), {0, 0, 1}));
-                    float w = width * sqrtf(std::max(0.f, 1 - powf(2 * t - 1, 4))) * (.59f + .48f * t);
+                    float q = 2 * t - 1;
+                    float w =
+                        width * sqrtf(std::max(0.f, 1 - q * q * q * q)) * (.66f + .45f * t - .25f * t * t);
                     p = p + axis * (side * sinf(a) * w);
-                    p.z += w * (.34f * cosf(a) + .07f * powf(cosf(a), 9.f));
+                    // 羽轴隆起，羽片朝外逐渐收薄。左右两翼共享同一套曲率。
+                    float ridge = cosf(a), r4 = ridge * ridge * ridge * ridge;
+                    p.z += w * (.35f * ridge + .064f * ridge * r4 * r4 * r4 - .14f * side * sinf(a));
+                    p.z += 3.1f * t * t * (1 - f);
                     if (small) return Point{-14 + side * p.x * .582f, p.y * .407f - 8.2f, p.z * .85f - 5};
                     return Point{side * p.x, p.y, p.z};
                 });
@@ -196,10 +214,10 @@ inline void wings(Mesh& m, bool small) {
 
 inline void foot(Mesh& m, Point heel, float angle, float scale) {
     auto start = m.vertices.size();
-    m.oval(peach, {0, -4, 2}, {6.14f, 9.42f, 6.52f}, Satin, 0, 20);
+    m.oval(peach, {0, -4, 2}, {6.14f, 9.42f, 6.52f}, Skin, 0, 20);
     for (int i = 0; i < 5; i++) {
         float size = 1.86f - .16f * i;
-        m.oval(peach, {4.15f - 2.31f * i, -11.6f + .5f * i, 4.3f}, {size, size * 1.32f, size * 1.36f}, Satin,
+        m.oval(peach, {4.15f - 2.31f * i, -11.6f + .5f * i, 4.3f}, {size, size * 1.32f, size * 1.36f}, Skin,
                0, 10);
     }
     m.transform(start, [=](Point p) { return heel + roll(p, angle) * scale; });
@@ -210,8 +228,9 @@ inline void tunic(Mesh& m) {
     auto skirt = [](float t, float a) {
         float c = cosf(a), s = sinf(a);
         float wave = sinf(7 * a + 1.23f * t) + .44f * sinf(12 * a - 2.1f * t);
-        float r = 18 + 22 * t + 4 * t * wave + 9 * sinf(pi * t);
-        return Point{r * s - 12 * t * t, -25 - 62 * t - 2 * s * t + 3.15f * wave * t * t, .77f * r * c};
+        float r = 18 + 23 * t + 4.6f * t * wave + 8 * sinf(pi * t);
+        return Point{r * s - 12 * t * t + 2 * sinf(pi * t),
+                     -25 - 61 * t + (5 * s * s - 2 * s + 3.7f * wave) * t * t, .77f * r * c};
     };
     m.joint = Hem;
     m.surface(linen, Satin, 36, 104, [&](float t, float a) {
@@ -229,14 +248,14 @@ inline void tunic(Mesh& m) {
         Point r = spline(robe, t);
         return Point{r.x * sinf(a), r.y, r.z * cosf(a)};
     });
-    m.surface(peach, Satin, 16, 40, [](float t, float a) {
+    m.surface(peach, Skin, 16, 40, [](float t, float a) {
         float r = 9.55f + 6.56f * (1 - t) * (1 - t);
         return Point{r * sinf(a), 2 + 16 * t, 1.1f * r * cosf(a)};
     });
     m.ring(gold, {0, 6.85f, 0}, 15.1f, 16.15f, 1.31f, .212f);
     m.ring(gold, {0, -24, 0}, 21, 16.1f, 1.54f, .03f);
     for (float s : {-1.f, 1.f}) {
-        m.oval(peach, {8 * s - 2, -79 + 3 * s, -1}, {6.4f, 15, 7}, Satin, -.12f, 20);
+        m.oval(peach, {8 * s - 2, -79 + 3 * s, -1}, {6.4f, 15, 7}, Skin, -.12f, 20);
         foot(m, {8 * s - 4, -90 + 3 * s, -1}, -.25f, .91f);
     }
 }
@@ -251,22 +270,23 @@ inline void prayer(Mesh& m) {
             Point r = spline(sleeve, t);
             float k = std::max(0.f, (r.y - 13) / 18);
             return Point{s * (5.2f + r.y - 10 * k * k - .095f * r.z * sinf(a) + .43f * r.x * cosf(a)),
-                         -26 + 19 * k * k + r.z * sinf(a),
+                         -25 + 19 * k * k + r.z * sinf(a),
                          23 - 25 * k + r.x * cosf(a) + .37f * r.y * (1 - k)};
         };
         m.surface(linen, Satin, 35, 32, [&](float t, float a) { return cuff(t, -s * a); });
         m.sweep(
             gold, Metal, [&](float t) { return cuff(.39f, t * 2 * pi); }, [](float) { return .81f; }, 1, 42,
             8, {1, 0, 0});
-        m.arc(peach, {s * 16, -24, 22}, {s * 12, -21, 25}, {s * 6, -18, 27}, {s * 4, -12, 30}, 4.56f, 1, .8f);
-        m.oval(peach, {s * 2.94f, -11, 30}, {3.61f, 8.8f, 5.36f}, Satin, s * .18f, 24);
+        m.arc(peach, {s * 16, -24, 22}, {s * 12, -21, 25}, {s * 6, -18, 27}, {s * 4, -12, 30}, 4.56f, 1, .8f,
+              1, Skin);
+        m.oval(peach, {s * 2.94f, -11, 30}, {3.61f, 8.8f, 5.36f}, Skin, s * .18f, 24);
         for (int j = 0; j < 4; j++) {
             float z = 33.65f - 2.45f * j;
-            m.arc(peach, {s * 3.5f, -11, z}, {s * 1.37f, -6, z}, {s * .71f, 1, z},
-                  {s * .85f, 1.65f - .45f * j * j, z}, 1.41f, 1.15f, .65f, 1, Satin, 10);
+            m.arc(peach, {s * 4.1f, -11, z}, {s * 1.67f, -6, z}, {s * 1.21f, 1, z},
+                  {s * .91f, 2.75f - .44f * j * j, z}, 1.41f, 1.15f, .47f, 1, Skin, 10);
         }
         m.arc(peach, {s * 5.35f, -16, 32}, {s * 4, -14, 37}, {s * 1.54f, -11, 36}, {s * 1.5f, -6.3f, 34.8f},
-              1.79f, 1, .47f);
+              1.79f, 1, .47f, 1, Skin);
     }
 }
 
@@ -312,7 +332,7 @@ inline void toga(Mesh& m) {
     m.bead(gold, {8.2f, 2.3f, 22.64f}, 4.12f);
     heart(m, ribbon, {8.2f, 2.7f, 26.36f}, 3.04f);
     m.joint = Scarf;
-    constexpr Point trail[] = {{-25, -21, 3}, {-47, -23, -5}, {-64, -12, -8}, {-79, -16, -3}, {-88, -33, 4}};
+    constexpr Point trail[] = {{-24, -20, 7}, {-43, -21, -2}, {-64, -11, -7}, {-82, -15, -3}, {-92, -33, 4}};
     m.surface(ribbon, Satin, 38, 18, [&](float t, float a) {
         Point p = spline(trail, t);
         Point dir = unit(cross(spline(trail, t + .005f) - spline(trail, t - .005f), {0, 0, 1}));
@@ -331,27 +351,31 @@ inline void flight(Mesh& m) {
     for (bool up : {true, false}) {
         auto& p = up ? bent : extended;
         m.sweep(
-            peach, Satin, [&](float t) { return spline(p, t); },
+            peach, Skin, [&](float t) { return spline(p, t); },
             [=](float t) { return (9.2f - 3.4f * t + 1.8f * sinf(t * pi)) * (1 - .86f * powf(t, 10)); }, .94f,
             24, 20);
     }
     foot(m, extended[3] + Point{1.6f, 2.1f, 0}, -.4f, 1.02f);
     foot(m, bent[3] + Point{2, -1, 0}, -1.08f, .95f);
-    m.oval(peach, {-9, -7, 0}, {21.5f, 30, 18}, Satin, -.28f, 32);
+    m.oval(peach, {-9, -7, 0}, {21.5f, 30, 18}, Skin, -.28f, 32);
+    // 侧转的头部与斜肩之间留出颈根，后仰时也保持连续。
+    m.oval(peach, {-12, 16, -1}, {10.6f, 14, 10.2f}, Skin, .21f, 24);
     toga(m);
 }
 
 inline void bow(Mesh& m) {
     // 手、弓把与箭杆接触点始终保持相同的空间关系。
-    m.arc(peach, {5, 6, 0}, {18, -1, 8}, {31, 4, 17}, {53, 11, 29}, 8.2f, 1.2f, .74f, 1, Satin, 24);
-    m.oval(peach, {54, 11, 30}, {7.5f, 8.74f, 6.55f}, Satin, 0, 22);
+    m.arc(peach, {5, 6, 0}, {18, -1, 8}, {31, 4, 17}, {53, 11, 29}, 8.2f, 1.2f, .74f, 1, Skin, 24);
+    m.oval(peach, {54, 11, 30}, {7.5f, 8.74f, 6.55f}, Skin, 0, 22);
     m.arc(gold, {57, -1, 35}, {57, 7, 35}, {57, 16, 35}, {57, 24, 35}, 3.92f, 1, 1, 1, Metal, 4);
+    for (float y : {3.f, 7.f, 11.f, 15.f, 19.f}) m.ring(0xffdb92, {57, y, 35}, 4, 4, .51f, .16f, 0, 20);
     for (int i = 0; i < 4; i++)
-        m.oval(peach, {59, 15.3f - i * 3.34f, 38.4f}, {4.55f, 2.16f, 2.41f}, Satin, .21f, 16);
-    m.oval(peach, {52.45f, 15, 36}, {2.96f, 5.1f, 3}, Satin, .25f, 18);
+        m.oval(peach, {59, 15.3f - i * 3.34f, 38.4f}, {4.55f, 2.16f, 2.41f}, Skin, .21f, 16);
+    m.oval(peach, {52.45f, 15, 36}, {2.96f, 5.1f, 3}, Skin, .25f, 18);
     for (float s : {-1.f, 1.f}) {
         Point start{57, 11.5f + s * 11.5f, 35}, tip{42, 11.5f + s * 51, 35};
         m.ring(gold, start, 4.34f, 4.34f, 1.45f, 0, 0, 28);
+        m.joint = BowLimb;
         m.arc(ribbon, start, {64, 11.5f + s * 32, 35}, {43, 11.5f + s * 42, 35}, tip, 4.55f, .88f, .41f, .83f,
               Gloss, 22);
         m.arc(0xffb195, start + Point{0, 0, 3.55f}, {64, 11.5f + s * 32, 39}, {43, 11.5f + s * 42, 39}, tip,
@@ -369,7 +393,7 @@ inline void bow(Mesh& m) {
         m.joint = String;
         Point nock{0, 12, 39};
         m.arc(0xffe4ab, nock, nock + (tip - nock) * (1.f / 3), tip - (tip - nock) * (1.f / 3), tip, .48f, 1,
-              1, 1, Satin, 3);
+              1, 1, Satin, 8);
         m.joint = Body;
     }
 }
@@ -388,12 +412,12 @@ inline void aim(Mesh& m) {
     m.joint = DrawHand;
     constexpr Point arm[] = {{-18, 4, 1}, {-29, 4, 9}, {-32, 3, 19}, {-24, 6, 29}, {-8, 10, 38}};
     m.sweep(
-        peach, Satin, [&](float t) { return spline(arm, t); },
+        peach, Skin, [&](float t) { return spline(arm, t); },
         [](float t) { return 8.74f - 2.68f * powf(t, 3); }, 1, 30, 20, {0, 1, 0});
-    m.oval(peach, {-7, 10.5f, 38}, {8.1f, 7.43f, 6.3f}, Satin, .15f, 22);
+    m.oval(peach, {-7, 10.5f, 38}, {8.1f, 7.43f, 6.3f}, Skin, .15f, 22);
     for (int i = 0; i < 4; i++)
-        m.oval(peach, {-2 - i * .71f, 15 - i * 3.04f, 42}, {4.61f, 2.14f, 2.48f}, Satin, -.16f, 14);
-    m.oval(peach, {-6, 15, 38}, {6.5f, 3.2f, 3.4f}, Satin, .28f, 16);
+        m.oval(peach, {-2 - i * .71f, 15 - i * 3.04f, 42}, {4.61f, 2.14f, 2.48f}, Skin, -.16f, 14);
+    m.oval(peach, {-6, 15, 38}, {6.5f, 3.2f, 3.4f}, Skin, .28f, 16);
     m.joint = Body;
 }
 
