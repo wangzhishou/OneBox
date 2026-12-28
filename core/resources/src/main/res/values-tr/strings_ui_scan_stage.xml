@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">Kod aranıyor</string>
     <string name="scan_stage_empty_filtered">Eşleşen sonuç yok</string>
     <string name="scan_stage_no_history_yet">Henüz tarama yok</string>
+    <string name="scan_stage_switch_camera">Kamerayı değiştir</string>
+    <string name="scan_stage_exit_immersive">Tam ekrandan çık</string>
+    <string name="scan_stage_align_hint">QR kodu veya barkodu çerçeveye hizalayın</string>
 </resources>

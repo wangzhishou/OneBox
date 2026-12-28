@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">Suche Code</string>
     <string name="scan_stage_empty_filtered">Keine passenden Ergebnisse</string>
     <string name="scan_stage_no_history_yet">Noch keine Scans</string>
+    <string name="scan_stage_switch_camera">Kamera wechseln</string>
+    <string name="scan_stage_exit_immersive">Vollbild beenden</string>
+    <string name="scan_stage_align_hint">QR-Code oder Barcode im Rahmen ausrichten</string>
 </resources>

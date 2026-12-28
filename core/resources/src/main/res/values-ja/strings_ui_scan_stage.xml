@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">コードを探索中</string>
     <string name="scan_stage_empty_filtered">一致する結果がありません</string>
     <string name="scan_stage_no_history_yet">スキャン履歴はまだありません</string>
+    <string name="scan_stage_switch_camera">カメラを切り替え</string>
+    <string name="scan_stage_exit_immersive">全画面を終了</string>
+    <string name="scan_stage_align_hint">QRコードまたはバーコードを枠内に合わせてください</string>
 </resources>

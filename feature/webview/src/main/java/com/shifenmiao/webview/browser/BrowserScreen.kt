@@ -467,7 +467,7 @@ fun BrowserScreen(
                     onToggleBookmark = component::toggleBookmark,
                     onToggleSnapshot = component::toggleSnapshotView,
                     onOpenPageInfo = { showPageInfoSheet = true },
-                    onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
+                    onOpenQrScanner = { onNavigate(Screen.ScanCode) },
                     onOpenMore = { showMoreSheet = true },
                     onAskAi = { openAiForPage(askAiPromptPrefix, askAiLabel) },
                 )
@@ -493,7 +493,7 @@ fun BrowserScreen(
                         onToggleReader = component::toggleReaderMode,
                         onToggleSnapshot = component::toggleSnapshotView,
                         onOpenPageInfo = { showPageInfoSheet = true },
-                        onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
+                        onOpenQrScanner = { onNavigate(Screen.ScanCode) },
                         onOpenTabs = {
                             component.selectPage(
                                 if (state.selectedPage == BrowserState.BrowserPage.Tabs) {
@@ -626,7 +626,7 @@ fun BrowserScreen(
                             } catch (_: Throwable) {
                             }
                         },
-                        onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
+                        onOpenQrScanner = { onNavigate(Screen.ScanCode) },
                         onOpenBookmarks = { segment ->
                             bookmarksInitialSegment = segment
                             if (isWideLayout) {
@@ -676,7 +676,7 @@ fun BrowserScreen(
                             onToggleReader = component::toggleReaderMode,
                             onToggleSnapshot = component::toggleSnapshotView,
                             onOpenPageInfo = { showPageInfoSheet = true },
-                            onOpenQrScanner = { onNavigate(Screen.ScanQrCode()) },
+                            onOpenQrScanner = { onNavigate(Screen.ScanCode) },
                             onOpenTabs = {
                                 component.selectPage(
                                     if (state.selectedPage == BrowserState.BrowserPage.Tabs) {

@@ -61,6 +61,7 @@ fun ScanCameraPreview(
     onCameraError: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val appContext = LocalContext.current.applicationContext
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnDecoded by rememberUpdatedState(onBarcodeDecoded)
     val currentOnError by rememberUpdatedState(onCameraError)
@@ -75,11 +76,8 @@ fun ScanCameraPreview(
     }
 
     DisposableEffect(controller, lifecycleOwner, analysisExecutor, analyzer) {
-        val hasBackCamera = runCatching {
-            controller.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
-        }.getOrDefault(false)
-
-        if (!hasBackCamera) {
+        val hasAnyCamera = appContext.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY)
+        if (!hasAnyCamera) {
             currentOnError()
         } else {
             runCatching {

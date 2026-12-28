@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">กำลังค้นหาโค้ด</string>
     <string name="scan_stage_empty_filtered">ไม่พบผลลัพธ์ที่ตรงกัน</string>
     <string name="scan_stage_no_history_yet">ยังไม่มีการสแกน</string>
+    <string name="scan_stage_switch_camera">สลับกล้อง</string>
+    <string name="scan_stage_exit_immersive">ออกจากโหมดเต็มหน้าจอ</string>
+    <string name="scan_stage_align_hint">วาง QR Code หรือบาร์โค้ดให้อยู่ในกรอบ</string>
 </resources>

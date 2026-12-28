@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">جارٍ البحث عن رمز</string>
     <string name="scan_stage_empty_filtered">لا توجد نتائج مطابقة</string>
     <string name="scan_stage_no_history_yet">لا توجد عمليات مسح بعد</string>
+    <string name="scan_stage_switch_camera">تبديل الكاميرا</string>
+    <string name="scan_stage_exit_immersive">الخروج من ملء الشاشة</string>
+    <string name="scan_stage_align_hint">ضع رمز QR أو الباركود داخل الإطار</string>
 </resources>

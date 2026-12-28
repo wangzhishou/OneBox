@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">Mencari kode</string>
     <string name="scan_stage_empty_filtered">Tidak ada hasil yang cocok</string>
     <string name="scan_stage_no_history_yet">Belum ada pindaian</string>
+    <string name="scan_stage_switch_camera">Ganti kamera</string>
+    <string name="scan_stage_exit_immersive">Keluar layar penuh</string>
+    <string name="scan_stage_align_hint">Arahkan kode QR atau barcode ke dalam bingkai</string>
 </resources>

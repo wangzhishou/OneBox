@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">Recherche de code</string>
     <string name="scan_stage_empty_filtered">Aucun résultat correspondant</string>
     <string name="scan_stage_no_history_yet">Aucun scan pour le moment</string>
+    <string name="scan_stage_switch_camera">Changer d\'appareil photo</string>
+    <string name="scan_stage_exit_immersive">Quitter le plein écran</string>
+    <string name="scan_stage_align_hint">Placez le QR code ou le code-barres dans le cadre</string>
 </resources>

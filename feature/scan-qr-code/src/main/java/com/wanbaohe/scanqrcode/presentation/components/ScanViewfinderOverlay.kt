@@ -25,9 +25,9 @@ package com.wanbaohe.scanqrcode.presentation.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -45,20 +45,27 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.isActive
 
-private fun computeCutoutRect(w: Float, h: Float, topPx: Float, bottomPx: Float, density: Float): Rect {
+private fun computeCutoutRect(
+    w: Float,
+    h: Float,
+    topPx: Float,
+    bottomPx: Float,
+    endPx: Float,
+    density: Float,
+): Rect {
     val minBand = 80f * density
     val bandHeight = (h - topPx - bottomPx).coerceAtLeast(minBand)
-    val side = minOf(w - 44f * density, bandHeight * 0.74f).coerceIn(110f * density, 330f * density)
-    val centerY = topPx + (h - bottomPx - topPx).coerceAtLeast(minBand) / 2f
-    val left = (w - side) / 2f
-    val top = centerY - side / 2f
+    val availableWidth = (w - endPx).coerceAtLeast(minBand)
+    val side = minOf(availableWidth * 0.68f, bandHeight * 0.76f)
+        .coerceIn(150f * density, 300f * density)
+    val left = ((availableWidth - side) / 2f).coerceAtLeast(0f)
+    val centerY = topPx + bandHeight / 2f
+    val top = (centerY - side / 2f).coerceIn(0f, (h - side).coerceAtLeast(0f))
     return Rect(left, top, left + side, top + side)
 }
 
@@ -68,19 +75,35 @@ internal fun ScanViewfinderOverlay(
     hitTrigger: Int,
     bottomReserve: Dp,
     topReserve: Dp,
+    endReserve: Dp = 0.dp,
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    val density = LocalDensity.current
     val beamPosition = remember { Animatable(0.5f) }
     val rippleProgress = remember { Animatable(1f) }
     var lastHandledHit by remember { mutableIntStateOf(hitTrigger) }
+
+    val maskAlpha = animateFloatAsState(
+        targetValue = if (isSeeking) 0.44f else 0.24f,
+        animationSpec = tween(280),
+        label = "scanMaskAlpha",
+    )
+    val frameAlpha = animateFloatAsState(
+        targetValue = if (isSeeking) 1f else 0.55f,
+        animationSpec = tween(280),
+        label = "scanFrameAlpha",
+    )
+    val beamAlpha = animateFloatAsState(
+        targetValue = if (isSeeking) 1f else 0f,
+        animationSpec = tween(240),
+        label = "scanBeamAlpha",
+    )
 
     LaunchedEffect(isSeeking) {
         if (isSeeking) {
             while (isActive) {
                 beamPosition.snapTo(0f)
-                beamPosition.animateTo(1f, tween(durationMillis = 2000, easing = LinearEasing))
+                beamPosition.animateTo(1f, tween(durationMillis = 2100, easing = LinearEasing))
             }
         }
     }
@@ -89,113 +112,145 @@ internal fun ScanViewfinderOverlay(
         if (hitTrigger != lastHandledHit) {
             lastHandledHit = hitTrigger
             rippleProgress.snapTo(0f)
-            rippleProgress.animateTo(1f, tween(durationMillis = 300, easing = FastOutSlowInEasing))
+            rippleProgress.animateTo(1f, tween(durationMillis = 380, easing = FastOutSlowInEasing))
         }
     }
 
-    BoxWithConstraints(modifier = modifier) {
-        val topPx = with(density) { topReserve.toPx() }
-        val bottomPx = with(density) { bottomReserve.toPx() }
-        val d = density.density
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        val topPx = topReserve.toPx()
+        val bottomPx = bottomReserve.toPx()
+        val endPx = endReserve.toPx()
+        val rect = computeCutoutRect(w, h, topPx, bottomPx, endPx, density)
+        val left = rect.left
+        val right = rect.right
+        val top = rect.top
+        val bottom = rect.bottom
+        val side = rect.width
 
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val rect = computeCutoutRect(w, h, topPx, bottomPx, d)
-            val left = rect.left
-            val right = rect.right
-            val top = rect.top
-            val bottom = rect.bottom
-            val side = rect.width
-
-            val maskColor = Color.Black.copy(alpha = 0.22f)
-            drawRect(color = maskColor, topLeft = Offset.Zero, size = Size(w, top.coerceAtLeast(0f)))
-            if (bottom < h) {
-                drawRect(color = maskColor, topLeft = Offset(0f, bottom), size = Size(w, h - bottom))
-            }
-            drawRect(color = maskColor, topLeft = Offset(0f, top), size = Size(left.coerceAtLeast(0f), bottom - top))
-            if (right < w) {
-                drawRect(color = maskColor, topLeft = Offset(right, top), size = Size(w - right, bottom - top))
-            }
-
-            val bracketStroke = Stroke(
-                width = 3.dp.toPx(),
-                cap = StrokeCap.Round,
-                join = StrokeJoin.Round,
+        val maskColor = Color.Black.copy(alpha = maskAlpha.value)
+        drawRect(color = maskColor, topLeft = Offset.Zero, size = Size(w, top.coerceAtLeast(0f)))
+        if (bottom < h) {
+            drawRect(
+                color = maskColor,
+                topLeft = Offset(0f, bottom),
+                size = Size(w, (h - bottom).coerceAtLeast(0f)),
             )
-            val arm = 26.dp.toPx()
-            val cr = 10.dp.toPx()
-
-            val topLeftPath = Path().apply {
-                moveTo(left, top + arm)
-                lineTo(left, top + cr)
-                quadraticTo(left, top, left + cr, top)
-                lineTo(left + arm, top)
-            }
-            val topRightPath = Path().apply {
-                moveTo(right - arm, top)
-                lineTo(right - cr, top)
-                quadraticTo(right, top, right, top + cr)
-                lineTo(right, top + arm)
-            }
-            val bottomRightPath = Path().apply {
-                moveTo(right, bottom - arm)
-                lineTo(right, bottom - cr)
-                quadraticTo(right, bottom, right - cr, bottom)
-                lineTo(right - arm, bottom)
-            }
-            val bottomLeftPath = Path().apply {
-                moveTo(left + arm, bottom)
-                lineTo(left + cr, bottom)
-                quadraticTo(left, bottom, left, bottom - cr)
-                lineTo(left, bottom - arm)
-            }
-            listOf(topLeftPath, topRightPath, bottomRightPath, bottomLeftPath).forEach { p ->
-                drawPath(path = p, color = accent, style = bracketStroke)
-            }
-
-            val centerY = (top + bottom) / 2f
-            val reticleHalf = 6.dp.toPx()
-            drawLine(
-                color = accent,
-                start = Offset(w / 2f - reticleHalf, centerY),
-                end = Offset(w / 2f + reticleHalf, centerY),
-                strokeWidth = 2.dp.toPx(),
+        }
+        if (left > 0f) {
+            drawRect(
+                color = maskColor,
+                topLeft = Offset(0f, top),
+                size = Size(left, (bottom - top).coerceAtLeast(0f)),
             )
-            drawLine(
-                color = accent,
-                start = Offset(w / 2f, centerY - reticleHalf),
-                end = Offset(w / 2f, centerY + reticleHalf),
-                strokeWidth = 2.dp.toPx(),
+        }
+        if (right < w) {
+            drawRect(
+                color = maskColor,
+                topLeft = Offset(right, top),
+                size = Size((w - right).coerceAtLeast(0f), (bottom - top).coerceAtLeast(0f)),
             )
+        }
 
-            val beamY = top + side * (0.08f + 0.84f * beamPosition.value)
+        val currentFrameAlpha = frameAlpha.value
+        val arm = 28.dp.toPx()
+        val cr = 12.dp.toPx()
+
+        val topLeftPath = Path().apply {
+            moveTo(left, top + arm)
+            lineTo(left, top + cr)
+            quadraticTo(left, top, left + cr, top)
+            lineTo(left + arm, top)
+        }
+        val topRightPath = Path().apply {
+            moveTo(right - arm, top)
+            lineTo(right - cr, top)
+            quadraticTo(right, top, right, top + cr)
+            lineTo(right, top + arm)
+        }
+        val bottomRightPath = Path().apply {
+            moveTo(right, bottom - arm)
+            lineTo(right, bottom - cr)
+            quadraticTo(right, bottom, right - cr, bottom)
+            lineTo(right - arm, bottom)
+        }
+        val bottomLeftPath = Path().apply {
+            moveTo(left + arm, bottom)
+            lineTo(left + cr, bottom)
+            quadraticTo(left, bottom, left, bottom - cr)
+            lineTo(left, bottom - arm)
+        }
+        val cornerPaths = listOf(topLeftPath, topRightPath, bottomRightPath, bottomLeftPath)
+        val haloStroke = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
+        val bracketStroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+        cornerPaths.forEach { p ->
+            drawPath(path = p, color = Color.Black.copy(alpha = 0.28f * currentFrameAlpha), style = haloStroke)
+        }
+        cornerPaths.forEach { p ->
+            drawPath(path = p, color = Color.White.copy(alpha = currentFrameAlpha), style = bracketStroke)
+        }
+
+        val currentBeamAlpha = beamAlpha.value
+        if (currentBeamAlpha > 0.01f) {
+            val beamY = top + side * (0.06f + 0.88f * beamPosition.value)
+            val glowHeight = 46.dp.toPx()
+            val glowInset = 18.dp.toPx()
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, accent.copy(alpha = 0.2f * currentBeamAlpha)),
+                    startY = beamY - glowHeight,
+                    endY = beamY,
+                ),
+                topLeft = Offset(left + glowInset, beamY - glowHeight),
+                size = Size((right - left - glowInset * 2f).coerceAtLeast(0f), glowHeight),
+                alpha = currentBeamAlpha,
+            )
             drawLine(
                 brush = Brush.horizontalGradient(
-                    colors = listOf(Color.Transparent, accent, Color.Transparent),
-                    startX = left + 8.dp.toPx(),
-                    endX = right - 8.dp.toPx(),
-                ),
-                start = Offset(left + 8.dp.toPx(), beamY),
-                end = Offset(right - 8.dp.toPx(), beamY),
-                strokeWidth = if (isSeeking) 2.5.dp.toPx() else 1.5.dp.toPx(),
-                alpha = if (isSeeking) 0.9f else 0.3f,
-            )
-
-            val rp = rippleProgress.value
-            if (rp < 1f) {
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(
-                        left + side * 0.5f * (1f - (0.3f + 1.2f * rp)),
-                        top + side * 0.5f * (1f - (0.3f + 1.2f * rp)),
+                    colors = listOf(
+                        Color.Transparent,
+                        accent.copy(alpha = currentBeamAlpha),
+                        accent.copy(alpha = currentBeamAlpha),
+                        Color.Transparent,
                     ),
-                    size = Size(side * (0.3f + 1.2f * rp), side * (0.3f + 1.2f * rp)),
-                    cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
-                    style = Stroke(width = 2.dp.toPx()),
-                    alpha = (1f - rp) * 0.85f,
-                )
-            }
+                    startX = left + 4.dp.toPx(),
+                    endX = right - 4.dp.toPx(),
+                ),
+                start = Offset(left + 4.dp.toPx(), beamY),
+                end = Offset(right - 4.dp.toPx(), beamY),
+                strokeWidth = 2.4.dp.toPx(),
+            )
+            drawLine(
+                color = Color.White.copy(alpha = 0.65f * currentBeamAlpha),
+                start = Offset(left + side * 0.18f, beamY),
+                end = Offset(right - side * 0.18f, beamY),
+                strokeWidth = 0.9.dp.toPx(),
+            )
+        }
+
+        val rp = rippleProgress.value
+        if (rp < 1f) {
+            val expand = 0.3f + 1.2f * rp
+            val rippleSide = side * expand
+            val origin = Offset(
+                left + side * 0.5f * (1f - expand),
+                top + side * 0.5f * (1f - expand),
+            )
+            drawRoundRect(
+                color = accent.copy(alpha = (1f - rp) * 0.16f),
+                topLeft = origin,
+                size = Size(rippleSide, rippleSide),
+                cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
+            )
+            drawRoundRect(
+                color = accent,
+                topLeft = origin,
+                size = Size(rippleSide, rippleSide),
+                cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
+                style = Stroke(width = 2.dp.toPx()),
+                alpha = (1f - rp) * 0.85f,
+            )
         }
     }
 }
@@ -216,14 +271,14 @@ internal fun StandbyLensBackdrop(
                 radius = base * fraction * 0.5f,
                 center = center,
                 style = Stroke(width = if (index % 2 == 0) 1.5.dp.toPx() else 1.dp.toPx()),
-                alpha = if (isCameraPlaceholder) 0.11f - index * 0.018f else 0.08f,
+                alpha = if (isCameraPlaceholder) 0.13f - index * 0.02f else 0.09f,
             )
         }
         val outerR = base * 0.43f
         val tick = 12.dp.toPx()
-        drawLine(accent, Offset(center.x - outerR - tick, center.y), Offset(center.x - outerR + tick * 0.4f, center.y), 1.2.dp.toPx(), alpha = 0.16f)
-        drawLine(accent, Offset(center.x + outerR - tick * 0.4f, center.y), Offset(center.x + outerR + tick, center.y), 1.2.dp.toPx(), alpha = 0.16f)
-        drawLine(accent, Offset(center.x, center.y - outerR - tick), Offset(center.x, center.y - outerR + tick * 0.4f), 1.2.dp.toPx(), alpha = 0.16f)
-        drawLine(accent, Offset(center.x, center.y + outerR - tick * 0.4f), Offset(center.x, center.y + outerR + tick), 1.2.dp.toPx(), alpha = 0.16f)
+        drawLine(accent, Offset(center.x - outerR - tick, center.y), Offset(center.x - outerR + tick * 0.4f, center.y), 1.2.dp.toPx(), alpha = 0.18f)
+        drawLine(accent, Offset(center.x + outerR - tick * 0.4f, center.y), Offset(center.x + outerR + tick, center.y), 1.2.dp.toPx(), alpha = 0.18f)
+        drawLine(accent, Offset(center.x, center.y - outerR - tick), Offset(center.x, center.y - outerR + tick * 0.4f), 1.2.dp.toPx(), alpha = 0.18f)
+        drawLine(accent, Offset(center.x, center.y + outerR - tick * 0.4f), Offset(center.x, center.y + outerR + tick), 1.2.dp.toPx(), alpha = 0.18f)
     }
 }

@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">正在尋找條碼</string>
     <string name="scan_stage_empty_filtered">沒有相符的記錄</string>
     <string name="scan_stage_no_history_yet">尚無掃碼記錄</string>
+    <string name="scan_stage_switch_camera">切換相機鏡頭</string>
+    <string name="scan_stage_exit_immersive">退出全螢幕</string>
+    <string name="scan_stage_align_hint">將 QR Code 或條碼對準取景框</string>
 </resources>

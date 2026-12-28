@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">कोड खोजा जा रहा है</string>
     <string name="scan_stage_empty_filtered">कोई मिलान परिणाम नहीं</string>
     <string name="scan_stage_no_history_yet">अभी कोई स्कैन नहीं</string>
+    <string name="scan_stage_switch_camera">कैमरा बदलें</string>
+    <string name="scan_stage_exit_immersive">पूर्ण स्क्रीन से बाहर निकलें</string>
+    <string name="scan_stage_align_hint">QR कोड या बारकोड को फ़्रेम में संरेखित करें</string>
 </resources>

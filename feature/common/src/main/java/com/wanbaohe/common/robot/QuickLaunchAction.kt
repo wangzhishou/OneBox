@@ -41,7 +41,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePdfTools
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineScanQrCode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSchedule
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTextCard
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -89,7 +89,7 @@ enum class QuickLaunchAction(
     ),
     SCAN_QR_CODE(
         actionKey = "scan",
-        icon = Icons.Outlined.LineScanQrCode,
+        icon = Icons.Outlined.LineScan,
         labelRes = CoreR.string.nav_new_qr_code,
     ),
     HTML(

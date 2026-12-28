@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">Scanning for code</string>
     <string name="scan_stage_empty_filtered">No matching results</string>
     <string name="scan_stage_no_history_yet">No scans yet</string>
+    <string name="scan_stage_switch_camera">Switch camera</string>
+    <string name="scan_stage_exit_immersive">Exit full screen</string>
+    <string name="scan_stage_align_hint">Align QR code or barcode in frame</string>
 </resources>

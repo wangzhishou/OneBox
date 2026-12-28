@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">Поиск кода</string>
     <string name="scan_stage_empty_filtered">Ничего не найдено</string>
     <string name="scan_stage_no_history_yet">Пока нет сканов</string>
+    <string name="scan_stage_switch_camera">Сменить камеру</string>
+    <string name="scan_stage_exit_immersive">Выйти из полноэкранного режима</string>
+    <string name="scan_stage_align_hint">Расположите QR-код или штрихкод в рамке</string>
 </resources>

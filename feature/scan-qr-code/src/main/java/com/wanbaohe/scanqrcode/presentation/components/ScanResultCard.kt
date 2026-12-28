@@ -67,15 +67,14 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLink
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOpenInBrowser
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrCode
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTouchApp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifi
 import com.wanbaohe.core.ui.utils.helper.ProvidesValue
-import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.scanqrcode.domain.ScanCodeContentType
 import com.wanbaohe.scanqrcode.presentation.model.ScanCodeHistoryItem
@@ -239,7 +238,7 @@ internal fun ScanResultCardContent(
             if (isCameraActive) {
                 ScanMiniIconButton(
                     onClick = onResumeScan,
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner,
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan,
                     contentDescription = stringResource(R.string.scan_stage_scan_again),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -294,39 +293,16 @@ internal fun ScanResultCardContent(
                         icon = Icons.Outlined.LineLink,
                         onClick = onOpen,
                     )
-                    GlassTonalButton(
+                    TonalStageButton(
+                        text = stringResource(R.string.copy),
+                        icon = Icons.Outlined.LineCopy,
                         onClick = { onCopy(item.entry.raw) },
-                        shape = OneBoxDesignSystem.pillShape,
-                        borderWidth = 0.dp,
-                        style = GlassStyle.Medium,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    ) {
-                        Icon(
-                            Icons.Outlined.LineCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.copy), style = MaterialTheme.typography.labelLarge)
-                    }
-                    GlassTonalButton(
+                    )
+                    TonalStageButton(
+                        text = stringResource(com.shifenmiao.core.R.string.web_browser_title),
+                        icon = Icons.Outlined.LineOpenInBrowser,
                         onClick = onOpenInBrowser,
-                        shape = OneBoxDesignSystem.pillShape,
-                        borderWidth = 0.dp,
-                        style = GlassStyle.Medium,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    ) {
-                        Icon(
-                            Icons.Outlined.LineOpenInBrowser,
-                            contentDescription = stringResource(com.shifenmiao.core.R.string.web_browser_title),
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(com.shifenmiao.core.R.string.web_browser_title),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
+                    )
                 }
 
                 kind == ScanResultKind.WIFI -> {
@@ -343,15 +319,10 @@ internal fun ScanResultCardContent(
                         icon = kind.icon(),
                         onClick = onOpen,
                     )
-                    GlassTonalButton(
+                    TonalStageButton(
+                        text = stringResource(R.string.copy),
                         onClick = { onCopy(item.entry.raw) },
-                        shape = OneBoxDesignSystem.pillShape,
-                        borderWidth = 0.dp,
-                        style = GlassStyle.Medium,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    ) {
-                        Text(stringResource(R.string.copy), style = MaterialTheme.typography.labelLarge)
-                    }
+                    )
                 }
 
                 else -> {
@@ -376,17 +347,70 @@ private fun PrimaryStageButton(
     icon: ImageVector,
     onClick: () -> Unit,
 ) {
-    GlassButton(
+    GlassSurface(
         onClick = onClick,
         shape = OneBoxDesignSystem.pillShape,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        style = GlassStyle.None,
         borderWidth = 0.dp,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp),
     ) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(17.dp))
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(text = text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(17.dp),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TonalStageButton(
+    text: String,
+    onClick: () -> Unit,
+    icon: ImageVector? = null,
+) {
+    GlassSurface(
+        onClick = onClick,
+        shape = OneBoxDesignSystem.pillShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        style = GlassStyle.None,
+        borderWidth = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
     }
 }
 

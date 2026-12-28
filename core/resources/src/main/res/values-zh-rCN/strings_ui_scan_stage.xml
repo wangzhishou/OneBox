@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">正在寻找条码</string>
     <string name="scan_stage_empty_filtered">没有匹配的记录</string>
     <string name="scan_stage_no_history_yet">暂无扫码记录</string>
+    <string name="scan_stage_switch_camera">切换摄像头</string>
+    <string name="scan_stage_exit_immersive">退出全屏</string>
+    <string name="scan_stage_align_hint">将二维码或条码对准取景框</string>
 </resources>

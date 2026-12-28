@@ -22,4 +22,7 @@
     <string name="scan_stage_seeking">Đang tìm mã</string>
     <string name="scan_stage_empty_filtered">Không có kết quả phù hợp</string>
     <string name="scan_stage_no_history_yet">Chưa có lần quét nào</string>
+    <string name="scan_stage_switch_camera">Đổi máy ảnh</string>
+    <string name="scan_stage_exit_immersive">Thoát toàn màn hình</string>
+    <string name="scan_stage_align_hint">Căn chỉnh mã QR hoặc mã vạch vào khung</string>
 </resources>
