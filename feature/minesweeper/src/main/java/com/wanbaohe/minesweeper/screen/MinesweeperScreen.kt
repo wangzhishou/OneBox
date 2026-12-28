@@ -22,6 +22,8 @@ package com.wanbaohe.minesweeper.screen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -78,6 +81,8 @@ import com.wanbaohe.common.game.GameGlassOverlayCard
 import com.wanbaohe.common.game.ImmersiveSystemBarsEffect
 import com.wanbaohe.common.game.rememberProceduralGameAudio
 import com.wanbaohe.common.game.transparentGameTopBarColors
+import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
+import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -128,20 +133,15 @@ fun MinesweeperScreen(
             showNavigationBarsPadding = true,
             foreground = {
                 val finished = state.gameState == GameState.WON || state.gameState == GameState.LOST
-                AnimatedVisibility(
+                ResultOverlay(
                     visible = finished,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    ResultOverlay(
-                        isWon = state.gameState == GameState.WON,
-                        seconds = state.timer,
-                        bestSeconds = state.bestSeconds[state.difficulty],
-                        isNewRecord = state.newRecord,
-                        onRestart = component::resetGame,
-                        onShare = shareBoardSnapshot
-                    )
-                }
+                    isWon = state.gameState == GameState.WON,
+                    seconds = state.timer,
+                    bestSeconds = state.bestSeconds[state.difficulty],
+                    isNewRecord = state.newRecord,
+                    onRestart = component::resetGame,
+                    onShare = shareBoardSnapshot
+                )
             }
         ) {
             GameAdaptiveStage(
@@ -651,6 +651,9 @@ private fun ImmersiveBoardOverlay(
         exit = fadeOut(),
         modifier = modifier
     ) {
+        val pillShape = ThemeCorners(50)
+        val pillColor = MaterialTheme.colorScheme.surfaceContainerLow
+        val useOverlayGlass = isOverlayGlassAvailable()
         Row(
             modifier = Modifier
                 .padding(top = 10.dp)
@@ -658,10 +661,16 @@ private fun ImmersiveBoardOverlay(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            GlassSurface(
-                style = GlassStyle.Medium,
-                shape = ThemeCorners(50),
-                color = MaterialTheme.colorScheme.surfaceContainer
+            Box(
+                modifier = Modifier
+                    .clip(pillShape)
+                    .then(
+                        if (useOverlayGlass) {
+                            Modifier.floatingPanelTint(pillShape, pillColor)
+                        } else {
+                            Modifier.background(pillColor, pillShape)
+                        }
+                    )
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
@@ -680,15 +689,22 @@ private fun ImmersiveBoardOverlay(
                     )
                 }
             }
-            GlassSurface(
-                onClick = onExitImmersive,
-                shape = ThemeCorners(50),
-                style = GlassStyle.Medium,
-                color = MaterialTheme.colorScheme.surfaceContainer
+            Box(
+                modifier = Modifier
+                    .clip(pillShape)
+                    .then(
+                        if (useOverlayGlass) {
+                            Modifier.floatingPanelTint(pillShape, pillColor)
+                        } else {
+                            Modifier.background(pillColor, pillShape)
+                        }
+                    )
+                    .clickable(onClick = onExitImmersive)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LineFullscreenExit,
                     contentDescription = stringResource(R.string.minesweeper_exit_fullscreen),
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .padding(8.dp)
                         .size(18.dp)
@@ -725,6 +741,7 @@ private fun ImmersiveStatValue(
 
 @Composable
 private fun ResultOverlay(
+    visible: Boolean,
     isWon: Boolean,
     seconds: Int,
     bestSeconds: Int?,
@@ -734,8 +751,8 @@ private fun ResultOverlay(
 ) {
     SoundEffectOnInteraction(enabled = false) {
         GameGlassOverlayCard(
-            modifier = Modifier.widthIn(max = 380.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+            visible = visible,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ) {
             Icon(
                 imageVector = if (isWon) Icons.Outlined.LineEmojiEvents else Icons.Outlined.LineMinesweeper,
@@ -779,6 +796,7 @@ private fun ResultOverlay(
             ) {
                 GlassButton(
                     onClick = onRestart,
+                    containerAlpha = 0.78f,
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
                 ) {
                     Icon(
@@ -791,6 +809,8 @@ private fun ResultOverlay(
                 }
                 GlassTonalButton(
                     onClick = onShare,
+                    style = GlassStyle.Dense,
+                    borderWidth = 0.dp,
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
                 ) {
                     Icon(

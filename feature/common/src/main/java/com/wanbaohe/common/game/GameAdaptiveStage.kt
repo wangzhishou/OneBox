@@ -20,8 +20,6 @@
 package com.wanbaohe.common.game
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -36,15 +34,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import androidx.compose.ui.window.DialogProperties
+import com.wanbaohe.core.ui.widget.enhanced.BasicEnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
+import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @Composable
 fun GameAdaptiveStage(
@@ -128,35 +129,39 @@ fun GameAdaptiveStage(
 @Composable
 fun GameGlassOverlayCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    visible: Boolean = true,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     onDismissBackdrop: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.36f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { onDismissBackdrop?.invoke() },
-            )
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-        contentAlignment = Alignment.Center,
+    val cardShape = ThemeCorners(OneBoxDesignSystem.largeRadius)
+    val useGlass = isOverlayGlassAvailable()
+
+    BasicEnhancedAlertDialog(
+        visible = visible,
+        onDismissRequest = onDismissBackdrop,
+        properties = DialogProperties(
+            dismissOnBackPress = onDismissBackdrop != null,
+            dismissOnClickOutside = onDismissBackdrop != null,
+        ),
     ) {
-        GlassSurface(
-            modifier = modifier.clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-            ),
-            style = GlassStyle.Dense,
-            color = containerColor,
-            shape = ThemeCorners(24.dp),
-            borderWidth = 0.dp,
+        Box(
+            modifier = modifier
+                .widthIn(min = 280.dp, max = 360.dp)
+                .fillMaxWidth()
+                .clip(cardShape)
+                .then(
+                    if (useGlass) {
+                        Modifier.floatingPanelTint(cardShape, containerColor)
+                    } else {
+                        Modifier.background(containerColor, cardShape)
+                    }
+                ),
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,

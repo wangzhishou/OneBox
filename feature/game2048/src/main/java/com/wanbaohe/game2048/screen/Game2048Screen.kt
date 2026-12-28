@@ -333,7 +333,6 @@ fun Game2048Screen(
                                         score = state.score,
                                         canUndo = state.canUndo,
                                         onUndo = component::undo,
-                                        modifier = Modifier.matchParentSize(),
                                     )
                                 }
                             }

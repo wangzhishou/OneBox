@@ -19,9 +19,6 @@
 
 package com.wanbaohe.game2048.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -64,16 +61,12 @@ fun GameOverOverlay(
     val showOverlay = isGameOver || (isWon && !hasShownWin)
     val colorScheme = MaterialTheme.colorScheme
 
-    AnimatedVisibility(
-        visible = showOverlay,
-        enter = fadeIn(),
-        exit = fadeOut(),
+    GameGlassOverlayCard(
         modifier = modifier,
+        visible = showOverlay,
+        containerColor = colorScheme.surfaceContainerLow,
+        onDismissBackdrop = if (isWon && !isGameOver) onContinue else null,
     ) {
-        GameGlassOverlayCard(
-            containerColor = colorScheme.surfaceContainerHigh,
-            onDismissBackdrop = if (isWon && !isGameOver) onContinue else null,
-        ) {
             Text(
                 text = if (isGameOver) {
                     stringResource(R.string.game_2048_game_over)
@@ -116,6 +109,7 @@ fun GameOverOverlay(
                         onClick = onNewGame,
                         color = colorScheme.primaryContainer,
                         contentColor = colorScheme.onPrimaryContainer,
+                        containerAlpha = 0.78f,
                         borderWidth = 0.dp,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -139,6 +133,7 @@ fun GameOverOverlay(
                             onClick = onUndo,
                             color = colorScheme.secondaryContainer,
                             contentColor = colorScheme.onSecondaryContainer,
+                            containerAlpha = 0.78f,
                             borderWidth = 0.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -163,6 +158,7 @@ fun GameOverOverlay(
                             onClick = onContinue,
                             color = colorScheme.secondaryContainer,
                             contentColor = colorScheme.onSecondaryContainer,
+                            containerAlpha = 0.78f,
                             borderWidth = 0.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -178,5 +174,4 @@ fun GameOverOverlay(
                 }
             }
         }
-    }
 }
