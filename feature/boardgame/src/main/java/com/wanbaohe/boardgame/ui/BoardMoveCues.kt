@@ -60,12 +60,20 @@ fun rememberBoardCueMotion(move: Any?, selection: Any?): BoardCueMotion {
     return remember { BoardCueMotion { progress.value } }
 }
 
-/** 双弧为选中，四段短弧为可吃。线条收在格内，边路也能看全。 */
-fun DrawScope.drawBoardFocus(center: Offset, radius: Float, color: Color, turn: Float, capture: Boolean = false) {
-    val width = minOf(2.6.dp.toPx(), radius * .16f)
-    val r = radius - width / 2
-    val bounds = Size(2*r, 2*r)
-    val origin = center - Offset(r, r)
+/** 双弧为选中，四段短弧为可吃。支持 2.5D/3D 椭圆透视投影，线条收在格内，边路也能看全。 */
+fun DrawScope.drawBoardFocus(
+    center: Offset,
+    radius: Float,
+    color: Color,
+    turn: Float,
+    capture: Boolean = false,
+    radiusY: Float = radius,
+) {
+    val width = minOf(2.6.dp.toPx(), minOf(radius, radiusY) * .18f).coerceAtLeast(1.2.dp.toPx())
+    val rx = (radius - width / 2f).coerceAtLeast(1f)
+    val ry = (radiusY - width / 2f).coerceAtLeast(1f)
+    val bounds = Size(2f * rx, 2f * ry)
+    val origin = Offset(center.x - rx, center.y - ry)
     val stroke = Stroke(width, cap = StrokeCap.Round)
     val sweep = if (capture) 48f else 135f
     repeat(if (capture) 4 else 2) {
@@ -75,7 +83,7 @@ fun DrawScope.drawBoardFocus(center: Offset, radius: Float, color: Color, turn: 
 }
 
 /**
- * 候选落点:实心点用容器色,外圈用对应的 on 色,短暂脉动。
+ * 候选落点:实心点用容器色,外圈用对应的 on 色,短暂脉动（支持 2.5D/3D 椭圆透视投影）。
  */
 fun DrawScope.drawPulsingDot(
     center: Offset,
@@ -86,27 +94,32 @@ fun DrawScope.drawPulsingDot(
     maxAlpha: Float = 1f,
     edgeColor: Color = Color.Unspecified,
     edgeWidth: Float = 0f,
+    baseRadiusY: Float = baseRadius,
 ) {
     val phase = hint.coerceIn(0f, 1f)
-    val radius = baseRadius * (0.92f + 0.08f * phase)
+    val scale = 0.92f + 0.08f * phase
+    val rx = (baseRadius * scale).coerceAtLeast(1f)
+    val ry = (baseRadiusY * scale).coerceAtLeast(1f)
     val alpha = minAlpha + (maxAlpha - minAlpha) * phase
-    drawCircle(
+    val topLeft = Offset(center.x - rx, center.y - ry)
+    val ovalSize = Size(rx * 2f, ry * 2f)
+    drawOval(
         color = color.copy(alpha = alpha),
-        radius = radius,
-        center = center,
+        topLeft = topLeft,
+        size = ovalSize,
     )
     if (edgeColor != Color.Unspecified && edgeWidth > 0f) {
-        drawCircle(
+        drawOval(
             color = edgeColor.copy(alpha = 0.75f + 0.25f * phase),
-            radius = radius,
-            center = center,
+            topLeft = topLeft,
+            size = ovalSize,
             style = Stroke(width = edgeWidth),
         )
     }
 }
 
 /**
- * 贴着棋子外侧的一圈细线,跟着 [glow] 轻微呼吸。
+ * 贴着棋子外侧的一圈细线,跟着 [glow] 轻微呼吸（支持 2.5D/3D 椭圆透视投影）。
  * 线心在棋子半径之外,不会盖住棋面。
  */
 fun DrawScope.drawMoveHalo(
@@ -116,14 +129,18 @@ fun DrawScope.drawMoveHalo(
     glow: Float,
     strokeWidth: Float,
     strong: Boolean,
+    radiusY: Float = radius,
 ) {
     val phase = glow.coerceIn(0f, 1f)
     val stroke = if (strong) strokeWidth else strokeWidth * 0.8f
     val gap = stroke * (0.15f + phase * 1.4f)
-    drawCircle(
+    val ratioY = if (radius > 1e-3f) (radiusY / radius).coerceIn(0.35f, 1.2f) else 1f
+    val rx = radius + gap + stroke / 2f
+    val ry = radiusY + (gap + stroke / 2f) * ratioY
+    drawOval(
         color = color.copy(alpha = if (strong) 0.72f + 0.28f * phase else 0.42f + 0.18f * phase),
-        radius = radius + gap + stroke / 2f,
-        center = center,
+        topLeft = Offset(center.x - rx, center.y - ry),
+        size = Size(rx * 2f, ry * 2f),
         style = Stroke(width = stroke),
     )
 }

@@ -244,19 +244,34 @@ object BoardCameraProjection {
         return Offset(u, v)
     }
 
-    /** 棋盘平面 UV (0..1, 0..1) → 屏幕归一化坐标 (0..1, 0..1)。 */
-    fun boardUvToScreen(
-        u: Float,
-        v: Float,
-        viewportAspect: Float,
-        boardAspect: Float,
-        tiltRad: Float,
-        yawRad: Float = 0f,
-    ): Offset {
-        val b = computeBasis(viewportAspect, boardAspect, tiltRad, yawRad)
-        val wx = (u * 2f - 1f) * b.halfW
-        val wy = 0.005f
-        val wz = v * 2f - 1f
+    /** 3D 棋盘/棋子平面圆盘在屏幕像素空间中的精确椭圆投影结果。 */
+    data class ProjectedDisc(
+        val center: Offset,
+        val rx: Float,
+        val ry: Float,
+    )
+
+    /** 与 C++ `kPieceVert` 完全一致的棋子顶面世界高度，确保 2.5D/3D 选中环与棋子顶面严丝合缝。 */
+    fun pieceTopY(
+        kind: BoardGameKind,
+        worldRadius: Float,
+        lift: Float,
+        selected: Boolean,
+        depthFactor: Float,
+    ): Float {
+        val d = depthFactor.coerceIn(0f, 1f)
+        val r = worldRadius * if (selected) 1.06f else 1f
+        val baseH = when (kind) {
+            BoardGameKind.WEIQI, BoardGameKind.GOMOKU -> r * 0.46f
+            BoardGameKind.XIANGQI -> r * 0.42f
+            BoardGameKind.CHESS -> r * 0.48f
+        }
+        val hScale = baseH * (0.06f + 0.94f * d)
+        val scaledLift = lift * (0.15f + 0.85f * d)
+        return scaledLift + 0.003f + hScale
+    }
+
+    private fun projectWorldPoint(b: Basis, wx: Float, wy: Float, wz: Float): Offset {
         val vx = wx - b.eyeX
         val vy = wy - b.eyeY
         val vz = wz - b.eyeZ
@@ -266,6 +281,54 @@ object BoardCameraProjection {
         val ndcX = camX / (depth * b.tanHalfFov * b.aspect)
         val ndcY = camY / (depth * b.tanHalfFov)
         return Offset((ndcX + 1f) * 0.5f, (1f - ndcY) * 0.5f)
+    }
+
+    /** 棋盘平面 UV (0..1, 0..1) → 屏幕归一化坐标 (0..1, 0..1)，支持指定世界高度 [worldY]。 */
+    fun boardUvToScreen(
+        u: Float,
+        v: Float,
+        viewportAspect: Float,
+        boardAspect: Float,
+        tiltRad: Float,
+        yawRad: Float = 0f,
+        worldY: Float = 0.003f,
+    ): Offset {
+        val b = computeBasis(viewportAspect, boardAspect, tiltRad, yawRad)
+        val wx = (u * 2f - 1f) * b.halfW
+        val wz = v * 2f - 1f
+        return projectWorldPoint(b, wx, worldY, wz)
+    }
+
+    /**
+     * 将棋盘平面或棋子顶面的水平圆盘 (u, v, worldRadius, worldY) 精确投影为屏幕像素椭圆 (center, rx, ry)，
+     * 自动适配 2D / 2.5D / 3D 任意倾角下的近大远小与纵轴透视压扁。
+     */
+    fun projectBoardDisc(
+        u: Float,
+        v: Float,
+        worldRadius: Float,
+        widthPx: Float,
+        heightPx: Float,
+        boardAspect: Float,
+        tiltRad: Float,
+        worldY: Float = 0.003f,
+        yawRad: Float = 0f,
+    ): ProjectedDisc {
+        val viewportAspect = widthPx / heightPx.coerceAtLeast(1f)
+        val b = computeBasis(viewportAspect, boardAspect, tiltRad, yawRad)
+        val wx = (u * 2f - 1f) * b.halfW
+        val wz = v * 2f - 1f
+        val cNorm = projectWorldPoint(b, wx, worldY, wz)
+        val rRight = projectWorldPoint(b, wx + worldRadius, worldY, wz)
+        val rFront = projectWorldPoint(b, wx, worldY, wz + worldRadius)
+        val rBack = projectWorldPoint(b, wx, worldY, wz - worldRadius)
+        val rx = kotlin.math.abs(rRight.x - cNorm.x) * widthPx
+        val ry = 0.5f * kotlin.math.abs(rFront.y - rBack.y) * heightPx
+        return ProjectedDisc(
+            center = Offset(cNorm.x * widthPx, cNorm.y * heightPx),
+            rx = rx.coerceAtLeast(1f),
+            ry = ry.coerceAtLeast(1f),
+        )
     }
 }
 

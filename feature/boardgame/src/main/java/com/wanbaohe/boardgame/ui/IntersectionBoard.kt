@@ -715,10 +715,24 @@ private fun GlIntersectionBoard(
             return if (col in 0 until lines && row in 0 until lines) mapIdx(row * lines + col) else null
         }
 
-        fun screenCenter(idx: Int): Offset {
+        fun screenCenter(idx: Int, worldY: Float = 0.003f): Offset {
             val uv = uvOf(idx)
-            val norm = BoardCameraProjection.boardUvToScreen(uv.x, uv.y, viewportAspect, 1f, tiltRad)
+            val norm = BoardCameraProjection.boardUvToScreen(uv.x, uv.y, viewportAspect, 1f, tiltRad, worldY = worldY)
             return Offset(norm.x * w, norm.y * h)
+        }
+
+        fun projectCueDisc(idx: Int, radiusWorld: Float, worldY: Float): BoardCameraProjection.ProjectedDisc {
+            val uv = uvOf(idx)
+            return BoardCameraProjection.projectBoardDisc(
+                u = uv.x,
+                v = uv.y,
+                worldRadius = radiusWorld,
+                widthPx = w,
+                heightPx = h,
+                boardAspect = 1f,
+                tiltRad = tiltRad,
+                worldY = worldY,
+            )
         }
 
         val input = if (onPoint == null) Modifier else Modifier
@@ -776,7 +790,7 @@ private fun GlIntersectionBoard(
             }
             .then(
                 if (drag) Modifier.magnifier(
-                    sourceCenter = { finger?.let(::screenCenter) ?: Offset.Unspecified },
+                    sourceCenter = { finger?.let { screenCenter(it) } ?: Offset.Unspecified },
                     zoom = 2f,
                 ) else Modifier,
             )
@@ -801,56 +815,109 @@ private fun GlIntersectionBoard(
             winningLine = winLine,
         ) {
             Canvas(Modifier.fillMaxSize().then(input)) {
-                val stonePx = approxCellPx * 0.44f
+                val restingTopY = BoardCameraProjection.pieceTopY(
+                    kind = kind,
+                    worldRadius = worldRadius,
+                    lift = 0f,
+                    selected = false,
+                    depthFactor = depthFactor,
+                )
+
+                if (selected != null && selected in stones.indices) {
+                    val isOccupied = stones[selected] != '.'
+                    val selY = if (isOccupied) {
+                        BoardCameraProjection.pieceTopY(
+                            kind = kind,
+                            worldRadius = worldRadius,
+                            lift = 0.055f,
+                            selected = true,
+                            depthFactor = depthFactor,
+                        )
+                    } else 0.003f
+                    val selDisc = projectCueDisc(selected, worldRadius * 1.10f, selY)
+                    drawBoardFocus(
+                        center = selDisc.center,
+                        radius = selDisc.rx,
+                        color = palette.selectionAccent,
+                        turn = motion.turn,
+                        radiusY = selDisc.ry,
+                    )
+                }
 
                 if (last != null && last in stones.indices && last !in dead && last !in moveNumbers) {
-                    val c = screenCenter(last)
-                    drawCircle(
+                    val lastY = if (stones[last] != '.') restingTopY else 0.003f
+                    val innerDisc = projectCueDisc(last, worldRadius * 0.36f, lastY)
+                    drawOval(
                         color = palette.lastMoveAccent,
-                        radius = stonePx * 0.34f,
-                        center = c,
-                        style = Stroke(width = maxOf(1.6.dp.toPx(), stonePx * 0.14f)),
+                        topLeft = Offset(innerDisc.center.x - innerDisc.rx, innerDisc.center.y - innerDisc.ry),
+                        size = Size(innerDisc.rx * 2f, innerDisc.ry * 2f),
+                        style = Stroke(width = maxOf(1.6.dp.toPx(), innerDisc.rx * 0.36f)),
                     )
-                    drawMoveHalo(c, stonePx, palette.lastMoveAccent, motion.glow, 1.25.dp.toPx(), true)
+                    val outerDisc = projectCueDisc(last, worldRadius * 1.02f, lastY)
+                    drawMoveHalo(
+                        center = outerDisc.center,
+                        radius = outerDisc.rx,
+                        color = palette.lastMoveAccent,
+                        glow = motion.glow,
+                        strokeWidth = 1.25.dp.toPx(),
+                        strong = true,
+                        radiusY = outerDisc.ry,
+                    )
                 }
 
                 candidates.forEach { idx ->
                     if (idx != last) {
+                        val dotDisc = projectCueDisc(idx, worldRadius * 0.34f, 0.003f)
                         drawPulsingDot(
-                            center = screenCenter(idx),
-                            baseRadius = stonePx * 0.34f,
+                            center = dotDisc.center,
+                            baseRadius = dotDisc.rx,
                             color = scheme.tertiaryContainer,
                             hint = motion.hint,
                             edgeColor = scheme.onTertiaryContainer,
                             edgeWidth = 1.4.dp.toPx(),
+                            baseRadiusY = dotDisc.ry,
                         )
                     }
                 }
 
                 if (territory != null || dead.isNotEmpty() || moveNumbers.isNotEmpty()) {
                     for (p in stones.indices) {
-                        val at = screenCenter(p)
+                        val hasStone = stones[p] != '.'
+                        val atY = if (hasStone) restingTopY else 0.003f
                         val owner = territory?.getOrNull(p)
                         if (owner == 'B' || owner == 'W') {
-                            val r = approxCellPx * 0.15f
+                            val tDisc = projectCueDisc(p, worldRadius * 0.32f, atY)
                             drawRoundRect(
                                 color = if (owner == 'B') palette.pieceDarkFill.copy(alpha = 0.88f) else palette.pieceLightFill.copy(alpha = 0.92f),
-                                topLeft = at - Offset(r, r),
-                                size = Size(r * 2f, r * 2f),
-                                cornerRadius = CornerRadius(r * 0.35f, r * 0.35f),
+                                topLeft = Offset(tDisc.center.x - tDisc.rx, tDisc.center.y - tDisc.ry),
+                                size = Size(tDisc.rx * 2f, tDisc.ry * 2f),
+                                cornerRadius = CornerRadius(tDisc.rx * 0.35f, tDisc.ry * 0.35f),
                             )
                         }
                         if (p in dead) {
-                            val d = stonePx * 0.46f
-                            drawLine(palette.checkAccent, at - Offset(d, d), at + Offset(d, d), 2.dp.toPx(), StrokeCap.Round)
-                            drawLine(palette.checkAccent, at + Offset(d, -d), at + Offset(-d, d), 2.dp.toPx(), StrokeCap.Round)
-                        } else if (stones[p] != '.') {
+                            val dDisc = projectCueDisc(p, worldRadius * 0.48f, atY)
+                            drawLine(
+                                palette.checkAccent,
+                                Offset(dDisc.center.x - dDisc.rx, dDisc.center.y - dDisc.ry),
+                                Offset(dDisc.center.x + dDisc.rx, dDisc.center.y + dDisc.ry),
+                                2.dp.toPx(),
+                                StrokeCap.Round,
+                            )
+                            drawLine(
+                                palette.checkAccent,
+                                Offset(dDisc.center.x + dDisc.rx, dDisc.center.y - dDisc.ry),
+                                Offset(dDisc.center.x - dDisc.rx, dDisc.center.y + dDisc.ry),
+                                2.dp.toPx(),
+                                StrokeCap.Round,
+                            )
+                        } else if (hasStone) {
                             val num = moveNumbers[p]
                             if (num != null) {
+                                val nDisc = projectCueDisc(p, worldRadius, restingTopY)
                                 numberPaint.color = (if (stones[p] == 'B') Color(0xFFF6F2EA) else Color(0xFF1A1D21)).toArgb()
-                                numberPaint.textSize = stonePx * if (num >= 100) 0.80f else 1.04f
-                                val baseline = at.y - (numberPaint.descent() + numberPaint.ascent()) / 2f
-                                drawContext.canvas.nativeCanvas.drawText(num.toString(), at.x, baseline, numberPaint)
+                                numberPaint.textSize = minOf(nDisc.rx, nDisc.ry) * if (num >= 100) 0.80f else 1.04f
+                                val baseline = nDisc.center.y - (numberPaint.descent() + numberPaint.ascent()) / 2f
+                                drawContext.canvas.nativeCanvas.drawText(num.toString(), nDisc.center.x, baseline, numberPaint)
                             }
                         }
                     }
@@ -858,7 +925,8 @@ private fun GlIntersectionBoard(
 
                 val activeHover = finger ?: if (showFocus) focus else null
                 if (activeHover != null && onPointLatest != null) {
-                    val at = screenCenter(activeHover)
+                    val hoverY = if (activeHover in stones.indices && stones[activeHover] != '.') restingTopY else 0.003f
+                    val hoverDisc = projectCueDisc(activeHover, worldRadius * 1.05f, hoverY)
                     if (finger != null) {
                         val disp = mapIdx(activeHover)
                         val row = disp / lines
@@ -872,9 +940,15 @@ private fun GlIntersectionBoard(
                         drawLine(guideColor, colStart, colEnd, 1.dp.toPx())
                     }
                     if (turn != null && activeHover in stones.indices && stones[activeHover] == '.') {
-                        stone(hoverDiscs, turn == 'B', at, false, alpha = 0.58f, scale = 1.04f)
+                        stone(hoverDiscs, turn == 'B', hoverDisc.center, false, alpha = 0.58f, scale = 1.04f)
                     }
-                    drawBoardFocus(at, stonePx * 1.05f, palette.selectionAccent, 1f)
+                    drawBoardFocus(
+                        center = hoverDisc.center,
+                        radius = hoverDisc.rx,
+                        color = palette.selectionAccent,
+                        turn = 1f,
+                        radiusY = hoverDisc.ry,
+                    )
                 }
             }
         }

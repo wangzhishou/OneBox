@@ -744,11 +744,20 @@ private fun GlXiangqiBoard(
             return displayPointToBoardPoint(f, r, bottomSide)
         }
 
-        fun screenCenter(pt: BoardPoint): Offset {
-            val uv = uvOf(pt)
-            val norm = BoardCameraProjection.boardUvToScreen(uv.x, uv.y, viewportAspect, boardAspectRatio, tiltRad)
-            return Offset(norm.x * w, norm.y * h)
-        }
+        fun projectCueDisc(
+            uv: Offset,
+            radiusWorld: Float,
+            worldY: Float,
+        ): BoardCameraProjection.ProjectedDisc = BoardCameraProjection.projectBoardDisc(
+            u = uv.x,
+            v = uv.y,
+            worldRadius = radiusWorld,
+            widthPx = w,
+            heightPx = h,
+            boardAspect = boardAspectRatio,
+            tiltRad = tiltRad,
+            worldY = worldY,
+        )
 
         val activePoint = drag?.from ?: selectedPoint
         val targets = drag?.targets ?: candidateTargets
@@ -818,30 +827,80 @@ private fun GlXiangqiBoard(
             glideEvent = glideEvent,
         ) {
             Canvas(Modifier.fillMaxSize().then(inputMod)) {
-                val approxRadiusPx = minOf(w * spanX / 8f, h * spanY / 9f) * 0.42f
-                activePoint?.let {
-                    drawBoardFocus(screenCenter(it), approxRadiusPx * 1.08f, palette.selectionAccent, motion.turn)
+                val restingTopY = BoardCameraProjection.pieceTopY(
+                    kind = BoardGameKind.XIANGQI,
+                    worldRadius = worldRadius,
+                    lift = 0f,
+                    selected = false,
+                    depthFactor = depthFactor,
+                )
+                activePoint?.let { pt ->
+                    val isDraggingActive = pt == drag?.from && dragUv != null
+                    val uv = if (isDraggingActive) dragUv!! else uvOf(pt)
+                    val lift = if (isDraggingActive) 0.14f else 0.055f
+                    val topY = BoardCameraProjection.pieceTopY(
+                        kind = BoardGameKind.XIANGQI,
+                        worldRadius = worldRadius,
+                        lift = lift,
+                        selected = true,
+                        depthFactor = depthFactor,
+                    )
+                    val disc = projectCueDisc(uv, worldRadius * 1.12f, topY)
+                    drawBoardFocus(disc.center, disc.rx, palette.selectionAccent, motion.turn, radiusY = disc.ry)
                 }
                 lastMove?.let { mv ->
                     if (mv.first !in targets) {
-                        drawMoveHalo(screenCenter(mv.first), approxRadiusPx * 0.85f, palette.lastMoveAccent, motion.glow, 1.3.dp.toPx(), strong = false)
+                        val originDisc = projectCueDisc(uvOf(mv.first), worldRadius * 0.86f, 0.003f)
+                        drawMoveHalo(
+                            center = originDisc.center,
+                            radius = originDisc.rx,
+                            color = palette.lastMoveAccent,
+                            glow = motion.glow,
+                            strokeWidth = 1.3.dp.toPx(),
+                            strong = false,
+                            radiusY = originDisc.ry,
+                        )
                     }
                     if (mv.second != activePoint && mv.second !in targets) {
-                        drawMoveHalo(screenCenter(mv.second), approxRadiusPx, palette.lastMoveAccent, motion.glow, 1.4.dp.toPx(), strong = true)
+                        val hasPiece = boardState.pieceAt(mv.second) != null
+                        val destDisc = projectCueDisc(
+                            uvOf(mv.second),
+                            worldRadius * 1.02f,
+                            if (hasPiece) restingTopY else 0.003f,
+                        )
+                        drawMoveHalo(
+                            center = destDisc.center,
+                            radius = destDisc.rx,
+                            color = palette.lastMoveAccent,
+                            glow = motion.glow,
+                            strokeWidth = 1.4.dp.toPx(),
+                            strong = true,
+                            radiusY = destDisc.ry,
+                        )
                     }
                 }
                 targets.forEach { pt ->
-                    val c = screenCenter(pt)
+                    val uv = uvOf(pt)
                     if (boardState.pieceAt(pt) != null) {
-                        drawBoardFocus(c, approxRadiusPx * 1.08f, palette.checkAccent, motion.turn, capture = true)
+                        val capDisc = projectCueDisc(uv, worldRadius * 1.08f, restingTopY)
+                        drawBoardFocus(
+                            center = capDisc.center,
+                            radius = capDisc.rx,
+                            color = palette.checkAccent,
+                            turn = motion.turn,
+                            capture = true,
+                            radiusY = capDisc.ry,
+                        )
                     } else {
+                        val dotDisc = projectCueDisc(uv, worldRadius * 0.34f, 0.003f)
                         drawPulsingDot(
-                            center = c,
-                            baseRadius = approxRadiusPx * 0.34f,
+                            center = dotDisc.center,
+                            baseRadius = dotDisc.rx,
                             color = palette.selectionAccent.copy(alpha = 0.80f),
                             hint = motion.hint,
                             edgeColor = scheme.surface,
                             edgeWidth = 1.4.dp.toPx(),
+                            baseRadiusY = dotDisc.ry,
                         )
                     }
                 }

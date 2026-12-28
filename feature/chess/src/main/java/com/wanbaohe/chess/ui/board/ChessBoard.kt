@@ -622,11 +622,20 @@ private fun GlChessBoard(
                     return displayPointToBoardPoint(f, r, bottomSide)
                 }
 
-                fun screenCenter(pt: BoardPoint): Offset {
-                    val uv = uvOf(pt)
-                    val norm = BoardCameraProjection.boardUvToScreen(uv.x, uv.y, viewportAspect, 1f, tiltRad)
-                    return Offset(norm.x * w, norm.y * h)
-                }
+                fun projectCueDisc(
+                    uv: Offset,
+                    radiusWorld: Float,
+                    worldY: Float,
+                ): BoardCameraProjection.ProjectedDisc = BoardCameraProjection.projectBoardDisc(
+                    u = uv.x,
+                    v = uv.y,
+                    worldRadius = radiusWorld,
+                    widthPx = w,
+                    heightPx = h,
+                    boardAspect = 1f,
+                    tiltRad = tiltRad,
+                    worldY = worldY,
+                )
 
                 val activePoint = drag?.from ?: selectedPoint
                 val targets = drag?.targets ?: candidateTargets
@@ -696,32 +705,106 @@ private fun GlChessBoard(
                     glideEvent = glideEvent,
                 ) {
                     Canvas(Modifier.fillMaxSize().then(inputMod)) {
-                        val approxRadiusPx = (w * span / 8f) * 0.455f
+                        val restingTopY = BoardCameraProjection.pieceTopY(
+                            kind = BoardGameKind.CHESS,
+                            worldRadius = worldRadius,
+                            lift = 0f,
+                            selected = false,
+                            depthFactor = depthFactor,
+                        )
                         inCheckPoint?.let { kp ->
-                            drawBoardFocus(screenCenter(kp), approxRadiusPx * 1.12f, palette.checkAccent, motion.turn, capture = true)
+                            val isSelKing = kp == activePoint
+                            val kingY = if (isSelKing) {
+                                BoardCameraProjection.pieceTopY(
+                                    kind = BoardGameKind.CHESS,
+                                    worldRadius = worldRadius,
+                                    lift = 0.055f,
+                                    selected = true,
+                                    depthFactor = depthFactor,
+                                )
+                            } else restingTopY
+                            val kingDisc = projectCueDisc(uvOf(kp), worldRadius * 1.12f, kingY)
+                            drawBoardFocus(
+                                center = kingDisc.center,
+                                radius = kingDisc.rx,
+                                color = palette.checkAccent,
+                                turn = motion.turn,
+                                capture = true,
+                                radiusY = kingDisc.ry,
+                            )
                         }
                         lastMove?.let { mv ->
-                            drawMoveHalo(screenCenter(mv.first), approxRadiusPx * 0.84f, palette.lastMoveAccent, motion.glow, 1.3.dp.toPx(), strong = false)
+                            val originDisc = projectCueDisc(uvOf(mv.first), worldRadius * 0.84f, 0.003f)
+                            drawMoveHalo(
+                                center = originDisc.center,
+                                radius = originDisc.rx,
+                                color = palette.lastMoveAccent,
+                                glow = motion.glow,
+                                strokeWidth = 1.3.dp.toPx(),
+                                strong = false,
+                                radiusY = originDisc.ry,
+                            )
                             if (mv.second != activePoint) {
-                                drawMoveHalo(screenCenter(mv.second), approxRadiusPx, palette.lastMoveAccent, motion.glow, 1.5.dp.toPx(), strong = true)
+                                val hasPiece = boardState.pieceAt(mv.second) != null
+                                val destDisc = projectCueDisc(
+                                    uvOf(mv.second),
+                                    worldRadius * 1.02f,
+                                    if (hasPiece) restingTopY else 0.003f,
+                                )
+                                drawMoveHalo(
+                                    center = destDisc.center,
+                                    radius = destDisc.rx,
+                                    color = palette.lastMoveAccent,
+                                    glow = motion.glow,
+                                    strokeWidth = 1.5.dp.toPx(),
+                                    strong = true,
+                                    radiusY = destDisc.ry,
+                                )
                             }
                         }
-                        activePoint?.let {
-                            drawBoardFocus(screenCenter(it), approxRadiusPx * 1.06f, palette.selectionAccent, motion.turn)
+                        activePoint?.let { pt ->
+                            val isDraggingActive = pt == drag?.from && dragUv != null
+                            val uv = if (isDraggingActive) dragUv!! else uvOf(pt)
+                            val lift = if (isDraggingActive) 0.14f else 0.055f
+                            val topY = BoardCameraProjection.pieceTopY(
+                                kind = BoardGameKind.CHESS,
+                                worldRadius = worldRadius,
+                                lift = lift,
+                                selected = true,
+                                depthFactor = depthFactor,
+                            )
+                            val disc = projectCueDisc(uv, worldRadius * 1.12f, topY)
+                            drawBoardFocus(
+                                center = disc.center,
+                                radius = disc.rx,
+                                color = palette.selectionAccent,
+                                turn = motion.turn,
+                                radiusY = disc.ry,
+                            )
                         }
                         targets.forEach { pt ->
-                            val c = screenCenter(pt)
+                            val uv = uvOf(pt)
                             if (boardState.pieceAt(pt) == null) {
+                                val dotDisc = projectCueDisc(uv, worldRadius * 0.34f, 0.003f)
                                 drawPulsingDot(
-                                    center = c,
-                                    baseRadius = approxRadiusPx * 0.34f,
+                                    center = dotDisc.center,
+                                    baseRadius = dotDisc.rx,
                                     color = palette.selectionAccent.copy(alpha = 0.80f),
                                     hint = motion.hint,
                                     edgeColor = Color.White.copy(alpha = 0.88f),
                                     edgeWidth = 1.4.dp.toPx(),
+                                    baseRadiusY = dotDisc.ry,
                                 )
                             } else {
-                                drawBoardFocus(c, approxRadiusPx * 1.08f, palette.checkAccent, motion.turn, capture = true)
+                                val capDisc = projectCueDisc(uv, worldRadius * 1.08f, restingTopY)
+                                drawBoardFocus(
+                                    center = capDisc.center,
+                                    radius = capDisc.rx,
+                                    color = palette.checkAccent,
+                                    turn = motion.turn,
+                                    capture = true,
+                                    radiusY = capDisc.ry,
+                                )
                             }
                         }
                     }
