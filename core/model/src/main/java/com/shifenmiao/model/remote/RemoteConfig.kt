@@ -468,6 +468,12 @@ data class RemoteConfig(
      * 必须追加在 Parcelable 末尾。详见 [MysteryBoxRemoteConfig]。
      */
     val mysteryBox: MysteryBoxRemoteConfig? = null,
+
+    /**
+     * AI 生成图片显式标识提示文案；默认 null 使用本地多语言字符串 ai_generated_image_notice。
+     * 仅国内渠道展示，海外(google / foss)忽略。必须追加在 Parcelable 末尾。
+     */
+    val aiImageNotice: String? = null,
 ) : Parcelable {
 
     /**
@@ -564,6 +570,7 @@ data class RemoteConfig(
         poemDbSha256 = mergeField(net.poemDbSha256, poemDbSha256) { !it.isNullOrBlank() },
         r2Download = mergeField(net.r2Download, r2Download),
         mysteryBox = mergeField(net.mysteryBox, mysteryBox),
+        aiImageNotice = mergeField(net.aiImageNotice, aiImageNotice) { !it.isNullOrBlank() },
     )
 
     /**
@@ -649,7 +656,8 @@ data class RemoteConfig(
                 poemDbUrl == other.poemDbUrl &&
                 poemDbSha256 == other.poemDbSha256 &&
                 r2Download == other.r2Download &&
-                mysteryBox == other.mysteryBox
+                mysteryBox == other.mysteryBox &&
+                aiImageNotice == other.aiImageNotice
     }
 
     override fun hashCode(): Int {
@@ -721,7 +729,8 @@ data class RemoteConfig(
             poemDbUrl,
             poemDbSha256,
             r2Download,
-            mysteryBox
+            mysteryBox,
+            aiImageNotice
         )
     }
 }

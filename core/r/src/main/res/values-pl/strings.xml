@@ -587,6 +587,7 @@
     <string name="date_range_picker_title">Wybierz zakres dat</string>
     <string name="ai_content_notice">Powyższa treść została wygenerowana przez AI i nie odzwierciedla stanowiska aplikacji.</string>
     <string name="ai_content_notice_short">Wygenerowane przez AI</string>
+    <string name="ai_generated_image_notice">Obraz wygenerowany przez AI</string>
     <string name="ai_models_modal_sheet_description">Przesuń w lewo lub w prawo, aby zmienić model</string>
     <string name="ai_loading">Myślę...</string>
     <string name="error_message">Wystąpił nieznany błąd!</string>

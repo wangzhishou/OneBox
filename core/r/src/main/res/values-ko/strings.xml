@@ -1544,6 +1544,7 @@
     <string name="ai_chat_empty_response_error">모델이 표시할 내용을 반환하지 않았습니다. 다시 시도하세요. 계속 실패하면 엔진을 전환하거나 프로토콜 호환성을 확인하세요.</string>
     <string name="ai_empty_response_error">모델이 내용을 반환하지 않았습니다. 다시 시도해 주세요.</string>
     <string name="ai_content_notice_short">AI 생성</string>
+    <string name="ai_generated_image_notice">AI로 생성된 이미지</string>
     <string name="ai_execution_input_label">입력 매개변수</string>
     <string name="ai_execution_output_label">실행 결과</string>
     <string name="ai_execution_input_collapsed">입력 매개변수 표시</string>

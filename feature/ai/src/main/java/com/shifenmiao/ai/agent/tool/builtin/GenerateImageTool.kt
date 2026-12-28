@@ -38,6 +38,8 @@ import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
+import com.shifenmiao.model.channel.FlavorType
+import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
 import javax.inject.Inject
 import kotlinx.serialization.Serializable
@@ -156,6 +158,7 @@ class GenerateImageTool @Inject constructor(
                     prompt = prompt,
                     negativePrompt = params.negative_prompt?.takeIf(String::isNotBlank),
                     outputSize = params.size?.takeIf(String::isNotBlank),
+                    aiLabelText = explicitAiLabelText(),
                 ),
                 forceRefresh = params.force_refresh == true,
             ).fold(
@@ -185,6 +188,13 @@ class GenerateImageTool @Inject constructor(
         } catch (e: Exception) {
             failure(e)
         }
+    }
+
+    /** 国内合规明示水印文案:优先 RemoteConfig.aiImageNotice,未下发用本地多语言兜底;海外不烘焙。 */
+    private fun explicitAiLabelText(): String? {
+        if (FlavorType.fromName().isOverseas) return null
+        return RemoteConfigStorage.getRemoteConfig().aiImageNotice?.trim()?.takeIf(String::isNotBlank)
+            ?: textProvider.string(com.shifenmiao.core.R.string.ai_generated_image_notice)
     }
 
     private fun failure(error: Throwable): AgentToolResult {

@@ -1544,6 +1544,7 @@
     <string name="ai_chat_empty_response_error">Модель не вернула ничего для отображения. Попробуйте снова — если проблема сохраняется, смените движок или проверьте совместимость протокола.</string>
     <string name="ai_empty_response_error">Модель не вернула содержимое. Попробуйте ещё раз.</string>
     <string name="ai_content_notice_short">Сгенерировано ИИ</string>
+    <string name="ai_generated_image_notice">Изображение создано ИИ</string>
     <string name="ai_execution_input_label">Входные параметры</string>
     <string name="ai_execution_output_label">Результат выполнения</string>
     <string name="ai_execution_input_collapsed">Показать входные параметры</string>

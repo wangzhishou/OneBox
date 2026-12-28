@@ -64,6 +64,8 @@ data class ImageGenerationRequest(
     val promptExtend: Boolean = true,
     val promptExtendMode: String = "direct",
     val enableThinking: Boolean = true,
+    /** 非空时在落盘前把这段明示 AI 提示拼进图片底部(水印边条),不影响模型请求与计费缓存 key。 */
+    val aiLabelText: String? = null,
 )
 
 data class GeneratedImage(

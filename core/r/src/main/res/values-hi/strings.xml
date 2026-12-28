@@ -1544,6 +1544,7 @@
     <string name="ai_chat_empty_response_error">मॉडल ने प्रदर्शित करने के लिए कुछ भी नहीं लौटाया। पुनः प्रयास करें — यदि यह लगातार विफल रहता है, तो इंजन बदलें या प्रोटोकॉल संगतता जांचें।</string>
     <string name="ai_empty_response_error">मॉडल ने कोई सामग्री नहीं लौटाई। कृपया पुनः प्रयास करें।</string>
     <string name="ai_content_notice_short">AI-जनित</string>
+    <string name="ai_generated_image_notice">AI द्वारा जनित छवि</string>
     <string name="ai_execution_input_label">इनपुट पैरामीटर</string>
     <string name="ai_execution_output_label">निष्पादन परिणाम</string>
     <string name="ai_execution_input_collapsed">इनपुट पैरामीटर दिखाएं</string>

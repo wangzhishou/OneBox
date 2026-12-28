@@ -1633,6 +1633,7 @@
     <string name="ai_empty_response_error">لم يُرجع النموذج أي محتوى. يُرجى المحاولة مرة أخرى.</string>
     <string name="ai_chat_stream_interrupted">انقطع الاتصال قبل اكتمال الرد. يرجى المحاولة مرة أخرى.</string>
     <string name="ai_content_notice_short">من إنشاء الذكاء الاصطناعي</string>
+    <string name="ai_generated_image_notice">تم إنشاء هذه الصورة بواسطة الذكاء الاصطناعي</string>
     <string name="ai_execution_input_label">معاملات الإدخال</string>
     <string name="ai_execution_output_label">نتيجة التنفيذ</string>
     <string name="ai_execution_input_collapsed">عرض معاملات الإدخال</string>

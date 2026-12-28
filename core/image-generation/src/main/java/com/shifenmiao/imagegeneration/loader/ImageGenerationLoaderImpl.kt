@@ -132,7 +132,9 @@ class ImageGenerationLoaderImpl private constructor(
         // 每次调用动态解析:用户可能中途改了保存文件夹,工作目录随之变化
         val cacheDirectory = cacheDirectoryProvider()
         val existing = findCachedFile(cacheDirectory, cacheKey)
+        val explicitLabel = request.aiLabelText?.trim()?.takeIf(String::isNotBlank)
         if (!forceRefresh && existing != null) {
+            if (explicitLabel != null) stampExplicitLabel(existing, explicitLabel)
             return@withContext Result.success(CachedGeneratedImage(existing, cacheKey, fromCache = true))
         }
 
@@ -142,13 +144,22 @@ class ImageGenerationLoaderImpl private constructor(
                 ?.takeIf(String::isNotBlank)
                 ?: error("Image provider returned no image")
             val downloaded = download(cacheDirectory, imageUrl, cacheKey)
-            existing?.takeIf { it != downloaded }?.delete()
+            existing?.takeIf { it != downloaded }?.let {
+                it.delete()
+                AiExplicitLabelStamper.markerFile(it).delete()
+            }
+            if (explicitLabel != null) stampExplicitLabel(downloaded, explicitLabel)
             Result.success(CachedGeneratedImage(downloaded, cacheKey, fromCache = false))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private fun stampExplicitLabel(file: File, label: String) {
+        val timestamp = file.lastModified().takeIf { it > 0L } ?: System.currentTimeMillis()
+        AiExplicitLabelStamper.ensureStamped(file, label, timestamp)
     }
 
     private fun findCachedFile(cacheDirectory: File, cacheKey: String): File? = cacheDirectory
@@ -208,6 +219,7 @@ class ImageGenerationLoaderImpl private constructor(
                 output.fd.sync()
             }
             check(temporary.length() > 0L) { "Generated image is empty" }
+            AiExplicitLabelStamper.markerFile(target).delete()
             if (target.exists()) check(target.renameTo(backup)) { "Failed to prepare generated image cache replacement" }
             check(temporary.renameTo(target)) { "Failed to commit generated image cache" }
             backup.delete()

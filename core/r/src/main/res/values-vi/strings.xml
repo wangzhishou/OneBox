@@ -565,6 +565,7 @@
     <string name="date_range_picker_title">Chọn khoảng thời gian</string>
     <string name="ai_content_notice">Nội dung trên do AI tạo, không đại diện cho quan điểm của APP.</string>
     <string name="ai_content_notice_short">AI tạo</string>
+    <string name="ai_generated_image_notice">Hình ảnh do AI tạo</string>
     <string name="ai_models_modal_sheet_description">Vuốt trái phải để chuyển đổi mô hình</string>
     <string name="ai_loading">Đang suy nghĩ</string>
     <string name="error_message">Đã xảy ra lỗi không xác định!</string>
