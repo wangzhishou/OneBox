@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated localized calendar terminology & format resources (Polish) -->
+<resources>
+    <string name="calendar_era_date_full">%1$s %2$d · %3$s</string>
+    <string name="calendar_list_separator">, </string>
+    <string-array name="calendar_directions">
+        <item>Północ</item>
+        <item>Północny wschód</item>
+        <item>Wschód</item>
+        <item>Południowy wschód</item>
+        <item>Południe</item>
+        <item>Południowy zachód</item>
+        <item>Zachód</item>
+        <item>Północny zachód</item>
+        <item>Środek</item>
+    </string-array>
+    <string-array name="calendar_elements">
+        <item>Drewno</item>
+        <item>Ogień</item>
+        <item>Ziemia</item>
+        <item>Metal</item>
+        <item>Woda</item>
+    </string-array>
+    <string-array name="calendar_jianchu_names">
+        <item>Ustanowienie</item>
+        <item>Usunięcie</item>
+        <item>Pełnia</item>
+        <item>Równowaga</item>
+        <item>Stabilność</item>
+        <item>Rozpoczęcie</item>
+        <item>Zniszczenie</item>
+        <item>Niebezpieczeństwo</item>
+        <item>Sukces</item>
+        <item>Przyjęcie</item>
+        <item>Otwarcie</item>
+        <item>Zamknięcie</item>
+    </string-array>
+    <string-array name="calendar_l10n_solar_term_names">
+        <item>Początek wiosny</item>
+        <item>Woda deszczowa</item>
+        <item>Przebudzenie owadów</item>
+        <item>Równonoc wiosenna</item>
+        <item>Czyste światło</item>
+        <item>Deszcz zbóż</item>
+        <item>Początek lata</item>
+        <item>Kiełki zbóż</item>
+        <item>Dojrzałe zboża</item>
+        <item>Przesilenie letnie</item>
+        <item>Mały upał</item>
+        <item>Wielki upał</item>
+        <item>Początek jesieni</item>
+        <item>Koniec upału</item>
+        <item>Biała rosa</item>
+        <item>Równonoc jesienna</item>
+        <item>Zimna rosa</item>
+        <item>Spadek szronu</item>
+        <item>Początek zimy</item>
+        <item>Mały śnieg</item>
+        <item>Wielki śnieg</item>
+        <item>Przesilenie zimowe</item>
+        <item>Mały mróz</item>
+        <item>Wielki mróz</item>
+    </string-array>
+    <string-array name="calendar_l10n_zodiac_animals">
+        <item>Szczur</item>
+        <item>Wół</item>
+        <item>Tygrys</item>
+        <item>Królik</item>
+        <item>Smok</item>
+        <item>Wąż</item>
+        <item>Koń</item>
+        <item>Koza</item>
+        <item>Małpa</item>
+        <item>Kogut</item>
+        <item>Pies</item>
+        <item>Świnia</item>
+    </string-array>
+    <string-array name="calendar_lunar_day_names">
+        <item>Dzień 1</item>
+        <item>Dzień 2</item>
+        <item>Dzień 3</item>
+        <item>Dzień 4</item>
+        <item>Dzień 5</item>
+        <item>Dzień 6</item>
+        <item>Dzień 7</item>
+        <item>Dzień 8</item>
+        <item>Dzień 9</item>
+        <item>Dzień 10</item>
+        <item>Dzień 11</item>
+        <item>Dzień 12</item>
+        <item>Dzień 13</item>
+        <item>Dzień 14</item>
+        <item>Dzień 15</item>
+        <item>Dzień 16</item>
+        <item>Dzień 17</item>
+        <item>Dzień 18</item>
+        <item>Dzień 19</item>
+        <item>Dzień 20</item>
+        <item>Dzień 21</item>
+        <item>Dzień 22</item>
+        <item>Dzień 23</item>
+        <item>Dzień 24</item>
+        <item>Dzień 25</item>
+        <item>Dzień 26</item>
+        <item>Dzień 27</item>
+        <item>Dzień 28</item>
+        <item>Dzień 29</item>
+        <item>Dzień 30</item>
+    </string-array>
+    <string-array name="calendar_lunar_month_names">
+        <item>Miesiąc 1</item>
+        <item>Miesiąc 2</item>
+        <item>Miesiąc 3</item>
+        <item>Miesiąc 4</item>
+        <item>Miesiąc 5</item>
+        <item>Miesiąc 6</item>
+        <item>Miesiąc 7</item>
+        <item>Miesiąc 8</item>
+        <item>Miesiąc 9</item>
+        <item>Miesiąc 10</item>
+        <item>Miesiąc 11</item>
+        <item>Miesiąc 12</item>
+    </string-array>
+    <string-array name="calendar_lunar_month_short_names">
+        <item>M1</item>
+        <item>M2</item>
+        <item>M3</item>
+        <item>M4</item>
+        <item>M5</item>
+        <item>M6</item>
+        <item>M7</item>
+        <item>M8</item>
+        <item>M9</item>
+        <item>M10</item>
+        <item>M11</item>
+        <item>M12</item>
+    </string-array>
+    <string-array name="calendar_nayin_names">
+        <item>Złoto morskie</item>
+        <item>Złoto piaskowe</item>
+        <item>Ogień pieca</item>
+        <item>Ogień u podnóża góry</item>
+        <item>Drewno wielkiego lasu</item>
+        <item>Drewno równiny</item>
+        <item>Ziemia przy drodze</item>
+        <item>Ziemia muru</item>
+        <item>Złoto ostrza miecza</item>
+        <item>Złota folia</item>
+        <item>Ogień na szczycie góry</item>
+        <item>Ogień lampy</item>
+        <item>Woda wąwozu</item>
+        <item>Woda Drogi Mlecznej</item>
+        <item>Ziemia miejskiego muru</item>
+        <item>Ziemia drogi pocztowej</item>
+        <item>Złoto białego wosku</item>
+        <item>Złoto szpilki do włosów</item>
+        <item>Drewno wierzby</item>
+        <item>Drewno morwy</item>
+        <item>Woda źródlana</item>
+        <item>Woda wielkiego strumienia</item>
+        <item>Ziemia dachu</item>
+        <item>Ziemia piasku</item>
+        <item>Ogień pioruna</item>
+        <item>Ogień niebieski</item>
+        <item>Drewno sosny i cyprysu</item>
+        <item>Drewno granatu</item>
+        <item>Woda płynąca daleko</item>
+        <item>Woda wielkiego oceanu</item>
+    </string-array>
+    <string-array name="calendar_ninestar_names">
+        <item>1 Biała Woda · Dubhe</item>
+        <item>2 Czarna Ziemia · Merak</item>
+        <item>3 Jadeitowe Drewno · Phecda</item>
+        <item>4 Zielone Drewno · Megrez</item>
+        <item>5 Żółta Ziemia · Alioth</item>
+        <item>6 Biały Metal · Mizar</item>
+        <item>7 Czerwony Metal · Alkaid</item>
+        <item>8 Biała Ziemia · Dongming</item>
+        <item>9 Purpurowy Ogień · Yinyuan</item>
+    </string-array>
+    <string-array name="calendar_shishen_names">
+        <item>Dzień Mistrza</item>
+        <item>Przyjaciel</item>
+        <item>Rabunek bogactwa</item>
+        <item>Bóstwo Jedzenia</item>
+        <item>Raniący Urzędnik</item>
+        <item>Pośrednie bogactwo</item>
+        <item>Bezpośrednie bogactwo</item>
+        <item>Siedem Zabójstw</item>
+        <item>Bezpośredni Urzędnik</item>
+        <item>Pośrednie wsparcie</item>
+        <item>Bezpośrednie wsparcie</item>
+    </string-array>
+    <string-array name="calendar_solar_term_short_names">
+        <item>Wiosna</item>
+        <item>Deszcz</item>
+        <item>Przeb.</item>
+        <item>Równ.</item>
+        <item>Qingm.</item>
+        <item>Deszcz zb.</item>
+        <item>Lato</item>
+        <item>Kiełki</item>
+        <item>Zboża</item>
+        <item>Przes. let.</item>
+        <item>Mały up.</item>
+        <item>Wielki up.</item>
+        <item>Jesień</item>
+        <item>Koniec up.</item>
+        <item>Biała rosa</item>
+        <item>Równ. jes.</item>
+        <item>Zimna rosa</item>
+        <item>Szron</item>
+        <item>Zima</item>
+        <item>Mały śn.</item>
+        <item>Wielki śn.</item>
+        <item>Przes. zim.</item>
+        <item>Mały mróz</item>
+        <item>Wielki mróz</item>
+    </string-array>
+    <string-array name="calendar_star28_names">
+        <item>Róg</item>
+        <item>Szyja</item>
+        <item>Korzeń</item>
+        <item>Komnata</item>
+        <item>Serce</item>
+        <item>Ogon</item>
+        <item>Kosz do wiankowania</item>
+        <item>Czerpak</item>
+        <item>Wół</item>
+        <item>Dziewczyna</item>
+        <item>Pustka</item>
+        <item>Dach</item>
+        <item>Obróz</item>
+        <item>Mur</item>
+        <item>Nogi</item>
+        <item>Wiąz</item>
+        <item>Żołądek</item>
+        <item>Włochata głowa</item>
+        <item>Sieć</item>
+        <item>Dziób żółwia</item>
+        <item>Trzy Gwiazdy</item>
+        <item>Studnia</item>
+        <item>Duch</item>
+        <item>Wierzba</item>
+        <item>Gwiazda</item>
+        <item>Rozciągnięta sieć</item>
+        <item>Skrzydła</item>
+        <item>Rydwan</item>
+    </string-array>
+    <string-array name="calendar_stem_labels">
+        <item>Yang Drewno</item>
+        <item>Yin Drewno</item>
+        <item>Yang Ogień</item>
+        <item>Yin Ogień</item>
+        <item>Yang Ziemia</item>
+        <item>Yin Ziemia</item>
+        <item>Yang Metal</item>
+        <item>Yin Metal</item>
+        <item>Yang Woda</item>
+        <item>Yin Woda</item>
+    </string-array>
+    <string-array name="calendar_tianshen_names">
+        <item>Błękitny Smok</item>
+        <item>Jasna Sala</item>
+        <item>Niebieska Kara</item>
+        <item>Czerwony Ptak</item>
+        <item>Złota Skrzynia</item>
+        <item>Niebieska Cnota</item>
+        <item>Biały Tygrys</item>
+        <item>Jadeitowa Sala</item>
+        <item>Niebieskie Więzienie</item>
+        <item>Czarny Żółw</item>
+        <item>Władca Losu</item>
+        <item>Zakrzepły Szyk</item>
+    </string-array>
+</resources>
