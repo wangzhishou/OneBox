@@ -1182,9 +1182,7 @@
     <string name="scan_code_sub">QR कोड या बारकोड स्कैन करें और परिणाम के आधार पर आगे बढ़ें</string>
     <string name="scan_code_subtitle">स्कैन करने के बाद नवीनतम परिणाम और इतिहास रखा जाता है, ताकि आप बाद में उन्हें फिर से खोल सकें</string>
     <string name="scan_code_auto_open_internal_deeplink_only">केवल आंतरिक डीपलिंक स्वतः खुलेंगे; वेब पेज, छवियाँ और सादा पाठ परिणाम सूची में रखे जाते हैं ताकि आप मैन्युअल रूप से खोलें या कॉपी करें।</string>
-    <string name="code_content">कोड सामग्री</string>
     <string name="scan_qr_code_to_replace_content">फ़ील्ड सामग्री बदलने के लिए कोई भी बारकोड स्कैन करें, या चयनित प्रकार का नया बारकोड बनाने के लिए सामग्री दर्ज करें</string>
-    <string name="qr_description">QR विवरण</string>
     <string name="delete_template_warn">आप चयनित टेम्पलेट फ़िल्टर हटा देंगे। यह क्रिया पूर्ववत नहीं की जा सकती</string>
     <string name="template_filter">टेम्पलेट फ़िल्टर</string>
     <string name="no_template_filters">कोई टेम्पलेट फ़िल्टर नहीं जोड़ा गया</string>
@@ -1650,7 +1648,6 @@
     <string name="enforce_bw">केवल काला और सफेद लागू करें</string>
     <string name="enforce_bw_sub">बारकोड छवियाँ पूरी तरह से काली और सफेद होंगी, ऐप थीम से रंगीन नहीं होंगी</string>
     <string name="height_ratio">ऊंचाई अनुपात</string>
-    <string name="barcode_type">बारकोड प्रकार</string>
     <string name="barcodes_sub">कोई भी बारकोड (QR, EAN, Aztec, आदि) स्कैन करें और उसकी सामग्री प्राप्त करें, या नया बनाने के लिए अपना टेक्स्ट पेस्ट करें</string>
     <string name="scan_history">स्कैन इतिहास</string>
     <string name="latest_scan_result">नवीनतम परिणाम</string>
@@ -1666,7 +1663,6 @@
     <string name="scan_content_type_image">छवि</string>
     <string name="scan_content_type_web">वेब पेज</string>
     <string name="scan_content_type_text">टेक्स्ट</string>
-    <string name="generated_barcode_will_be_here">जनरेट किया गया बारकोड यहाँ दिखाई देगा</string>
     <string name="no_barcode_found">कोई बारकोड नहीं मिला</string>
     <string name="audio_cover_extractor_sub">ऑडियो फ़ाइलों से एल्बम कवर छवियाँ निकालें, अधिकांश सामान्य ऑडियो प्रारूपों का समर्थन करता है</string>
     <string name="audio_cover_extractor">ऑडियो कवर एक्सट्रैक्टर</string>
@@ -1855,8 +1851,6 @@
     <string name="start_date">आरंभ तिथि</string>
     <string name="end_date">समाप्ति तिथि</string>
     <string name="status">स्थिति</string>
-    <string name="create_barcode">बारकोड बनाएं</string>
-    <string name="edit_barcode">बारकोड संपादित करें</string>
     <string name="security">सुरक्षा</string>
     <string name="wifi_configuration">Wi-Fi कॉन्फ़िगरेशन</string>
     <string name="latitude">अक्षांश</string>
@@ -1879,9 +1873,6 @@
     <string name="hyper_os">हाइपर OS</string>
     <string name="hyper_os_sub">Xiaomi HyperOS शैली</string>
     <string name="mask_pattern">मास्क पैटर्न</string>
-    <string name="qr_code_top_image">यह छवि बारकोड के ऊपर रखी जाएगी</string>
-    <string name="code_customization">कोड अनुकूलन</string>
-    <string name="qr_logo_image">यह छवि QR कोड के केंद्र में लोगो के रूप में उपयोग की जाएगी</string>
     <string name="logo">लोगो</string>
     <string name="logo_padding">लोगो पैडिंग</string>
     <string name="logo_size">लोगो आकार</string>

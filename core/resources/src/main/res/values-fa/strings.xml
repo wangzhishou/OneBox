@@ -906,7 +906,6 @@
     <string name="legacy_and_lstm">میراث و LSTM</string>
     <string name="convert">تبدیل</string>
     <string name="min">کمترین</string>
-    <string name="qr_description">توضیحات QR</string>
     <string name="convert_sub">تبدیل تصاویر به فرمت داده شده</string>
     <string name="tag_photometric_interpretation">تفسیر فتومتریک</string>
     <string name="tag_x_resolution">رزولوشن X</string>
@@ -1001,8 +1000,6 @@
     <string name="template_name">نام قالب</string>
     <string name="color_harmonies">هارمونی رنگ</string>
     <string name="hamming">همینگ</string>
-    <string name="barcode_type">نوع بارکد</string>
-    <string name="generated_barcode_will_be_here">بارکد تولید شده اینجا خواهد بود</string>
     <string name="no_barcode_found">بارکدی پیدا نشد</string>
     <string name="no_covers_found">هیچ جلدی یافت نشد</string>
     <string name="pick_audio">انتخاب صدا</string>

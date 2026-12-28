@@ -1114,7 +1114,6 @@
     <string name="filter_preview">Filtervoorbeeld</string>
     <string name="qr_code">QR-code</string>
     <string name="qr_code_sub">Scan QR-code voor de inhoud of plak de tekenreeks om een nieuwe te genereren</string>
-    <string name="code_content">Inhoudscode</string>
     <string name="template">Sjabloon</string>
     <string name="no_template_filters">Geen filtersjabloon toegevoegd</string>
     <string name="create_new">Nieuw aanmaken</string>
@@ -1125,7 +1124,6 @@
     <string name="template_name">Sjabloonnaam</string>
     <string name="select_template_preview">Deze afbeelding wordt gebruikt als voorbeeld voor het filtersjabloon</string>
     <string name="scan_qr_code_to_replace_content">Scan QR-code om inhoud in het veld te vervangen of typ iets om nieuwe QR-code te genereren</string>
-    <string name="qr_description">QR-beschrijving</string>
     <string name="min">Min</string>
     <string name="grant_camera_permission_to_scan_qr_code">Geef camera toestemming in instellingen om QR-codes te scannen</string>
     <string name="blackman">Blackman</string>
@@ -1581,7 +1579,6 @@
     <string name="pixel_by_pixel">Pixel per pixel</string>
     <string name="pixel_comparison_type">Pixel-vergelijking</string>
     <string name="scan_barcode">Streepjescode scannen</string>
-    <string name="barcode_type">Type streepjescode</string>
     <string name="enforce_bw_sub">De afbeelding van de streepjescode is volledig zwart-wit en niet gekleurd op het thema van de app</string>
     <string name="barcodes_sub">Scan een streepjescode (QR, EAN, AZTEC, …) om de inhoud te lezen of plak een tekst om een nieuwe te genereren</string>
     <string name="height_ratio">Hoogteverhouding</string>
@@ -1589,7 +1586,6 @@
     <string name="audio_cover_extractor_sub">Afbeeldingen van albumhoezen uit audiobestanden extraheren, de meest voorkomende formaten worden ondersteund</string>
     <string name="audio_cover_extractor">Audiohoezen extraheren</string>
     <string name="no_barcode_found">Geen barcode aangetroffen</string>
-    <string name="generated_barcode_will_be_here">Gegenereerde barcode komt hier</string>
     <string name="pick_audio_to_start">Kies audio om te starten</string>
     <string name="pick_audio">Audio kiezen</string>
     <string name="no_covers_found">Geen hoezen gevonden</string>

@@ -1181,9 +1181,7 @@
     <string name="scan_code_sub">QRコードまたはバーコードをスキャンし、結果に基づいて操作します</string>
     <string name="scan_code_subtitle">スキャン後、最新の結果と履歴が保存されるため、後で再度開くことができます</string>
     <string name="scan_code_auto_open_internal_deeplink_only">内部のディープリンクのみ自動で開きます。Webページ、画像、プレーンテキストは結果リストに保持され、手動で開いたりコピーしたりできます。</string>
-    <string name="code_content">コード内容</string>
     <string name="scan_qr_code_to_replace_content">バーコードをスキャンしてフィールド内容を置き換えるか、内容を入力して選択したタイプの新しいバーコードを生成します</string>
-    <string name="qr_description">QR説明</string>
     <string name="delete_template_warn">選択したテンプレートフィルターを削除します。この操作は元に戻せません</string>
     <string name="template_filter">テンプレートフィルター</string>
     <string name="no_template_filters">テンプレートフィルターが追加されていません</string>
@@ -1649,7 +1647,6 @@
     <string name="enforce_bw">白黒を強制</string>
     <string name="enforce_bw_sub">バーコード画像は純粋な白黒になり、アプリのテーマで色付けされません</string>
     <string name="height_ratio">高さ比率</string>
-    <string name="barcode_type">バーコードタイプ</string>
     <string name="barcodes_sub">任意のバーコード（QR、EAN、Aztecなど）をスキャンして内容を取得するか、テキストを貼り付けて新しいバーコードを生成</string>
     <string name="scan_history">スキャン履歴</string>
     <string name="latest_scan_result">最新の結果</string>
@@ -1665,7 +1662,6 @@
     <string name="scan_content_type_image">画像</string>
     <string name="scan_content_type_web">ウェブページ</string>
     <string name="scan_content_type_text">テキスト</string>
-    <string name="generated_barcode_will_be_here">生成されたバーコードがここに表示されます</string>
     <string name="no_barcode_found">バーコードが見つかりません</string>
     <string name="audio_cover_extractor_sub">オーディオファイルからアルバムカバー画像を抽出します。一般的なオーディオ形式に対応</string>
     <string name="audio_cover_extractor">オーディオカバー抽出</string>
@@ -1854,8 +1850,6 @@
     <string name="start_date">開始日</string>
     <string name="end_date">終了日</string>
     <string name="status">ステータス</string>
-    <string name="create_barcode">バーコードを作成</string>
-    <string name="edit_barcode">バーコードを編集</string>
     <string name="security">セキュリティ</string>
     <string name="wifi_configuration">Wi-Fi設定</string>
     <string name="latitude">緯度</string>
@@ -1878,9 +1872,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Xiaomi HyperOSスタイル</string>
     <string name="mask_pattern">マスクパターン</string>
-    <string name="qr_code_top_image">この画像はバーコードの上に配置されます</string>
-    <string name="code_customization">コードのカスタマイズ</string>
-    <string name="qr_logo_image">この画像はQRコードの中央のロゴとして使用されます</string>
     <string name="logo">ロゴ</string>
     <string name="logo_padding">ロゴの余白</string>
     <string name="logo_size">ロゴのサイズ</string>

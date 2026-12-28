@@ -2944,4 +2944,20 @@
     <string name="color_study_empty">Không có màu nào hiển thị. Hãy chọn ảnh khác.</string>
     <string name="color_study_lock">Khóa màu</string>
     <string name="color_study_restore">Lấy lại màu</string>
+    <string name="qr_studio_paste">Dán và tạo</string>
+    <string name="qr_studio_hint">Nhập văn bản hoặc liên kết</string>
+    <string name="qr_studio_more">Loại khác</string>
+    <string name="qr_studio_edit">Sửa nội dung</string>
+    <string name="qr_studio_contact">Liên hệ</string>
+    <string name="qr_studio_style">Kiểu</string>
+    <string name="qr_studio_decor">Trang trí</string>
+    <string name="qr_studio_ink">Điểm</string>
+    <string name="qr_studio_paper">Nền</string>
+    <string name="qr_studio_logo">Logo ở giữa</string>
+    <string name="qr_studio_header">Ảnh trên</string>
+    <string name="qr_studio_caption">Thêm chú thích</string>
+    <string name="qr_studio_format">Định dạng</string>
+    <string name="qr_studio_scan">Quét</string>
+    <string name="qr_studio_invalid">Kiểm tra nội dung, định dạng và hình ảnh</string>
+    <string name="qr_studio_too_tall">Hãy rút ngắn chú thích</string>
 </resources>

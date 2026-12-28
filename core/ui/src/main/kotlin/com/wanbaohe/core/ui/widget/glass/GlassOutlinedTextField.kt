@@ -907,7 +907,7 @@ private fun Modifier.modernGlassTextFieldContainer(
     }
     val strokeColor = strokeHue.copy(alpha = strokeAlpha.coerceIn(0f, 1f))
     val strokeDrawAlpha = if (isGlassActive) strokeVisibility else 1f
-    val drawStroke = if (isGlassActive) glassBorderAlpha > 0f else true
+    val drawStroke = borderWidth > 0.dp && (if (isGlassActive) glassBorderAlpha > 0f else true)
 
     return drawWithCache {
         val outline: Outline = shape.createOutline(

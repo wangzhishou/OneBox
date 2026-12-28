@@ -3113,4 +3113,20 @@
     <string name="color_study_empty">图片中没有可见颜色，请换一张图片</string>
     <string name="color_study_lock">锁定颜色</string>
     <string name="color_study_restore">重新取色</string>
+    <string name="qr_studio_paste">粘贴生成</string>
+    <string name="qr_studio_hint">输入文字或链接</string>
+    <string name="qr_studio_more">更多类型</string>
+    <string name="qr_studio_edit">编辑内容</string>
+    <string name="qr_studio_contact">名片</string>
+    <string name="qr_studio_style">样式</string>
+    <string name="qr_studio_decor">装饰</string>
+    <string name="qr_studio_ink">码点</string>
+    <string name="qr_studio_paper">底色</string>
+    <string name="qr_studio_logo">中心标志</string>
+    <string name="qr_studio_header">顶部图片</string>
+    <string name="qr_studio_caption">添加说明</string>
+    <string name="qr_studio_format">码制</string>
+    <string name="qr_studio_scan">扫码</string>
+    <string name="qr_studio_invalid">请检查内容、码制及图片</string>
+    <string name="qr_studio_too_tall">说明过长，请缩短后重试</string>
 </resources>

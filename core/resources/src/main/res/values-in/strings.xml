@@ -1182,9 +1182,7 @@
     <string name="scan_code_sub">Pindai kode QR atau barcode dan lanjutkan berdasarkan hasilnya</string>
     <string name="scan_code_subtitle">Hasil terbaru dan riwayat disimpan setelah pemindaian, sehingga Anda dapat membukanya kembali nanti</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Hanya tautan internal yang akan terbuka otomatis; halaman web, gambar, dan teks biasa disimpan dalam daftar hasil untuk Anda buka atau salin secara manual.</string>
-    <string name="code_content">Isi kode</string>
     <string name="scan_qr_code_to_replace_content">Pindai barcode apa pun untuk mengganti isi kolom, atau masukkan konten untuk membuat barcode baru dari jenis yang dipilih</string>
-    <string name="qr_description">Deskripsi QR</string>
     <string name="delete_template_warn">Anda akan menghapus template filter yang dipilih. Tindakan ini tidak dapat dibatalkan</string>
     <string name="template_filter">Template filter</string>
     <string name="no_template_filters">Belum ada template filter yang ditambahkan</string>
@@ -1650,7 +1648,6 @@
     <string name="enforce_bw">Terapkan hitam &amp; putih</string>
     <string name="enforce_bw_sub">Gambar kode batang akan murni hitam &amp; putih, tidak diwarnai oleh tema aplikasi</string>
     <string name="height_ratio">Rasio tinggi</string>
-    <string name="barcode_type">Jenis kode batang</string>
     <string name="barcodes_sub">Pindai kode batang apa pun (QR, EAN, Aztec, dll.) dan dapatkan isinya, atau tempel teks Anda untuk membuat yang baru</string>
     <string name="scan_history">Riwayat pemindaian</string>
     <string name="latest_scan_result">Hasil terbaru</string>
@@ -1666,7 +1663,6 @@
     <string name="scan_content_type_image">Gambar</string>
     <string name="scan_content_type_web">Halaman web</string>
     <string name="scan_content_type_text">Teks</string>
-    <string name="generated_barcode_will_be_here">Kode batang yang dihasilkan akan muncul di sini</string>
     <string name="no_barcode_found">Kode batang tidak ditemukan</string>
     <string name="audio_cover_extractor_sub">Ekstrak gambar sampul album dari file audio, mendukung sebagian besar format audio umum</string>
     <string name="audio_cover_extractor">Ekstraktor sampul audio</string>
@@ -1855,8 +1851,6 @@
     <string name="start_date">Tanggal mulai</string>
     <string name="end_date">Tanggal selesai</string>
     <string name="status">Status</string>
-    <string name="create_barcode">Buat barcode</string>
-    <string name="edit_barcode">Edit barcode</string>
     <string name="security">Keamanan</string>
     <string name="wifi_configuration">Konfigurasi Wi-Fi</string>
     <string name="latitude">Lintang</string>
@@ -1879,9 +1873,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Gaya Xiaomi HyperOS</string>
     <string name="mask_pattern">Pola topeng</string>
-    <string name="qr_code_top_image">Gambar ini akan ditempatkan di atas kode batang</string>
-    <string name="code_customization">Kustomisasi kode</string>
-    <string name="qr_logo_image">Gambar ini akan digunakan sebagai logo di tengah kode QR</string>
     <string name="logo">Logo</string>
     <string name="logo_padding">Padding logo</string>
     <string name="logo_size">Ukuran logo</string>

@@ -3149,4 +3149,20 @@
     <string name="color_study_empty">No visible colors. Choose another image.</string>
     <string name="color_study_lock">Lock color</string>
     <string name="color_study_restore">Resample colors</string>
+    <string name="qr_studio_paste">Paste to generate</string>
+    <string name="qr_studio_hint">Enter text or a link</string>
+    <string name="qr_studio_more">More types</string>
+    <string name="qr_studio_edit">Edit content</string>
+    <string name="qr_studio_contact">Contact</string>
+    <string name="qr_studio_style">Style</string>
+    <string name="qr_studio_decor">Decor</string>
+    <string name="qr_studio_ink">Ink</string>
+    <string name="qr_studio_paper">Paper</string>
+    <string name="qr_studio_logo">Center logo</string>
+    <string name="qr_studio_header">Top image</string>
+    <string name="qr_studio_caption">Add a caption</string>
+    <string name="qr_studio_format">Format</string>
+    <string name="qr_studio_scan">Scan</string>
+    <string name="qr_studio_invalid">Check the content, format and images</string>
+    <string name="qr_studio_too_tall">Shorten the caption and try again</string>
 </resources>

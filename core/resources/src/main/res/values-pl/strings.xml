@@ -1205,9 +1205,7 @@
     <string name="scan_code_sub">Skanuj kody QR lub kreskowe i wykonaj dalsze działania na podstawie wyniku</string>
     <string name="scan_code_subtitle">Po zakończeniu skanowania ostatni wynik i historia zostaną zachowane, aby można było je później ponownie otworzyć</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Tylko wewnętrzne Deeplinki są automatycznie otwierane; strony internetowe, obrazy i zwykły tekst pozostaną na liście wyników do ręcznego otwarcia lub skopiowania.</string>
-    <string name="code_content">Zawartość kodu</string>
     <string name="scan_qr_code_to_replace_content">Zeskanuj dowolny kod kreskowy, aby zastąpić zawartość pola, lub wpisz zawartość, aby wygenerować nowy kod kreskowy wybranego typu</string>
-    <string name="qr_description">Opis QR</string>
     <string name="delete_template_warn">Usuniesz wybrane filtry szablonów. Tej operacji nie można cofnąć</string>
     <string name="template_filter">Filtry szablonów</string>
     <string name="no_template_filters">Nie dodano filtrów szablonów</string>
@@ -1680,7 +1678,6 @@
     <string name="enforce_bw">Wymuś czarno-biały</string>
     <string name="enforce_bw_sub">Obraz kodu kreskowego będzie całkowicie czarno-biały, bez kolorów wynikających z motywu aplikacji</string>
     <string name="height_ratio">Proporcja wysokości</string>
-    <string name="barcode_type">Typ kodu kreskowego</string>
     <string name="barcodes_sub">Zeskanuj dowolny kod kreskowy (QR, EAN, Aztec itp.) i pobierz jego zawartość lub wklej swój tekst, aby wygenerować nowy kod kreskowy</string>
     <string name="scan_history">Historia skanowania</string>
     <string name="latest_scan_result">Ostatni wynik</string>
@@ -1696,7 +1693,6 @@
     <string name="scan_content_type_image">Obraz</string>
     <string name="scan_content_type_web">Strona internetowa</string>
     <string name="scan_content_type_text">Tekst</string>
-    <string name="generated_barcode_will_be_here">Wygenerowany kod kreskowy pojawi się tutaj</string>
     <string name="no_barcode_found">Nie znaleziono kodu kreskowego</string>
     <string name="audio_cover_extractor_sub">Wyodrębnij okładkę albumu z plików audio, obsługuje większość popularnych formatów audio</string>
     <string name="audio_cover_extractor">Ekstraktor okładek audio</string>
@@ -1885,8 +1881,6 @@
     <string name="start_date">Data rozpoczęcia</string>
     <string name="end_date">Data zakończenia</string>
     <string name="status">Status</string>
-    <string name="create_barcode">Utwórz kod kreskowy</string>
-    <string name="edit_barcode">Edytuj kod kreskowy</string>
     <string name="security">Bezpieczeństwo</string>
     <string name="wifi_configuration">Konfiguracja Wi-Fi</string>
     <string name="latitude">Szerokość geograficzna</string>
@@ -1909,9 +1903,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Styl Xiaomi HyperOS</string>
     <string name="mask_pattern">Wzór maski</string>
-    <string name="qr_code_top_image">Ten obraz zostanie umieszczony nad kodem kreskowym</string>
-    <string name="code_customization">Dostosowanie kodu</string>
-    <string name="qr_logo_image">Ten obraz będzie używany jako logo w środku kodu QR</string>
     <string name="logo">Logo</string>
     <string name="logo_padding">Wewnętrzny margines logo</string>
     <string name="logo_size">Rozmiar logo</string>

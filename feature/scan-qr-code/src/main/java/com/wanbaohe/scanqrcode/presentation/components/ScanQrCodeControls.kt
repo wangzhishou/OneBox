@@ -21,60 +21,43 @@
 
 package com.wanbaohe.scanqrcode.presentation.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R as AppR
 import com.smarttoolfactory.extendedcolors.util.roundToTwoDigits
 import com.t8rin.imagetoolbox.core.domain.model.QrType
-import com.t8rin.imagetoolbox.core.domain.model.copy
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.MiniEdit
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrCode
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBrush
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCenterFocusStrong
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineContacts
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRoundedCorner
-import com.wanbaohe.core.ui.theme.mixedContainer
-import com.wanbaohe.core.ui.theme.onMixedContainer
-import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWifi
 import com.wanbaohe.core.ui.widget.controls.selection.FontSelector
-import com.wanbaohe.core.ui.widget.controls.selection.ImageSelector
 import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
 import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSliderItem
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.other.BarcodeType
 import com.wanbaohe.core.ui.widget.other.BoxAnimatedVisibility
 import com.wanbaohe.core.ui.widget.other.LinkPreviewList
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanQrCodeComponent
 import kotlin.math.roundToInt
 
@@ -84,91 +67,51 @@ import kotlin.math.roundToInt
 @Composable
 internal fun QrContentPanel(
     component: ScanQrCodeComponent,
-    onOpenEditSheet: () -> Unit,
+    onOpenEditSheet: (QrType.Complex?) -> Unit,
+    onPaste: () -> Unit,
+    requestFocus: Boolean,
+    onFocused: () -> Unit,
 ) {
-    val params by rememberUpdatedState(component.params)
-    val noContent = params.content.raw.isEmpty()
-
+    val params = component.params
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(requestFocus) {
+        if (requestFocus) {
+            focus.requestFocus()
+            onFocused()
+        }
+    }
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        GlassOutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+        QrTextField(
             value = params.content.raw,
-            onValueChange = {
-                component.updateParams(
-                    params.copy(
-                        content = params.content.copy(it.take(2500))
-                    )
-                )
-            },
-            singleLine = false,
-            maxLines = 4,
-            supportingText = if (!noContent) {
-                {
-                    AnimatedContent(
-                        targetState = params.content,
-                        contentKey = { it::class.simpleName },
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "qrContentTypeBadge",
-                    ) { content ->
-                        Text(
-                            text = stringResource(content.name),
-                            color = MaterialTheme.colorScheme.onMixedContainer,
-                            modifier = Modifier
-                                .glassBackground(
-                                    style = GlassStyle.Thin,
-                                    color = MaterialTheme.colorScheme.mixedContainer,
-                                    shape = ShapeDefaults.small,
-                                    borderWidth = 0.dp,
-                                )
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
-                    }
-                }
-            } else null,
-            label = {
-                Text(stringResource(id = R.string.code_content))
-            },
-            keyboardOptions = KeyboardOptions(),
+            hint = stringResource(AppR.string.qr_studio_hint),
+            onChange = { component.updateParams(component.params.copy(content = QrType.Plain(it))) },
+            modifier = Modifier.focusRequester(focus),
+            onPaste = onPaste,
         )
-
-        GlassSurface(
+        FlexBox(
             modifier = Modifier.fillMaxWidth(),
-            onClick = onOpenEditSheet,
-            style = OneBoxDesignSystem.rowGlassStyle,
-            shape = ShapeDefaults.default,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            borderWidth = 0.dp,
+            config = {
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.End)
+                columnGap(4.dp)
+            },
         ) {
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp, horizontal = 16.dp),
-            ) {
-                Icon(
-                    imageVector = CoreIcons.Rounded.MiniEdit,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(
-                        if (params.content is QrType.Complex) R.string.edit_barcode else R.string.create_barcode
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
+            if (params.content is QrType.Complex) {
+                QrAction(CoreIcons.Outlined.LineBrush, stringResource(AppR.string.qr_studio_edit),
+                    onClick = { onOpenEditSheet(null) })
+            } else {
+                QrAction(CoreIcons.Outlined.LineWifi, stringResource(R.string.qr_type_wifi),
+                    onClick = { onOpenEditSheet(QrType.Wifi()) })
+                QrAction(CoreIcons.Outlined.LineContacts, stringResource(AppR.string.qr_studio_contact),
+                    onClick = { onOpenEditSheet(QrType.Contact()) })
+                QrAction(CoreIcons.Outlined.LineGridOn, stringResource(AppR.string.qr_studio_more),
+                    onClick = { onOpenEditSheet(null) })
             }
         }
-
-        if (!noContent) {
+        if (params.content.raw.isNotEmpty()) {
             LinkPreviewList(
                 text = params.content.raw,
                 externalLinks = remember(params.content) {
@@ -191,12 +134,12 @@ internal fun QrContentPanel(
 internal fun QrStylePanel(
     component: ScanQrCodeComponent,
 ) {
-    val params by rememberUpdatedState(component.params)
+    val params = component.params
     val isQrType = params.type == BarcodeType.QR_CODE
 
     val colorLabel = stringResource(R.string.color)
     val shapeLabel = stringResource(R.string.shape)
-    val optionsLabel = stringResource(R.string.options)
+    val optionsLabel = stringResource(R.string.params)
     val tabs = remember(isQrType, colorLabel, shapeLabel, optionsLabel) {
         if (isQrType) {
             listOf(
@@ -223,20 +166,9 @@ internal fun QrStylePanel(
         ) {
             when (page) {
                 0 -> {
-                    DataSelector(
-                        value = params.type,
-                        onValueChange = {
-                            component.updateParams(params.copy(type = it))
-                        },
-                        spanCount = 2,
-                        entries = BarcodeType.entries,
-                        title = stringResource(R.string.barcode_type),
-                        titleIcon = CoreIcons.Outlined.LineQrCode,
-                        itemContentText = {
-                            remember(it) { it.name.replace("_", " ") }
-                        },
-                        containerColor = Color.Unspecified,
-                    )
+                    QrFormatSelector(params.type) {
+                        component.updateParams(params.copy(type = it))
+                    }
                     BoxAnimatedVisibility(
                         visible = !params.type.isSquare || params.type == BarcodeType.DATA_MATRIX,
                         modifier = Modifier.fillMaxWidth(),
@@ -289,7 +221,7 @@ internal fun QrStylePanel(
 internal fun QrDecorPanel(
     component: ScanQrCodeComponent,
 ) {
-    val params by rememberUpdatedState(component.params)
+    val params = component.params
     val isQrType = params.type == BarcodeType.QR_CODE
 
     Column(
@@ -298,66 +230,30 @@ internal fun QrDecorPanel(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (isQrType) {
-            QrLogoSection(
-                value = params.qrParams,
-                onValueChange = {
-                    component.updateParams(params.copy(qrParams = it))
-                },
-            )
+        QrOptionPair(
+            first = if (isQrType) { modifier ->
+                QrImageSlot(
+                    modifier, stringResource(AppR.string.qr_studio_logo),
+                    CoreIcons.Outlined.LineCenterFocusStrong, params.qrParams.logo,
+                ) { component.updateParams(params.copy(qrParams = params.qrParams.copy(logo = it))) }
+            } else null,
+        ) { modifier ->
+            QrImageSlot(
+                modifier, stringResource(AppR.string.qr_studio_header),
+                CoreIcons.Outlined.LineImage, params.imageUri,
+            ) { component.updateParams(params.copy(imageUri = it)) }
         }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        BoxAnimatedVisibility(
+            visible = isQrType && params.qrParams.logo != null,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            ImageSelector(
-                value = params.imageUri,
-                subtitle = stringResource(id = R.string.qr_code_top_image),
-                onValueChange = {
-                    component.updateParams(params.copy(imageUri = it))
-                },
-                modifier = Modifier.weight(1f),
-                shape = ShapeDefaults.extraLarge,
-            )
-            BoxAnimatedVisibility(visible = params.imageUri != null) {
-                GlassSurface(
-                    onClick = {
-                        component.updateParams(params.copy(imageUri = null))
-                    },
-                    style = GlassStyle.Thin,
-                    shape = ShapeDefaults.default,
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    borderWidth = 0.dp,
-                ) {
-                    Box(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 18.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.Delete,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                    }
-                }
-            }
+            QrLogoSection(params.qrParams) { component.updateParams(params.copy(qrParams = it)) }
         }
-
-        GlassOutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+        QrTextField(
             value = params.description,
-            onValueChange = {
-                component.updateParams(params.copy(description = it))
-            },
-            singleLine = false,
-            maxLines = 3,
-            label = {
-                Text(stringResource(id = R.string.qr_description))
-            },
+            hint = stringResource(AppR.string.qr_studio_caption),
+            onChange = { component.updateParams(component.params.copy(description = it)) },
         )
-
         BoxAnimatedVisibility(
             visible = params.description.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
@@ -377,11 +273,11 @@ internal fun QrDecorPanel(
             title = stringResource(R.string.corners),
             valueRange = 0f..36f,
             onValueChange = {
-                component.updateParams(params.copy(cornersSize = it.toInt()))
+                component.updateParams(params.copy(cornersSize = it.roundToInt()))
             },
             internalStateTransformation = { it.roundToInt() },
             icon = CoreIcons.Outlined.LineRoundedCorner,
-            steps = 22,
+            steps = 35,
         )
     }
 }

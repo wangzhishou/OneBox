@@ -1230,9 +1230,7 @@
     <string name="scan_code_sub">Scan a QR code or barcode and follow up based on the result</string>
     <string name="scan_code_subtitle">The latest result and history are kept after scanning, so you can reopen them later</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Only internal deeplinks will auto-open; web pages, images and plain text are kept in the result list for you to manually open or copy.</string>
-    <string name="code_content">Code content</string>
     <string name="scan_qr_code_to_replace_content">Scan any barcode to replace the field content, or enter content to generate a new barcode of the selected type</string>
-    <string name="qr_description">QR description</string>
     <string name="delete_template_warn">You will delete the selected template filter. This action cannot be undone</string>
     <string name="template_filter">Template filter</string>
     <string name="no_template_filters">No template filters added</string>
@@ -1706,7 +1704,6 @@
     <string name="enforce_bw">Enforce black &amp; white</string>
     <string name="enforce_bw_sub">Barcode images will be purely black &amp; white, not tinted by the app theme</string>
     <string name="height_ratio">Height ratio</string>
-    <string name="barcode_type">Barcode type</string>
     <string name="barcodes_sub">Scan any barcode (QR, EAN, Aztec, etc.) and get its content, or paste your text to generate a new one</string>
     <string name="scan_history">Scan history</string>
     <string name="latest_scan_result">Latest result</string>
@@ -1722,7 +1719,6 @@
     <string name="scan_content_type_image">Image</string>
     <string name="scan_content_type_web">Web page</string>
     <string name="scan_content_type_text">Text</string>
-    <string name="generated_barcode_will_be_here">The generated barcode will appear here</string>
     <string name="no_barcode_found">No barcode found</string>
     <string name="audio_cover_extractor_sub">Extract album cover images from audio files, supporting most common audio formats</string>
     <string name="audio_cover_extractor">Audio cover extractor</string>
@@ -1911,8 +1907,6 @@
     <string name="start_date">Start date</string>
     <string name="end_date">End date</string>
     <string name="status">Status</string>
-    <string name="create_barcode">Create barcode</string>
-    <string name="edit_barcode">Edit barcode</string>
     <string name="security">Security</string>
     <string name="wifi_configuration">Wi-Fi configuration</string>
     <string name="latitude">Latitude</string>
@@ -1935,9 +1929,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Xiaomi HyperOS style</string>
     <string name="mask_pattern">Mask pattern</string>
-    <string name="qr_code_top_image">This image will be placed above the barcode</string>
-    <string name="code_customization">Code customization</string>
-    <string name="qr_logo_image">This image will be used as the logo at the center of the QR code</string>
     <string name="logo">Logo</string>
     <string name="logo_padding">Logo padding</string>
     <string name="logo_size">Logo size</string>

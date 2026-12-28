@@ -1198,9 +1198,7 @@
     <string name="scan_code_sub">Quét mã QR hoặc mã vạch và xử lý tiếp theo dựa trên kết quả</string>
     <string name="scan_code_subtitle">Sau khi quét xong sẽ giữ lại kết quả gần nhất và lịch sử, thuận tiện mở lại sau</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Chỉ Deeplink nội bộ mới tự động chuyển hướng; trang web, hình ảnh và văn bản thường sẽ được giữ trong danh sách kết quả để bạn tự mở hoặc sao chép.</string>
-    <string name="code_content">Nội dung mã</string>
     <string name="scan_qr_code_to_replace_content">Quét bất kỳ mã vạch nào để thay thế nội dung trong trường, hoặc nhập nội dung để tạo mã vạch mới với loại đã chọn</string>
-    <string name="qr_description">Hướng dẫn QR</string>
     <string name="delete_template_warn">Bạn sẽ xóa bộ lọc mẫu đã chọn. Thao tác này không thể hoàn tác</string>
     <string name="template_filter">Bộ lọc mẫu</string>
     <string name="no_template_filters">Chưa thêm bộ lọc mẫu</string>
@@ -1672,7 +1670,6 @@
     <string name="enforce_bw">Buộc dùng màu đen trắng</string>
     <string name="enforce_bw_sub">Hình ảnh mã vạch sẽ hoàn toàn là đen trắng, không bị ảnh hưởng bởi chủ đề của ứng dụng</string>
     <string name="height_ratio">Tỷ lệ chiều cao</string>
-    <string name="barcode_type">Loại mã vạch</string>
     <string name="barcodes_sub">Quét bất kỳ mã vạch nào (mã QR, EAN, Aztec, v.v.) và lấy nội dung, hoặc dán văn bản của bạn để tạo mã vạch mới</string>
     <string name="scan_history">Lịch sử quét</string>
     <string name="latest_scan_result">Kết quả gần nhất</string>
@@ -1688,7 +1685,6 @@
     <string name="scan_content_type_image">Hình ảnh</string>
     <string name="scan_content_type_web">Trang web</string>
     <string name="scan_content_type_text">Văn bản</string>
-    <string name="generated_barcode_will_be_here">Mã vạch được tạo sẽ hiển thị ở đây</string>
     <string name="no_barcode_found">Không tìm thấy mã vạch</string>
     <string name="audio_cover_extractor_sub">Trích xuất ảnh bìa album từ tệp âm thanh, hỗ trợ hầu hết các định dạng âm thanh phổ biến</string>
     <string name="audio_cover_extractor">Trình trích xuất ảnh bìa âm thanh</string>
@@ -1877,8 +1873,6 @@
     <string name="start_date">Ngày bắt đầu</string>
     <string name="end_date">Ngày kết thúc</string>
     <string name="status">Trạng thái</string>
-    <string name="create_barcode">Tạo mã vạch</string>
-    <string name="edit_barcode">Chỉnh sửa mã vạch</string>
     <string name="security">Bảo mật</string>
     <string name="wifi_configuration">Cấu hình Wi-Fi</string>
     <string name="latitude">Vĩ độ</string>
@@ -1901,9 +1895,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Phong cách Xiaomi Hyper OS</string>
     <string name="mask_pattern">Họa tiết mặt nạ</string>
-    <string name="qr_code_top_image">Hình ảnh này sẽ được dùng để đặt phía trên mã vạch</string>
-    <string name="code_customization">Tùy chỉnh mã</string>
-    <string name="qr_logo_image">Hình ảnh này sẽ được dùng làm logo ở trung tâm mã QR</string>
     <string name="logo">Logo</string>
     <string name="logo_padding">Lề trong logo</string>
     <string name="logo_size">Kích thước logo</string>

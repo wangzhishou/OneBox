@@ -2956,4 +2956,20 @@
     <string name="color_study_empty">表示できる色がありません。別の画像を選んでください。</string>
     <string name="color_study_lock">色を固定</string>
     <string name="color_study_restore">色を再抽出</string>
+    <string name="qr_studio_paste">貼り付けて生成</string>
+    <string name="qr_studio_hint">テキストまたはリンクを入力</string>
+    <string name="qr_studio_more">その他の種類</string>
+    <string name="qr_studio_edit">内容を編集</string>
+    <string name="qr_studio_contact">連絡先</string>
+    <string name="qr_studio_style">スタイル</string>
+    <string name="qr_studio_decor">装飾</string>
+    <string name="qr_studio_ink">ドット</string>
+    <string name="qr_studio_paper">背景色</string>
+    <string name="qr_studio_logo">中央ロゴ</string>
+    <string name="qr_studio_header">上部画像</string>
+    <string name="qr_studio_caption">説明を追加</string>
+    <string name="qr_studio_format">形式</string>
+    <string name="qr_studio_scan">スキャン</string>
+    <string name="qr_studio_invalid">内容、形式、画像を確認してください</string>
+    <string name="qr_studio_too_tall">説明を短くしてください</string>
 </resources>

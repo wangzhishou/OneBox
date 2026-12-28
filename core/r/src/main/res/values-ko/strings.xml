@@ -2958,4 +2958,20 @@
     <string name="ai_workspace_status_needs_permission">접근 권한 필요</string>
     <string name="ai_workspace_open_file_browser">파일 브라우저 열기</string>
     <string name="ai_workspace_pick_and_authorize">선택 및 권한 부여</string>
+    <string name="qr_studio_paste">붙여넣고 생성</string>
+    <string name="qr_studio_hint">텍스트 또는 링크 입력</string>
+    <string name="qr_studio_more">기타 유형</string>
+    <string name="qr_studio_edit">내용 편집</string>
+    <string name="qr_studio_contact">연락처</string>
+    <string name="qr_studio_style">스타일</string>
+    <string name="qr_studio_decor">꾸미기</string>
+    <string name="qr_studio_ink">코드 색</string>
+    <string name="qr_studio_paper">배경색</string>
+    <string name="qr_studio_logo">중앙 로고</string>
+    <string name="qr_studio_header">상단 이미지</string>
+    <string name="qr_studio_caption">설명 추가</string>
+    <string name="qr_studio_format">형식</string>
+    <string name="qr_studio_scan">스캔</string>
+    <string name="qr_studio_invalid">내용, 형식 및 이미지를 확인하세요</string>
+    <string name="qr_studio_too_tall">설명을 줄여 주세요</string>
 </resources>

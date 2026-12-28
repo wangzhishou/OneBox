@@ -1173,7 +1173,6 @@
     <string name="tints">சாயல்கள்</string>
     <string name="target_cube_lut_file">இலக்கு 3D LUT கோப்பு (.cube / .cube)</string>
     <string name="zigzag_ratio">சிக்சாக் விகிதம்</string>
-    <string name="code_content">குறியீடு உள்ளடக்கம்</string>
     <string name="foggy_night">மூடுபனி இரவு</string>
     <string name="zigzag">சிக்சாக்</string>
     <string name="coordinates_rounding_tolerance">வட்டமான சகிப்புத்தன்மையை ஒருங்கிணைக்கிறது</string>
@@ -1308,7 +1307,6 @@
     <string name="qr_code">QR &amp; பார்கோடு</string>
     <string name="qr_code_sub">QR குறியீட்டை வருடு செய்து அதன் உள்ளடக்கத்தைப் பெறுங்கள் அல்லது புதிய ஒன்றை உருவாக்க உங்கள் சரத்தை ஒட்டவும்</string>
     <string name="scan_qr_code_to_replace_content">புலத்தில் உள்ளடக்கத்தை மாற்ற எந்த பார்கோடையும் வருடு செய்யுங்கள் அல்லது தேர்ந்தெடுக்கப்பட்ட வகையுடன் புதிய பார்கோடு உருவாக்க ஏதாவது தட்டச்சு செய்க</string>
-    <string name="qr_description">QR விளக்கம்</string>
     <string name="min">மணித்துளி</string>
     <string name="grant_camera_permission_to_scan_qr_code">QR குறியீட்டை ச்கேன் செய்ய அமைப்புகளில் கேமரா இசைவு வழங்கவும்</string>
     <string name="cubic">கன</string>
@@ -1586,12 +1584,10 @@
     <string name="pixel_comparison_type">படப்புள்ளி ஒப்பீட்டு வகை</string>
     <string name="scan_barcode">வருடு பார்கோடு</string>
     <string name="height_ratio">உயர விகிதம்</string>
-    <string name="barcode_type">பார்கோடு வகை</string>
     <string name="enforce_bw">B/w ஐ செயல்படுத்தவும்</string>
     <string name="enforce_bw_sub">பார்கோடு படம் முழுமையாக கருப்பு மற்றும் வெள்ளை நிறமாக இருக்கும், மேலும் பயன்பாட்டின் கருப்பொருளால் வண்ணமயமாக்காது</string>
     <string name="barcodes_sub">எந்த பார்கோடு (qr, ean, aztec,…) வருடு செய்து அதன் உள்ளடக்கத்தைப் பெறுங்கள் அல்லது புதிய ஒன்றை உருவாக்க உங்கள் உரையை ஒட்டவும்</string>
     <string name="no_barcode_found">பார்கோடு எதுவும் கிடைக்கவில்லை</string>
-    <string name="generated_barcode_will_be_here">உருவாக்கப்பட்ட பார்கோடு இங்கே இருக்கும்</string>
     <string name="audio_cover_extractor">ஆடியோ கவர்கள்</string>
     <string name="audio_cover_extractor_sub">ஆடியோ கோப்புகளிலிருந்து ஆல்பம் கவர் படங்களை பிரித்தெடுக்கவும், மிகவும் பொதுவான வடிவங்கள் ஆதரிக்கப்படுகின்றன</string>
     <string name="pick_audio_to_start">தொடங்க ஆடியோவைத் தேர்ந்தெடுக்கவும்</string>

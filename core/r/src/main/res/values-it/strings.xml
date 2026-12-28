@@ -2856,4 +2856,20 @@
     <string name="color_study_empty">Nessun colore visibile. Scegli un’altra immagine.</string>
     <string name="color_study_lock">Blocca colore</string>
     <string name="color_study_restore">Estrai di nuovo i colori</string>
+    <string name="qr_studio_paste">Incolla e genera</string>
+    <string name="qr_studio_hint">Inserisci testo o link</string>
+    <string name="qr_studio_more">Altri tipi</string>
+    <string name="qr_studio_edit">Modifica contenuto</string>
+    <string name="qr_studio_contact">Contatto</string>
+    <string name="qr_studio_style">Stile</string>
+    <string name="qr_studio_decor">Decoro</string>
+    <string name="qr_studio_ink">Punti</string>
+    <string name="qr_studio_paper">Sfondo</string>
+    <string name="qr_studio_logo">Logo centrale</string>
+    <string name="qr_studio_header">Immagine in alto</string>
+    <string name="qr_studio_caption">Aggiungi descrizione</string>
+    <string name="qr_studio_format">Formato</string>
+    <string name="qr_studio_scan">Scansiona</string>
+    <string name="qr_studio_invalid">Verifica contenuto, formato e immagini</string>
+    <string name="qr_studio_too_tall">Abbrevia la descrizione</string>
 </resources>

@@ -26,17 +26,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,69 +37,61 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.shifenmiao.core.R as AppR
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportCapabilities
 import com.t8rin.imagetoolbox.core.domain.image.export.ImageExportSummary
 import com.t8rin.imagetoolbox.core.domain.image.export.imageExportConfigOf
 import com.t8rin.imagetoolbox.core.domain.image.export.toQuality
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
+import com.t8rin.imagetoolbox.core.domain.model.QrType
 import com.t8rin.imagetoolbox.core.domain.utils.safeCast
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.ImageEdit
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBrush
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowUp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
-import com.wanbaohe.base.ui.button.PrimaryButton
-import com.wanbaohe.core.ui.utils.capturable.rememberCaptureController
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.Clipboard
 import com.wanbaohe.core.ui.utils.helper.rememberBarcodeScanner
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.widget.dialogs.LoadingDialog
-import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.export.ImageExportSheet
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.other.InfoContainer
-import com.wanbaohe.core.ui.widget.other.renderAsQr
 import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.core.ui.widget.sheets.ZoomModalSheet
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.scanqrcode.presentation.components.QR_TEXT_LIMIT
 import com.wanbaohe.scanqrcode.presentation.components.QrCodePreview
 import com.wanbaohe.scanqrcode.presentation.components.QrContentPanel
 import com.wanbaohe.scanqrcode.presentation.components.QrDecorPanel
+import com.wanbaohe.scanqrcode.presentation.components.QrFloatingActions
+import com.wanbaohe.scanqrcode.presentation.components.QrStudioLayout
 import com.wanbaohe.scanqrcode.presentation.components.QrStylePanel
 import com.wanbaohe.scanqrcode.presentation.components.QrTypeEditSheet
+import com.wanbaohe.scanqrcode.presentation.components.rememberQrArtwork
 import com.wanbaohe.scanqrcode.presentation.screenLogic.ScanQrCodeComponent
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private const val TAB_CONTENT = "content"
 private const val TAB_STYLE = "style"
@@ -120,21 +103,21 @@ fun ScanQrCodeContent(
     component: ScanQrCodeComponent,
 ) {
     val context = LocalComponentActivity.current
-    val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val showConfetti: () -> Unit = AppToastHost::showConfetti
     val immersiveModeState = rememberImmersiveModeState()
 
     val params = component.params
-    val hasContent = params.content.raw.isNotEmpty()
-    val isNotScannable = hasContent && component.mayBeNotScannable
-    val isExportEnabled = hasContent && component.isSaveEnabled
+    val artwork = rememberQrArtwork(params)
+    val output = artwork.output
+    var isNotScannable by remember(output) { mutableStateOf(false) }
+    var requestInput by remember { mutableStateOf(false) }
+    var sheetType by rememberSaveable { mutableStateOf<String?>(null) }
 
     var activeBottomTab by rememberSaveable { mutableStateOf<String?>(TAB_CONTENT) }
     var floatingBarExpanded by rememberSaveable { mutableStateOf(true) }
     var showMoreMenu by remember { mutableStateOf(false) }
-    var showEditField by rememberSaveable { mutableStateOf(false) }
     var showExportSheet by remember { mutableStateOf(false) }
     var showZoomSheet by remember { mutableStateOf(false) }
     var saveLocationUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -163,30 +146,26 @@ fun ScanQrCodeContent(
         )
     }
 
-    val captureController = rememberCaptureController()
-
     val dismissInputFocus: () -> Unit = {
         focusManager.clearFocus()
         keyboardController?.hide()
     }
 
-    val captureCurrentBitmap: (onCaptured: (Bitmap) -> Unit) -> Unit = { onCaptured ->
-        scope.launch {
-            runCatching { captureController.bitmap() }
-                .onSuccess(onCaptured)
-                .onFailure(AppToastHost::showFailureToast)
+    val paste: () -> Unit = {
+        var pasted = false
+        Clipboard.getText { text ->
+            pasted = true
+            component.updateParams(params.copy(content = QrType.Plain(text.take(QR_TEXT_LIMIT))))
+            dismissInputFocus()
         }
+        if (!pasted) AppToastHost.showFailureToast(AppR.string.clipboard_empty)
     }
 
-    LaunchedEffect(params.content, params.type, params.qrParams) {
-        if (params.content.raw.isEmpty()) return@LaunchedEffect
-        delay(500)
-        component.verifyScannability(
-            image = params.qrParams.renderAsQr(
-                content = params.content.raw,
-                type = params.type,
-            )
-        )
+    LaunchedEffect(output) {
+        if (output != null) {
+            delay(350)
+            isNotScannable = !component.verifyScannability(output)
+        }
     }
 
     LaunchedEffect(params.content) {
@@ -213,10 +192,6 @@ fun ScanQrCodeContent(
         }
     }
 
-    val keyboardBottomPadding = with(LocalDensity.current) {
-        WindowInsets.ime.getBottom(this).toDp()
-    }
-
     val bottomTabs = listOf(
         GlassEditorTab(
             id = TAB_CONTENT,
@@ -225,20 +200,19 @@ fun ScanQrCodeContent(
         ),
         GlassEditorTab(
             id = TAB_STYLE,
-            label = stringResource(R.string.code_customization),
+            label = stringResource(AppR.string.qr_studio_style),
             icon = CoreIcons.Outlined.LinePaletteTools,
         ),
         GlassEditorTab(
             id = TAB_DECOR,
-            label = stringResource(R.string.logo),
-            icon = CoreIcons.Outlined.LineImage,
+            label = stringResource(AppR.string.qr_studio_decor),
+            icon = CoreIcons.Outlined.LineMarkupLayers,
         ),
     )
 
     BaseScreen(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = keyboardBottomPadding),
+        modifier = Modifier.fillMaxSize(),
+        consumeImeInsets = true,
         title = stringResource(R.string.qr_code_generator),
         onGoBack = handleBack,
         showNavigationBarsPadding = false,
@@ -256,7 +230,7 @@ fun ScanQrCodeContent(
                     expanded = showMoreMenu,
                     onDismissRequest = { showMoreMenu = false },
                 ) {
-                    if (isExportEnabled) {
+                    if (output != null) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.share)) },
                             leadingIcon = {
@@ -265,9 +239,7 @@ fun ScanQrCodeContent(
                             onClick = {
                                 showMoreMenu = false
                                 dismissInputFocus()
-                                captureCurrentBitmap { bitmap ->
-                                    component.shareBitmap(bitmap, showConfetti)
-                                }
+                                component.shareBitmap(output, showConfetti)
                             },
                         )
                         DropdownMenuItem(
@@ -278,24 +250,18 @@ fun ScanQrCodeContent(
                             onClick = {
                                 showMoreMenu = false
                                 dismissInputFocus()
-                                captureCurrentBitmap { bitmap ->
-                                    component.cacheBitmap(bitmap, Clipboard::copy)
-                                }
+                                component.cacheBitmap(output, Clipboard::copy)
                             },
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.edit)) },
                             leadingIcon = {
-                                Icon(CoreIcons.Outlined.ImageEdit, contentDescription = null)
+                                Icon(CoreIcons.Outlined.LineBrush, contentDescription = null)
                             },
                             onClick = {
                                 showMoreMenu = false
                                 dismissInputFocus()
-                                captureCurrentBitmap { bitmap ->
-                                    component.cacheBitmap(bitmap) { uri ->
-                                        editSheetData = listOf(uri)
-                                    }
-                                }
+                                component.cacheBitmap(output) { editSheetData = listOf(it) }
                             },
                         )
                     }
@@ -314,121 +280,53 @@ fun ScanQrCodeContent(
             }
         },
     ) {
-        // 全画布二维码预览舞台 + 顶部可折叠悬浮工具条
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {
-                        dismissInputFocus()
-                        if (activeBottomTab != null) {
-                            activeBottomTab = null
-                        } else {
-                            immersiveModeState.toggle()
-                        }
-                    },
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            QrCodePreview(
-                captureController = captureController,
-                params = params,
-                onStartScan = {
-                    dismissInputFocus()
-                    scanner.scan(contextActivity = context)
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
-
-            if (immersiveModeState.isUiVisible) {
-                CollapsibleFloatingBar(
+        QrStudioLayout(
+            visible = immersiveModeState.isUiVisible,
+            onBackgroundClick = {
+                dismissInputFocus()
+                if (activeBottomTab != null) activeBottomTab = null else immersiveModeState.toggle()
+            },
+            tools = {
+                QrFloatingActions(
                     expanded = floatingBarExpanded,
                     onExpandedChange = { floatingBarExpanded = it },
-                    expandContentDescription = stringResource(R.string.options),
-                    collapseContentDescription = stringResource(R.string.close),
-                    collapsedIcon = CoreIcons.Outlined.LineTune,
-                    collapseIcon = CoreIcons.Outlined.LineKeyboardArrowUp,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 8.dp),
-                ) {
-                    EnhancedIconButton(
-                        onClick = {
+                    onScan = {
+                        dismissInputFocus()
+                        scanner.scan(contextActivity = context)
+                    },
+                    onGallery = {
+                        dismissInputFocus()
+                        analyzerImagePicker.pickImage()
+                    },
+                    onZoom = output?.let { image ->
+                        {
                             dismissInputFocus()
-                            scanner.scan(contextActivity = context)
-                        },
-                        modifier = Modifier.size(38.dp),
-                    ) {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineQrScanner,
-                            contentDescription = stringResource(R.string.start_scanning),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-
-                    EnhancedIconButton(
-                        onClick = {
-                            dismissInputFocus()
-                            analyzerImagePicker.pickImage()
-                        },
-                        modifier = Modifier.size(38.dp),
-                    ) {
-                        Icon(
-                            imageVector = CoreIcons.Outlined.LineImageSearch,
-                            contentDescription = stringResource(R.string.pick_image),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-
-                    if (isExportEnabled) {
-                        EnhancedIconButton(
-                            onClick = {
-                                dismissInputFocus()
-                                captureCurrentBitmap { bitmap ->
-                                    zoomBitmap = bitmap
-                                    showZoomSheet = true
-                                }
-                            },
-                            modifier = Modifier.size(38.dp),
-                        ) {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineZoomIn,
-                                contentDescription = stringResource(R.string.zoom),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
-                            )
+                            zoomBitmap = image
+                            showZoomSheet = true
                         }
-                    }
-
-                    if (isNotScannable) {
-                        EnhancedIconButton(
-                            onClick = {
-                                AppToastHost.showToast(
-                                    message = context.getString(R.string.code_may_be_not_scannable),
-                                    icon = CoreIcons.Outlined.LineError,
-                                )
-                            },
-                            modifier = Modifier.size(38.dp),
-                        ) {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineError,
-                                contentDescription = stringResource(R.string.code_may_be_not_scannable),
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // 底部可折叠 Glass 控制面板 + 右侧导出按钮
-        AnimatedVisibility(visible = immersiveModeState.isUiVisible) {
+                    },
+                    onWarning = if (isNotScannable) ({
+                        AppToastHost.showToast(
+                            message = context.getString(R.string.code_may_be_not_scannable),
+                            icon = CoreIcons.Outlined.LineError,
+                        )
+                    }) else null,
+                )
+            },
+            preview = { modifier ->
+                QrCodePreview(
+                    artwork = artwork,
+                    empty = params.content.raw.isEmpty(),
+                    onInput = {
+                        if (!immersiveModeState.isUiVisible) immersiveModeState.exitImmersive()
+                        activeBottomTab = TAB_CONTENT
+                        requestInput = true
+                    },
+                    onPaste = paste,
+                    modifier = modifier,
+                )
+            },
+        ) { panelHeight ->
             GlassEditorBottomChrome(
                 tabs = bottomTabs,
                 activeTabId = activeBottomTab,
@@ -436,36 +334,34 @@ fun ScanQrCodeContent(
                     dismissInputFocus()
                     activeBottomTab = if (activeBottomTab == tabId) null else tabId
                 },
-                maxPanelHeight = 260.dp,
+                maxPanelHeight = panelHeight,
                 showCollapseAction = true,
                 trailingAction = {
-                    PrimaryButton(
+                    OnePrimaryButton(
                         text = stringResource(R.string.export),
-                        enable = isExportEnabled && !component.isSaving,
+                        enabled = output != null && !component.isSaving,
                         onClick = {
                             dismissInputFocus()
-                            captureCurrentBitmap { bitmap ->
-                                exportBitmap = bitmap
-                                showExportSheet = true
-                            }
+                            exportBitmap = output
+                            showExportSheet = output != null
                         },
-                        icon = {
-                            Icon(
-                                imageVector = CoreIcons.Outlined.LineSave,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.width(16.dp),
-                            )
-                        },
+                        leadingIcon = CoreIcons.Outlined.LineSave,
                     )
                 },
                 panelContent = { tabId ->
                     when (tabId) {
                         TAB_CONTENT -> QrContentPanel(
                             component = component,
-                            onOpenEditSheet = {
+                            onPaste = paste,
+                            requestFocus = requestInput,
+                            onFocused = { requestInput = false },
+                            onOpenEditSheet = { type ->
                                 dismissInputFocus()
-                                showEditField = true
+                                sheetType = when (type) {
+                                    is QrType.Wifi -> "wifi"
+                                    is QrType.Contact -> "contact"
+                                    else -> "all"
+                                }
                             },
                         )
 
@@ -480,9 +376,16 @@ fun ScanQrCodeContent(
 
     QrTypeEditSheet(
         qrType = params.content.safeCast(),
+        initialType = remember(sheetType) {
+            when (sheetType) {
+                "wifi" -> QrType.Wifi()
+                "contact" -> QrType.Contact()
+                else -> null
+            }
+        },
         onSave = { component.updateParams(params.copy(content = it)) },
-        onDismiss = { showEditField = false },
-        visible = showEditField,
+        onDismiss = { sheetType = null },
+        visible = sheetType != null,
     )
 
     val exportConfig = imageExportConfigOf(
@@ -516,10 +419,14 @@ fun ScanQrCodeContent(
                 component.setQuality(newQuality)
             }
         },
-        onDismiss = { showExportSheet = false },
+        onDismiss = {
+            showExportSheet = false
+            exportBitmap = null
+        },
         onSave = {
             val bitmap = exportBitmap ?: return@ImageExportSheet
             showExportSheet = false
+            exportBitmap = null
             component.saveBitmap(
                 bitmap = bitmap,
                 oneTimeSaveLocationUri = saveLocationUri,
@@ -529,6 +436,7 @@ fun ScanQrCodeContent(
         onShare = {
             val bitmap = exportBitmap ?: return@ImageExportSheet
             showExportSheet = false
+            exportBitmap = null
             component.shareBitmap(bitmap, showConfetti)
         },
         saveEnabled = exportBitmap != null && !component.isSaving,
@@ -548,7 +456,10 @@ fun ScanQrCodeContent(
     ZoomModalSheet(
         data = zoomBitmap,
         visible = showZoomSheet && zoomBitmap != null,
-        onDismiss = { showZoomSheet = false },
+        onDismiss = {
+            showZoomSheet = false
+            zoomBitmap = null
+        },
     )
 
     ProcessImagesPreferenceSheet(

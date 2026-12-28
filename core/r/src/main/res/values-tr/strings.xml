@@ -2969,4 +2969,20 @@
     <string name="ai_workspace_status_needs_permission">Erişim Gerekiyor</string>
     <string name="ai_workspace_open_file_browser">Dosya Tarayıcıyı Aç</string>
     <string name="ai_workspace_pick_and_authorize">Seç ve İzin Ver</string>
+    <string name="qr_studio_paste">Yapıştır ve oluştur</string>
+    <string name="qr_studio_hint">Metin veya bağlantı girin</string>
+    <string name="qr_studio_more">Diğer türler</string>
+    <string name="qr_studio_edit">İçeriği düzenle</string>
+    <string name="qr_studio_contact">Kişi</string>
+    <string name="qr_studio_style">Stil</string>
+    <string name="qr_studio_decor">Süsleme</string>
+    <string name="qr_studio_ink">Noktalar</string>
+    <string name="qr_studio_paper">Arka plan</string>
+    <string name="qr_studio_logo">Orta logo</string>
+    <string name="qr_studio_header">Üst görsel</string>
+    <string name="qr_studio_caption">Açıklama ekle</string>
+    <string name="qr_studio_format">Biçim</string>
+    <string name="qr_studio_scan">Tara</string>
+    <string name="qr_studio_invalid">İçeriği, biçimi ve görselleri kontrol edin</string>
+    <string name="qr_studio_too_tall">Açıklamayı kısaltın</string>
 </resources>

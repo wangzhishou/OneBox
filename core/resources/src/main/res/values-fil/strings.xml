@@ -1182,9 +1182,7 @@
     <string name="scan_code_sub">I-scan ang QR code o barcode at sundan batay sa resulta</string>
     <string name="scan_code_subtitle">Ang pinakabagong resulta at kasaysayan ay itinatago pagkatapos mag-scan, para mabuksan mo muli ang mga ito mamaya</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Ang mga panloob na deeplink lamang ang awtomatikong magbubukas; ang mga web page, larawan at plain text ay itinatago sa listahan ng resulta para manu-mano mong buksan o kopyahin.</string>
-    <string name="code_content">Nilalaman ng code</string>
     <string name="scan_qr_code_to_replace_content">I-scan ang anumang barcode para palitan ang nilalaman ng field, o ilagay ang nilalaman para gumawa ng bagong barcode ng napiling uri</string>
-    <string name="qr_description">Paglalarawan ng QR</string>
     <string name="delete_template_warn">Tatanggalin mo ang napiling template filter. Hindi na ito maaaring i-undo</string>
     <string name="template_filter">Template filter</string>
     <string name="no_template_filters">Walang idinagdag na template filter</string>
@@ -1650,7 +1648,6 @@
     <string name="enforce_bw">Ipilit ang itim at puti</string>
     <string name="enforce_bw_sub">Ang mga imahe ng barcode ay puro itim at puti, hindi tinted ng tema ng app</string>
     <string name="height_ratio">Ratio ng taas</string>
-    <string name="barcode_type">Uri ng barcode</string>
     <string name="barcodes_sub">I-scan ang anumang barcode (QR, EAN, Aztec, atbp.) at makuha ang nilalaman nito, o i-paste ang iyong teksto upang makabuo ng bago</string>
     <string name="scan_history">Kasaysayan ng pag-scan</string>
     <string name="latest_scan_result">Pinakabagong resulta</string>
@@ -1666,7 +1663,6 @@
     <string name="scan_content_type_image">Imahe</string>
     <string name="scan_content_type_web">Web page</string>
     <string name="scan_content_type_text">Text</string>
-    <string name="generated_barcode_will_be_here">Lalabas dito ang nabuong barcode</string>
     <string name="no_barcode_found">Walang nahanap na barcode</string>
     <string name="audio_cover_extractor_sub">Kumuha ng mga album cover image mula sa mga audio file, sumusuporta sa karamihan ng karaniwang format ng audio</string>
     <string name="audio_cover_extractor">Audio cover extractor</string>
@@ -1855,8 +1851,6 @@
     <string name="start_date">Petsa ng pagsisimula</string>
     <string name="end_date">Petsa ng pagtatapos</string>
     <string name="status">Katayuan</string>
-    <string name="create_barcode">Gumawa ng barcode</string>
-    <string name="edit_barcode">I-edit ang barcode</string>
     <string name="security">Seguridad</string>
     <string name="wifi_configuration">Configuration ng Wi-Fi</string>
     <string name="latitude">Latitude</string>
@@ -1879,9 +1873,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Estilo ng Xiaomi HyperOS</string>
     <string name="mask_pattern">Pattern ng maskara</string>
-    <string name="qr_code_top_image">Ang larawang ito ay ilalagay sa itaas ng barcode</string>
-    <string name="code_customization">Pag-customize ng code</string>
-    <string name="qr_logo_image">Ang larawang ito ay gagamitin bilang logo sa gitna ng QR code</string>
     <string name="logo">Logo</string>
     <string name="logo_padding">Padding ng logo</string>
     <string name="logo_size">Laki ng logo</string>

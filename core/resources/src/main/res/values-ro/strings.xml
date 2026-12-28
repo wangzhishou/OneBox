@@ -907,7 +907,6 @@
     <string name="grant_camera_permission_to_scan_document_scanner">Acordați permisiunea camerei în setări pentru a scana Scanerul de documente</string>
     <string name="save_as_qr_code_image">Salvați ca imagine de cod QR</string>
     <string name="qr_code">Cod QR</string>
-    <string name="qr_description">Descriere QR</string>
     <string name="spline64_sub">O metodă de interpolare bazată pe spline care oferă rezultate netede utilizând un filtru cu 64 de picături</string>
     <string name="base_64_actions">Acțiuni Base64</string>
     <string name="gif_type_to_webp">GIF în WEBP</string>

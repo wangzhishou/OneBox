@@ -2957,4 +2957,20 @@
     <string name="color_study_empty">कोई रंग दिखाई नहीं दे रहा। दूसरी तस्वीर चुनें।</string>
     <string name="color_study_lock">रंग लॉक करें</string>
     <string name="color_study_restore">रंग फिर से निकालें</string>
+    <string name="qr_studio_paste">पेस्ट करके बनाएँ</string>
+    <string name="qr_studio_hint">टेक्स्ट या लिंक डालें</string>
+    <string name="qr_studio_more">अन्य प्रकार</string>
+    <string name="qr_studio_edit">सामग्री बदलें</string>
+    <string name="qr_studio_contact">संपर्क</string>
+    <string name="qr_studio_style">शैली</string>
+    <string name="qr_studio_decor">सजावट</string>
+    <string name="qr_studio_ink">बिंदु</string>
+    <string name="qr_studio_paper">पृष्ठभूमि</string>
+    <string name="qr_studio_logo">बीच का लोगो</string>
+    <string name="qr_studio_header">ऊपरी चित्र</string>
+    <string name="qr_studio_caption">विवरण जोड़ें</string>
+    <string name="qr_studio_format">फ़ॉर्मेट</string>
+    <string name="qr_studio_scan">स्कैन</string>
+    <string name="qr_studio_invalid">सामग्री, फ़ॉर्मेट और चित्र जाँचें</string>
+    <string name="qr_studio_too_tall">विवरण छोटा करें</string>
 </resources>

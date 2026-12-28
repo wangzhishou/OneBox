@@ -1180,9 +1180,7 @@
     <string name="scan_code_sub">QR 코드 또는 바코드를 스캔하고 결과에 따라 후속 작업을 수행하세요</string>
     <string name="scan_code_subtitle">스캔 후 최신 결과와 기록이 유지되므로 나중에 다시 열 수 있습니다</string>
     <string name="scan_code_auto_open_internal_deeplink_only">내부 딥링크만 자동으로 열립니다. 웹 페이지, 이미지 및 일반 텍스트는 결과 목록에 유지되어 수동으로 열거나 복사할 수 있습니다.</string>
-    <string name="code_content">코드 내용</string>
     <string name="scan_qr_code_to_replace_content">바코드를 스캔하여 필드 내용을 교체하거나, 내용을 입력하여 선택한 유형의 새 바코드를 생성하세요</string>
-    <string name="qr_description">QR 설명</string>
     <string name="delete_template_warn">선택한 템플릿 필터를 삭제합니다. 이 작업은 되돌릴 수 없습니다</string>
     <string name="template_filter">템플릿 필터</string>
     <string name="no_template_filters">추가된 템플릿 필터가 없습니다</string>
@@ -1648,7 +1646,6 @@
     <string name="enforce_bw">흑백 강제</string>
     <string name="enforce_bw_sub">바코드 이미지는 앱 테마로 색조되지 않고 순수 흑백으로 표시됩니다</string>
     <string name="height_ratio">높이 비율</string>
-    <string name="barcode_type">바코드 유형</string>
     <string name="barcodes_sub">QR, EAN, Aztec 등 모든 바코드를 스캔하여 내용을 확인하거나 텍스트를 붙여넣어 새 바코드를 생성하세요</string>
     <string name="scan_history">스캔 기록</string>
     <string name="latest_scan_result">최신 결과</string>
@@ -1664,7 +1661,6 @@
     <string name="scan_content_type_image">이미지</string>
     <string name="scan_content_type_web">웹 페이지</string>
     <string name="scan_content_type_text">텍스트</string>
-    <string name="generated_barcode_will_be_here">생성된 바코드가 여기에 표시됩니다</string>
     <string name="no_barcode_found">바코드를 찾을 수 없음</string>
     <string name="audio_cover_extractor_sub">오디오 파일에서 앨범 커버 이미지를 추출하며, 대부분의 일반적인 오디오 형식을 지원합니다</string>
     <string name="audio_cover_extractor">오디오 커버 추출기</string>
@@ -1853,8 +1849,6 @@
     <string name="start_date">시작 날짜</string>
     <string name="end_date">종료 날짜</string>
     <string name="status">상태</string>
-    <string name="create_barcode">바코드 만들기</string>
-    <string name="edit_barcode">바코드 편집</string>
     <string name="security">보안</string>
     <string name="wifi_configuration">Wi-Fi 구성</string>
     <string name="latitude">위도</string>
@@ -1877,9 +1871,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Xiaomi HyperOS 스타일</string>
     <string name="mask_pattern">마스크 패턴</string>
-    <string name="qr_code_top_image">이 이미지는 바코드 위에 배치됩니다</string>
-    <string name="code_customization">코드 사용자 지정</string>
-    <string name="qr_logo_image">이 이미지는 QR 코드 중앙의 로고로 사용됩니다</string>
     <string name="logo">로고</string>
     <string name="logo_padding">로고 여백</string>
     <string name="logo_size">로고 크기</string>

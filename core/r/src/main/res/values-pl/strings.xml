@@ -2893,4 +2893,20 @@
     <string name="color_study_empty">Brak widocznych kolorów. Wybierz inny obraz.</string>
     <string name="color_study_lock">Zablokuj kolor</string>
     <string name="color_study_restore">Pobierz kolory ponownie</string>
+    <string name="qr_studio_paste">Wklej i wygeneruj</string>
+    <string name="qr_studio_hint">Wpisz tekst lub link</string>
+    <string name="qr_studio_more">Inne typy</string>
+    <string name="qr_studio_edit">Edytuj treść</string>
+    <string name="qr_studio_contact">Kontakt</string>
+    <string name="qr_studio_style">Styl</string>
+    <string name="qr_studio_decor">Ozdoby</string>
+    <string name="qr_studio_ink">Punkty</string>
+    <string name="qr_studio_paper">Tło</string>
+    <string name="qr_studio_logo">Logo na środku</string>
+    <string name="qr_studio_header">Obraz u góry</string>
+    <string name="qr_studio_caption">Dodaj opis</string>
+    <string name="qr_studio_format">Format</string>
+    <string name="qr_studio_scan">Skanuj</string>
+    <string name="qr_studio_invalid">Sprawdź treść, format i obrazy</string>
+    <string name="qr_studio_too_tall">Skróć opis</string>
 </resources>

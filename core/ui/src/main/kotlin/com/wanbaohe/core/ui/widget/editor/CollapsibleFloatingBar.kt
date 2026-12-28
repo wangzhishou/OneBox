@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
@@ -59,6 +60,7 @@ fun CollapsibleFloatingBar(
     modifier: Modifier = Modifier,
     collapsedIcon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineTune,
     collapseIcon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowUp,
+    collapseIconSize: Dp = 18.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
@@ -102,7 +104,7 @@ fun CollapsibleFloatingBar(
                 imageVector = if (expanded) collapseIcon else collapsedIcon,
                 contentDescription = if (expanded) collapseContentDescription else expandContentDescription,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(if (expanded) collapseIconSize else 18.dp),
             )
         }
     }

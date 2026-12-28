@@ -47,7 +47,7 @@ data class QrPreviewParams(
                 imageUri = null,
                 description = "",
                 content = QrType.Empty,
-                cornersSize = 4,
+                cornersSize = 14,
                 descriptionFont = UiFontFamily.System,
                 heightRatio = 2f,
                 type = BarcodeType.QR_CODE,

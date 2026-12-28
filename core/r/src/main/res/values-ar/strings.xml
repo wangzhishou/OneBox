@@ -3031,4 +3031,20 @@
     <string name="color_study_empty">لا توجد ألوان مرئية. اختر صورة أخرى.</string>
     <string name="color_study_lock">تثبيت اللون</string>
     <string name="color_study_restore">استخراج الألوان مجددًا</string>
+    <string name="qr_studio_paste">لصق وإنشاء</string>
+    <string name="qr_studio_hint">أدخل نصًا أو رابطًا</string>
+    <string name="qr_studio_more">أنواع أخرى</string>
+    <string name="qr_studio_edit">تعديل المحتوى</string>
+    <string name="qr_studio_contact">جهة اتصال</string>
+    <string name="qr_studio_style">النمط</string>
+    <string name="qr_studio_decor">الزخرفة</string>
+    <string name="qr_studio_ink">النقاط</string>
+    <string name="qr_studio_paper">الخلفية</string>
+    <string name="qr_studio_logo">شعار الوسط</string>
+    <string name="qr_studio_header">صورة علوية</string>
+    <string name="qr_studio_caption">إضافة وصف</string>
+    <string name="qr_studio_format">التنسيق</string>
+    <string name="qr_studio_scan">مسح</string>
+    <string name="qr_studio_invalid">تحقق من المحتوى والتنسيق والصور</string>
+    <string name="qr_studio_too_tall">يرجى تقصير الوصف</string>
 </resources>

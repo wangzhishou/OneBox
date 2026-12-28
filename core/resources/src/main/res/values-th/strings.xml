@@ -1205,9 +1205,7 @@
     <string name="scan_code_sub">สแกนคิวอาร์โค้ดหรือบาร์โค้ด และดำเนินการต่อตามผลลัพธ์</string>
     <string name="scan_code_subtitle">หลังการสแกนจะเก็บผลลัพธ์ล่าสุดและประวัติไว้ เพื่อให้เปิดใหม่ได้ในภายหลัง</string>
     <string name="scan_code_auto_open_internal_deeplink_only">เฉพาะ Deeplink ภายในเท่านั้นที่จะเปิดอัตโนมัติ เว็บเพจ รูปภาพ และข้อความทั่วไปจะถูกเก็บไว้ในรายการผลลัพธ์ให้คุณเปิดหรือคัดลอกด้วยตนเอง</string>
-    <string name="code_content">เนื้อหารหัส</string>
     <string name="scan_qr_code_to_replace_content">สแกนบาร์โค้ดใดก็ได้เพื่อแทนที่เนื้อหาในช่อง หรือป้อนเนื้อหาเพื่อสร้างบาร์โค้ดใหม่ด้วยประเภทที่เลือก</string>
-    <string name="qr_description">คำอธิบาย QR</string>
     <string name="delete_template_warn">คุณกำลังจะลบฟิลเตอร์เทมเพลตที่เลือก การดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
     <string name="template_filter">ฟิลเตอร์เทมเพลต</string>
     <string name="no_template_filters">ยังไม่ได้เพิ่มฟิลเตอร์เทมเพลต</string>
@@ -1680,7 +1678,6 @@
     <string name="enforce_bw">บังคับใช้ขาวดำ</string>
     <string name="enforce_bw_sub">ภาพบาร์โค้ดจะเป็นสีขาวดำทั้งหมด โดยไม่มีสีตามธีมของแอป</string>
     <string name="height_ratio">อัตราส่วนความสูง</string>
-    <string name="barcode_type">ประเภทบาร์โค้ด</string>
     <string name="barcodes_sub">สแกนบาร์โค้ดใดก็ได้ (QR Code, EAN, Aztec ฯลฯ) และรับเนื้อหา หรือวางข้อความของคุณเพื่อสร้างบาร์โค้ดใหม่</string>
     <string name="scan_history">ประวัติการสแกน</string>
     <string name="latest_scan_result">ผลลัพธ์ล่าสุด</string>
@@ -1696,7 +1693,6 @@
     <string name="scan_content_type_image">ภาพ</string>
     <string name="scan_content_type_web">เว็บเพจ</string>
     <string name="scan_content_type_text">ข้อความ</string>
-    <string name="generated_barcode_will_be_here">บาร์โค้ดที่สร้างจะแสดงที่นี่</string>
     <string name="no_barcode_found">ไม่พบบาร์โค้ด</string>
     <string name="audio_cover_extractor_sub">แยกภาพปกอัลบั้มจากไฟล์เสียง รองรับรูปแบบเสียงที่พบได้ทั่วไปส่วนใหญ่</string>
     <string name="audio_cover_extractor">ตัวแยกภาพปกเสียง</string>
@@ -1885,8 +1881,6 @@
     <string name="start_date">วันที่เริ่ม</string>
     <string name="end_date">วันที่สิ้นสุด</string>
     <string name="status">สถานะ</string>
-    <string name="create_barcode">สร้างบาร์โค้ด</string>
-    <string name="edit_barcode">แก้ไขบาร์โค้ด</string>
     <string name="security">ความปลอดภัย</string>
     <string name="wifi_configuration">การตั้งค่า Wi-Fi</string>
     <string name="latitude">ละติจูด</string>
@@ -1909,9 +1903,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">สไตล์ Xiaomi HyperOS</string>
     <string name="mask_pattern">ลวดลายหน้ากาก</string>
-    <string name="qr_code_top_image">รูปภาพนี้จะถูกใช้เพื่อวางไว้เหนือบาร์โค้ด</string>
-    <string name="code_customization">ปรับแต่งโค้ด</string>
-    <string name="qr_logo_image">รูปภาพนี้จะถูกใช้เป็นโลโก้ตรงกลางของคิวอาร์โค้ด</string>
     <string name="logo">โลโก้</string>
     <string name="logo_padding">ระยะขอบโลโก้</string>
     <string name="logo_size">ขนาดโลโก้</string>

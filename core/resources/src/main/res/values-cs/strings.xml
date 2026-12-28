@@ -998,7 +998,6 @@
     <string name="filter_preview">Náhled filtru</string>
     <string name="qr_code">QR kód</string>
     <string name="qr_code_sub">Načíst QR kód a získat jeho obsah nebo vložit vlastní řetězec pro generování nového kódu</string>
-    <string name="code_content">Obsah kódu</string>
     <string name="collage_maker">Tvorba koláží</string>
     <string name="app_name">OneBox</string>
     <string name="app_launcher_name">OneBox</string>

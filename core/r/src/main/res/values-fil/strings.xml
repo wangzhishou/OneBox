@@ -2957,4 +2957,20 @@
     <string name="color_study_empty">Walang nakikitang kulay. Pumili ng ibang larawan.</string>
     <string name="color_study_lock">I-lock ang kulay</string>
     <string name="color_study_restore">Kunin muli ang mga kulay</string>
+    <string name="qr_studio_paste">I-paste at bumuo</string>
+    <string name="qr_studio_hint">Maglagay ng teksto o link</string>
+    <string name="qr_studio_more">Iba pang uri</string>
+    <string name="qr_studio_edit">I-edit ang nilalaman</string>
+    <string name="qr_studio_contact">Contact</string>
+    <string name="qr_studio_style">Estilo</string>
+    <string name="qr_studio_decor">Dekorasyon</string>
+    <string name="qr_studio_ink">Mga tuldok</string>
+    <string name="qr_studio_paper">Kulay ng likod</string>
+    <string name="qr_studio_logo">Logo sa gitna</string>
+    <string name="qr_studio_header">Larawan sa itaas</string>
+    <string name="qr_studio_caption">Magdagdag ng caption</string>
+    <string name="qr_studio_format">Format</string>
+    <string name="qr_studio_scan">I-scan</string>
+    <string name="qr_studio_invalid">Suriin ang nilalaman, format at mga larawan</string>
+    <string name="qr_studio_too_tall">Paikliin ang caption</string>
 </resources>

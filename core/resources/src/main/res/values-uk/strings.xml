@@ -1205,9 +1205,7 @@
     <string name="scan_code_sub">Скануйте QR-код або штрих-код і виконайте подальші дії за результатом</string>
     <string name="scan_code_subtitle">Після сканування зберігається останній результат і історія, щоб можна було повернутися пізніше</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Автоматично переходять лише внутрішні Deeplink; вебсторінки, зображення та звичайний текст залишаються у списку результатів, щоб ви могли відкрити або скопіювати їх вручну.</string>
-    <string name="code_content">Вміст коду</string>
     <string name="scan_qr_code_to_replace_content">Скануйте будь-який штрих-код, щоб замінити вміст поля, або введіть вміст, щоб створити новий штрих-код вибраного типу</string>
-    <string name="qr_description">Опис QR</string>
     <string name="delete_template_warn">Ви видалите вибраний шаблонний фільтр. Цю дію неможливо скасувати</string>
     <string name="template_filter">Шаблонні фільтри</string>
     <string name="no_template_filters">Шаблонні фільтри не додано</string>
@@ -1680,7 +1678,6 @@
     <string name="enforce_bw">Примусово чорно-білий</string>
     <string name="enforce_bw_sub">Зображення штрих-коду буде повністю чорно-білим і не залежатиме від теми застосунку</string>
     <string name="height_ratio">Співвідношення висоти</string>
-    <string name="barcode_type">Тип штрих-коду</string>
     <string name="barcodes_sub">Скануйте будь-який штрих-код (QR, EAN, Aztec тощо) і отримайте його вміст або вставте свій текст, щоб створити новий штрих-код</string>
     <string name="scan_history">Історія сканувань</string>
     <string name="latest_scan_result">Останній результат</string>
@@ -1696,7 +1693,6 @@
     <string name="scan_content_type_image">Зображення</string>
     <string name="scan_content_type_web">Вебсторінка</string>
     <string name="scan_content_type_text">Текст</string>
-    <string name="generated_barcode_will_be_here">Згенерований штрих-код з\'явиться тут</string>
     <string name="no_barcode_found">Штрих-код не знайдено</string>
     <string name="audio_cover_extractor_sub">Витяг обкладинки альбому з аудіофайлів, підтримка більшості поширених аудіоформатів</string>
     <string name="audio_cover_extractor">Витягувач аудіообкладинок</string>
@@ -1885,8 +1881,6 @@
     <string name="start_date">Дата початку</string>
     <string name="end_date">Дата завершення</string>
     <string name="status">Статус</string>
-    <string name="create_barcode">Створити штрих-код</string>
-    <string name="edit_barcode">Редагувати штрих-код</string>
     <string name="security">Безпека</string>
     <string name="wifi_configuration">Конфігурація Wi-Fi</string>
     <string name="latitude">Широта</string>
@@ -1909,9 +1903,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Стиль Xiaomi HyperOS</string>
     <string name="mask_pattern">Візерунок маски</string>
-    <string name="qr_code_top_image">Це зображення буде розміщено над штрихкодом</string>
-    <string name="code_customization">Налаштування коду</string>
-    <string name="qr_logo_image">Це зображення використовуватиметься як логотип у центрі QR-коду</string>
     <string name="logo">Логотип</string>
     <string name="logo_padding">Відступ логотипу</string>
     <string name="logo_size">Розмір логотипу</string>

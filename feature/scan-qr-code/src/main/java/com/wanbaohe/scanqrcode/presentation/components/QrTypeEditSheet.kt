@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,33 +40,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R as AppR
 import com.t8rin.imagetoolbox.core.domain.model.QrType
 import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.modifier.clearFocusOnTap
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
-import com.wanbaohe.core.ui.widget.text.TitleItem
 import com.wanbaohe.scanqrcode.presentation.components.editor.QrEditField
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrCode
 
 @Composable
 internal fun QrTypeEditSheet(
     qrType: QrType.Complex?,
+    initialType: QrType.Complex?,
     onSave: (QrType.Complex) -> Unit,
     onDismiss: () -> Unit,
     visible: Boolean
 ) {
-    var edited by retain(visible, qrType) {
-        mutableStateOf(qrType ?: QrType.Wifi())
+    var edited by retain(visible, qrType, initialType) {
+        mutableStateOf(initialType ?: qrType ?: QrType.Wifi())
     }
 
     EnhancedModalBottomSheet(
         visible = visible,
         onDismiss = { onDismiss() },
         title = stringResource(
-                    if (qrType == null) R.string.create_barcode
-                    else R.string.edit_barcode
+            if (qrType == null) AppR.string.qr_studio_more else AppR.string.qr_studio_edit
         ),
         confirmButton = {
             OnePrimaryButton(
@@ -99,7 +97,9 @@ internal fun QrTypeEditSheet(
                 titleIcon = null,
                 itemContentText = { stringResource(it.name) },
                 itemContentIcon = { item, _ -> item.icon },
-                canExpand = false
+                canExpand = false,
+                wrapItems = true,
+                behaveAsContainer = false,
             )
             QrEditField(
                 value = edited,

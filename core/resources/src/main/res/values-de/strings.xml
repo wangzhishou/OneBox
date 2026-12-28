@@ -1182,9 +1182,7 @@
     <string name="scan_code_sub">Scannen Sie einen QR-Code oder Barcode und führen Sie basierend auf dem Ergebnis Folgeaktionen aus</string>
     <string name="scan_code_subtitle">Das neueste Ergebnis und der Verlauf werden nach dem Scannen gespeichert, sodass Sie sie später erneut öffnen können</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Nur interne Deeplinks werden automatisch geöffnet; Webseiten, Bilder und Klartext bleiben in der Ergebnisliste, damit Sie sie manuell öffnen oder kopieren können.</string>
-    <string name="code_content">Code-Inhalt</string>
     <string name="scan_qr_code_to_replace_content">Scannen Sie einen beliebigen Barcode, um den Feldinhalt zu ersetzen, oder geben Sie Inhalt ein, um einen neuen Barcode des ausgewählten Typs zu generieren</string>
-    <string name="qr_description">QR-Beschreibung</string>
     <string name="delete_template_warn">Sie löschen die ausgewählte Vorlagenfilter. Diese Aktion kann nicht rückgängig gemacht werden</string>
     <string name="template_filter">Vorlagenfilter</string>
     <string name="no_template_filters">Keine Vorlagenfilter hinzugefügt</string>
@@ -1650,7 +1648,6 @@
     <string name="enforce_bw">Schwarz-Weiß erzwingen</string>
     <string name="enforce_bw_sub">Barcode-Bilder sind rein schwarz-weiß, nicht durch das App-Theme eingefärbt</string>
     <string name="height_ratio">Höhenverhältnis</string>
-    <string name="barcode_type">Barcode-Typ</string>
     <string name="barcodes_sub">Beliebigen Barcode scannen (QR, EAN, Aztec usw.) und Inhalt erhalten, oder Text einfügen, um einen neuen zu generieren</string>
     <string name="scan_history">Scan-Verlauf</string>
     <string name="latest_scan_result">Letztes Ergebnis</string>
@@ -1666,7 +1663,6 @@
     <string name="scan_content_type_image">Bild</string>
     <string name="scan_content_type_web">Webseite</string>
     <string name="scan_content_type_text">Text</string>
-    <string name="generated_barcode_will_be_here">Der generierte Barcode wird hier angezeigt</string>
     <string name="no_barcode_found">Kein Barcode gefunden</string>
     <string name="audio_cover_extractor_sub">Extrahiert Albumcover-Bilder aus Audiodateien, unterstützt die gängigsten Audioformate</string>
     <string name="audio_cover_extractor">Audio-Cover-Extraktor</string>
@@ -1855,8 +1851,6 @@
     <string name="start_date">Startdatum</string>
     <string name="end_date">Enddatum</string>
     <string name="status">Status</string>
-    <string name="create_barcode">Barcode erstellen</string>
-    <string name="edit_barcode">Barcode bearbeiten</string>
     <string name="security">Sicherheit</string>
     <string name="wifi_configuration">Wi-Fi-Konfiguration</string>
     <string name="latitude">Breitengrad</string>
@@ -1879,9 +1873,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Xiaomi HyperOS-Stil</string>
     <string name="mask_pattern">Maskenmuster</string>
-    <string name="qr_code_top_image">Dieses Bild wird über dem Barcode platziert</string>
-    <string name="code_customization">Code-Anpassung</string>
-    <string name="qr_logo_image">Dieses Bild wird als Logo in der Mitte des QR-Codes verwendet</string>
     <string name="logo">Logo</string>
     <string name="logo_padding">Logo-Abstand</string>
     <string name="logo_size">Logogröße</string>

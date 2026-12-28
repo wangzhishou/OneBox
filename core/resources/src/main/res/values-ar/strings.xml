@@ -1196,9 +1196,7 @@
     <string name="scan_code_sub">امسح رمز QR أو الباركود وتابع بناءً على النتيجة</string>
     <string name="scan_code_subtitle">تُحفظ أحدث نتيجة والسجل بعد المسح، لتتمكن من إعادة فتحها لاحقًا</string>
     <string name="scan_code_auto_open_internal_deeplink_only">ستُفتح الروابط العميقة الداخلية تلقائيًا فقط؛ أما صفحات الويب والصور والنص العادي فتُحفظ في قائمة النتائج لتفتحها أو تنسخها يدويًا.</string>
-    <string name="code_content">محتوى الرمز</string>
     <string name="scan_qr_code_to_replace_content">امسح أي باركود لاستبدال محتوى الحقل، أو أدخل محتوى لإنشاء باركود جديد بالنوع المحدد</string>
-    <string name="qr_description">وصف QR</string>
     <string name="delete_template_warn">ستحذف قالب المرشّح المحدد. لا يمكن التراجع عن هذا الإجراء</string>
     <string name="template_filter">مرشّح القالب</string>
     <string name="no_template_filters">لم تُضف أي قوالب مرشّحات</string>
@@ -1670,7 +1668,6 @@
     <string name="enforce_bw">فرض الأبيض والأسود</string>
     <string name="enforce_bw_sub">ستكون صور الباركود بالأبيض والأسود فقط، دون تلوين من مظهر التطبيق</string>
     <string name="height_ratio">نسبة الارتفاع</string>
-    <string name="barcode_type">نوع الباركود</string>
     <string name="barcodes_sub">امسح أي باركود (QR، EAN، Aztec، إلخ) واحصل على محتواه، أو الصق نصّك لإنشاء باركود جديد</string>
     <string name="scan_history">سجل المسح</string>
     <string name="latest_scan_result">أحدث نتيجة</string>
@@ -1686,7 +1683,6 @@
     <string name="scan_content_type_image">صورة</string>
     <string name="scan_content_type_web">صفحة ويب</string>
     <string name="scan_content_type_text">نص</string>
-    <string name="generated_barcode_will_be_here">سيظهر الباركود المُنشأ هنا</string>
     <string name="no_barcode_found">لم يتم العثور على باركود</string>
     <string name="audio_cover_extractor_sub">استخرج صور أغلفة الألبومات من الملفات الصوتية، مع دعم معظم الصيغ الصوتية الشائعة</string>
     <string name="audio_cover_extractor">مستخرج غلاف الصوت</string>
@@ -1875,8 +1871,6 @@
     <string name="start_date">تاريخ البدء</string>
     <string name="end_date">تاريخ الانتهاء</string>
     <string name="status">الحالة</string>
-    <string name="create_barcode">إنشاء باركود</string>
-    <string name="edit_barcode">تعديل الباركود</string>
     <string name="security">الأمان</string>
     <string name="wifi_configuration">إعداد شبكة Wi-Fi</string>
     <string name="latitude">خط العرض</string>
@@ -1899,9 +1893,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">نمط Xiaomi HyperOS</string>
     <string name="mask_pattern">نمط القناع</string>
-    <string name="qr_code_top_image">ستُوضع هذه الصورة أعلى الباركود</string>
-    <string name="code_customization">تخصيص الكود</string>
-    <string name="qr_logo_image">ستُستخدم هذه الصورة شعاراً في منتصف رمز QR</string>
     <string name="logo">الشعار</string>
     <string name="logo_padding">الحشو الداخلي للشعار</string>
     <string name="logo_size">حجم الشعار</string>

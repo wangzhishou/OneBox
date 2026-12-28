@@ -2848,4 +2848,20 @@
     <string name="color_study_empty">ไม่มีสีที่มองเห็นได้ โปรดเลือกภาพอื่น</string>
     <string name="color_study_lock">ล็อกสี</string>
     <string name="color_study_restore">เลือกสีใหม่</string>
+    <string name="qr_studio_paste">วางและสร้าง</string>
+    <string name="qr_studio_hint">ป้อนข้อความหรือลิงก์</string>
+    <string name="qr_studio_more">ประเภทอื่น</string>
+    <string name="qr_studio_edit">แก้ไขเนื้อหา</string>
+    <string name="qr_studio_contact">ผู้ติดต่อ</string>
+    <string name="qr_studio_style">รูปแบบ</string>
+    <string name="qr_studio_decor">ตกแต่ง</string>
+    <string name="qr_studio_ink">จุด</string>
+    <string name="qr_studio_paper">พื้นหลัง</string>
+    <string name="qr_studio_logo">โลโก้ตรงกลาง</string>
+    <string name="qr_studio_header">ภาพด้านบน</string>
+    <string name="qr_studio_caption">เพิ่มคำบรรยาย</string>
+    <string name="qr_studio_format">ชนิดรหัส</string>
+    <string name="qr_studio_scan">สแกน</string>
+    <string name="qr_studio_invalid">ตรวจสอบเนื้อหา รูปแบบ และรูปภาพ</string>
+    <string name="qr_studio_too_tall">โปรดย่อคำบรรยาย</string>
 </resources>

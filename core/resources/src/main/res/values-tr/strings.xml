@@ -1181,9 +1181,7 @@
     <string name="scan_code_sub">Bir QR kod veya barkod tarayın ve sonuca göre devam edin</string>
     <string name="scan_code_subtitle">Tarama sonrası en son sonuç ve geçmiş korunur, böylece daha sonra tekrar açabilirsiniz</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Yalnızca dahili derin bağlantılar otomatik açılır; web sayfaları, görseller ve düz metin, manuel olarak açmanız veya kopyalamanız için sonuç listesinde tutulur.</string>
-    <string name="code_content">Kod içeriği</string>
     <string name="scan_qr_code_to_replace_content">Alan içeriğini değiştirmek için herhangi bir barkodu tarayın veya seçilen türde yeni bir barkod oluşturmak için içerik girin</string>
-    <string name="qr_description">QR açıklaması</string>
     <string name="delete_template_warn">Seçili şablon filtresini sileceksiniz. Bu işlem geri alınamaz</string>
     <string name="template_filter">Şablon filtresi</string>
     <string name="no_template_filters">Şablon filtresi eklenmedi</string>
@@ -1649,7 +1647,6 @@
     <string name="enforce_bw">Siyah ve beyazı zorla</string>
     <string name="enforce_bw_sub">Barkod görüntüleri tamamen siyah ve beyaz olacak, uygulama temasıyla renklendirilmeyecek</string>
     <string name="height_ratio">Yükseklik oranı</string>
-    <string name="barcode_type">Barkod türü</string>
     <string name="barcodes_sub">Herhangi bir barkodu (QR, EAN, Aztec vb.) tarayın ve içeriğini alın veya yeni bir tane oluşturmak için metninizi yapıştırın</string>
     <string name="scan_history">Tarama geçmişi</string>
     <string name="latest_scan_result">Son sonuç</string>
@@ -1665,7 +1662,6 @@
     <string name="scan_content_type_image">Görüntü</string>
     <string name="scan_content_type_web">Web sayfası</string>
     <string name="scan_content_type_text">Metin</string>
-    <string name="generated_barcode_will_be_here">Oluşturulan barkod burada görünecek</string>
     <string name="no_barcode_found">Barkod bulunamadı</string>
     <string name="audio_cover_extractor_sub">Ses dosyalarından albüm kapağı görsellerini çıkarın, çoğu yaygın ses formatını destekler</string>
     <string name="audio_cover_extractor">Ses kapağı çıkarıcı</string>
@@ -1854,8 +1850,6 @@
     <string name="start_date">Başlangıç tarihi</string>
     <string name="end_date">Bitiş tarihi</string>
     <string name="status">Durum</string>
-    <string name="create_barcode">Barkod oluştur</string>
-    <string name="edit_barcode">Barkodu düzenle</string>
     <string name="security">Güvenlik</string>
     <string name="wifi_configuration">Wi-Fi yapılandırması</string>
     <string name="latitude">Enlem</string>
@@ -1878,9 +1872,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Xiaomi HyperOS stili</string>
     <string name="mask_pattern">Maske deseni</string>
-    <string name="qr_code_top_image">Bu görsel barkodun üzerine yerleştirilecek</string>
-    <string name="code_customization">Kod özelleştirme</string>
-    <string name="qr_logo_image">Bu görsel QR kodun ortasında logo olarak kullanılacak</string>
     <string name="logo">Logo</string>
     <string name="logo_padding">Logo dolgusu</string>
     <string name="logo_size">Logo boyutu</string>

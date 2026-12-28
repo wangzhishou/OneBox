@@ -26,7 +26,11 @@
 package com.wanbaohe.scanqrcode.presentation.screenLogic
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color as AndroidColor
 import android.net.Uri
+import androidx.compose.ui.graphics.luminance
+import androidx.core.graphics.createBitmap
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +46,6 @@ import com.t8rin.imagetoolbox.core.domain.model.QrType
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
 import com.t8rin.imagetoolbox.core.domain.saving.model.ImageSaveTarget
 import com.t8rin.imagetoolbox.core.domain.saving.model.SaveResult
-import com.t8rin.imagetoolbox.core.domain.utils.onResult
 import com.t8rin.imagetoolbox.core.domain.utils.smartJob
 import com.t8rin.imagetoolbox.core.filters.domain.FilterParamsInteractor
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsProvider
@@ -59,6 +62,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
 
 class ScanQrCodeComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
@@ -93,19 +97,11 @@ class ScanQrCodeComponent @AssistedInject internal constructor(
 
     private var settingsState: SettingsState = SettingsState.Default
 
-    private val _mayBeNotScannable = mutableStateOf(false)
-    val mayBeNotScannable by _mayBeNotScannable
-
-    private val _isSaveEnabled = mutableStateOf(false)
-    val isSaveEnabled by _isSaveEnabled
-
     init {
         settingsProvider.settingsState.onEach { state ->
             settingsState = state
             _params.update {
-                it.copy(
-                    descriptionFont = settingsState.font.toUiFont()
-                )
+                if (it.description.isEmpty()) it.copy(descriptionFont = state.font.toUiFont()) else it
             }
         }.launchIn(componentScope)
 
@@ -209,8 +205,6 @@ class ScanQrCodeComponent @AssistedInject internal constructor(
                 descriptionFont = settingsState.font.toUiFont()
             )
         }
-        _mayBeNotScannable.value = false
-        _isSaveEnabled.value = false
     }
 
     fun processFilterTemplateFromQrContent(
@@ -227,18 +221,8 @@ class ScanQrCodeComponent @AssistedInject internal constructor(
         }
     }
 
-    fun getFormatForFilenameSelection(): ImageFormat = imageFormat
-
     fun updateParams(params: QrPreviewParams) {
-        val previous = _params.value
-        val renderChanged = previous.content != params.content ||
-            previous.type != params.type ||
-            previous.qrParams != params.qrParams
         _params.update { params }
-        if (params.content.raw.isEmpty() || renderChanged) {
-            _mayBeNotScannable.value = false
-            _isSaveEnabled.value = false
-        }
     }
 
     fun readBarcodeFromImage(
@@ -259,23 +243,21 @@ class ScanQrCodeComponent @AssistedInject internal constructor(
         }
     }
 
-    /**
-     * 仅校验当前已渲染码的可扫描性，不再反写覆盖用户正在编辑的 params.content。
-     */
-    suspend fun verifyScannability(
-        image: Any?
-    ) {
-        _isSaveEnabled.value = image != null
-        if (image == null) {
-            _mayBeNotScannable.value = false
-            return
-        }
-
-        imageBarcodeReader
-            .readBarcode(image)
-            .onResult { isSuccess ->
-                _mayBeNotScannable.value = !isSuccess
+    suspend fun verifyScannability(image: Bitmap): Boolean {
+        val bgAlpha = params.qrParams.backgroundColor?.alpha ?: 1f
+        val fgLum = params.qrParams.foregroundColor?.luminance() ?: 0f
+        val target = if (bgAlpha < 0.99f) {
+            withContext(defaultDispatcher) {
+                val backdrop = if (fgLum > 0.5f) AndroidColor.BLACK else AndroidColor.WHITE
+                createBitmap(image.width, image.height).apply {
+                    eraseColor(backdrop)
+                    Canvas(this).drawBitmap(image, 0f, 0f, null)
+                }
             }
+        } else {
+            image
+        }
+        return imageBarcodeReader.readBarcode(target).isSuccess
     }
 
     @AssistedFactory

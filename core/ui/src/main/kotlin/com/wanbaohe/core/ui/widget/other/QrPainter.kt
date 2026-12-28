@@ -54,7 +54,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -71,6 +70,11 @@ import androidx.core.graphics.createBitmap
 import coil3.compose.asPainter
 import coil3.imageLoader
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.core.graphics.withTranslation
+import io.github.alexzhirkevich.qrose.options.QrCodeMatrix
+import io.github.alexzhirkevich.qrose.options.QrCodeShape
 import com.google.zxing.BarcodeFormat
 import com.t8rin.imagetoolbox.core.domain.utils.runSuspendCatching
 import com.t8rin.imagetoolbox.core.resources.shapes.ArrowShape
@@ -93,7 +97,6 @@ import com.t8rin.imagetoolbox.core.resources.shapes.SquircleShape
 import com.t8rin.imagetoolbox.core.settings.presentation.model.IconShape
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.core.settings.presentation.utils.toShape
-import com.wanbaohe.core.ui.utils.helper.ImageUtils.applyPadding
 import com.wanbaohe.core.ui.utils.painter.centerCrop
 import com.wanbaohe.core.ui.utils.painter.roundCorners
 import com.wanbaohe.core.ui.widget.image.Picture
@@ -123,8 +126,9 @@ import io.github.alexzhirkevich.qrose.options.square
 import io.github.alexzhirkevich.qrose.options.verticalLines
 import io.github.alexzhirkevich.qrose.qrcode.MaskPattern
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
-import io.github.alexzhirkevich.qrose.toImageBitmap
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /**
@@ -530,30 +534,7 @@ fun QrCode(
                 when (type) {
                     BarcodeType.QR_CODE -> {
                         BarcodeParams.Qr(
-                            QrOptions(
-                                colors = QrColors(
-                                    dark = QrBrush.solid(foregroundColor),
-                                    light = QrBrush.solid(backgroundColor),
-                                    ball = QrBrush.solid(foregroundColor),
-                                    frame = QrBrush.solid(foregroundColor),
-                                    background = QrBrush.solid(backgroundColor),
-                                ),
-                                logo = logoPainter?.let {
-                                    QrLogo(
-                                        painter = logoPainter,
-                                        shape = QrLogoShape.roundCorners(qrParams.logoCorners),
-                                        padding = QrLogoPadding.Natural(qrParams.logoPadding),
-                                        size = qrParams.logoSize
-                                    )
-                                } ?: QrLogo(),
-                                shapes = QrShapes(
-                                    darkPixel = qrParams.pixelShape.toLib(density),
-                                    frame = qrParams.frameShape.toLib(),
-                                    ball = qrParams.ballShape.toLib(density)
-                                ),
-                                errorCorrectionLevel = qrParams.errorCorrectionLevel.toLib(),
-                                maskPattern = qrParams.maskPattern.toLib()
-                            )
+                            qrParams.options(foregroundColor, backgroundColor, logoPainter, density)
                         )
                     }
 
@@ -616,72 +597,120 @@ fun QrCode(
     }
 }
 
+private fun QrCodeParams.options(
+    foreground: Color,
+    background: Color,
+    logoPainter: Painter?,
+    density: Density,
+    code: QrCodeShape = QrCodeShape.Default,
+) = QrOptions(
+    colors = QrColors(
+        dark = QrBrush.solid(foreground),
+        light = QrBrush.solid(background),
+        ball = QrBrush.solid(foreground),
+        frame = QrBrush.solid(foreground),
+        background = QrBrush.solid(background),
+    ),
+    logo = logoPainter?.let {
+        QrLogo(
+            painter = it,
+            shape = QrLogoShape.roundCorners(logoCorners),
+            padding = QrLogoPadding.Natural(logoPadding),
+            size = logoSize,
+        )
+    } ?: QrLogo(),
+    shapes = QrShapes(
+        code = code,
+        darkPixel = pixelShape.toLib(density),
+        frame = frameShape.toLib(),
+        ball = ballShape.toLib(density),
+    ),
+    errorCorrectionLevel = errorCorrectionLevel.toLib(),
+    maskPattern = maskPattern.toLib(),
+)
+
+// Observe the encoded matrix once, including the actual error correction chosen for the logo.
+private class MatrixDimensions : QrCodeShape by QrCodeShape.Default {
+    var modules = 0
+        private set
+
+    override fun QrCodeMatrix.transform(): QrCodeMatrix {
+        modules = size
+        return this
+    }
+}
+
+/** Render the editor symbol at output resolution, independent of screen density and insets. */
 suspend fun QrCodeParams.renderAsQr(
     content: String,
-    type: BarcodeType
-): Bitmap? = coroutineScope {
-    val widthPx = 1500
-    val heightPx = 1500
-    val paddingPx = 100
+    type: BarcodeType,
+    heightRatio: Float,
+    widthPx: Int,
+    qrCornerRadiusPx: Float,
+): Bitmap = withContext(Dispatchers.Default) {
+    val fg = requireNotNull(foregroundColor)
+    val bg = requireNotNull(backgroundColor)
+    val height = if (type.isSquare && type != BarcodeType.DATA_MATRIX) widthPx
+        else (widthPx / heightRatio).roundToInt()
 
-    val logoPainter: Painter? = logo?.let {
-        appContext.imageLoader.execute(
-            ImageRequest.Builder(appContext)
-                .data(logo)
-                .size(1024)
-                .build()
-        ).image?.asPainter(appContext)?.centerCrop()?.roundCorners(logoCorners)
+    if (type != BarcodeType.QR_CODE) {
+        val margin = height / 20
+        val bars = generateQrBitmap(
+            content = content,
+            widthPx = widthPx - margin * 2,
+            heightPx = height - margin * 2,
+            paddingPx = if (type.isSquare || type == BarcodeType.PDF_417) 0 else 20,
+            foregroundColor = fg,
+            backgroundColor = bg,
+            format = type.zxingFormat,
+        )
+        // Some writers return a smaller (PDF417) or wider matrix. Never crop or stretch it.
+        return@withContext createBitmap(maxOf(widthPx, bars.width + margin * 2),
+            maxOf(height, bars.height + margin * 2)).apply {
+            eraseColor(bg.toArgb())
+            android.graphics.Canvas(this).drawBitmap(
+                bars, ((width - bars.width) / 2).toFloat(), ((this.height - bars.height) / 2).toFloat(), null
+            )
+        }
     }
 
-    val options = QrOptions(
-        colors = QrColors(
-            dark = QrBrush.solid(foregroundColor ?: Color.Black),
-            light = QrBrush.solid(backgroundColor ?: Color.White),
-            ball = QrBrush.solid(foregroundColor ?: Color.Black),
-            frame = QrBrush.solid(foregroundColor ?: Color.Black),
-            background = QrBrush.solid(backgroundColor ?: Color.White),
-        ),
-        logo = logoPainter?.let {
-            QrLogo(
-                painter = logoPainter,
-                shape = QrLogoShape.roundCorners(logoCorners),
-                padding = QrLogoPadding.Natural(logoPadding),
-                size = logoSize
-            )
-        } ?: QrLogo(),
-        shapes = QrShapes(
-            darkPixel = pixelShape.toLib(Density(1f)),
-            frame = frameShape.toLib(),
-            ball = ballShape.toLib(Density(1f))
-        ),
-        errorCorrectionLevel = errorCorrectionLevel.toLib(),
-        maskPattern = maskPattern.toLib()
+    val logoPainter = logo?.let {
+        val image = appContext.imageLoader.execute(
+            ImageRequest.Builder(appContext)
+                .data(it)
+                .size(1024)
+                .allowHardware(false)
+                .build()
+        )
+        requireNotNull(image.image).asPainter(appContext).centerCrop().roundCorners(logoCorners)
+    }
+    val matrix = MatrixDimensions()
+    val painter = QrCodePainter(
+        data = content,
+        options = options(fg, Color.Transparent, logoPainter, Density(1f), matrix),
+        onSuccess = {},
+        onFailure = { throw it },
     )
-
-    runSuspendCatching {
-        when (type) {
-            BarcodeType.QR_CODE -> {
-                QrCodePainter(
-                    data = content,
-                    options = options,
-                    onSuccess = {},
-                    onFailure = {}
-                ).toImageBitmap(widthPx, heightPx).asAndroidBitmap().applyPadding(paddingPx)
-            }
-
-            else -> {
-                generateQrBitmap(
-                    content = content,
-                    widthPx = widthPx,
-                    heightPx = heightPx,
-                    paddingPx = paddingPx,
-                    foregroundColor = foregroundColor ?: Color.Black,
-                    backgroundColor = backgroundColor ?: Color.White,
-                    format = type.zxingFormat
-                )
+    // Integer module pitch keeps edges sharp and guarantees four clear modules on each side.
+    val pitch = widthPx / (matrix.modules + 8)
+    require(pitch > 0 && matrix.modules > 0)
+    val side = matrix.modules * pitch
+    val inset = ((widthPx - side) / 2).toFloat()
+    createBitmap(widthPx, widthPx).apply {
+        val canvas = android.graphics.Canvas(this)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = bg.toArgb() }
+        canvas.drawRoundRect(0f, 0f, widthPx.toFloat(), widthPx.toFloat(), qrCornerRadiusPx, qrCornerRadiusPx, paint)
+        canvas.withTranslation(inset, inset) {
+            CanvasDrawScope().draw(
+                density = Density(1f),
+                layoutDirection = LayoutDirection.Ltr,
+                canvas = androidx.compose.ui.graphics.Canvas(canvas),
+                size = Size(side.toFloat(), side.toFloat()),
+            ) {
+                with(painter) { draw(size) }
             }
         }
-    }.getOrNull()
+    }
 }
 
 private fun pixelShape(

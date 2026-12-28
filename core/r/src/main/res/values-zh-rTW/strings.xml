@@ -2957,4 +2957,20 @@
     <string name="color_study_empty">圖片中沒有可見顏色，請換一張圖片</string>
     <string name="color_study_lock">鎖定顏色</string>
     <string name="color_study_restore">重新取色</string>
+    <string name="qr_studio_paste">貼上產生</string>
+    <string name="qr_studio_hint">輸入文字或連結</string>
+    <string name="qr_studio_more">更多類型</string>
+    <string name="qr_studio_edit">編輯內容</string>
+    <string name="qr_studio_contact">名片</string>
+    <string name="qr_studio_style">樣式</string>
+    <string name="qr_studio_decor">裝飾</string>
+    <string name="qr_studio_ink">碼點</string>
+    <string name="qr_studio_paper">底色</string>
+    <string name="qr_studio_logo">中心標誌</string>
+    <string name="qr_studio_header">頂部圖片</string>
+    <string name="qr_studio_caption">新增說明</string>
+    <string name="qr_studio_format">碼制</string>
+    <string name="qr_studio_scan">掃碼</string>
+    <string name="qr_studio_invalid">請檢查內容、碼制及圖片</string>
+    <string name="qr_studio_too_tall">說明過長，請縮短後重試</string>
 </resources>

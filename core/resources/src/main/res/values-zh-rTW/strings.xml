@@ -1192,9 +1192,7 @@
     <string name="scan_code_sub">掃描二維碼或條碼，並根據結果進行後續處理</string>
     <string name="scan_code_subtitle">掃描完成後會保留最近一次結果和歷史記錄，方便稍後重開</string>
     <string name="scan_code_auto_open_internal_deeplink_only">僅內部 Deeplink 會自動跳轉；網頁、圖片和一般文字會保留在結果列表中供你手動開啟或複製。</string>
-    <string name="code_content">代碼內容</string>
     <string name="scan_qr_code_to_replace_content">掃描任意條碼以取代欄位中的內容，或輸入內容以使用所選類型產生新條碼</string>
-    <string name="qr_description">QR 說明</string>
     <string name="delete_template_warn">您將刪除選定的模板濾鏡。 此操作無法復原</string>
     <string name="template_filter">模板濾鏡</string>
     <string name="no_template_filters">未新增模板濾鏡</string>
@@ -1666,7 +1664,6 @@
     <string name="enforce_bw">強制使用黑白色</string>
     <string name="enforce_bw_sub">條碼圖像將完全為黑白色，不會因應用程式的主題而帶有顏色</string>
     <string name="height_ratio">高度比</string>
-    <string name="barcode_type">條碼類型</string>
     <string name="barcodes_sub">掃描任何條碼（二維碼、歐洲商品編碼、阿茲特克碼等）並取得其內容，或者貼上你的文字以產生新的條碼</string>
     <string name="scan_history">掃描歷史</string>
     <string name="latest_scan_result">最近一次結果</string>
@@ -1682,7 +1679,6 @@
     <string name="scan_content_type_image">圖片</string>
     <string name="scan_content_type_web">網頁</string>
     <string name="scan_content_type_text">文字</string>
-    <string name="generated_barcode_will_be_here">產生的條碼將顯示在此處</string>
     <string name="no_barcode_found">未找到條碼</string>
     <string name="audio_cover_extractor_sub">從音訊檔案中擷取專輯封面圖片，支援大多數常見的音訊格式</string>
     <string name="audio_cover_extractor">音訊封面擷取器</string>
@@ -1871,8 +1867,6 @@
     <string name="start_date">開始日期</string>
     <string name="end_date">結束日期</string>
     <string name="status">狀態</string>
-    <string name="create_barcode">建立條碼</string>
-    <string name="edit_barcode">編輯條碼</string>
     <string name="security">安全</string>
     <string name="wifi_configuration">Wi-Fi設定</string>
     <string name="latitude">緯度</string>
@@ -1895,9 +1889,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">小米澎湃OS風格</string>
     <string name="mask_pattern">面具圖案</string>
-    <string name="qr_code_top_image">此圖像將用於放置在條碼上方</string>
-    <string name="code_customization">代碼客製化</string>
-    <string name="qr_logo_image">此圖像將用作 QR Code 中心的標誌</string>
     <string name="logo">標誌</string>
     <string name="logo_padding">標誌內距</string>
     <string name="logo_size">標誌大小</string>

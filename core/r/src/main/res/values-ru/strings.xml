@@ -3003,4 +3003,20 @@
     <string name="color_study_empty">Нет видимых цветов. Выберите другое изображение.</string>
     <string name="color_study_lock">Закрепить цвет</string>
     <string name="color_study_restore">Подобрать цвета заново</string>
+    <string name="qr_studio_paste">Вставить и создать</string>
+    <string name="qr_studio_hint">Введите текст или ссылку</string>
+    <string name="qr_studio_more">Другие типы</string>
+    <string name="qr_studio_edit">Изменить содержимое</string>
+    <string name="qr_studio_contact">Контакт</string>
+    <string name="qr_studio_style">Стиль</string>
+    <string name="qr_studio_decor">Декор</string>
+    <string name="qr_studio_ink">Точки</string>
+    <string name="qr_studio_paper">Фон</string>
+    <string name="qr_studio_logo">Логотип</string>
+    <string name="qr_studio_header">Изображение сверху</string>
+    <string name="qr_studio_caption">Добавить подпись</string>
+    <string name="qr_studio_format">Формат</string>
+    <string name="qr_studio_scan">Сканер</string>
+    <string name="qr_studio_invalid">Проверьте содержимое, формат и изображения</string>
+    <string name="qr_studio_too_tall">Сократите подпись</string>
 </resources>

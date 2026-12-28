@@ -1182,9 +1182,7 @@
     <string name="scan_code_sub">Escaneie um código QR ou código de barras e prossiga com base no resultado</string>
     <string name="scan_code_subtitle">O resultado mais recente e o histórico são mantidos após a leitura, para que você possa reabri-los mais tarde</string>
     <string name="scan_code_auto_open_internal_deeplink_only">Apenas links internos serão abertos automaticamente; páginas da web, imagens e texto simples são mantidos na lista de resultados para você abrir ou copiar manualmente.</string>
-    <string name="code_content">Conteúdo do código</string>
     <string name="scan_qr_code_to_replace_content">Escaneie qualquer código de barras para substituir o conteúdo do campo, ou insira conteúdo para gerar um novo código de barras do tipo selecionado</string>
-    <string name="qr_description">Descrição do QR</string>
     <string name="delete_template_warn">Você excluirá o modelo de filtro selecionado. Esta ação não pode ser desfeita</string>
     <string name="template_filter">Modelo de filtro</string>
     <string name="no_template_filters">Nenhum modelo de filtro adicionado</string>
@@ -1650,7 +1648,6 @@
     <string name="enforce_bw">Forçar preto e branco</string>
     <string name="enforce_bw_sub">As imagens de código de barras serão puramente em preto e branco, sem tingimento pelo tema do aplicativo</string>
     <string name="height_ratio">Proporção de altura</string>
-    <string name="barcode_type">Tipo de código de barras</string>
     <string name="barcodes_sub">Escanee qualquer código de barras (QR, EAN, Aztec, etc.) e obtenha seu conteúdo, ou cole seu texto para gerar um novo</string>
     <string name="scan_history">Histórico de escaneamento</string>
     <string name="latest_scan_result">Resultado mais recente</string>
@@ -1666,7 +1663,6 @@
     <string name="scan_content_type_image">Imagem</string>
     <string name="scan_content_type_web">Página da web</string>
     <string name="scan_content_type_text">Texto</string>
-    <string name="generated_barcode_will_be_here">O código de barras gerado aparecerá aqui</string>
     <string name="no_barcode_found">Nenhum código de barras encontrado</string>
     <string name="audio_cover_extractor_sub">Extraia imagens de capa de álbum de arquivos de áudio, suportando os formatos de áudio mais comuns</string>
     <string name="audio_cover_extractor">Extrator de capa de áudio</string>
@@ -1855,8 +1851,6 @@
     <string name="start_date">Data de início</string>
     <string name="end_date">Data de término</string>
     <string name="status">Status</string>
-    <string name="create_barcode">Criar código de barras</string>
-    <string name="edit_barcode">Editar código de barras</string>
     <string name="security">Segurança</string>
     <string name="wifi_configuration">Configuração de Wi-Fi</string>
     <string name="latitude">Latitude</string>
@@ -1879,9 +1873,6 @@
     <string name="hyper_os">Hyper OS</string>
     <string name="hyper_os_sub">Estilo Xiaomi HyperOS</string>
     <string name="mask_pattern">Padrão de máscara</string>
-    <string name="qr_code_top_image">Esta imagem será colocada acima do código de barras</string>
-    <string name="code_customization">Personalização do código</string>
-    <string name="qr_logo_image">Esta imagem será usada como logotipo no centro do QR code</string>
     <string name="logo">Logotipo</string>
     <string name="logo_padding">Espaçamento do logotipo</string>
     <string name="logo_size">Tamanho do logotipo</string>
