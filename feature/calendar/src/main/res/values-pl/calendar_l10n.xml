@@ -3,6 +3,100 @@
 <resources>
     <string name="calendar_era_date_full">%1$s %2$d · %3$s</string>
     <string name="calendar_list_separator">, </string>
+    <string-array name="calendar_all_festival_names">
+        <item>Nowy Rok</item>
+        <item>Walentynki</item>
+        <item>Dzień Kobiet</item>
+        <item>Dzień Sadzenia Drzew</item>
+        <item>Dzień Konsumenta</item>
+        <item>Prima Aprilis</item>
+        <item>Dzień Ziemi</item>
+        <item>Dzień Pracy</item>
+        <item>Dzień Młodzieży</item>
+        <item>Dzień Pielęgniarek</item>
+        <item>Dzień Dziecka</item>
+        <item>Dzień Środowiska</item>
+        <item>Dzień Założenia KPCh</item>
+        <item>Dzień PLA</item>
+        <item>Dzień Zwycięstwa nad Japonią</item>
+        <item>Dzień Nauczyciela</item>
+        <item>Dzień Narodowy</item>
+        <item>Halloween</item>
+        <item>Wszystkich Świętych</item>
+        <item>Dzień Singli</item>
+        <item>Narodowy Dzień Pamięci</item>
+        <item>Wigilia Bożego Narodzenia</item>
+        <item>Boże Narodzenie</item>
+        <item>Sylwester</item>
+        <item>Dzień Bezpieczeństwa Uczniów</item>
+        <item>Dzień Matki</item>
+        <item>Dzień Ojca</item>
+        <item>Dziękczynienie</item>
+        <item>Czarny Piątek</item>
+        <item>Chiński Nowy Rok</item>
+        <item>Święto Latarni</item>
+        <item>Dzień Głowy Smoka</item>
+        <item>Święto Shangsi</item>
+        <item>Qingming</item>
+        <item>Święto Łodzi Smoczych</item>
+        <item>Święto Qixi</item>
+        <item>Święto Duchów</item>
+        <item>Święto Środka Jesieni</item>
+        <item>Święto Podwójnej Dziewiątki</item>
+        <item>Dzień Zimowej Odzieży</item>
+        <item>Święto Dolnego Yuan</item>
+        <item>Święto Laba</item>
+        <item>Mały Nowy Rok</item>
+        <item>Wigilia Chińskiego Nowego Roku</item>
+        <item>Dzień Narodowy i Środka Jesieni</item>
+    </string-array>
+    <string-array name="calendar_all_festival_short_names">
+        <item>NR</item>
+        <item>Wal.</item>
+        <item>Kobiety</item>
+        <item>Drzewa</item>
+        <item>Konsum.</item>
+        <item>1 IV</item>
+        <item>Ziemia</item>
+        <item>Praca</item>
+        <item>Młodz.</item>
+        <item>Pielęgn.</item>
+        <item>Dzieci</item>
+        <item>Środ.</item>
+        <item>KPCh</item>
+        <item>PLA</item>
+        <item>VJ</item>
+        <item>Naucz.</item>
+        <item>Nar.</item>
+        <item>Hallow.</item>
+        <item>Święci</item>
+        <item>11.11</item>
+        <item>Pamięć</item>
+        <item>Wigilia</item>
+        <item>Boże Nar.</item>
+        <item>Sylw.</item>
+        <item>Bezp.</item>
+        <item>Mama</item>
+        <item>Tata</item>
+        <item>Dziękcz.</item>
+        <item>Cz.Piąt.</item>
+        <item>CNY</item>
+        <item>Latarnia</item>
+        <item>Smok</item>
+        <item>Shangsi</item>
+        <item>Qingm.</item>
+        <item>Łodzie</item>
+        <item>Qixi</item>
+        <item>Duchy</item>
+        <item>Śr.Jesi.</item>
+        <item>9/9</item>
+        <item>Hanyi</item>
+        <item>Xiayuan</item>
+        <item>Laba</item>
+        <item>Mały NR</item>
+        <item>CNY Wig.</item>
+        <item>Nar/ŚrJ</item>
+    </string-array>
     <string-array name="calendar_bazi_dayun_descs">
         <item>Płynny rozwój z pomocą mentorów i stały awans w karierze</item>
         <item>Buduj doświadczenie systematycznie; skup się na swoim rzemiośle dla trwałych zysków</item>
@@ -455,5 +549,149 @@
         <item>Dwór Rozciągniętej Sieci błogosławi wielką budowę, posiadłości i karierę.</item>
         <item>Dwór Skrzydeł odradza wysokie konstrukcje i pogrzeby.</item>
         <item>Dwór Rydwanu błogosławi budowę nad wodą, przynosząc godność, bogactwo i pełne spichlerze.</item>
+    </string-array>
+    <string-array name="calendar_yiji_names">
+        <item>Składanie ofiar</item>
+        <item>Modlitwa o błogosławieństwo</item>
+        <item>Modlitwa o potomstwo</item>
+        <item>Konsekracja</item>
+        <item>Rzeźbienie i malowanie</item>
+        <item>Rytualny post</item>
+        <item>Rytuał taoistyczny</item>
+        <item>Kąpiel obrzędowa</item>
+        <item>Podziękowanie bóstwom</item>
+        <item>Budowa świątyni</item>
+        <item>Cześć palenisku</item>
+        <item>Palenie kadzidła</item>
+        <item>Podziękowanie Ziemi</item>
+        <item>Przeniesienie ognia pieca</item>
+        <item>Rzeźbienie</item>
+        <item>Małżeństwo</item>
+        <item>Zaręczyny</item>
+        <item>Posag i dary</item>
+        <item>Pytanie o małżeństwo</item>
+        <item>Przyjęcie zięcia</item>
+        <item>Pierwsza wizyta panny młodej</item>
+        <item>Ustawienie łóżka</item>
+        <item>Zawieszenie zasłony łóżkowej</item>
+        <item>Pełnoletniość</item>
+        <item>Formalny sojusz</item>
+        <item>Adopcja lub zatrudnienie</item>
+        <item>Szycie odzieży</item>
+        <item>Pielęgnacja twarzy</item>
+        <item>Przygotowanie panny młodej</item>
+        <item>Naprawa grobu</item>
+        <item>Ekshumacja</item>
+        <item>Rozpoczęcie wykopu (grób)</item>
+        <item>Pogrzeb</item>
+        <item>Ustawienie nagrobka</item>
+        <item>Noszenie żałoby</item>
+        <item>Zakończenie żałoby</item>
+        <item>Przygotowanie grobu</item>
+        <item>Wykonanie trumny</item>
+        <item>Złożenie do trumny</item>
+        <item>Przeniesienie trumny</item>
+        <item>Powszechne wybawienie</item>
+        <item>Wprowadzenie się do domu</item>
+        <item>Ustawienie palnika kadzidlanego</item>
+        <item>Montaż drzwi</item>
+        <item>Remont</item>
+        <item>Wylanie fundamentów</item>
+        <item>Rozpoczęcie prac</item>
+        <item>Podniesienie belki dachowej</item>
+        <item>Stawianie słupów</item>
+        <item>Kopanie studni i stawu</item>
+        <item>Budowa zapory i odwodnienie</item>
+        <item>Rozbiórka</item>
+        <item>Rozbiórka domu</item>
+        <item>Rozbiórka muru</item>
+        <item>Naprawa muru</item>
+        <item>Ścięcie drzew na belki</item>
+        <item>Budowa pieca</item>
+        <item>Oczyszczenie</item>
+        <item>Wiercenie otworów na słupy</item>
+        <item>Budowa parawanu</item>
+        <item>Dach i kalenica</item>
+        <item>Budowa toalety</item>
+        <item>Budowa spichlerza</item>
+        <item>Zatykanie dziur</item>
+        <item>Brukowanie dróg</item>
+        <item>Budowa mostu</item>
+        <item>Budowa ustępu</item>
+        <item>Budowa wału</item>
+        <item>Kopanie stawu</item>
+        <item>Ścięcie drzew</item>
+        <item>Kopanie kanału</item>
+        <item>Kopanie studni</item>
+        <item>Sprzątanie domu</item>
+        <item>Upszczelnienie</item>
+        <item>Budowa domu</item>
+        <item>Łączenie kalenicy</item>
+        <item>Budowa zagrody dla zwierząt</item>
+        <item>Naprawa drzwi</item>
+        <item>Ustawienie kamieni pod słupy</item>
+        <item>Wykonanie belek dachowych</item>
+        <item>Tynkowanie ścian</item>
+        <item>Rozstawienie rusztowań</item>
+        <item>Wielkie otwarcie</item>
+        <item>Zawieszenie szyldu</item>
+        <item>Przyjęcie bogactwa</item>
+        <item>Szukanie bogactwa</item>
+        <item>Otwarcie spichlerza</item>
+        <item>Zakup pojazdu</item>
+        <item>Zakup nieruchomości</item>
+        <item>Zatrudnienie</item>
+        <item>Wysyłka towaru</item>
+        <item>Instalacja maszyn</item>
+        <item>Budowa pojazdów</item>
+        <item>Tkanie</item>
+        <item>Warzenie</item>
+        <item>Barwienie</item>
+        <item>Wytapianie</item>
+        <item>Budowa łodzi</item>
+        <item>Zbiór miodu</item>
+        <item>Sadzenie</item>
+        <item>Łowienie ryb</item>
+        <item>Wiązanie sieci</item>
+        <item>Pasterstwo</item>
+        <item>Instalacja młyna</item>
+        <item>Nauka rzemiosła</item>
+        <item>Rozpoczęcie nauki</item>
+        <item>Strzyżenie włosów</item>
+        <item>Odwiedziny chorego</item>
+        <item>Spotkanie z dostojnikami</item>
+        <item>Wejście na statek</item>
+        <item>Przeprawa przez wodę</item>
+        <item>Igłoterapia</item>
+        <item>Podróż</item>
+        <item>Przeprowadzka</item>
+        <item>Osobne zamieszkanie</item>
+        <item>Golenie głowy</item>
+        <item>Obcinanie paznokci</item>
+        <item>Zakup zwierząt</item>
+        <item>Łapanie</item>
+        <item>Polowanie</item>
+        <item>Szkolenie zwierząt</item>
+        <item>Spotkanie z bliskimi</item>
+        <item>Objęcie urzędu</item>
+        <item>Wizyta u lekarza</item>
+        <item>Leczenie</item>
+        <item>Spór sądowy</item>
+        <item>Fundament i wykopy</item>
+        <item>Rozbiórka domu i muru</item>
+        <item>Pokrycie dachu</item>
+        <item>Budowa magazynu</item>
+        <item>Podpisywanie umów i handel</item>
+        <item>Handel</item>
+        <item>Podpisanie umowy</item>
+        <item>Instalacja maszyny</item>
+        <item>Spotkanie z przyjaciółmi</item>
+        <item>Korzystanie z opieki medycznej</item>
+        <item>Unikaj wszelkich przedsięwzięć</item>
+        <item>Unikaj innych spraw</item>
+        <item>Pogrzeb</item>
+        <item>Tępienie mrówek</item>
+        <item>Powrót do domu</item>
+        <item>Brak</item>
     </string-array>
 </resources>
