@@ -145,6 +145,188 @@
         <item>Metal</item>
         <item>Woda</item>
     </string-array>
+    <string-array name="calendar_foto_memorials">
+        <item>Urodziny Bodhisattwy Maitrei</item>
+        <item>Urodziny Buddy Dipankary</item>
+        <item>Wyrzeczenie Shakyamuniego</item>
+        <item>Parinirwana Shakyamuniego</item>
+        <item>Urodziny Avalokiteshvari</item>
+        <item>Urodziny Samantabhadry</item>
+        <item>Urodziny Bodhisattwy Cundi</item>
+        <item>Urodziny Manjushriego</item>
+        <item>Urodziny Buddy Shakyamuniego</item>
+        <item>Wesak (Pomyślny Dzień Buddy)</item>
+        <item>Urodziny Bodhisattwy Króla Medycyny</item>
+        <item>Urodziny Bodhisattwy Sangharamy</item>
+        <item>Urodziny Bodhisattwy Skandy</item>
+        <item>Oświecenie Avalokiteshvari</item>
+        <item>Urodziny Mahasthamaprapta</item>
+        <item>Ullambana (Radosny Dzień Buddy)</item>
+        <item>Urodziny Nagarjuny</item>
+        <item>Urodziny Ksitigarbhy</item>
+        <item>Urodziny Chandraprabhy</item>
+        <item>Urodziny Buddy Dipankary</item>
+        <item>Urodziny Bodhisattwy Marici</item>
+        <item>Wyrzeczenie Avalokiteshvari</item>
+        <item>Urodziny Buddy Medycyny</item>
+        <item>Urodziny Bodhidharmy</item>
+        <item>Wyrzeczenie Manjushriego</item>
+        <item>Urodziny Buddy Amitabhy</item>
+        <item>Urodziny Suryaprabhy</item>
+        <item>Oświecenie Shakyamuniego</item>
+        <item>Urodziny Bodhisattwy Opiekuna Kuchni</item>
+        <item>Urodziny Bodhisattwy Avatamsaki</item>
+    </string-array>
+    <string-array name="calendar_foto_names">
+        <item>Dzień zakazu Yang Gonga</item>
+        <item>Inspekcja Czterech Królów Niebieskich</item>
+        <item>Zejście Wielkiego Wozu</item>
+        <item>Nów Księżyca</item>
+        <item>Pełnia Księżyca</item>
+        <item>Ciemny Księżyc</item>
+        <item>Dzień postu piorunowego</item>
+        <item>Dziewięć Dni Trucizny</item>
+        <item>Ludzki duch w cieniu</item>
+        <item>Raport bóstwa paleniska</item>
+        <item>Niebieskie La · Rewizja Cesarza Jadeitowego</item>
+        <item>Zgromadzenie Dziesięciu Tysięcy Bóstw</item>
+        <item>Tabu Pięciu Pustek</item>
+        <item>Tabu Sześciu Strat</item>
+        <item>Dzień Wyższego Zgromadzenia</item>
+        <item>Urodziny 5. Króla Piekieł Yamy</item>
+        <item>Urodziny Cesarza Jadeitowego</item>
+        <item>Zejście Trzech Urzędników</item>
+        <item>Zgromadzenie Górnego Yuan</item>
+        <item>Urodziny Mistrza Changchuna</item>
+        <item>Raport Trzech Ciał</item>
+        <item>Otwarcie spichlerzy Niebios i Ziemi</item>
+        <item>Urodziny 1. Króla Piekieł Qinguanga</item>
+        <item>Urodziny Bóstwa Ziemi</item>
+        <item>Urodziny Cesarza Wenchanga</item>
+        <item>Urodziny Cesarza Donghua</item>
+        <item>Dzień Wyrzeczenia Buddy</item>
+        <item>Urodziny 3. Króla Piekieł Songdiego</item>
+        <item>Urodziny Cesarza Zhanga</item>
+        <item>Dzień Parinirwany Buddy</item>
+        <item>Urodziny Laoziego</item>
+        <item>Urodziny Wschodniego Generała Du</item>
+        <item>Urodziny 4. Króla Piekieł Wuguana</item>
+        <item>Dzień pamięci Konfucjusza</item>
+        <item>Urodziny Avalokiteshvari</item>
+        <item>Urodziny Samantabhadry</item>
+        <item>Urodziny 2. Króla Piekieł Chujianga</item>
+        <item>Urodziny Cesarza Xuantiana</item>
+        <item>Urodziny 6. Króla Piekieł Bianchenga</item>
+        <item>Patrol Duchów Wołogłowych</item>
+        <item>Urodziny Środkowego Bóstwa Pięciu Dróg</item>
+        <item>Urodziny Najwyższego Cesarza Niebios</item>
+        <item>Urodziny Bóstwa Xuantan</item>
+        <item>Urodziny Bodhisattwy Cundi</item>
+        <item>Urodziny Cesarza Środkowego Szczytu</item>
+        <item>Urodziny Cesarzowej Houtu</item>
+        <item>Zejście Trzech Panów Mao</item>
+        <item>Urodziny Bogini Płodności</item>
+        <item>Urodziny 7. Króla Piekieł Taishana</item>
+        <item>Urodziny Cangjie</item>
+        <item>Urodziny Cesarza Wschodniego Szczytu</item>
+        <item>Urodziny 8. Króla Piekieł Dushi</item>
+        <item>Cnotliwe zgromadzenie bóstw</item>
+        <item>Urodziny Manjushriego</item>
+        <item>Zejście Południowego, Północnego i Zachodniego Wozu</item>
+        <item>Urodziny Buddy Shakyamuniego</item>
+        <item>Zejście Duchów Dobra i Zła</item>
+        <item>Urodziny 9. Króla Piekieł Pingdenga</item>
+        <item>Urodziny Patriarchy Chunyanga</item>
+        <item>Urodziny Patriarchy Zhongliego</item>
+        <item>Urodziny 10. Króla Piekieł Zhuanluna</item>
+        <item>Urodziny Cesarza Ziwei</item>
+        <item>Urodziny Bogini Wzroku</item>
+        <item>Urodziny Cesarza Długowieczności Bieguna Południowego</item>
+        <item>Święto Ziemskiego La</item>
+        <item>Rewizja rangi Pięciu Cesarzy</item>
+        <item>Urodziny Południowego Bóstwa Pięciu Dróg</item>
+        <item>Urodziny Najwyższego Boga Miasta</item>
+        <item>Urodziny Pana Binglinga</item>
+        <item>Zejście Pana Guana</item>
+        <item>Północna harmonia Nieba i Ziemi</item>
+        <item>Godzina stworzenia kosmicznej qi</item>
+        <item>Urodziny Niebieskiego Mistrza Zhanga</item>
+        <item>Urodziny Pobożnej Panny</item>
+        <item>Urodziny Bodhisattwy Skandy</item>
+        <item>Obrót Koła Dharmy w Jambudvipie</item>
+        <item>Urodziny Tathagaty Jinsu</item>
+        <item>Oświecenie Avalokiteshvari</item>
+        <item>Urodziny Południowego Bóstwa Ognia</item>
+        <item>Urodziny Przodka Piorunów</item>
+        <item>Urodziny Pana Guana</item>
+        <item>Dzień Środkowego Zgromadzenia</item>
+        <item>Święto La Dao-De</item>
+        <item>Rewizja zasług Pięciu Cesarzy</item>
+        <item>Urodziny Kuixinga</item>
+        <item>Dzień cienia i trucizny</item>
+        <item>Urodziny Mistrza Tan Changzhena</item>
+        <item>Urodziny Mahasthamaprapta</item>
+        <item>Rewizja rejestru Urzędnika Ziemi</item>
+        <item>Urodziny Królowej Matki Zachodu</item>
+        <item>Urodziny Tai Sui</item>
+        <item>Urodziny Bóstwa Bogactwa</item>
+        <item>Urodziny Ksitigarbhy</item>
+        <item>Urodziny Doskonałego Pana Xu</item>
+        <item>Urodziny Wielkiego Wozu</item>
+        <item>Urodziny Bóstwa Kuchni</item>
+        <item>Urodziny Cesarza Piorunów</item>
+        <item>Urodziny Cesarza Północnego Wozu</item>
+        <item>Urodziny Zachodniego Bóstwa Pięciu Dróg</item>
+        <item>Audience Wielkiej Czystości</item>
+        <item>Zejście Niebieskiego Inspektora</item>
+        <item>Godzina Niebieskiego Błogosławieństwa</item>
+        <item>Urodziny Generała Zhang Feia</item>
+        <item>Urodziny Bogini Kuchni</item>
+        <item>Urodziny Konfucjusza</item>
+        <item>Zgromadzenie Czterech Niebios</item>
+        <item>Inspekcja bóstw</item>
+        <item>Urodziny Południowego Wozu</item>
+        <item>Zejście Dziewięciu Gwiazd Wozu</item>
+        <item>Urodziny Pięciu Bóstw Zarazy</item>
+        <item>Urodziny Doumu</item>
+        <item>Urodziny Cesarza Fengdu</item>
+        <item>Wstąpienie Cesarza Xuantiana</item>
+        <item>Zejście Doumu</item>
+        <item>Zalecane obchody</item>
+        <item>Urodziny Pani Meng Po</item>
+        <item>Urodziny Złotego Króla Smoka</item>
+        <item>Połączenie Pałaców Słońca i Księżyca</item>
+        <item>Urodziny Avalokiteshvari</item>
+        <item>Urodziny Buddy Medycyny</item>
+        <item>Święto La Ludzkiego Roku</item>
+        <item>Zejście Czterech Królów Niebieskich</item>
+        <item>Urodziny Trzech Panów Mao</item>
+        <item>Dzień Dolnego Zgromadzenia</item>
+        <item>Urodziny Bodhidharmy</item>
+        <item>Rewizja Niebieskiego Ministerstwa</item>
+        <item>Dzień Nirwany Buddy</item>
+        <item>Rewizja rejestru wód Dolnego Yuan</item>
+        <item>Zejście Cesarza Ziwei Bieguna Północnego</item>
+        <item>Urodziny Cesarza Zachodniego Szczytu</item>
+        <item>Urodziny Pana Wybawiciela Taiyi</item>
+        <item>Urodziny Buddy Amitabhy</item>
+        <item>Urodziny Pałacu Słońca</item>
+        <item>Urodziny Nieśmiertelnego Zhanga</item>
+        <item>Zejście Urzędnika Inspektora</item>
+        <item>Urodziny Północnego Bóstwa Pięciu Dróg</item>
+        <item>Święto La Książąt</item>
+        <item>Dzień Oświecenia Buddy</item>
+        <item>Dzień Wu pierwszej dekady (La Książąt)</item>
+        <item>Audience Trzech Pierwotnych Panów</item>
+        <item>Urodziny Cesarza Południowego Szczytu</item>
+        <item>Zbieżność Nieba i Ziemi</item>
+        <item>Urodziny Cesarza Tianyou</item>
+        <item>Zejście Pięciu Świętych Szczytów</item>
+        <item>Raport Urzędnika Paleniska</item>
+        <item>Inspekcja Trzech Czystych i Cesarza Jadeitowego</item>
+        <item>Urodziny Bodhisattwy Avatamsaki</item>
+        <item>Zejście bóstw w celu oceny uczynków</item>
+    </string-array>
     <string-array name="calendar_foto_remarks">
         <item>Rozpocznij obchody dzień wcześniej</item>
         <item>W krótkich miesiącach obchodź 29. dnia</item>
