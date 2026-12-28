@@ -1137,6 +1137,14 @@
     <string name="gradient_style_warm_glow">Карамельное сияние</string>
     <string name="gradient_style_ethereal">Шёлковый туман</string>
     <string name="gradient_style_morning_mist">Утренний туман</string>
+    <string name="compact_home_shortcuts">Компактный вид недавних и закреплённых</string>
+    <string name="card_color_mode">Цвет карточек</string>
+    <string name="card_color_cycle">Чередовать три цвета</string>
+    <string name="gradient_style_dusk">Горы в сумерках</string>
+    <string name="home_catalog_all_pinned">Всё закреплено</string>
+    <string name="home_assistant_title">Чем помочь?</string>
+    <string name="ai_chat_mode_chat_title">Чат</string>
+    <string name="ai_chat_mode_agent_title">Инструменты</string>
     <string name="gradient_style_alpine_mist">Горное море облаков</string>
     <string name="gradient_style_neon_cyber">Кибер-мечта</string>
     <string name="custom_background">Пользовательский фон</string>
@@ -2915,11 +2923,11 @@
     <string name="home_pad_toggle_assistant">Переключить панель ИИ</string>
     <string name="home_pad_collapse_assistant">Свернуть панель ИИ</string>
     <string name="home_switch_layout_density">Изменить плотность сетки</string>
-    <string name="home_greeting_morning">Свежее утро, время создавать</string>
-    <string name="home_greeting_noon">Спокойный день, всё в своём ритме</string>
-    <string name="home_greeting_afternoon">Спокойный день, сохраняйте фокус</string>
-    <string name="home_greeting_evening">Мягкий вечер, подведите итоги дня</string>
-    <string name="home_greeting_night">Тихая ночь, ИИ всегда рядом</string>
+    <string name="home_greeting_morning">Доброе утро</string>
+    <string name="home_greeting_noon">Добрый день</string>
+    <string name="home_greeting_afternoon">Добрый день</string>
+    <string name="home_greeting_evening">Добрый вечер</string>
+    <string name="home_greeting_night">Доброй ночи</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Избранное</string>

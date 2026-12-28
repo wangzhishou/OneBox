@@ -1137,6 +1137,14 @@
     <string name="gradient_style_warm_glow">Caramel Glow</string>
     <string name="gradient_style_ethereal">Silk Mist</string>
     <string name="gradient_style_morning_mist">Morning Mist</string>
+    <string name="compact_home_shortcuts">Ipakita nang compact ang mga kamakailan at naka-pin</string>
+    <string name="card_color_mode">Kulay ng card</string>
+    <string name="card_color_cycle">Salit-salitang tatlo</string>
+    <string name="gradient_style_dusk">Bundok sa takipsilim</string>
+    <string name="home_catalog_all_pinned">Naka-pin lahat</string>
+    <string name="home_assistant_title">Ano ang maitutulong ko?</string>
+    <string name="ai_chat_mode_chat_title">Chat</string>
+    <string name="ai_chat_mode_agent_title">Gumamit ng tools</string>
     <string name="gradient_style_alpine_mist">Dagat ng Ulap</string>
     <string name="gradient_style_neon_cyber">Cyber Dream</string>
     <string name="custom_background">Custom na Background</string>
@@ -2881,11 +2889,11 @@
     <string name="home_pad_toggle_assistant">I-toggle ang AI Assistant pane</string>
     <string name="home_pad_collapse_assistant">Itiklop ang AI Assistant pane</string>
     <string name="home_switch_layout_density">Palitan ang densidad ng layout</string>
-    <string name="home_greeting_morning">Sariwang umaga, handang lumikha</string>
-    <string name="home_greeting_noon">Payapang tanghali, ayusin sa sarili mong ritmo</string>
-    <string name="home_greeting_afternoon">Payapang hapon, panatilihin ang pokus</string>
-    <string name="home_greeting_evening">Banayad na gabi, balikan ang araw na ito</string>
-    <string name="home_greeting_night">Payapang gabi, laging nariyan ang AI</string>
+    <string name="home_greeting_morning">Magandang umaga</string>
+    <string name="home_greeting_noon">Magandang tanghali</string>
+    <string name="home_greeting_afternoon">Magandang hapon</string>
+    <string name="home_greeting_evening">Magandang gabi</string>
+    <string name="home_greeting_night">Magandang gabi</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Mga Paborito Ko</string>

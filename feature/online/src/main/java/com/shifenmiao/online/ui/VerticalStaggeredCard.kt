@@ -19,6 +19,8 @@
 
 package com.shifenmiao.online.ui
 
+import com.wanbaohe.online.home.HomeShortcut
+import com.wanbaohe.online.home.HomeCardRole
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,6 +114,7 @@ fun VerticalStaggeredCard(
     // 搜索结果场景传入搜索词, 对标题/描述做高亮; 默认 null 时渲染与列表页完全一致
     highlightKeyword: String? = null,
     useHomeColorCycle: Boolean = false,
+    homeRole: HomeCardRole = HomeCardRole.Catalog,
     // 首页已按分类分组时关闭底栏重复/冲突分类标签，并将真实评论计数轻量化收口至右上角
     showCategoryFooter: Boolean = true,
 ) {
@@ -171,6 +174,18 @@ fun VerticalStaggeredCard(
         TonalCardPaletteDefaults.forIndex(index)
     } else {
         TonalCardPaletteDefaults.palette(variant = visualVariant)
+    }
+
+    if (homeRole != HomeCardRole.Catalog) {
+        HomeShortcut(
+            entry = itemWithStats,
+            role = homeRole,
+            palette = resolvedPalette,
+            modifier = modifier,
+            onClick = { onClick?.invoke() },
+            menu = { dismiss -> actionMenu(resolvedPalette, dismiss) },
+        )
+        return
     }
 
     val requiresAuth = itemWithStats.requiresAuth

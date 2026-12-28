@@ -1383,6 +1383,14 @@
     <string name="gradient_style_warm_glow">Карамельний присмерк</string>
     <string name="gradient_style_ethereal">Шовковистий туман</string>
     <string name="gradient_style_morning_mist">Мінімалістичний ранковий туман</string>
+    <string name="compact_home_shortcuts">Компактний вигляд нещодавніх і закріплених</string>
+    <string name="card_color_mode">Кольори карток</string>
+    <string name="card_color_cycle">Чергувати три кольори</string>
+    <string name="gradient_style_dusk">Гори в сутінках</string>
+    <string name="home_catalog_all_pinned">Усе закріплено</string>
+    <string name="home_assistant_title">Чим допомогти?</string>
+    <string name="ai_chat_mode_chat_title">Чат</string>
+    <string name="ai_chat_mode_agent_title">Інструменти</string>
     <string name="gradient_style_alpine_mist">Альпійське море хмар</string>
     <string name="gradient_style_neon_cyber">Електронний сон</string>
     <string name="custom_background">Власний фон</string>
@@ -2817,11 +2825,11 @@
     <string name="home_pad_toggle_assistant">Перемкнути панель ШІ</string>
     <string name="home_pad_collapse_assistant">Згорнути панель ШІ</string>
     <string name="home_switch_layout_density">Змінити щільність сітки</string>
-    <string name="home_greeting_morning">Свіжий ранок, час творити</string>
-    <string name="home_greeting_noon">Спокійний день, усе у власному ритмі</string>
-    <string name="home_greeting_afternoon">Спокійний полудень, тримайте фокус</string>
-    <string name="home_greeting_evening">Ніжний вечір, підсумуйте день</string>
-    <string name="home_greeting_night">Тиха ніч, ШІ завжди поруч</string>
+    <string name="home_greeting_morning">Доброго ранку</string>
+    <string name="home_greeting_noon">Добрий день</string>
+    <string name="home_greeting_afternoon">Добрий день</string>
+    <string name="home_greeting_evening">Добрий вечір</string>
+    <string name="home_greeting_night">Доброї ночі</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Моє обране</string>

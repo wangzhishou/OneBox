@@ -1381,6 +1381,14 @@
     <string name="gradient_style_warm_glow">Caramel Glow</string>
     <string name="gradient_style_ethereal">Silk Mist</string>
     <string name="gradient_style_morning_mist">Morning Mist</string>
+    <string name="compact_home_shortcuts">Compact recent and pinned items</string>
+    <string name="card_color_mode">Card colors</string>
+    <string name="card_color_cycle">Cycle all three</string>
+    <string name="gradient_style_dusk">Dusk peaks</string>
+    <string name="home_catalog_all_pinned">All pinned</string>
+    <string name="home_assistant_title">What can I do for you?</string>
+    <string name="ai_chat_mode_chat_title">Chat</string>
+    <string name="ai_chat_mode_agent_title">Use tools</string>
     <string name="gradient_style_alpine_mist">Alpine Cloud Sea</string>
     <string name="gradient_style_neon_cyber">Cyber Dream</string>
     <string name="custom_background">Custom Background</string>
@@ -3073,11 +3081,11 @@
     <string name="home_pad_toggle_assistant">Toggle AI Assistant pane</string>
     <string name="home_pad_collapse_assistant">Collapse AI Assistant pane</string>
     <string name="home_switch_layout_density">Switch layout density</string>
-    <string name="home_greeting_morning">Fresh morning light, ready to create</string>
-    <string name="home_greeting_noon">Midday calm, tidy up at your pace</string>
-    <string name="home_greeting_afternoon">Warm afternoon light, keep your focus</string>
-    <string name="home_greeting_evening">Gentle evening, reflect on today</string>
-    <string name="home_greeting_night">Serene night, AI is always here with you</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_noon">Good afternoon</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_greeting_night">Good evening</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">My Favorites</string>

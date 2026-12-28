@@ -201,7 +201,7 @@ internal fun HomeSectionGrid(
     sections: List<HomeSection>,
     actions: List<HomeAction>,
     recentItems: List<ItemWithCategoriesAndStats> = emptyList(),
-    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
+    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier, HomeCardRole) -> Unit,
 ) {
     val gridState = rememberLazyGridState()
     val capsuleState = rememberLazyGridState()
@@ -215,7 +215,22 @@ internal fun HomeSectionGrid(
     val activeState = if (isCapsule) capsuleState else gridState
     val hasRecent = recentItems.isNotEmpty()
     val context = LocalContext.current
-    var collapsed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
+    var closed by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
+    var opened by rememberSaveable(listType.id) { mutableStateOf(emptyList<String>()) }
+    // Never remove catalog entries or change their sort order. Only fold a fully repeated
+    // group while its shortcuts are visible, and give an explicit user choice priority.
+    val compactShortcuts = LocalSettingsState.current.compactHomeShortcuts
+    val folded = remember(sections, closed, opened, style, compactShortcuts) {
+        val pinned = sections.firstOrNull()?.takeIf { it.category == null }
+        if (!compactShortcuts || style != ItemListStyle.Columns || pinned == null || pinned.key in closed) emptyList()
+        else sections.mapNotNull { section ->
+            section.key.takeIf {
+                section.category != null && it !in opened && it !in closed &&
+                    section.items.isNotEmpty() && section.items.all { entry -> entry.value.isPinned }
+            }
+        }
+    }
+    val collapsed = remember(closed, folded) { closed + folded }
     val firstKey = sections.firstOrNull()?.key
     var previousKey by remember { mutableStateOf(firstKey) }
     SideEffect {
@@ -420,7 +435,7 @@ internal fun HomeSectionGrid(
                             ) {
                                 Box(modifier = catalogItemAnimation()) {
                                     CompactItemGroup(count = recentItems.size) { index, _ ->
-                                        content(index, recentItems[index], Modifier)
+                                        content(index, recentItems[index], Modifier, HomeCardRole.Catalog)
                                     }
                                 }
                             }
@@ -432,6 +447,7 @@ internal fun HomeSectionGrid(
                                 Box(modifier = catalogItemAnimation()) {
                                     HomeHorizontalCardsRow(
                                         items = recentItems,
+                                        compact = compactShortcuts,
                                         cardWidth = gridSpec.columnWidth.coerceAtLeast(120.dp),
                                         content = content,
                                     )
@@ -446,7 +462,7 @@ internal fun HomeSectionGrid(
                                     modifier = catalogItemAnimation()
                                         .padding(top = if (index < columns) 0.dp else gap),
                                 ) {
-                                    content(index, recentItems[index], Modifier.fillMaxWidth())
+                                    content(index, recentItems[index], Modifier.fillMaxWidth(), HomeCardRole.Catalog)
                                 }
                             }
                         }
@@ -482,7 +498,17 @@ internal fun HomeSectionGrid(
                                 null
                             }
                         },
-                        onToggle = { key -> collapsed = if (key in collapsed) collapsed - key else collapsed + key },
+                        compactShortcuts = compactShortcuts,
+                        folded = folded,
+                        onToggle = { key ->
+                            if (key in collapsed) {
+                                closed = closed - key
+                                opened = opened + key
+                            } else {
+                                opened = opened - key
+                                closed = closed + key
+                            }
+                        },
                         content = content,
                     )
                 }
@@ -732,15 +758,20 @@ private fun LazyGridScope.homeSections(
     collapsed: List<String>,
     adSlotKeys: Set<String>,
     adContent: (@Composable (String) -> Unit)?,
+    compactShortcuts: Boolean,
+    folded: List<String>,
     onToggle: (String) -> Unit,
-    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
+    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier, HomeCardRole) -> Unit,
 ) {
     var isFirstGroup = true
     for (group in sections) {
         val key = group.key
         val count = group.items.size
         if (count == 0) continue
-        val headerTopPadding = if (compactFirstHeader && isFirstGroup) 4.dp else 20.dp
+        val headerTopPadding = if (compactFirstHeader && isFirstGroup) 4.dp else gap
+        val role = if (compactShortcuts && group.category == null && style == ItemListStyle.Columns) {
+            HomeCardRole.Pinned
+        } else HomeCardRole.Catalog
         isFirstGroup = false
         val expanded = key !in collapsed
         val title: @Composable () -> String = {
@@ -753,6 +784,7 @@ private fun LazyGridScope.homeSections(
                 modifier = catalogItemAnimation(),
                 onToggle = { onToggle(key) },
                 topPadding = headerTopPadding,
+                allPinned = key in folded,
             )
         }
         if (expanded) {
@@ -778,6 +810,7 @@ private fun LazyGridScope.homeSections(
                             entry.index,
                             entry.value,
                             if (batch == 1) Modifier.fillMaxWidth() else Modifier,
+                            role,
                         )
                     }
                 }
@@ -885,6 +918,7 @@ internal fun HomeSectionHeader(
     modifier: Modifier,
     onToggle: () -> Unit,
     topPadding: Dp = 16.dp,
+    allPinned: Boolean = false,
 ) {
     val rotation = animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
@@ -892,23 +926,27 @@ internal fun HomeSectionHeader(
         label = "HomeSectionArrow",
     )
     val action = stringResource(if (expanded) R.string.home_catalog_collapse else R.string.expand)
-    val trailingColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f)
+    val trailingColor = MaterialTheme.colorScheme.primary
     OneBoxSectionHeader(
         title = title,
-        titleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
+        titleColor = if (allPinned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         modifier = modifier
             .padding(top = topPadding)
             .heightIn(min = 44.dp)
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
-            .padding(horizontal = 8.dp)
+            .padding(horizontal = 2.dp)
             .semantics { heading() },
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(action, style = MaterialTheme.typography.labelSmall, color = trailingColor)
+            Text(
+                if (allPinned) stringResource(R.string.home_catalog_all_pinned) else action,
+                style = MaterialTheme.typography.labelMedium,
+                color = trailingColor,
+            )
             Icon(
                 Icons.Outlined.LineExpandMore,
                 contentDescription = null,

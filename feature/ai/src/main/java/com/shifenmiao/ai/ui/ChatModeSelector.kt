@@ -34,7 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shifenmiao.ai.R
+import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.AIChatMode
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
@@ -86,7 +86,7 @@ fun ChatModeSelector(
                         } else {
                             MaterialTheme.typography.labelLarge
                         },
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

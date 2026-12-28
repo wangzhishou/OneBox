@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.core.settings.presentation.model
 
+import com.wanbaohe.settings.CardColorMode
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.net.Uri
 import androidx.compose.animation.core.animateDpAsState
@@ -95,6 +96,8 @@ data class UiSettingsState(
     val picturePickerMode: PicturePickerMode,
     val clearCacheOnLaunch: Boolean,
     val itemListStyle: ItemListStyle,
+    val cardColorMode: CardColorMode,
+    val compactHomeShortcuts: Boolean,
     val groupOptionsByTypes: Boolean,
     val screenList: List<Int>,
     val colorTupleList: List<ColorTuple>,
@@ -353,6 +356,8 @@ fun SettingsState.toUiState(
                 picturePickerMode = PicturePickerMode.fromInt(picturePickerModeInt),
                 clearCacheOnLaunch = clearCacheOnLaunch,
                 itemListStyle = itemListStyle,
+                cardColorMode = cardColorMode,
+                compactHomeShortcuts = compactHomeShortcuts,
                 groupOptionsByTypes = groupOptionsByTypes,
                 screenList = screenList,
                 colorTupleList = colorTupleList,

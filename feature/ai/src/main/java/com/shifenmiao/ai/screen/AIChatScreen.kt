@@ -570,7 +570,10 @@ fun ChatMessagesList(
                 modifier = Modifier.fillMaxSize(),
                 state = lazyListState,
                 cacheWindow = cacheWindow,
-                reverseLayout = !isPromptOnly,
+                // The assistant welcome page reads top-down, even in a short split pane.
+                reverseLayout = !isPromptOnly && (
+                    conversation.entryType != AIConversationEntryType.ASSISTANT || displayMessageUiModels.isNotEmpty()
+                ),
                 contentPadding = PaddingValues(
                     horizontal = AppTheme.dimens.pageHorizontal,
                     vertical = AppTheme.dimens.paddingSmall
@@ -643,7 +646,7 @@ fun ChatMessagesList(
                 if (!conversation.entryType.isEditor && displayMessageUiModels.isEmpty() &&
                     (!isPromptOnly || chatUIState.pageState != PageState.INITIALIZING)
                 ) {
-                    item(key = "${fixedKeyPrefix}placeholder_message") {
+                    item(key = "${fixedKeyPrefix}placeholder_message", contentType = "placeholder_message") {
                         PlaceHolderMessageCard(
                             conversation = conversation,
                             onSuggestionClick = onSuggestionClick,

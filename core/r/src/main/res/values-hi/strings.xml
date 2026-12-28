@@ -1137,6 +1137,14 @@
     <string name="gradient_style_warm_glow">कैरामेल चमक</string>
     <string name="gradient_style_ethereal">रेशम धुंध</string>
     <string name="gradient_style_morning_mist">सुबह की धुंध</string>
+    <string name="compact_home_shortcuts">हाल के और पिन किए गए आइटम छोटे दिखाएँ</string>
+    <string name="card_color_mode">कार्ड के रंग</string>
+    <string name="card_color_cycle">तीनों बारी-बारी से</string>
+    <string name="gradient_style_dusk">साँझ के पहाड़</string>
+    <string name="home_catalog_all_pinned">सभी पिन किए गए</string>
+    <string name="home_assistant_title">मैं क्या कर सकता हूँ?</string>
+    <string name="ai_chat_mode_chat_title">चैट</string>
+    <string name="ai_chat_mode_agent_title">टूल इस्तेमाल करें</string>
     <string name="gradient_style_alpine_mist">पर्वतीय बादल सागर</string>
     <string name="gradient_style_neon_cyber">साइबर सपना</string>
     <string name="custom_background">कस्टम पृष्ठभूमि</string>
@@ -2881,11 +2889,11 @@
     <string name="home_pad_toggle_assistant">AI सहायक पैनल टॉगल करें</string>
     <string name="home_pad_collapse_assistant">AI सहायक पैनल समेटें</string>
     <string name="home_switch_layout_density">लेआउट घनत्व बदलें</string>
-    <string name="home_greeting_morning">सुहानी सुबह, नए विचारों की शुरुआत</string>
-    <string name="home_greeting_noon">शांत दोपहर, अपनी गति से काम सँवारें</string>
-    <string name="home_greeting_afternoon">शांत दोपहर, अपने लक्ष्य पर ध्यान दें</string>
-    <string name="home_greeting_evening">सौम्य शाम, आज की उपलब्धियाँ देखें</string>
-    <string name="home_greeting_night">शांत रात, AI हमेशा आपके साथ है</string>
+    <string name="home_greeting_morning">सुप्रभात</string>
+    <string name="home_greeting_noon">नमस्ते</string>
+    <string name="home_greeting_afternoon">नमस्ते</string>
+    <string name="home_greeting_evening">शुभ संध्या</string>
+    <string name="home_greeting_night">शुभ रात्रि</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">मेरे पसंदीदा</string>

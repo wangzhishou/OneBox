@@ -1275,6 +1275,14 @@
     <string name="gradient_style_warm_glow">Crépuscule caramel</string>
     <string name="gradient_style_ethereal">Brume soyeuse</string>
     <string name="gradient_style_morning_mist">Brume matinale</string>
+    <string name="compact_home_shortcuts">Vue compacte des éléments récents et épinglés</string>
+    <string name="card_color_mode">Couleur des cartes</string>
+    <string name="card_color_cycle">Alterner les trois</string>
+    <string name="gradient_style_dusk">Sommets au crépuscule</string>
+    <string name="home_catalog_all_pinned">Tout est épinglé</string>
+    <string name="home_assistant_title">Que puis-je faire pour vous ?</string>
+    <string name="ai_chat_mode_chat_title">Discussion</string>
+    <string name="ai_chat_mode_agent_title">Utiliser les outils</string>
     <string name="gradient_style_alpine_mist">Mer de nuages alpine</string>
     <string name="gradient_style_neon_cyber">Rêve électronique</string>
     <string name="custom_background">Arrière-plan personnalisé</string>
@@ -2881,11 +2889,11 @@
     <string name="home_pad_toggle_assistant">Basculer le panneau IA</string>
     <string name="home_pad_collapse_assistant">Replier le panneau IA</string>
     <string name="home_switch_layout_density">Changer la densité</string>
-    <string name="home_greeting_morning">Lumière du matin, prêt à créer</string>
-    <string name="home_greeting_noon">Calme de midi, avancez à votre rythme</string>
-    <string name="home_greeting_afternoon">Doux après-midi, gardez le cap</string>
-    <string name="home_greeting_evening">Soirée douce, faites le point sur la journée</string>
-    <string name="home_greeting_night">Nuit sereine, l’IA reste à vos côtés</string>
+    <string name="home_greeting_morning">Bonjour</string>
+    <string name="home_greeting_noon">Bonjour</string>
+    <string name="home_greeting_afternoon">Bon après-midi</string>
+    <string name="home_greeting_evening">Bonsoir</string>
+    <string name="home_greeting_night">Bonsoir</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Mes favoris</string>

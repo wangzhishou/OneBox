@@ -1035,8 +1035,6 @@
     <string name="ai_chat_attachment_uploading">Przesyłanie...</string>
     <string name="ai_chat_attachment_error">Niepowodzenie: %1$s</string>
     <string name="ai_chat_go_to_top">Powrót na górę</string>
-    <string name="ai_chat_mode_chat_title">Tryb Chat</string>
-    <string name="ai_chat_mode_agent_title">Tryb Agent</string>
     <string name="agent_tool_generate_text_card_title">Generuj kartę graficzną</string>
     <string name="agent_tool_generate_text_card_summary">Formatuj i eksportuj zwykły tekst lub Markdown (ze wzorami, diagramami, kodem, tabelami) jako wielostronicowe karty lub długi obraz, albo sprawdź dostępne papeterie</string>
     <string name="agent_tool_generate_text_card_param_action">Typ operacji: generate (domyślnie, formatuj i eksportuj obrazy kart) lub list_stationery (sprawdź listę dostępnych papeterii).</string>

@@ -91,6 +91,8 @@ object AppSharedStorage {
     private const val S_DYNAMIC_COLORS = "s_dynamic_colors"
     private const val S_APP_COLOR_TUPLE = "s_app_color_tuple"
     private const val S_AMOLED_MODE = "s_amoled_mode"
+    private const val S_COMPACT_HOME_SHORTCUTS = "s_compact_home_shortcuts"
+    private const val S_CARD_COLOR_MODE = "s_card_color_mode"
     private const val S_THEME_STYLE = "s_theme_style"
     private const val S_THEME_CONTRAST_LEVEL = "s_theme_contrast_level"
     private const val S_THEME_COLOR_SPEC = "s_theme_color_spec"
@@ -585,6 +587,8 @@ object AppSharedStorage {
         appColorTuple: String,
         isAmoledMode: Boolean,
         themeStyle: Int,
+        cardColorMode: String,
+        compactHomeShortcuts: Boolean,
         themeContrastLevel: Double,
         themeColorSpec: Int,
         isExpressiveTheme: Boolean,
@@ -614,6 +618,8 @@ object AppSharedStorage {
         save(S_APP_COLOR_TUPLE, appColorTuple)
         save(S_AMOLED_MODE, isAmoledMode)
         save(S_THEME_STYLE, themeStyle)
+        save(S_CARD_COLOR_MODE, cardColorMode)
+        save(S_COMPACT_HOME_SHORTCUTS, compactHomeShortcuts)
         save(S_THEME_CONTRAST_LEVEL, themeContrastLevel)
         save(S_THEME_COLOR_SPEC, themeColorSpec)
         save(S_IS_EXPRESSIVE_THEME, isExpressiveTheme)
@@ -656,6 +662,11 @@ object AppSharedStorage {
 
     fun loadStartupIsAmoledMode(): Boolean =
         load(S_AMOLED_MODE, false) ?: false
+
+    fun loadStartupCompactHomeShortcuts(default: Boolean): Boolean =
+        load(S_COMPACT_HOME_SHORTCUTS, default) ?: default
+
+    fun loadStartupCardColorMode(): String? = load(S_CARD_COLOR_MODE, "")
 
     fun loadStartupThemeStyle(): Int =
         load(S_THEME_STYLE, 0) ?: 0

@@ -1137,6 +1137,14 @@
     <string name="gradient_style_warm_glow">Karamellglanz</string>
     <string name="gradient_style_ethereal">Seidennebel</string>
     <string name="gradient_style_morning_mist">Morgennebel</string>
+    <string name="compact_home_shortcuts">Zuletzt verwendete und angeheftete Einträge kompakt anzeigen</string>
+    <string name="card_color_mode">Kartenfarben</string>
+    <string name="card_color_cycle">Drei im Wechsel</string>
+    <string name="gradient_style_dusk">Berge im Abendlicht</string>
+    <string name="home_catalog_all_pinned">Alle angeheftet</string>
+    <string name="home_assistant_title">Was kann ich für dich tun?</string>
+    <string name="ai_chat_mode_chat_title">Chat</string>
+    <string name="ai_chat_mode_agent_title">Tools nutzen</string>
     <string name="gradient_style_alpine_mist">Alpenwolkenmeer</string>
     <string name="gradient_style_neon_cyber">Cyber-Traum</string>
     <string name="custom_background">Benutzerdefinierter Hintergrund</string>
@@ -2881,11 +2889,11 @@
     <string name="home_pad_toggle_assistant">KI-Seitenleiste umschalten</string>
     <string name="home_pad_collapse_assistant">KI-Seitenleiste einklappen</string>
     <string name="home_switch_layout_density">Layoutdichte wechseln</string>
-    <string name="home_greeting_morning">Frisches Morgenlicht, bereit für Ideen</string>
-    <string name="home_greeting_noon">Ruhige Mittagszeit, alles im eigenen Tempo</string>
-    <string name="home_greeting_afternoon">Ruhiger Nachmittag, bleib im Fluss</string>
-    <string name="home_greeting_evening">Sanfter Abend, den Tag reflektieren</string>
-    <string name="home_greeting_night">Stille Nacht, deine KI ist immer da</string>
+    <string name="home_greeting_morning">Guten Morgen</string>
+    <string name="home_greeting_noon">Guten Tag</string>
+    <string name="home_greeting_afternoon">Guten Tag</string>
+    <string name="home_greeting_evening">Guten Abend</string>
+    <string name="home_greeting_night">Guten Abend</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Meine Favoriten</string>

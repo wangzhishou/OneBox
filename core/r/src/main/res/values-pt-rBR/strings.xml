@@ -1137,6 +1137,14 @@
     <string name="gradient_style_warm_glow">Brilho de Caramelo</string>
     <string name="gradient_style_ethereal">Névoa de Seda</string>
     <string name="gradient_style_morning_mist">Névoa Matinal</string>
+    <string name="compact_home_shortcuts">Exibição compacta de recentes e fixados</string>
+    <string name="card_color_mode">Cores dos cartões</string>
+    <string name="card_color_cycle">Alternar as três</string>
+    <string name="gradient_style_dusk">Picos ao entardecer</string>
+    <string name="home_catalog_all_pinned">Tudo fixado</string>
+    <string name="home_assistant_title">Como posso ajudar?</string>
+    <string name="ai_chat_mode_chat_title">Conversa</string>
+    <string name="ai_chat_mode_agent_title">Usar ferramentas</string>
     <string name="gradient_style_alpine_mist">Mar de Nuvens Alpino</string>
     <string name="gradient_style_neon_cyber">Sonho Cibernético</string>
     <string name="custom_background">Fundo Personalizado</string>
@@ -2881,11 +2889,11 @@
     <string name="home_pad_toggle_assistant">Alternar painel de IA</string>
     <string name="home_pad_collapse_assistant">Recolher painel de IA</string>
     <string name="home_switch_layout_density">Alternar densidade do layout</string>
-    <string name="home_greeting_morning">Manhã leve, pronto para criar</string>
-    <string name="home_greeting_noon">Meio-dia tranquilo, organize no seu ritmo</string>
-    <string name="home_greeting_afternoon">Tarde tranquila, mantenha seu foco</string>
-    <string name="home_greeting_evening">Fim de tarde sereno, revise seu dia</string>
-    <string name="home_greeting_night">Noite tranquila, a IA está sempre por perto</string>
+    <string name="home_greeting_morning">Bom dia</string>
+    <string name="home_greeting_noon">Boa tarde</string>
+    <string name="home_greeting_afternoon">Boa tarde</string>
+    <string name="home_greeting_evening">Boa noite</string>
+    <string name="home_greeting_night">Boa noite</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Meus favoritos</string>

@@ -19,6 +19,8 @@
 
 package com.wanbaohe.app.navigation
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -813,6 +815,11 @@ private fun AIAssistantPaneContent(
                 text = stringResource(id = com.shifenmiao.core.R.string.ai_tab_chat_title),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLargeEmphasized,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 14.sp,
+                    maxFontSize = MaterialTheme.typography.titleLargeEmphasized.fontSize.value.coerceAtLeast(14f).sp,
+                    stepSize = 1.sp,
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

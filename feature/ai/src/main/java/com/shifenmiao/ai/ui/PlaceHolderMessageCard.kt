@@ -132,8 +132,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val CHAT_QUICK_START_VISIBLE_COUNT = 4
 private const val CHAT_QUICK_START_REFRESH_THRESHOLD = 8
 private const val QUICK_START_STAGGER_DELAY_MILLIS = 45L
-private val QuickStartCardIconTextGap = 8.dp
-private val QuickStartCardMinWidth = 152.dp
+private val QuickStartCardMinWidth = 292.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -204,7 +203,6 @@ fun PlaceHolderMessageCard(
         else -> {
             // 外层 LazyColumn 的 contentPadding 已提供 pageHorizontal 水平边距(与标题栏/输入框一致),
             // 这里只保留垂直 padding,水平不再叠加。
-            // 首屏遵循高心智克制原则：用紧凑的一行模式定位替代大面积泛泛欢迎卡，把空间留给快捷任务。
             val effectiveMode = conversation.resolveChatMode(chatMode)
             Column(
                 modifier = Modifier.padding(vertical = AppTheme.dimens.paddingNormal),
@@ -218,6 +216,14 @@ fun PlaceHolderMessageCard(
                     )
                 }
 
+                if (effectiveMode == AIChatMode.AGENT) {
+                    Text(
+                        text = stringResource(R.string.home_assistant_title),
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = AppTheme.dimens.contentGap),
+                    )
+                }
                 Text(
                     text = stringResource(
                         if (effectiveMode == AIChatMode.AGENT) {
@@ -228,9 +234,7 @@ fun PlaceHolderMessageCard(
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 val motionScheme = MaterialTheme.motionScheme
@@ -600,11 +604,11 @@ private fun ChatQuickStartCard(
             contentColor = palette.titleColor,
         ),
     ) {
-        // 图标独占一行置顶: 文案拿满卡片宽度,长文案少折行;
-        // 同行图标不再随文案长度上下漂移,网格阅读起点对齐
-        Column(
-            modifier = Modifier.padding(TonalCardPaletteDefaults.contentPadding),
-            verticalArrangement = Arrangement.spacedBy(QuickStartCardIconTextGap)
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp)
+                .padding(horizontal = TonalCardPaletteDefaults.contentPadding, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             TonalCardIcon(palette) { iconModifier, tint ->
                 Icon(
@@ -619,8 +623,7 @@ private fun ChatQuickStartCard(
                 text = remember(item.text) { item.text.toQuickStartDisplayText() },
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.titleColor,
-                minLines = 2,
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
         }

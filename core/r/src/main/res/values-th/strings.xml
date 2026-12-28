@@ -1383,6 +1383,14 @@
     <string name="gradient_style_warm_glow">แสงคาราเมล</string>
     <string name="gradient_style_ethereal">หมอกไหม</string>
     <string name="gradient_style_morning_mist">หมอกเช้ามินิมอล</string>
+    <string name="compact_home_shortcuts">แสดงรายการล่าสุดและที่ปักหมุดแบบกะทัดรัด</string>
+    <string name="card_color_mode">สีการ์ด</string>
+    <string name="card_color_cycle">สลับสามสี</string>
+    <string name="gradient_style_dusk">ขุนเขายามเย็น</string>
+    <string name="home_catalog_all_pinned">ปักหมุดทั้งหมดแล้ว</string>
+    <string name="home_assistant_title">ให้ช่วยอะไรดี</string>
+    <string name="ai_chat_mode_chat_title">แชท</string>
+    <string name="ai_chat_mode_agent_title">ใช้เครื่องมือ</string>
     <string name="gradient_style_alpine_mist">ทะเลหมอกภูเขาสูง</string>
     <string name="gradient_style_neon_cyber">ความฝันดิจิทัล</string>
     <string name="custom_background">พื้นหลังกำหนดเอง</string>
@@ -2772,11 +2780,11 @@
     <string name="home_pad_toggle_assistant">สลับแผงผู้ช่วย AI</string>
     <string name="home_pad_collapse_assistant">พับแผงผู้ช่วย AI</string>
     <string name="home_switch_layout_density">สลับความหนาแน่นเลย์เอาต์</string>
-    <string name="home_greeting_morning">แสงเช้าสดใส พร้อมเริ่มต้นไอเดียใหม่</string>
-    <string name="home_greeting_noon">พักกลางวันสบายๆ จัดการงานตามจังหวะของคุณ</string>
-    <string name="home_greeting_afternoon">ยามบ่ายแสนสงบ โฟกัสกับสิ่งสำคัญ</string>
-    <string name="home_greeting_evening">ยามเย็นอบอุ่น ทบทวนเรื่องราววันนี้</string>
-    <string name="home_greeting_night">ค่ำคืนเงียบสงบ AI พร้อมอยู่เคียงข้างเสมอ</string>
+    <string name="home_greeting_morning">อรุณสวัสดิ์</string>
+    <string name="home_greeting_noon">สวัสดีตอนเที่ยง</string>
+    <string name="home_greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="home_greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="home_greeting_night">ราตรีสวัสดิ์</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">รายการโปรดของฉัน</string>

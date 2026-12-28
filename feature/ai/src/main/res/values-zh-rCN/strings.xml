@@ -1237,8 +1237,6 @@
     <string name="ai_chat_attachment_uploading">上传中...</string>
     <string name="ai_chat_attachment_error">失败: %1$s</string>
     <string name="ai_chat_go_to_top">回到顶部</string>
-    <string name="ai_chat_mode_chat_title">Chat 模式</string>
-    <string name="ai_chat_mode_agent_title">Agent 模式</string>
 
     <!-- generate_text_card -->
     <string name="agent_tool_generate_text_card_title">生成图文卡片</string>

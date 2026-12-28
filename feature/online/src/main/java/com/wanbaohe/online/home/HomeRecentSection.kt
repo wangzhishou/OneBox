@@ -16,6 +16,13 @@
 
 package com.wanbaohe.online.home
 
+import com.shifenmiao.theme.AppTheme
+import com.shifenmiao.common.components.compactGridColumns
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,7 +49,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.database.item.entity.ItemWithCategoriesAndStats
-import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
@@ -50,7 +56,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 
-/** 「最近常用」分组标题：不可折叠，整行点击（含右侧箭头）跳转「最近访问」页。 */
+/** 「最近使用」分组标题：不可折叠，整行点击（含右侧箭头）跳转「最近访问」页。 */
 @Composable
 internal fun HomeRecentSectionHeader(
     modifier: Modifier = Modifier,
@@ -66,7 +72,7 @@ internal fun HomeRecentSectionHeader(
             .heightIn(min = 44.dp)
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClickLabel = action, onClick = { navigate(Screen.RecentActivity()) })
-            .padding(horizontal = 8.dp)
+            .padding(horizontal = 2.dp)
             .semantics { heading() },
         trailing = {
             Row(
@@ -89,26 +95,43 @@ internal fun HomeRecentSectionHeader(
     )
 }
 
-/** 多列模式下的横滑卡片区（最近常用）：固定列宽，逐项复用下方标准卡片。 */
+/** A single glass tray for the recent shortcuts, sized from the actual pane width. */
 @Composable
 internal fun HomeHorizontalCardsRow(
     items: List<ItemWithCategoriesAndStats>,
+    compact: Boolean,
     cardWidth: Dp,
-    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier) -> Unit,
+    content: @Composable (Int, ItemWithCategoriesAndStats, Modifier, HomeCardRole) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (items.isEmpty()) return
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
-        contentPadding = PaddingValues(end = 4.dp),
-    ) {
-        itemsIndexed(
-            items = items,
-            key = { _, row -> "${row.item.id}" },
-            contentType = { _, _ -> "horizontal_card" },
-        ) { index, row ->
-            content(index, row, Modifier.width(cardWidth))
+    val shape = MaterialTheme.shapes.large
+    val tray = if (compact) modifier.clip(shape).glassBackground(
+        shape = shape,
+        style = GlassStyle.Regular,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        borderWidth = 0.dp,
+    ) else modifier
+    BoxWithConstraints(tray.fillMaxWidth()) {
+        val inset = if (compact) 4.dp else 0.dp
+        val gap = AppTheme.dimens.contentGap
+        val cell = if (compact) {
+            val columns = compactGridColumns(maxWidth, gap)
+            ((maxWidth - inset * 2) / columns).coerceAtLeast(48.dp)
+        } else cardWidth
+        val role = if (compact) HomeCardRole.Recent else HomeCardRole.Catalog
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = .25f, behindFraction = .25f) },
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else gap),
+            contentPadding = PaddingValues(horizontal = inset),
+        ) {
+            itemsIndexed(
+                items = items,
+                key = { _, row -> row.item.id },
+                contentType = { _, _ -> role },
+            ) { index, row ->
+                content(index, row, Modifier.width(cell), role)
+            }
         }
     }
 }

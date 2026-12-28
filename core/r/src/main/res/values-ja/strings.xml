@@ -1138,6 +1138,14 @@
     <string name="gradient_style_warm_glow">キャラメルの輝き</string>
     <string name="gradient_style_ethereal">シルクの霞</string>
     <string name="gradient_style_morning_mist">朝霧</string>
+    <string name="compact_home_shortcuts">最近使った項目と固定項目をコンパクトに表示</string>
+    <string name="card_color_mode">カードの配色</string>
+    <string name="card_color_cycle">3 色を順番に</string>
+    <string name="gradient_style_dusk">夕暮れの山並み</string>
+    <string name="home_catalog_all_pinned">すべて固定済み</string>
+    <string name="home_assistant_title">何をしましょうか？</string>
+    <string name="ai_chat_mode_chat_title">チャット</string>
+    <string name="ai_chat_mode_agent_title">ツールを使う</string>
     <string name="gradient_style_alpine_mist">高山雲海</string>
     <string name="gradient_style_neon_cyber">サイバードリーム</string>
     <string name="custom_background">カスタム背景</string>
@@ -2880,11 +2888,11 @@
     <string name="home_pad_toggle_assistant">AIアシスタント欄を切替</string>
     <string name="home_pad_collapse_assistant">AIアシスタント欄を閉じる</string>
     <string name="home_switch_layout_density">表示密度を切替</string>
-    <string name="home_greeting_morning">朝の光とともに、新しいアイデアを</string>
-    <string name="home_greeting_noon">穏やかな昼下がり、タスクを整えよう</string>
-    <string name="home_greeting_afternoon">穏やかな午後、じっくり取り組もう</string>
-    <string name="home_greeting_evening">やさしい夕暮れ、今日の記録を振り返ろう</string>
-    <string name="home_greeting_night">静かな夜、いつでもAIがそばに</string>
+    <string name="home_greeting_morning">おはようございます</string>
+    <string name="home_greeting_noon">こんにちは</string>
+    <string name="home_greeting_afternoon">こんにちは</string>
+    <string name="home_greeting_evening">こんばんは</string>
+    <string name="home_greeting_night">こんばんは</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">お気に入り</string>

@@ -1383,6 +1383,14 @@
     <string name="gradient_style_warm_glow">Karmelowy blask</string>
     <string name="gradient_style_ethereal">Jedwabna mgła</string>
     <string name="gradient_style_morning_mist">Minimalistyczna mgła poranna</string>
+    <string name="compact_home_shortcuts">Zwarty widok ostatnich i przypiętych</string>
+    <string name="card_color_mode">Kolory kart</string>
+    <string name="card_color_cycle">Trzy na zmianę</string>
+    <string name="gradient_style_dusk">Góry o zmierzchu</string>
+    <string name="home_catalog_all_pinned">Wszystko przypięte</string>
+    <string name="home_assistant_title">W czym mogę pomóc?</string>
+    <string name="ai_chat_mode_chat_title">Czat</string>
+    <string name="ai_chat_mode_agent_title">Użyj narzędzi</string>
     <string name="gradient_style_alpine_mist">Alpejskie morze chmur</string>
     <string name="gradient_style_neon_cyber">Elektroniczny sen</string>
     <string name="custom_background">Niestandardowe tło</string>
@@ -2817,11 +2825,11 @@
     <string name="home_pad_toggle_assistant">Przełącz panel AI</string>
     <string name="home_pad_collapse_assistant">Zwiń panel AI</string>
     <string name="home_switch_layout_density">Zmień gęstość układu</string>
-    <string name="home_greeting_morning">Świeży poranek, czas działać</string>
-    <string name="home_greeting_noon">Spokojne południe, działaj we własnym tempie</string>
-    <string name="home_greeting_afternoon">Spokojne popołudnie, trzymaj rytm</string>
-    <string name="home_greeting_evening">Łagodny wieczór, podsumuj dzień</string>
-    <string name="home_greeting_night">Spokojna noc, AI jest zawsze pod ręką</string>
+    <string name="home_greeting_morning">Dzień dobry</string>
+    <string name="home_greeting_noon">Dzień dobry</string>
+    <string name="home_greeting_afternoon">Dzień dobry</string>
+    <string name="home_greeting_evening">Dobry wieczór</string>
+    <string name="home_greeting_night">Dobry wieczór</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Moje ulubione</string>

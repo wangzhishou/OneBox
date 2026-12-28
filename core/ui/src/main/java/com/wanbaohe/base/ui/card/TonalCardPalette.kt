@@ -163,6 +163,7 @@ private class TonalCardCycle(
     val scheme: ColorScheme,
     private val custom: List<CardColors?>? = null,
     private val preserveContrast: Boolean = false,
+    val fixedSlot: Int? = null,
 ) {
     private val isLight = scheme.surface.luminance() > 0.5f
 
@@ -240,7 +241,8 @@ private class TonalCardCycle(
         )
     }
 
-    operator fun get(index: Int) = palettes[Math.floorMod(index, palettes.size)]
+    fun atSlot(index: Int) = palettes[Math.floorMod(index, palettes.size)]
+    operator fun get(index: Int) = atSlot(fixedSlot ?: index)
 }
 
 private val LocalTonalCardCycle = compositionLocalOf<TonalCardCycle?> { null }
@@ -260,8 +262,9 @@ internal fun ProvideTonalCardPalettes(content: @Composable () -> Unit) {
         val isLight = !settings.isNightMode
         remember(seeds, isLight, adjustedScheme) { seeds.cardColors(isLight, adjustedScheme) }
     } else null
-    val cycle = remember(scheme, custom, isAdjusted) {
-        TonalCardCycle(scheme, custom, preserveContrast = isAdjusted)
+    val slot = settings.cardColorMode.slot
+    val cycle = remember(scheme, custom, isAdjusted, slot) {
+        TonalCardCycle(scheme, custom, preserveContrast = isAdjusted, fixedSlot = slot)
     }
     CompositionLocalProvider(LocalTonalCardCycle provides cycle, content = content)
 }
@@ -309,14 +312,21 @@ object TonalCardPaletteDefaults {
     @Composable
     fun tonedContent(color: Color): Color = uniformCardContentColor(color)
 
-    /** 列表只按位置读色，局部 MaterialTheme 和预览按自身配色回退。 */
     @Composable
-    fun forIndex(index: Int): TonalCardPalette {
+    private fun currentCycle(): TonalCardCycle {
         val scheme = MaterialTheme.colorScheme
         val cycle = LocalTonalCardCycle.current
-        if (cycle != null && cycle.scheme === scheme) return cycle[index]
-        return remember(scheme) { TonalCardCycle(scheme) }[index]
+        if (cycle != null && cycle.scheme === scheme) return cycle
+        val slot = cycle?.fixedSlot
+        return remember(scheme, slot) { TonalCardCycle(scheme, fixedSlot = slot) }
     }
+
+    @Composable
+    fun forIndex(index: Int): TonalCardPalette = currentCycle()[index]
+
+    /** Expose all theme colors to the picker even when a single slot is in use. */
+    @Composable
+    fun previewSlot(index: Int): TonalCardPalette = currentCycle().atSlot(index)
 
     /**
      * 调色板颜色只负责色调, 不携带透明度 —— 这些颜色全部经玻璃管线

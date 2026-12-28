@@ -89,7 +89,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.webview.browser.ExternalAppRequest
 import kotlinx.coroutines.delay
-import kotlin.math.abs
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 
 /**
  * 统一的站点图标底座：玻璃圆角方框 + 内嵌高清 Favicon，
@@ -108,15 +108,11 @@ fun SiteMonogramBadge(
     cornerRadius: Dp = 14.dp,
     style: GlassStyle = GlassStyle.Regular,
 ) {
-    val scheme = MaterialTheme.colorScheme
     val hostKey = remember(url, title) { url.extractDisplayHost().ifBlank { title } }
     val monogram = remember(hostKey) { hostKey.monogramChar() }
-    val bucket = remember(hostKey) { abs(hostKey.hashCode()) % 3 }
-    val (bgColor, fgColor) = when (bucket) {
-        0 -> scheme.primaryContainer to scheme.onPrimaryContainer
-        1 -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        else -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-    }
+    val palette = TonalCardPaletteDefaults.forIndex(hostKey.hashCode())
+    val bgColor = palette.iconContainerColor
+    val fgColor = palette.iconContentColor
     val registeredIcon = remember(iconName) {
         iconName?.takeIf { it.isNotBlank() }?.let { IconRegistry.resolve(it) }
     }

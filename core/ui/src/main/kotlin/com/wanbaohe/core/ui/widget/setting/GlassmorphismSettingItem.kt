@@ -250,6 +250,7 @@ fun GradientBackgroundStyleSettingItem(
 
     // ---- 渐变风格相关 ----
     val options = listOf(
+        GradientBackgroundStyle.Dusk to stringResource(com.shifenmiao.core.R.string.gradient_style_dusk),
         GradientBackgroundStyle.MorningMist to stringResource(R.string.gradient_style_morning_mist),
         GradientBackgroundStyle.Classic to stringResource(R.string.gradient_style_classic),
         GradientBackgroundStyle.Aurora to stringResource(R.string.gradient_style_aurora),

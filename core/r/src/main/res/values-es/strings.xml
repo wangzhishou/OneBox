@@ -1137,6 +1137,14 @@
     <string name="gradient_style_warm_glow">Brillo de Caramelo</string>
     <string name="gradient_style_ethereal">Niebla de Seda</string>
     <string name="gradient_style_morning_mist">Niebla Matinal</string>
+    <string name="compact_home_shortcuts">Vista compacta de recientes y fijados</string>
+    <string name="card_color_mode">Color de las tarjetas</string>
+    <string name="card_color_cycle">Alternar los tres</string>
+    <string name="gradient_style_dusk">Cumbres al anochecer</string>
+    <string name="home_catalog_all_pinned">Todo fijado</string>
+    <string name="home_assistant_title">¿En qué te ayudo?</string>
+    <string name="ai_chat_mode_chat_title">Chat</string>
+    <string name="ai_chat_mode_agent_title">Usar herramientas</string>
     <string name="gradient_style_alpine_mist">Mar de Nubes Alpinas</string>
     <string name="gradient_style_neon_cyber">Sueño Cibernético</string>
     <string name="custom_background">Fondo personalizado</string>
@@ -2881,11 +2889,11 @@
     <string name="home_pad_toggle_assistant">Mostrar u ocultar panel de IA</string>
     <string name="home_pad_collapse_assistant">Ocultar panel de IA</string>
     <string name="home_switch_layout_density">Cambiar densidad de diseño</string>
-    <string name="home_greeting_morning">Luz de mañana, listo para crear</string>
-    <string name="home_greeting_noon">Calma de mediodía, organiza a tu ritmo</string>
-    <string name="home_greeting_afternoon">Tarde tranquila, mantén tu ritmo</string>
-    <string name="home_greeting_evening">Atardecer sereno, repasa tu día</string>
-    <string name="home_greeting_night">Noche tranquila, la IA siempre te acompaña</string>
+    <string name="home_greeting_morning">Buenos días</string>
+    <string name="home_greeting_noon">Buenas tardes</string>
+    <string name="home_greeting_afternoon">Buenas tardes</string>
+    <string name="home_greeting_evening">Buenas tardes</string>
+    <string name="home_greeting_night">Buenas noches</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Mis favoritos</string>

@@ -122,9 +122,9 @@ fun AtelierHeroHeader(
 
     val density = LocalDensity.current
     val heroTitleStyle = MaterialTheme.typography.headlineSmallEmphasized.copy(
-        fontSize = 27.sp,
+        fontSize = 28.sp,
         lineHeight = 32.sp,
-        letterSpacing = (-0.4).sp,
+        letterSpacing = brandTracking(),
     )
     val expandedContentHeight = with(density) {
         val typography = MaterialTheme.typography
@@ -229,7 +229,7 @@ fun AtelierHeroHeader(
                         text = stringResource(CoreR.string.app_name),
                         style = MaterialTheme.typography.titleLargeEmphasized.copy(
                             fontSize = 20.sp,
-                            letterSpacing = (-0.3).sp,
+                            letterSpacing = brandTracking(compact = true),
                         ),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -305,9 +305,9 @@ fun UnifiedCommandBar(
                 }
                 .clip(searchShape)
                 .glassBackground(
-                    style = GlassStyle.Thin,
+                    style = GlassStyle.Medium,
                     shape = searchShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
                     borderWidth = 0.dp,
                 )
                 .clickable(
@@ -400,7 +400,7 @@ fun HorizontalAtelierHeader(
                 text = stringResource(CoreR.string.app_name),
                 style = MaterialTheme.typography.titleLargeEmphasized.copy(
                     fontSize = 20.sp,
-                    letterSpacing = (-0.3).sp,
+                    letterSpacing = brandTracking(compact = true),
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -437,9 +437,9 @@ fun HorizontalAtelierHeader(
                 }
                 .clip(searchShape)
                 .glassBackground(
-                    style = GlassStyle.Thin,
+                    style = GlassStyle.Medium,
                     shape = searchShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
                     borderWidth = 0.dp,
                 )
                 .clickable(role = Role.Button) {
@@ -576,6 +576,12 @@ private fun CommandBarIconButton(
         )
     }
 }
+
+@Composable
+private fun brandTracking(compact: Boolean = false) =
+    if (LocalConfiguration.current.locales[0]?.language == Locale.CHINESE.language) {
+        if (compact) 0.4.sp else 1.sp
+    } else if (compact) (-0.3).sp else (-0.4).sp
 
 @Composable
 private fun rememberAtelierDateSummary(refreshTick: Int): String {

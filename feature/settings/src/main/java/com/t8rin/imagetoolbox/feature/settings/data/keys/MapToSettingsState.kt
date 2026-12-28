@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.feature.settings.data.keys
 
+import com.wanbaohe.settings.CardColorMode
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.datastore.preferences.core.Preferences
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
@@ -69,6 +70,8 @@ internal fun Preferences.toSettingsState(
     }?.takeIf { it.isNotEmpty() } ?: default.screenList,
     emojisCount = this[EMOJI_COUNT] ?: default.emojisCount,
     clearCacheOnLaunch = this[AUTO_CACHE_CLEAR] ?: default.clearCacheOnLaunch,
+    compactHomeShortcuts = this[COMPACT_HOME_SHORTCUTS] ?: default.compactHomeShortcuts,
+    cardColorMode = CardColorMode.fromName(this[CARD_COLOR_MODE]),
     itemListStyle = this[ITEM_LIST_STYLE]?.let { name ->
         ItemListStyle.entries.find { it.name == name }
     } ?: default.itemListStyle,

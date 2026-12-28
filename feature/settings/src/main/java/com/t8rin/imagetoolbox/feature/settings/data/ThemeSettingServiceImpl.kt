@@ -50,8 +50,12 @@ class ThemeSettingServiceImpl @Inject constructor(
 
     override suspend fun getCurrentTheme(): AppThemePreset {
         val state = settingsManager.getSettingsState()
-        return themeRepository.getAllThemes().firstOrNull { it.id == state.activeThemeId }
-            ?: state.toCustomTheme()
+        // An installed preset can keep its previous background after a built-in theme update.
+        // Seed editing and cancellation from the rendered style until the user reapplies it.
+        val preset = themeRepository.getAllThemes().firstOrNull { it.id == state.activeThemeId }
+            ?: return state.toCustomTheme()
+        return if (preset.gradientBackgroundStyle == state.gradientBackgroundStyle) preset
+        else preset.copy(gradientBackgroundStyle = state.gradientBackgroundStyle)
     }
 
     /**

@@ -156,6 +156,10 @@ private fun ThemeGradientLayer(
     hasCustomWallpaper: Boolean = false,
     themeIntensity: Float = 1f,
 ) {
+    if (style == GradientBackgroundStyle.Dusk) {
+        if (!hasCustomWallpaper) DuskLandscape(scheme)
+        return
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && supportsSculpted3DShader(style)) {
         Sculpted3DBackgroundLayer(
             style = style,
@@ -819,6 +823,7 @@ private fun wallpaperMeshSpec(
     GradientBackgroundStyle.Aurora,
     GradientBackgroundStyle.MorningMist,
     GradientBackgroundStyle.Ethereal,
+    GradientBackgroundStyle.Dusk,
     GradientBackgroundStyle.AlpineMist -> error("Handled by dedicated spec builders")
 }
 

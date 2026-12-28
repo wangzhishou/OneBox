@@ -271,18 +271,12 @@ fun OneBoxThemedIconBadge(
     themeIndex: Int,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val (container, content) = when (Math.floorMod(themeIndex, 4)) {
-        0 -> colors.primaryContainer to colors.onPrimaryContainer
-        1 -> colors.secondaryContainer to colors.onSecondaryContainer
-        2 -> colors.tertiaryContainer to colors.onTertiaryContainer
-        else -> colors.surfaceContainer to colors.onSurfaceVariant
-    }
+    val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
     OneBoxLeadingIconBadge(
         icon = icon,
         modifier = modifier,
-        containerColor = TonalCardPaletteDefaults.tonedContainer(container),
-        iconTint = TonalCardPaletteDefaults.tonedContent(content),
+        containerColor = palette.iconContainerColor,
+        iconTint = palette.iconContentColor,
     )
 }
 

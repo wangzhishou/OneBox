@@ -19,6 +19,7 @@
 
 package com.wanbaohe.profile
 
+import androidx.compose.ui.platform.LocalDensity
 import com.shifenmiao.common.components.CompactItemGroup
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import android.net.Uri
@@ -62,7 +63,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -288,7 +288,7 @@ fun ProfileContent(
                         settingsComponent = settingsComponent,
                         setting = groupItems[index],
                         appComponent = appComponent,
-                        themeIndex = (groupStartIndex + index) % 3,
+                        themeIndex = groupStartIndex + index,
                     )
                 }
                 if (listStyle == ItemListStyle.Columns) {
@@ -454,7 +454,6 @@ private fun MessageCenterAction() {
 }
 
 private data class ProfileAssetEntry(
-    val id: String,
     val value: String,
     val label: String,
     val icon: ImageVector,
@@ -497,7 +496,6 @@ private fun ProfileStatsRow(
 
     val assets = listOf(
         ProfileAssetEntry(
-            id = "points",
             value = StringUtils.formatNumber(loginState.points),
             label = stringResource(R.string.profile_stats_points),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal,
@@ -506,7 +504,6 @@ private fun ProfileStatsRow(
             onClick = { onNavigate(Screen.BuyCoffee()) },
         ),
         ProfileAssetEntry(
-            id = "files",
             value = StringUtils.formatNumber(fileCount),
             label = stringResource(R.string.profile_stats_files),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
@@ -514,7 +511,6 @@ private fun ProfileStatsRow(
             onClick = { onNavigate(Screen.FileBrowser(folderUri)) },
         ),
         ProfileAssetEntry(
-            id = "favorites",
             value = StringUtils.formatNumber(favoritedCount),
             label = stringResource(R.string.my_favorites_title),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
@@ -522,7 +518,6 @@ private fun ProfileStatsRow(
             onClick = { onNavigate(Screen.Favorites()) },
         ),
         ProfileAssetEntry(
-            id = "recent",
             value = StringUtils.formatNumber(recentCount),
             label = stringResource(R.string.recent_activity_title),
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
@@ -533,44 +528,7 @@ private fun ProfileStatsRow(
 
     // 随全局展示风格（多列 / 网格 / 胶囊）丝滑变形，与下方设置分组保持完全一致的排版秩序
     when (listStyle) {
-        ItemListStyle.Columns -> {
-            val gap = AppTheme.dimens.contentGap
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val wideRow = maxWidth >= 680.dp
-                if (wideRow) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(gap),
-                    ) {
-                        assets.forEach { asset ->
-                            ProfileBentoAssetCard(
-                                entry = asset,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(gap),
-                    ) {
-                        assets.chunked(2).forEach { pair ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(gap),
-                            ) {
-                                pair.forEach { asset ->
-                                    ProfileBentoAssetCard(
-                                        entry = asset,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        ItemListStyle.Columns -> ProfileAssetSummary(assets)
 
         ItemListStyle.Grid -> {
             CompactItemGroup(count = assets.size) { index, cell ->
@@ -682,85 +640,93 @@ private fun countFilesInSaveFolder(folderUri: Uri?): Int = try {
 }
 
 @Composable
-private fun ProfileBentoAssetCard(
-    entry: ProfileAssetEntry,
-    modifier: Modifier = Modifier,
-) {
-    val palette = TonalCardPaletteDefaults.forIndex(entry.themeIndex)
-    GlassCard(
-        onClick = entry.onClick,
-        modifier = modifier.heightIn(min = 118.dp),
-        style = GlassStyle.Regular,
-        colors = tintedGlassCardColors(palette.containerColor),
+private fun ProfileAssetSummary(assets: List<ProfileAssetEntry>) {
+    val gap = AppTheme.dimens.contentGap
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().glassBackground(
+                shape = MaterialTheme.shapes.large,
+                style = GlassStyle.Regular,
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                borderWidth = 0.dp,
+            ),
+        ) {
+            val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val minCellWidth = maxOf(80.dp, 16.dp + 13.dp * assets.maxOf { it.value.length }) * scale
+            val columns = when {
+                maxWidth >= minCellWidth * assets.size -> assets.size
+                maxWidth >= minCellWidth * 2 -> 2
+                else -> 1
+            }
+            Column {
+                for (start in assets.indices step columns) {
+                    Row(Modifier.fillMaxWidth()) {
+                        for (i in start until minOf(start + columns, assets.size)) {
+                            ProfileAssetCell(assets[i], Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+        assets.forEach { entry ->
+            entry.hint?.let { ProfileAssetAction(entry, it) }
+        }
+    }
+}
+
+@Composable
+private fun ProfileAssetCell(entry: ProfileAssetEntry, modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = entry.onClick)
+            .padding(horizontal = 4.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ProfileStatSummary(
-            value = entry.value,
-            label = entry.label,
-            icon = entry.icon,
-            iconTint = palette.iconContentColor,
-            hint = entry.hint,
+        Text(
+            text = entry.value,
+            style = MaterialTheme.typography.titleLargeEmphasized.copy(fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = entry.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
     }
 }
 
 @Composable
-private fun ProfileStatSummary(
-    value: String,
-    label: String,
-    icon: ImageVector,
-    iconTint: Color,
-    hint: String? = null,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = AppTheme.dimens.cardContentPadding, vertical = 12.dp)
+private fun ProfileAssetAction(entry: ProfileAssetEntry, hint: String) {
+    val palette = TonalCardPaletteDefaults.forIndex(entry.themeIndex)
+    GlassCard(
+        onClick = entry.onClick,
+        modifier = Modifier.fillMaxWidth(),
+        style = GlassStyle.Regular,
+        colors = tintedGlassCardColors(palette.containerColor),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .padding(horizontal = AppTheme.dimens.cardContentPadding, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = iconTint,
+            Icon(entry.icon, contentDescription = null, tint = palette.iconContentColor, modifier = Modifier.size(20.dp))
+            Text(
+                text = hint,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge,
+                color = palette.titleColor,
             )
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = palette.supportingContentColor,
             )
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.headlineMediumEmphasized.copy(
-                fontFeatureSettings = "tnum",
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = label,
-            modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (hint != null) {
-            Text(
-                text = hint,
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        } else {
-            Spacer(Modifier.height(16.dp))
         }
     }
 }

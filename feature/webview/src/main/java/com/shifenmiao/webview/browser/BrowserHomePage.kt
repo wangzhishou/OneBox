@@ -188,7 +188,7 @@ fun BrowserHomePage(
                     .padding(
                         top = when {
                             isWideLayout -> 36.dp
-                            isTabHost -> 32.dp
+                            isTabHost -> 10.dp
                             else -> 44.dp
                         },
                         bottom = when {
@@ -202,7 +202,8 @@ fun BrowserHomePage(
                 // 克制的等宽时间刻度与氛围抬头（tnum 杜绝数字抖动）
                 Text(
                     text = timeLabel,
-                    style = MaterialTheme.typography.displaySmall.copy(
+                    modifier = Modifier.align(Alignment.Start),
+                    style = MaterialTheme.typography.displayMedium.copy(
                         fontWeight = FontWeight.Light,
                         fontFeatureSettings = "tnum",
                         letterSpacing = (-0.5).sp,
@@ -211,6 +212,7 @@ fun BrowserHomePage(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
+                    modifier = Modifier.align(Alignment.Start),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -247,7 +249,7 @@ fun BrowserHomePage(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(if (isWideLayout) 28.dp else 32.dp))
+                Spacer(modifier = Modifier.height(if (isWideLayout) 24.dp else 20.dp))
 
                 // 光学英雄搜索胶囊（黄金视觉重心，点击直达搜索）
                 GlassSurface(
@@ -263,7 +265,7 @@ fun BrowserHomePage(
                         },
                     shape = ThemeCorners(28.dp),
                     style = GlassStyle.Thick,
-                    color = scheme.surfaceContainer,
+                    color = scheme.surfaceContainerLowest,
                     borderWidth = 0.dp,
                 ) {
                     Row(
@@ -336,8 +338,9 @@ fun BrowserHomePage(
                 ) {
                     Text(
                         text = stringResource(R.string.browser_popular_sites),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = scheme.onSurface,
                     )
                     Row(
                         modifier = Modifier

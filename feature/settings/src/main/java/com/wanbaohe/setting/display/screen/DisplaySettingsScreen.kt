@@ -19,6 +19,11 @@
 
 package com.wanbaohe.setting.display.screen
 
+import androidx.compose.ui.draw.drawBehind
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePaletteTools
+import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
+import com.wanbaohe.settings.CardColorMode
 import androidx.compose.ui.text.style.TextAlign
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
@@ -150,6 +155,7 @@ fun DisplaySettingsScreen(component: DisplaySettingsComponent) {
                     // 列表样式 / 显示字体 / 文字大小 是高频操作, 提到最上面;
                     // 主题预设与日夜模式在顶栏调色盘弹窗里也有入口, 放后面不影响到达
                     ItemListStyleSetting()
+                    CardColorSetting()
                     FontFamilySettingSection()
                     FontSizeSettingSection(settingsComponent)
                     StartEntrySettingItem()
@@ -1002,8 +1008,76 @@ fun FontSizeQuickSettingItem() {
 }
 
 @Composable
+private fun CardColorSetting() {
+    val mode = LocalSettingsState.current.cardColorMode
+    val manager = LocalSettingsManager.current
+    val scope = rememberCoroutineScope()
+    val scheme = MaterialTheme.colorScheme
+    DataSelector(
+        value = mode,
+        entries = CardColorMode.entries,
+        title = stringResource(R.string.card_color_mode),
+        titleIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePaletteTools,
+        canExpand = false,
+        wrapItems = true,
+        behaveAsContainer = false,
+        titlePadding = PaddingValues(0.dp),
+        contentPadding = PaddingValues(top = 8.dp),
+        itemLeadingContent = { option, selected -> CardColorSwatch(option, selected) },
+        selectedItemColor = when (mode) {
+            CardColorMode.Cycle -> scheme.surfaceContainerHigh
+            CardColorMode.Primary -> scheme.primaryContainer
+            CardColorMode.Secondary -> scheme.secondaryContainer
+            CardColorMode.Tertiary -> scheme.tertiaryContainer
+        },
+        itemContentText = {
+            stringResource(
+                when (it) {
+                    CardColorMode.Cycle -> R.string.card_color_cycle
+                    CardColorMode.Primary -> R.string.theme_preset_primary_color
+                    CardColorMode.Secondary -> R.string.theme_preset_secondary_color
+                    CardColorMode.Tertiary -> R.string.theme_preset_tertiary_color
+                }
+            )
+        },
+        onValueChange = { next ->
+            if (next != mode) scope.launch { manager.setCardColorMode(next) }
+        },
+    )
+}
+
+@Composable
+private fun CardColorSwatch(option: CardColorMode, selected: Boolean) {
+    val palette = option.slot?.let { TonalCardPaletteDefaults.previewSlot(it) }
+    val ink = palette?.iconContentColor ?: MaterialTheme.colorScheme.onSurface
+    val check = palette?.iconContainerColor ?: MaterialTheme.colorScheme.surface
+    Box(
+        modifier = Modifier.padding(end = 5.dp).size(16.dp).drawBehind {
+            if (palette != null || selected) drawCircle(ink)
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
+                contentDescription = null,
+                tint = check,
+                modifier = Modifier.size(13.dp),
+            )
+        } else if (palette == null) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePaletteTools,
+                contentDescription = null,
+                tint = ink,
+            )
+        }
+    }
+}
+
+@Composable
 fun ItemListStyleSetting() {
-    val selected = LocalSettingsState.current.itemListStyle
+    val settings = LocalSettingsState.current
+    val selected = settings.itemListStyle
     val manager = LocalSettingsManager.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1032,5 +1106,13 @@ fun ItemListStyleSetting() {
                 Text(stringResource(label), textAlign = TextAlign.Center)
             },
         )
+
+        if (selected == ItemListStyle.Columns) {
+            AppearanceSwitchRow(
+                label = stringResource(R.string.compact_home_shortcuts),
+                checked = settings.compactHomeShortcuts,
+                onCheckedChange = { scope.launch { manager.setCompactHomeShortcuts(it) } },
+            )
+        }
     }
 }

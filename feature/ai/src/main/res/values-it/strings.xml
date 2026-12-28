@@ -1035,8 +1035,6 @@
     <string name="ai_chat_attachment_uploading">Caricamento in corso...</string>
     <string name="ai_chat_attachment_error">Non riuscito: %1$s</string>
     <string name="ai_chat_go_to_top">Torna in alto</string>
-    <string name="ai_chat_mode_chat_title">Modalità Chat</string>
-    <string name="ai_chat_mode_agent_title">Modalità Agent</string>
     <string name="agent_tool_generate_text_card_title">Genera card con testo e immagini</string>
     <string name="agent_tool_generate_text_card_summary">Impagina ed esporta testo semplice o Markdown (con formule, diagrammi di flusso, codice, tabelle) come card multipagina o immagine lunga, oppure consulta la carta disponibile</string>
     <string name="agent_tool_generate_text_card_param_action">Tipo di operazione: generate (predefinito, impagina ed esporta le immagini delle card) oppure list_stationery (consulta l\'elenco delle carte disponibili).</string>

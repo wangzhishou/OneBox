@@ -1493,6 +1493,14 @@
     <string name="gradient_style_warm_glow">焦糖余晖</string>
     <string name="gradient_style_ethereal">丝雾</string>
     <string name="gradient_style_morning_mist">极简晨雾</string>
+    <string name="compact_home_shortcuts">紧凑显示最近使用和置顶</string>
+    <string name="card_color_mode">卡片配色</string>
+    <string name="card_color_cycle">三色轮换</string>
+    <string name="gradient_style_dusk">暮色山岚</string>
+    <string name="home_catalog_all_pinned">全部已置顶</string>
+    <string name="home_assistant_title">想做点什么？</string>
+    <string name="ai_chat_mode_chat_title">对话</string>
+    <string name="ai_chat_mode_agent_title">调用工具</string>
     <string name="gradient_style_alpine_mist">高山云海</string>
     <string name="gradient_style_neon_cyber">电子梦境</string>
     <string name="custom_background">自定义背景</string>
@@ -3030,18 +3038,18 @@
     <string name="piano_demos_short">示范曲</string>
     <string name="piano_octave_range">音区滑窗</string>
     <string name="ads_privacy_options">广告隐私偏好</string>
-    <string name="home_recent_ribbon_title">最近常用</string>
+    <string name="home_recent_ribbon_title">最近使用</string>
     <string name="home_action_send_to_assistant">问助手</string>
     <string name="home_send_to_assistant_prompt">请围绕「%1$s」帮我进一步处理或提供使用建议：%2$s</string>
     <string name="home_command_search_hint">搜索应用、笔记或问 AI</string>
     <string name="home_pad_toggle_assistant">切换 AI 助手栏</string>
     <string name="home_pad_collapse_assistant">收起 AI 助手栏</string>
     <string name="home_switch_layout_density">切换布局密度</string>
-    <string name="home_greeting_morning">晨光微熹，开启今日灵感</string>
-    <string name="home_greeting_noon">午间小憩，顺手打理待办</string>
-    <string name="home_greeting_afternoon">午后正好，从容推进今日计划</string>
-    <string name="home_greeting_evening">暮色温柔，复盘今日收获</string>
-    <string name="home_greeting_night">夜深静谧，随时唤起 AI 陪伴</string>
+    <string name="home_greeting_morning">早上好</string>
+    <string name="home_greeting_noon">中午好</string>
+    <string name="home_greeting_afternoon">下午好</string>
+    <string name="home_greeting_evening">晚上好</string>
+    <string name="home_greeting_night">夜安</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">我的收藏</string>

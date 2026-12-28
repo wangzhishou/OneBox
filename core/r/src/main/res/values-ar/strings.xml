@@ -1215,6 +1215,14 @@
     <string name="gradient_style_warm_glow">وهج الكراميل</string>
     <string name="gradient_style_ethereal">ضباب حريري</string>
     <string name="gradient_style_morning_mist">ضباب الصباح</string>
+    <string name="compact_home_shortcuts">عرض العناصر الأخيرة والمثبّتة بشكل مضغوط</string>
+    <string name="card_color_mode">ألوان البطاقات</string>
+    <string name="card_color_cycle">تناوب الألوان الثلاثة</string>
+    <string name="gradient_style_dusk">جبال الغسق</string>
+    <string name="home_catalog_all_pinned">الكل مثبّت</string>
+    <string name="home_assistant_title">كيف أساعدك؟</string>
+    <string name="ai_chat_mode_chat_title">دردشة</string>
+    <string name="ai_chat_mode_agent_title">استخدام الأدوات</string>
     <string name="gradient_style_alpine_mist">بحر سحاب الجبال</string>
     <string name="gradient_style_neon_cyber">حلم سيبراني</string>
     <string name="custom_background">خلفية مخصصة</string>
@@ -2943,11 +2951,11 @@
     <string name="home_pad_toggle_assistant">إظهار أو إخفاء لوحة المساعد</string>
     <string name="home_pad_collapse_assistant">طي لوحة المساعد</string>
     <string name="home_switch_layout_density">تبديل كثافة العرض</string>
-    <string name="home_greeting_morning">إشراقة صباحية هادئة لبداية ملهمة</string>
-    <string name="home_greeting_noon">هدوء منتصف اليوم، رتّب مهامك على مهلك</string>
-    <string name="home_greeting_afternoon">ظهيرة هادئة، حافظ على تركيزك</string>
-    <string name="home_greeting_evening">مساء لطيف لمراجعة إنجازات اليوم</string>
-    <string name="home_greeting_night">ليل ساكن، المساعد الذكي معك دائماً</string>
+    <string name="home_greeting_morning">صباح الخير</string>
+    <string name="home_greeting_noon">طاب يومك</string>
+    <string name="home_greeting_afternoon">طاب يومك</string>
+    <string name="home_greeting_evening">مساء الخير</string>
+    <string name="home_greeting_night">مساء الخير</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">مفضلاتي</string>

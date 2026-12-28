@@ -1137,6 +1137,14 @@
     <string name="gradient_style_warm_glow">Cahaya Karamel</string>
     <string name="gradient_style_ethereal">Kabut Sutra</string>
     <string name="gradient_style_morning_mist">Kabut Pagi</string>
+    <string name="compact_home_shortcuts">Tampilan ringkas untuk item terbaru dan tersemat</string>
+    <string name="card_color_mode">Warna kartu</string>
+    <string name="card_color_cycle">Ketiganya bergantian</string>
+    <string name="gradient_style_dusk">Gunung senja</string>
+    <string name="home_catalog_all_pinned">Semua disematkan</string>
+    <string name="home_assistant_title">Apa yang bisa saya bantu?</string>
+    <string name="ai_chat_mode_chat_title">Obrolan</string>
+    <string name="ai_chat_mode_agent_title">Gunakan alat</string>
     <string name="gradient_style_alpine_mist">Lautan Awan Pegunungan</string>
     <string name="gradient_style_neon_cyber">Mimpi Cyber</string>
     <string name="custom_background">Latar Belakang Kustom</string>
@@ -2870,11 +2878,11 @@
     <string name="home_pad_toggle_assistant">Alihkan panel Asisten AI</string>
     <string name="home_pad_collapse_assistant">Tutup panel Asisten AI</string>
     <string name="home_switch_layout_density">Ubah kepadatan tata letak</string>
-    <string name="home_greeting_morning">Cahaya pagi segar, siap berkarya</string>
-    <string name="home_greeting_noon">Siang tenang, atur tugas sesuai ritmemu</string>
-    <string name="home_greeting_afternoon">Sore yang tenang, jaga fokus Anda</string>
-    <string name="home_greeting_evening">Senja lembut, refleksikan hari ini</string>
-    <string name="home_greeting_night">Malam hening, AI selalu siap menemani</string>
+    <string name="home_greeting_morning">Selamat pagi</string>
+    <string name="home_greeting_noon">Selamat siang</string>
+    <string name="home_greeting_afternoon">Selamat sore</string>
+    <string name="home_greeting_evening">Selamat malam</string>
+    <string name="home_greeting_night">Selamat malam</string>
 
     <!-- Browser Tab & Favorites/Recent Hub -->
     <string name="my_favorites_title">Favorit Saya</string>
