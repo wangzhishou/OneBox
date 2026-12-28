@@ -594,7 +594,7 @@ private fun ChatQuickStartCard(
         onClick = onClick,
         modifier = modifier,
         shape = TonalCardPaletteDefaults.shape,
-        style = TonalCardPaletteDefaults.containerStyle,
+        style = com.wanbaohe.core.ui.widget.glass.GlassStyle.Regular,
         colors = CardDefaults.cardColors(
             containerColor = palette.containerColor,
             contentColor = palette.titleColor,
@@ -616,16 +616,24 @@ private fun ChatQuickStartCard(
                 )
             }
             Text(
-                text = item.text,
-                style = MaterialTheme.typography.bodySmall,
+                text = remember(item.text) { item.text.toQuickStartDisplayText() },
+                style = MaterialTheme.typography.bodyMedium,
                 color = palette.titleColor,
-                minLines = 3,
-                maxLines = 3,
+                minLines = 2,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
+
+private val quickStartUrlRegex = Regex("https?://([^\\s/]+)[^\\s]*", RegexOption.IGNORE_CASE)
+private val quickStartWhitespaceRegex = Regex("\\s+")
+
+private fun String.toQuickStartDisplayText(): String =
+    replace(quickStartUrlRegex) { match ->
+        match.groupValues[1].removePrefix("www.")
+    }.replace(quickStartWhitespaceRegex, " ").trim()
 
 private fun List<ChatQuickStartItem>?.toAvailableQuickStartItems(
     fallbackPrompts: List<String>?,

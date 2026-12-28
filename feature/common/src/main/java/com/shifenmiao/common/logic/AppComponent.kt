@@ -170,6 +170,11 @@ class AppComponent @AssistedInject internal constructor(
 
     private var _robotState = MutableStateFlow(RobotState())
     val robotState: StateFlow<RobotState> = _robotState
+    @Volatile
+    private var robotAllowedByRoute: Boolean = true
+
+    private fun canShowRobotNow(state: RobotState = _robotState.value): Boolean =
+        robotAllowedByRoute && !state.disabled && !uiState.value.showDrawer
 
     private val _homeHeaderRevealToken = MutableStateFlow(0)
     val homeHeaderRevealToken: StateFlow<Int> = _homeHeaderRevealToken
@@ -643,12 +648,28 @@ class AppComponent @AssistedInject internal constructor(
 
     fun toggleRobotVisibility(b: Boolean) {
         componentScope.launch {
-            if (!_robotState.value.hasBeenDragged) {
-                _robotState.value = _robotState.value.copy(
-                    visible = b,
-                    scale = 1f,
-                )
-            }
+            val current = _robotState.value
+            val nextVisible = b && canShowRobotNow(current)
+            _robotState.value = current.copy(
+                visible = nextVisible,
+                scale = if (current.hasBeenDragged) current.scale else 1f,
+            )
+        }
+    }
+
+    fun setRobotRouteVisible(allowed: Boolean) {
+        robotAllowedByRoute = allowed
+        val current = _robotState.value
+        _robotState.value = current.copy(
+            visible = allowed && canShowRobotNow(current),
+            scale = if (current.hasBeenDragged) current.scale else 1f,
+        )
+    }
+
+    fun restoreRobotVisibility() {
+        val current = _robotState.value
+        if (canShowRobotNow(current) && !current.visible) {
+            _robotState.value = current.copy(visible = true)
         }
     }
 
@@ -665,7 +686,11 @@ class AppComponent @AssistedInject internal constructor(
         hasComputedInitialPosition: Boolean = true,
     ) {
         val current = _robotState.value
-        val nextVisible = if (!current.hasBeenDragged && visible != null) visible else current.visible
+        val nextVisible = when (visible) {
+            null -> current.visible
+            true -> canShowRobotNow(current)
+            false -> false
+        }
         val nextX = if (!current.hasBeenDragged && offsetXPercent != null) offsetXPercent else current.offsetXPercent
         val nextY = if (!current.hasBeenDragged && offsetYPercent != null) offsetYPercent else current.offsetYPercent
         val nextScale = if (!current.hasBeenDragged) scale else 1f

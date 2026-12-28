@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -326,13 +327,51 @@ fun BrowserHomePage(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.browser_popular_sites),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier
+                            .clip(ThemeCorners(10.dp))
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onPlaySound(BrowserSoundCue.TAP)
+                                showAddDial = true
+                            }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineAddCircleOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = scheme.primary,
+                        )
+                        Text(
+                            text = stringResource(R.string.browser_speed_dial_add),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.primary,
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // 常用网站无框浮岛矩阵（支持长按编辑/删除与自由添加自定义站点）
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val cols = if (maxWidth >= 640.dp) 8 else 4
                     val gap = 12.dp
-                    val displayItems: List<CustomSpeedDialItem?> = speedDials + null
+                    val displayItems = speedDials
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -343,31 +382,21 @@ fun BrowserHomePage(
                                 horizontalArrangement = Arrangement.spacedBy(gap),
                             ) {
                                 rowSites.forEachIndexed { colIdx, site ->
-                                    if (site != null) {
-                                        QuickDialTile(
-                                            site = site,
-                                            modifier = Modifier.weight(1f),
-                                            onClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                onPlaySound(BrowserSoundCue.TAP)
-                                                val nx = (colIdx + 0.5f) / cols.toFloat()
-                                                onStageTapRipple(nx, 0.42f - rowIdx * 0.08f)
-                                                onSiteClick(site.url)
-                                            },
-                                            onLongClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                editingDial = site
-                                            },
-                                        )
-                                    } else {
-                                        AddQuickDialTile(
-                                            modifier = Modifier.weight(1f),
-                                            onClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                showAddDial = true
-                                            },
-                                        )
-                                    }
+                                    QuickDialTile(
+                                        site = site,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onPlaySound(BrowserSoundCue.TAP)
+                                            val nx = (colIdx + 0.5f) / cols.toFloat()
+                                            onStageTapRipple(nx, 0.42f - rowIdx * 0.08f)
+                                            onSiteClick(site.url)
+                                        },
+                                        onLongClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            editingDial = site
+                                        },
+                                    )
                                 }
                                 repeat(cols - rowSites.size) {
                                     Spacer(modifier = Modifier.weight(1f))
@@ -474,47 +503,6 @@ private fun QuickDialTile(
             text = site.title,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun AddQuickDialTile(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clip(ThemeCorners(18.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp, horizontal = 4.dp),
-    ) {
-        GlassSurface(
-            modifier = Modifier.size(52.dp),
-            shape = ThemeCorners(16.dp),
-            style = GlassStyle.Thin,
-            color = scheme.surfaceContainer,
-            borderWidth = 0.dp,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Outlined.LineAddCircleOutline,
-                    contentDescription = stringResource(R.string.browser_speed_dial_add),
-                    modifier = Modifier.size(22.dp),
-                    tint = scheme.onSurfaceVariant,
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.browser_speed_dial_add_short),
-            style = MaterialTheme.typography.labelMedium,
-            color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -856,7 +844,7 @@ private fun SiteDirectoryCompactCard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val subtitle = entry.description.ifBlank { entry.url.extractDisplayHost() }
+    val subtitle = entry.url.extractDisplayHost().ifBlank { entry.categoryName }
     GlassSurface(
         modifier = modifier
             .clip(ThemeCorners(16.dp))
@@ -898,6 +886,11 @@ private fun SiteDirectoryCompactCard(
                         style = MaterialTheme.typography.labelSmall,
                         color = scheme.onSurfaceVariant,
                         maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 9.sp,
+                            maxFontSize = 11.sp,
+                            stepSize = 0.5.sp,
+                        ),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

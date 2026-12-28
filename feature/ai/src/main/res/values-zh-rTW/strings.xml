@@ -1007,9 +1007,7 @@
     <string name="ai_chat_go_to_top">回到頂部</string>
     <string name="agent_tool_manage_todo_param_has_due_time">due_date_millis 是否包含精確時間；false 表示純日期，create_task 時可選</string>
     <string name="ai_chat_mode_chat_title">Chat 模式</string>
-    <string name="ai_chat_mode_chat_description">即時對話 · 快速問答</string>
     <string name="ai_chat_mode_agent_title">Agent 模式</string>
-    <string name="ai_chat_mode_agent_description">規劃執行 · 自動完成任務</string>
 
     <!-- i18n-fill: feature/ai -->
     <string name="agent_tool_bookmark_added">已加入書籤：\n- id: %1$s\n- 標題: %2$s\n- URL: %3$s\n- 分類: %4$s</string>

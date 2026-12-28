@@ -87,6 +87,7 @@ import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.SelectedChromeStyle
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.coroutineScope
@@ -232,8 +233,13 @@ fun BottomNavigationBar(
                     }
                     .let {
                         if (style.isFloatingDock) {
-                            // 轻透悬浮胶囊：无阴影、与内容区清晰分界不露底，复用系统通透底栏材质
-                            it.bottomBarBackground(shape = style.containerShape)
+                            // 悬浮胶囊自身承担玻璃分层，不依赖整页背景层，纯色/浅色背景上也清晰分界
+                            it.glassBackground(
+                                style = style.containerGlassStyle,
+                                shape = style.containerShape,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                borderWidth = 0.dp,
+                            )
                         } else {
                             it.bottomBarBackground(shape = style.containerShape)
                                 .let { m -> if (navigationBarsPadding) m.navigationBarsPadding() else m }
@@ -566,10 +572,13 @@ private fun CenterActionButton(
     )
     val interactionSource = remember { MutableInteractionSource() }
     val buttonShape = ThemeCorners(50)
-    val defaultSelectedBg = MaterialTheme.colorScheme.primaryContainer
+    val defaultSelectedBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val selectedBgColor = action.selectedContainerColor ?: defaultSelectedBg
-    val defaultSelectedContent = TonalCardPaletteDefaults.tonedContent(selectedBgColor)
-    val selectedContentColor = action.selectedContentColor ?: defaultSelectedContent
+    val selectedContentColor = if (action.expanded) {
+        action.selectedContentColor ?: MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        action.selectedContentColor ?: MaterialTheme.colorScheme.primary
+    }
 
     Column(
         modifier = Modifier
@@ -579,10 +588,11 @@ private fun CenterActionButton(
         Box(
             modifier = Modifier
                 .size(style.centerButtonSize)
-                .glassSelectedChrome(
-                    style = style.selectedItemGlassStyle,
+                .glassBackground(
+                    style = GlassStyle.Regular,
                     shape = buttonShape,
-                    color = selectedBgColor,
+                    color = if (action.expanded) MaterialTheme.colorScheme.primaryContainer else selectedBgColor,
+                    borderWidth = 0.dp,
                 )
                 .clip(buttonShape)
                 .clickable(

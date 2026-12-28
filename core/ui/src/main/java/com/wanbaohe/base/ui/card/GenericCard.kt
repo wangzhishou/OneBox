@@ -333,6 +333,7 @@ fun GenericTonalCard(
     iconName: String? = null,
     maxTitleLines: Int = 2,
     compactDenseTitle: Boolean = true,
+    semanticContentSpacing: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     // 传 null 表示无动作菜单；非 null 时应返回非空列表，菜单内容延迟至面板展开时构建。
@@ -428,9 +429,9 @@ fun GenericTonalCard(
             )
     }
 
-    // 按当前字体缩放比（sp -> dp）精确锁定标题、简介与底栏槽位高度，并由卡片外框固定总高：
-    // 中文/CJK 采用单行自适应标题 + 18sp 呼吸行高 2 行简介，彻底消灭中部空白断层；
-    // 拉丁语系保留 2 行标题 + 3 行简介，并随大字体倍率等比增高不裁字、两列严格齐平。
+    // 外框总高随字体缩放比（sp -> dp）等比锁定，保证同行两列严格齐平；
+    // semanticContentSpacing=true 时标题/简介按内容自然换行，把富余高度统一收在简介下方，
+    // 避免拉丁短标题下方残留一行空标题槽；false 时保留原固定槽位兼容其它调用页。
     val titleLineHeight = if (isDenseScript) 22.sp else 20.sp
     val descriptionLineHeight = if (isDenseScript) 18.sp else 16.sp
     val titleSlotHeight = with(density) { (titleLineHeight * resolvedTitleLines).toDp() } + 2.dp
@@ -514,58 +515,88 @@ fun GenericTonalCard(
             Spacer(modifier = Modifier.height(spec.iconTitleGap))
 
             val titleText = highlightedTitle ?: AnnotatedString(title)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(titleSlotHeight),
-                contentAlignment = if (resolvedTitleLines == 1) Alignment.CenterStart else Alignment.TopStart,
-            ) {
-                if (resolvedTitleLines == 1) {
-                    val titleStyle = MaterialTheme.typography.titleMediumEmphasized.copy(
-                        lineHeight = titleLineHeight,
-                        letterSpacing = if (isDenseScript) (-0.15).sp else 0.sp,
-                    )
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = titleText,
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(
+            val titleStyle = MaterialTheme.typography.titleMediumEmphasized.copy(
+                lineHeight = titleLineHeight,
+                letterSpacing = if (isDenseScript) (-0.15).sp else 0.sp,
+            )
+            if (semanticContentSpacing) {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = titleText,
+                    maxLines = resolvedTitleLines,
+                    autoSize = if (resolvedTitleLines == 1) {
+                        TextAutoSize.StepBased(
                             minFontSize = 13.5.sp,
                             maxFontSize = titleStyle.fontSize,
                             stepSize = 0.5.sp,
-                        ),
-                        style = titleStyle,
-                        overflow = TextOverflow.Ellipsis,
-                        color = resolvedPalette.titleColor,
-                    )
-                } else {
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = titleText,
-                        maxLines = resolvedTitleLines,
-                        style = MaterialTheme.typography.titleMediumEmphasized.copy(
-                            lineHeight = titleLineHeight,
-                        ),
-                        overflow = TextOverflow.Ellipsis,
-                        color = resolvedPalette.titleColor,
-                    )
+                        )
+                    } else {
+                        null
+                    },
+                    style = titleStyle,
+                    overflow = TextOverflow.Ellipsis,
+                    color = resolvedPalette.titleColor,
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(titleSlotHeight),
+                    contentAlignment = if (resolvedTitleLines == 1) Alignment.CenterStart else Alignment.TopStart,
+                ) {
+                    if (resolvedTitleLines == 1) {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = titleText,
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 13.5.sp,
+                                maxFontSize = titleStyle.fontSize,
+                                stepSize = 0.5.sp,
+                            ),
+                            style = titleStyle,
+                            overflow = TextOverflow.Ellipsis,
+                            color = resolvedPalette.titleColor,
+                        )
+                    } else {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = titleText,
+                            maxLines = resolvedTitleLines,
+                            style = MaterialTheme.typography.titleMediumEmphasized.copy(
+                                lineHeight = titleLineHeight,
+                            ),
+                            overflow = TextOverflow.Ellipsis,
+                            color = resolvedPalette.titleColor,
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(spec.titleDescriptionGap))
+            Spacer(modifier = Modifier.height(if (semanticContentSpacing) 6.dp else spec.titleDescriptionGap))
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(descriptionSlotHeight),
-                contentAlignment = Alignment.TopStart,
-            ) {
+            if (semanticContentSpacing) {
                 CardDescription(
                     text = highlightedDescription ?: AnnotatedString(description),
                     color = resolvedPalette.descriptionColor,
                     maxLines = spec.descriptionLines,
                     lineHeight = descriptionLineHeight,
                 )
+                Spacer(modifier = Modifier.weight(1f))
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(descriptionSlotHeight),
+                    contentAlignment = Alignment.TopStart,
+                ) {
+                    CardDescription(
+                        text = highlightedDescription ?: AnnotatedString(description),
+                        color = resolvedPalette.descriptionColor,
+                        maxLines = spec.descriptionLines,
+                        lineHeight = descriptionLineHeight,
+                    )
+                }
             }
 
             if (stateBar != null) {

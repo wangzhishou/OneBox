@@ -112,7 +112,7 @@ fun <T> GenericScrollableTabRow(
     val unselectedBg = MaterialTheme.colorScheme.surfaceContainer
     val selectedBg = MaterialTheme.colorScheme.primaryContainer
     val selectedTextColor = TonalCardPaletteDefaults.tonedContent(selectedBg)
-    val unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f)
+    val unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
 
     // 边缘柔焦渐隐由底层 ScrollableTabRow.scrollEdgeFade(scrollState) 按可滚方向按需启用，

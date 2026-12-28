@@ -121,17 +121,22 @@ fun AtelierHeroHeader(
     val subtitleText = whisperLine?.takeIf { it.isNotBlank() } ?: greeting
 
     val density = LocalDensity.current
+    val heroTitleStyle = MaterialTheme.typography.headlineSmallEmphasized.copy(
+        fontSize = 27.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.4).sp,
+    )
     val expandedContentHeight = with(density) {
         val typography = MaterialTheme.typography
         typography.labelSmall.lineHeight.toDp() + 2.dp +
-            typography.headlineSmallEmphasized.lineHeight.toDp() +
-            typography.bodySmall.lineHeight.toDp() + 4.dp +
-            6.dp
+            heroTitleStyle.lineHeight.toDp() +
+            typography.bodySmall.lineHeight.toDp() + 2.dp +
+            4.dp + 10.dp
     }
     val clamped = collapsedFraction.coerceIn(0f, 1f)
     val headerHeight = lerp(expandedContentHeight, 48.dp, clamped)
     val dockSlotSize = lerp(64.dp, 46.dp, clamped)
-    val headerTopPad = lerp(6.dp, 2.dp, clamped)
+    val headerTopPad = lerp(4.dp, 2.dp, clamped)
     val expandedAlpha = (1f - clamped * 1.6f).coerceIn(0f, 1f)
     val compactAlpha = ((clamped - 0.45f) / 0.55f).coerceIn(0f, 1f)
     val compactDateText = rememberAtelierCompactDateSummary(clockRefreshTick)
@@ -144,7 +149,7 @@ fun AtelierHeroHeader(
                 start = AppTheme.dimens.pageHorizontal,
                 end = AppTheme.dimens.pageHorizontal,
                 top = headerTopPad,
-                bottom = 8.dp,
+                bottom = 4.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -173,7 +178,7 @@ fun AtelierHeroHeader(
                         style = MaterialTheme.typography.labelSmall.copy(
                             letterSpacing = 0.2.sp,
                         ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.76f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -185,9 +190,7 @@ fun AtelierHeroHeader(
                     // 2. 品牌视觉锚点（克制有力，点击可手动切换收起/展开门厅）
                     Text(
                         text = stringResource(CoreR.string.app_name),
-                        style = MaterialTheme.typography.headlineSmallEmphasized.copy(
-                            letterSpacing = (-0.4).sp,
-                        ),
+                        style = heroTitleStyle,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -200,7 +203,7 @@ fun AtelierHeroHeader(
                     Text(
                         text = subtitleText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -242,7 +245,7 @@ fun AtelierHeroHeader(
                         style = MaterialTheme.typography.labelSmall.copy(
                             letterSpacing = 0.15.sp,
                         ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.70f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -284,7 +287,7 @@ fun UnifiedCommandBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
-            .padding(bottom = 10.dp),
+            .padding(bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -322,12 +325,12 @@ fun UnifiedCommandBar(
                 imageVector = Icons.Outlined.LineSearch,
                 contentDescription = stringResource(CoreR.string.search),
                 modifier = Modifier.size(17.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = stringResource(CoreR.string.home_command_search_hint),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.68f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -408,7 +411,7 @@ fun HorizontalAtelierHeader(
                 style = MaterialTheme.typography.labelSmall.copy(
                     letterSpacing = 0.15.sp,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -455,7 +458,7 @@ fun HorizontalAtelierHeader(
             Text(
                 text = stringResource(CoreR.string.search),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -538,7 +541,7 @@ private fun HomeLayoutDensityButton(
                 imageVector = targetIcon,
                 contentDescription = stringResource(CoreR.string.home_switch_layout_density),
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

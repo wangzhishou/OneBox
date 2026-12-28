@@ -254,7 +254,6 @@
     <string name="browser_site_data_cleared">Удалены Cookie и данные сайта %1$s</string>
     <string name="browser_site_desktop_mode">Десктопная версия для этого домена</string>
     <string name="browser_speed_dial_add">Добавить сайт</string>
-    <string name="browser_speed_dial_add_short">Добавить</string>
     <string name="browser_speed_dial_edit">Изменить сайт</string>
     <string name="browser_speed_dial_title_hint">Название сайта</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

@@ -432,7 +432,7 @@ internal fun HomeSectionGrid(
                                 Box(modifier = catalogItemAnimation()) {
                                     HomeHorizontalCardsRow(
                                         items = recentItems,
-                                        cardWidth = (gridSpec.columnWidth - 20.dp).coerceAtLeast(120.dp),
+                                        cardWidth = gridSpec.columnWidth.coerceAtLeast(120.dp),
                                         content = content,
                                     )
                                 }

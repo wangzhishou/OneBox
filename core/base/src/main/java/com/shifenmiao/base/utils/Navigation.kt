@@ -51,8 +51,8 @@ object Navigation {
 
     private val landscapeTopLevelEntries: List<Screen>
         get() = listOf(
-            Screen.Search(),
             Screen.NewApp(),
+            Screen.AITabChatScreen(),
             Screen.BrowserTab,
             Screen.Profile(),
         )

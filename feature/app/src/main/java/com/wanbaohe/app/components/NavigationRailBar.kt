@@ -27,8 +27,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -82,10 +82,9 @@ fun NavigationRailBar(
 ) {
     GlassSurface(
         modifier = modifier
-            .displayCutoutPadding()
             .navigationBarsPadding()
             .statusBarsPadding()
-            .padding(start = 8.dp, top = 8.dp, bottom = 8.dp)
+            .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
             .fillMaxHeight(),
         style = OneBoxDesignSystem.drawerGlassStyle,
         shape = ThemeCorners(24.dp),
@@ -93,13 +92,14 @@ fun NavigationRailBar(
         borderWidth = 0.dp,
     ) {
         NavigationRail(
-            // 保持 104dp 悬浮玻璃轨，确保西/德/葡语长标签（如 Configuración / Einstellungen）清晰两行不压缩成极小字号。
+            // 外层已处理 statusBars/navigationBars，这里置空 windowInsets 避免重复扣除 Start/Vertical 系统栏把内容挤窄。
             modifier = Modifier
                 .width(104.dp)
-                .padding(vertical = OneBoxDesignSystem.compactSpacing),
-            containerColor = Color.Transparent
+                .padding(vertical = 4.dp),
+            containerColor = Color.Transparent,
+            windowInsets = WindowInsets(0, 0, 0, 0),
         ) {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+            Spacer(modifier = Modifier.height(4.dp))
             val hasUpdateAvailable = rememberUpdateAvailable()
             screenList.forEachIndexed { index, screen ->
                 val isSelected = index == currentTabPageIndex
@@ -114,7 +114,7 @@ fun NavigationRailBar(
             }
             Spacer(modifier = Modifier.weight(1f))
             footer?.invoke()
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.compactSpacing))
+            Spacer(modifier = Modifier.height(4.dp))
         }
     }
 }
@@ -129,6 +129,7 @@ internal fun RailNavigationItem(
     label: String,
     contentDescription: String,
     showBadge: Boolean = false,
+    compact: Boolean = false,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -154,7 +155,7 @@ internal fun RailNavigationItem(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
-            .padding(horizontal = 6.dp, vertical = 3.dp)
+            .padding(horizontal = 4.dp, vertical = if (compact) 1.dp else 2.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -180,7 +181,7 @@ internal fun RailNavigationItem(
                     }
                 )
                 .indication(interactionSource, ripple(bounded = true))
-                .padding(horizontal = 6.dp, vertical = 8.dp),
+                .padding(horizontal = 6.dp, vertical = if (compact) 4.dp else 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
@@ -200,19 +201,21 @@ internal fun RailNavigationItem(
                     )
                 }
             }
-            Text(
-                text = label,
-                style = labelStyle,
-                color = contentColor,
-                maxLines = 2,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = 10.sp,
-                    maxFontSize = labelStyle.fontSize,
-                    stepSize = 0.5.sp,
-                ),
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-            )
+            if (!compact) {
+                Text(
+                    text = label,
+                    style = labelStyle,
+                    color = contentColor,
+                    maxLines = 2,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 10.sp,
+                        maxFontSize = labelStyle.fontSize,
+                        stepSize = 0.5.sp,
+                    ),
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

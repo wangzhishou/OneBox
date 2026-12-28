@@ -29,12 +29,18 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexAlignItems
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -62,7 +68,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.ai.a2ui.LocalA2uiRenderProvider
 import com.shifenmiao.ai.a2ui.LocalA2uiSubmitHandler
 import com.shifenmiao.ai.component.AIChatComponent
@@ -105,6 +113,7 @@ import com.shifenmiao.model.state.ChatUIState
 import com.shifenmiao.model.state.LocalChatUIState
 import com.shifenmiao.model.state.PageState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.shifenmiao.theme.AppTheme
@@ -674,27 +683,30 @@ private fun UnavailableEngineBanner(
     GlassSurface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.errorContainer,
+        style = GlassStyle.Regular,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        borderWidth = 0.dp,
     ) {
         Column(
-            modifier = Modifier.padding(AppTheme.dimens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKey,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.error,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = modelName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        maxLines = 2,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -707,15 +719,32 @@ private fun UnavailableEngineBanner(
                             providerName
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlexBox(
+                modifier = Modifier.fillMaxWidth(),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    alignItems(FlexAlignItems.Center)
+                    justifyContent(FlexJustifyContent.End)
+                    columnGap(8.dp)
+                    rowGap(8.dp)
+                },
+            ) {
+                val buttonTextAutoSize = TextAutoSize.StepBased(
+                    minFontSize = 11.sp,
+                    maxFontSize = 14.sp,
+                    stepSize = 0.5.sp,
+                )
                 OneSecondaryButton(
                     text = stringResource(R.string.ai_chat_engine_unavailable_switch_model),
                     onClick = onSwitchModel,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.heightIn(min = 40.dp),
+                    textAutoSize = buttonTextAutoSize,
                 )
                 OnePrimaryButton(
                     text = stringResource(
@@ -726,7 +755,8 @@ private fun UnavailableEngineBanner(
                         }
                     ),
                     onClick = onConfigure,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.heightIn(min = 40.dp),
+                    textAutoSize = buttonTextAutoSize,
                 )
             }
         }

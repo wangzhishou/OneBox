@@ -233,6 +233,7 @@ fun HomeCatalogScreen(
                             itemListComponent = itemListComponent,
                             itemWithStats = item,
                             maxTitleLines = 2,
+                            semanticContentSpacing = true,
                             commentCount = item.item.commentCount,
                             onCommentClick = item.item.documentId?.takeIf { it.isNotBlank() }?.let { documentId ->
                                 {

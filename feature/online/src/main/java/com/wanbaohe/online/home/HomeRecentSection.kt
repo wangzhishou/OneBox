@@ -19,6 +19,7 @@ package com.wanbaohe.online.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -28,7 +29,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -66,12 +69,22 @@ internal fun HomeRecentSectionHeader(
             .padding(horizontal = 8.dp)
             .semantics { heading() },
         trailing = {
-            Icon(
-                Icons.Outlined.LineKeyboardArrowRight,
-                contentDescription = action,
-                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(CoreR.string.see_all),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Icon(
+                    Icons.Outlined.LineKeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         },
     )
 }

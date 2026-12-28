@@ -1036,9 +1036,7 @@
     <string name="ai_chat_attachment_error">ล้มเหลว: %1$s</string>
     <string name="ai_chat_go_to_top">กลับขึ้นด้านบน</string>
     <string name="ai_chat_mode_chat_title">โหมด Chat</string>
-    <string name="ai_chat_mode_chat_description">สนทนาทันที · ถามตอบรวดเร็ว</string>
     <string name="ai_chat_mode_agent_title">โหมด Agent</string>
-    <string name="ai_chat_mode_agent_description">วางแผนและดำเนินการ · ทำงานอัตโนมัติ</string>
     <string name="agent_tool_generate_text_card_title">สร้างการ์ดภาพและข้อความ</string>
     <string name="agent_tool_generate_text_card_summary">จัดรูปแบบและส่งออกข้อความล้วนหรือ Markdown (รวมสูตร ผังงาน โค้ด ตาราง) เป็นการ์ดหลายหน้าหรือภาพยาว หรือสอบถามกระดาษเขียนที่มีให้ใช้</string>
     <string name="agent_tool_generate_text_card_param_action">ประเภทการดำเนินการ: generate (ค่าเริ่มต้น จัดรูปแบบและส่งออกภาพการ์ด) หรือ list_stationery (สอบถามรายการกระดาษเขียนที่มีให้ใช้)</string>

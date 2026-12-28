@@ -1036,9 +1036,7 @@
     <string name="ai_chat_attachment_error">Помилка: %1$s</string>
     <string name="ai_chat_go_to_top">Догори</string>
     <string name="ai_chat_mode_chat_title">Режим Chat</string>
-    <string name="ai_chat_mode_chat_description">Миттєвий діалог · швидкі запитання й відповіді</string>
     <string name="ai_chat_mode_agent_title">Режим Agent</string>
-    <string name="ai_chat_mode_agent_description">Планування й виконання · автоматичне виконання завдань</string>
     <string name="agent_tool_generate_text_card_title">Створити картки з текстом і зображеннями</string>
     <string name="agent_tool_generate_text_card_summary">Компонує та експортує звичайний текст або Markdown (з формулами, блок-схемами, кодом, таблицями) у багатосторінкові картки чи довге зображення, або показує доступний папір</string>
     <string name="agent_tool_generate_text_card_param_action">Тип дії: generate (за замовчуванням, компонує та експортує зображення карток) або list_stationery (показує список доступного паперу).</string>

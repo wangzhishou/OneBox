@@ -254,7 +254,6 @@
     <string name="browser_site_data_cleared">已清除 %1$s 的 Cookie 與資料</string>
     <string name="browser_site_desktop_mode">本站使用桌面版</string>
     <string name="browser_speed_dial_add">新增常用網站</string>
-    <string name="browser_speed_dial_add_short">新增</string>
     <string name="browser_speed_dial_edit">編輯常用網站</string>
     <string name="browser_speed_dial_title_hint">網站名稱</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

@@ -106,6 +106,7 @@ fun VerticalStaggeredCard(
     shape: Shape = MaterialTheme.shapes.large,
     index: Int = 0,
     maxTitleLines: Int = 2,
+    semanticContentSpacing: Boolean = false,
     commentCount: Int? = null,
     onCommentClick: (() -> Unit)? = null,
     // 搜索结果场景传入搜索词, 对标题/描述做高亮; 默认 null 时渲染与列表页完全一致
@@ -227,6 +228,7 @@ fun VerticalStaggeredCard(
             // iconName 只放图标注册表 key;为空(null/"")时回退为标题,由 LetterIcon 取当前语言标题首字
             iconName = item.iconName?.takeIf { it.isNotEmpty() } ?: title,
             maxTitleLines = maxTitleLines,
+            semanticContentSpacing = semanticContentSpacing,
             modifier = Modifier.fillMaxWidth(),
             shape = shape,
             palette = resolvedPalette,

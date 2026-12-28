@@ -95,8 +95,8 @@ fun HomeTabRow(
         trailingContent = trailingContent,
         edgePadding = AppTheme.dimens.pageHorizontal,
         indicatorShape = ThemeCorners(50),
-        horizontalPadding = if (isDenseScript) 10.dp else 14.dp,
-        tabSpacing = if (isDenseScript) 2.dp else 6.dp,
+        horizontalPadding = if (isDenseScript) 10.dp else 9.dp,
+        tabSpacing = if (isDenseScript) 2.dp else 1.dp,
         getTitle = { tab -> stringResource(id = tab.titleRes) },
     )
 }

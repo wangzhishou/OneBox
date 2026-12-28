@@ -102,8 +102,6 @@ private const val CYCLE_DARK_ICON_BG_TONE = 34f
 private const val CYCLE_DARK_CONTENT_MIN_CHROMA = 22f
 private const val CYCLE_DARK_CONTENT_MAX_CHROMA = 34f
 private const val CYCLE_DARK_CONTENT_TONE = 90f
-private const val CARD_DESCRIPTION_ALPHA = 0.80f
-private const val CARD_SUPPORTING_ALPHA = 0.65f
 
 private fun normalizeInHct(
     color: Color,
@@ -176,16 +174,8 @@ private class TonalCardCycle(
         // 常规模式正文走纯正高对比中性墨色（onSurface / onSurfaceVariant），色相聚焦在图标与卡面空气感微染；
         // 高对比/反色/色觉辅助模式保留前景配对色以确保无障碍可读性。
         val title = if (preserveContrast) foreground else scheme.onSurface
-        val description = if (preserveContrast) {
-            foreground.copy(alpha = CARD_DESCRIPTION_ALPHA)
-        } else {
-            scheme.onSurfaceVariant.copy(alpha = CARD_DESCRIPTION_ALPHA)
-        }
-        val supporting = if (preserveContrast) {
-            foreground.copy(alpha = CARD_SUPPORTING_ALPHA)
-        } else {
-            scheme.onSurfaceVariant.copy(alpha = CARD_SUPPORTING_ALPHA)
-        }
+        val description = if (preserveContrast) foreground else scheme.onSurfaceVariant
+        val supporting = if (preserveContrast) foreground else scheme.onSurfaceVariant
         return TonalCardPalette(
             containerColor = background,
             iconContentColor = foreground,

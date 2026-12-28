@@ -75,7 +75,6 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 @Composable
 fun InvitationCodeAction(
     loginComponent: LoginComponent,
-    compact: Boolean = false
 ) {
     val loginState = LocalLoginState.current
 
@@ -87,33 +86,12 @@ fun InvitationCodeAction(
             AppToastHost.showToast(AppContext.getString(R.string.login_first))
         }
     }
-    // 展开态: 图标+文字标签(与消息中心入口风格统一); 折叠态: 纯图标按钮
-    if (compact) {
-        GlassIconButton(onClick = onClick) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
-                contentDescription = stringResource(R.string.profile_user_info_invitation_code),
-            )
-        }
-    } else {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 76.dp)
-                .minimumInteractiveComponentSize()
-                .clip(ThemeCorners(12.dp))
-                .clickable(onClick = onClick)
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            ProfileActionLabel(
-                text = stringResource(R.string.profile_user_info_invitation_code),
-            )
-        }
+    GlassIconButton(onClick = onClick) {
+        Icon(
+            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
+            contentDescription = stringResource(R.string.profile_user_info_invitation_code),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 
     if (showDialog.value) {
@@ -141,25 +119,6 @@ fun InvitationCodeAction(
             }
         )
     }
-}
-
-/** 个人主页顶栏入口标签: 限宽内自适应字号并居中, 最多两行(超出省略), 避免长语种撑大按钮挤压昵称 */
-@Composable
-fun ProfileActionLabel(text: String) {
-    val style = MaterialTheme.typography.labelMedium
-    Text(
-        text = text,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = style.copy(letterSpacing = 0.sp),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        textAlign = TextAlign.Center,
-        autoSize = TextAutoSize.StepBased(
-            minFontSize = 9.sp,
-            maxFontSize = style.fontSize,
-            stepSize = 0.5.sp,
-        ),
-    )
 }
 
 @Composable

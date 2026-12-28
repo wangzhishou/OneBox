@@ -19,12 +19,15 @@
 
 package com.shifenmiao.online.component
 
+import android.util.Log
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.common.blog.BlogRepository
 import com.shifenmiao.common.logic.CommonComponent
 import com.shifenmiao.database.AppDatabase
+import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.blog.BlogItem
 import com.shifenmiao.network.api.ApiService
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -88,10 +91,9 @@ class PlaygroundComponent @AssistedInject internal constructor(
                     _lastRefreshTime.value = System.currentTimeMillis()
                 }
                 result.onFailure { error ->
+                    Log.w(TAG, "Blog refresh failed", error)
                     _refreshError.value = error
-                    AppToastHost.showToast(
-                        error.message ?: "加载失败，请稍后重试"
-                    )
+                    AppToastHost.showToast(AppContext.getString(CoreR.string.ai_refresh_failed))
                 }
             } finally {
                 _isRefreshing.value = false
@@ -123,6 +125,7 @@ class PlaygroundComponent @AssistedInject internal constructor(
     }
 
     companion object {
+        private const val TAG = "PlaygroundComponent"
         const val BLOG_TYPE_PLAYGROUND = 2
 
         /** 玩法 Tab 自动刷新最小间隔：5 分钟 */

@@ -96,8 +96,7 @@ fun PlaygroundScreen(
 
             pagingItems.itemCount == 0 && refreshError != null -> {
                 ErrorBox(
-                    errorMessage = refreshError?.message
-                        ?: stringResource(R.string.error_message),
+                    errorMessage = stringResource(R.string.ai_refresh_failed),
                     onGoBack = { playgroundComponent.consumeRefreshError() },
                     onRetry = { playgroundComponent.refresh() }
                 )

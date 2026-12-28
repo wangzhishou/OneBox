@@ -233,7 +233,6 @@
     <string name="browser_site_data_cleared">Wyczyszczono pliki cookie i dane witryny %1$s</string>
     <string name="browser_site_desktop_mode">Wersja desktopowa dla tej domeny</string>
     <string name="browser_speed_dial_add">Dodaj skrót</string>
-    <string name="browser_speed_dial_add_short">Dodaj</string>
     <string name="browser_speed_dial_edit">Edytuj skrót</string>
     <string name="browser_speed_dial_title_hint">Nazwa witryny</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

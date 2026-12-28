@@ -124,10 +124,10 @@ import java.util.Date
 import kotlin.math.abs
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 
-// 横屏助手栏宽度: 收敛至 32%（340..420dp），不再把 Pad 首页主网格挤成狭长 2 列
-private const val AssistantPaneWidthRatio = 0.32f
-private val AssistantPaneMinWidth = 340.dp
-private val AssistantPaneMaxWidth = 420.dp
+// 横屏助手栏宽度: 收敛至 30%（280..380dp），中宽屏给主内容区留出完整双列宽度
+private const val AssistantPaneWidthRatio = 0.30f
+private val AssistantPaneMinWidth = 280.dp
+private val AssistantPaneMaxWidth = 380.dp
 private val WidePadDefaultExpandThreshold = 1000.dp
 
 private const val PAD_PANE_MMKV_ID = "onebox_home_atelier_prefs"
@@ -262,7 +262,8 @@ private fun DrawerNavigationContainer(
         drawerState = drawerState,
         appComponent = appComponent,
         showDrawer = uiState.showDrawer,
-        isDrawerClosedAtAnchor = isDrawerClosedAtAnchor
+        isDrawerClosedAtAnchor = isDrawerClosedAtAnchor,
+        allowRobot = currentScreen is Screen.NewApp,
     )
 
     LocalLayoutDirection.ProvidesValue(LayoutDirection.Rtl) {
@@ -301,14 +302,16 @@ private fun DrawerStateEffects(
     drawerState: DrawerState,
     appComponent: AppComponent,
     showDrawer: Boolean,
-    isDrawerClosedAtAnchor: Boolean
+    isDrawerClosedAtAnchor: Boolean,
+    allowRobot: Boolean,
 ) {
-    LaunchedEffect(showDrawer) {
+    LaunchedEffect(showDrawer, allowRobot) {
         if (showDrawer) {
             appComponent.toggleRobotVisibility(false)
             if (drawerState.targetValue != DrawerValue.Open) drawerState.open()
-        } else if (drawerState.targetValue != DrawerValue.Closed) {
-            drawerState.close()
+        } else {
+            if (drawerState.targetValue != DrawerValue.Closed) drawerState.close()
+            if (allowRobot) appComponent.restoreRobotVisibility()
         }
     }
 
@@ -605,9 +608,7 @@ private fun NavigationContent(
     val focusManager = LocalFocusManager.current
     LaunchedEffect(currentScreen.simpleName) {
         focusManager.clearFocus()
-        if (currentScreen.simpleName != Screen.NewApp().simpleName) {
-            appComponent.toggleRobotVisibility(false)
-        }
+        appComponent.setRobotRouteVisible(currentScreen.simpleName == Screen.NewApp().simpleName)
     }
 
     Children(
@@ -653,29 +654,61 @@ private fun LandscapeRailUtilityActions(
     onOpenCreateMenu: () -> Unit,
     onOpenDrawer: () -> Unit,
 ) {
-    if (showAssistantToggle) {
+    val assistantItem: @Composable () -> Unit = {
         RailNavigationItem(
             selected = assistantExpanded,
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAiChat,
             label = stringResource(id = com.shifenmiao.core.R.string.ai_tab_chat_title),
             contentDescription = stringResource(id = com.shifenmiao.core.R.string.home_pad_toggle_assistant),
+            compact = true,
             onClick = onToggleAssistant,
         )
     }
-    RailNavigationItem(
-        selected = false,
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
-        label = stringResource(id = com.shifenmiao.core.R.string.nav_add),
-        contentDescription = stringResource(id = com.shifenmiao.core.R.string.nav_add),
-        onClick = onOpenCreateMenu,
-    )
-    RailNavigationItem(
-        selected = false,
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawer,
-        label = stringResource(id = com.shifenmiao.core.R.string.settings),
-        contentDescription = stringResource(id = com.shifenmiao.core.R.string.settings),
-        onClick = onOpenDrawer,
-    )
+    val addItem: @Composable () -> Unit = {
+        RailNavigationItem(
+            selected = false,
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,
+            label = stringResource(id = com.shifenmiao.core.R.string.nav_add),
+            contentDescription = stringResource(id = com.shifenmiao.core.R.string.nav_add),
+            compact = true,
+            onClick = onOpenCreateMenu,
+        )
+    }
+    val drawerItem: @Composable () -> Unit = {
+        RailNavigationItem(
+            selected = false,
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineDrawer,
+            label = stringResource(id = com.shifenmiao.core.R.string.settings),
+            contentDescription = stringResource(id = com.shifenmiao.core.R.string.settings),
+            compact = true,
+            onClick = onOpenDrawer,
+        )
+    }
+
+    // 两行网格排布，把底部工具区高度压到约 104dp，compact 横屏也能完整放下 4 个一级入口
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        if (showAssistantToggle) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { assistantItem() }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { addItem() }
+            }
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { drawerItem() }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { addItem() }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { drawerItem() }
+            }
+        }
+    }
 }
 
 @Composable

@@ -190,11 +190,7 @@ object RobotController {
         if (slotCoordinates.size.width <= 0 || slotCoordinates.size.height <= 0) return
 
         val robotState = appComponent.robotState.value
-        val shouldShow = if (!robotState.hasBeenDragged) {
-            !robotState.disabled
-        } else {
-            null
-        }
+        val shouldShow = !robotState.disabled
 
         val rootCoordinates = slotCoordinates.findRootCoordinates()
         val positionInRoot = slotCoordinates.positionInRoot()

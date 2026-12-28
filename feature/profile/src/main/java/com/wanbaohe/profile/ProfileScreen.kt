@@ -56,6 +56,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -110,7 +111,6 @@ import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
 import com.wanbaohe.notification.di.NotificationEntryPoint
 import com.wanbaohe.profile.components.InvitationCodeAction
-import com.wanbaohe.profile.components.ProfileActionLabel
 import com.wanbaohe.profile.model.ProfileSetting
 import com.wanbaohe.profile.screen.vipLevelList
 import com.wanbaohe.profile.service.ProfileAssetStatsService
@@ -120,7 +120,9 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogout
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
@@ -146,7 +148,6 @@ fun ProfileScreen(
         title = {
             ProfileUserSection(
                 loginComponent = loginComponent,
-                collapsedFraction = scrollBehavior.state.collapsedFraction,
                 onEditProfile = {
                     if (loginState.isLogin) {
                         onNavigate(Screen.UserInfo())
@@ -159,7 +160,7 @@ fun ProfileScreen(
                 }
             )
         },
-        type = EnhancedTopAppBarType.Medium,
+        type = EnhancedTopAppBarType.Normal,
         scrollBehavior = scrollBehavior,
         onGoBack = { appComponent.onGoBack() },
         isShowDefaultActions = false,
@@ -287,7 +288,7 @@ fun ProfileContent(
                         settingsComponent = settingsComponent,
                         setting = groupItems[index],
                         appComponent = appComponent,
-                        themeIndex = groupStartIndex + index,
+                        themeIndex = (groupStartIndex + index) % 3,
                     )
                 }
                 if (listStyle == ItemListStyle.Columns) {
@@ -339,7 +340,6 @@ private fun ProfileUserSection(
     onEditProfile: () -> Unit,
     onNavigateToVipLevel: () -> Unit,
     loginComponent: LoginComponent,
-    collapsedFraction: Float = 0f
 ) {
     val loginState = LocalLoginState.current
     Row(
@@ -378,57 +378,34 @@ private fun ProfileUserSection(
                 )
             }
         }
-        // 顶栏折叠后收成纯图标, 展开时为图标+文字标签, 两个入口风格统一
-        // 未登录时，消息中心位置替换为「个人档案」入口
-        val compact = collapsedFraction > 0.5f
-        InvitationCodeAction(
-            loginComponent = loginComponent,
-            compact = compact
-        )
-        Spacer(modifier = Modifier.width(if (compact) 4.dp else 8.dp))
+        // 未登录时，消息中心位置替换为「个人档案」入口，统一玻璃圆钮避免与底部 Tab 文案撞车
+        InvitationCodeAction(loginComponent = loginComponent)
+        Spacer(modifier = Modifier.width(8.dp))
         if (loginState.isLogin) {
-            MessageCenterAction(compact = compact)
+            MessageCenterAction()
         } else {
-            LocalProfileAction(compact = compact)
+            LocalProfileAction()
         }
     }
 }
 
-/** 未登录时顶栏右侧的「个人档案」入口，与消息中心保持完全一致的折叠/展开样式 */
+/** 未登录时顶栏右侧的「个人档案」入口 */
 @Composable
-private fun LocalProfileAction(compact: Boolean = false) {
+private fun LocalProfileAction() {
     val onNavigate = LocalOnNavigate.current
-    val profileIcon: @Composable () -> Unit = {
+    GlassIconButton(onClick = { onNavigate(Screen.LocalPersonalProfile) }) {
         Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineProfile,
             contentDescription = stringResource(R.string.local_profile_short),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    if (compact) {
-        GlassIconButton(onClick = { onNavigate(Screen.LocalPersonalProfile) }) {
-            profileIcon()
-        }
-    } else {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 76.dp)
-                .minimumInteractiveComponentSize()
-                .clip(ThemeCorners(12.dp))
-                .clickable { onNavigate(Screen.LocalPersonalProfile) }
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            profileIcon()
-            ProfileActionLabel(text = stringResource(R.string.local_profile_short))
-        }
-    }
 }
 
 /** 消息中心入口:未读数 >0 时图标右上角红点,进入个人中心/返回时(ON_RESUME)刷新未读数;
  *  展开态图标+文字标签,折叠态纯图标 */
 @Composable
-private fun MessageCenterAction(compact: Boolean = false) {
+private fun MessageCenterAction() {
     val context = LocalComponentActivity.current
     val onNavigate = LocalOnNavigate.current
     val scope = rememberCoroutineScope()
@@ -471,23 +448,8 @@ private fun MessageCenterAction(compact: Boolean = false) {
             }
         }
     }
-    if (compact) {
-        GlassIconButton(onClick = { onNavigate(Screen.Notification) }) {
-            bellWithBadge()
-        }
-    } else {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 76.dp)
-                .minimumInteractiveComponentSize()
-                .clip(ThemeCorners(12.dp))
-                .clickable { onNavigate(Screen.Notification) }
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            bellWithBadge()
-            ProfileActionLabel(text = stringResource(R.string.notification_center))
-        }
+    GlassIconButton(onClick = { onNavigate(Screen.Notification) }) {
+        bellWithBadge()
     }
 }
 
@@ -529,25 +491,8 @@ private fun ProfileStatsRow(
     }
 
     // Count files in the save folder directory
-    val fileCount = remember(folderUri) {
-        try {
-            if (folderUri != null) {
-                val dir = File(folderUri.path ?: return@remember 0)
-                if (dir.exists() && dir.isDirectory) {
-                    dir.listFiles()?.size ?: 0
-                } else 0
-            } else {
-                val defaultDir = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
-                    "OneBox"
-                )
-                if (defaultDir.exists() && defaultDir.isDirectory) {
-                    defaultDir.listFiles()?.size ?: 0
-                } else 0
-            }
-        } catch (_: Exception) {
-            0
-        }
+    val fileCount by produceState(initialValue = 0, folderUri) {
+        value = withContext(Dispatchers.IO) { countFilesInSaveFolder(folderUri) }
     }
 
     val assets = listOf(
@@ -725,6 +670,17 @@ private fun ProfileStatsRow(
     }
 }
 
+private fun countFilesInSaveFolder(folderUri: Uri?): Int = try {
+    val dir = if (folderUri != null) {
+        File(folderUri.path.orEmpty())
+    } else {
+        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "OneBox")
+    }
+    if (dir.exists() && dir.isDirectory) dir.listFiles()?.size ?: 0 else 0
+} catch (_: Exception) {
+    0
+}
+
 @Composable
 private fun ProfileBentoAssetCard(
     entry: ProfileAssetEntry,
@@ -733,8 +689,8 @@ private fun ProfileBentoAssetCard(
     val palette = TonalCardPaletteDefaults.forIndex(entry.themeIndex)
     GlassCard(
         onClick = entry.onClick,
-        modifier = modifier.heightIn(min = 104.dp),
-        style = TonalCardPaletteDefaults.containerStyle,
+        modifier = modifier.heightIn(min = 118.dp),
+        style = GlassStyle.Regular,
         colors = tintedGlassCardColors(palette.containerColor),
     ) {
         ProfileStatSummary(
@@ -786,30 +742,25 @@ private fun ProfileStatSummary(
             ),
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Row(
+        Text(
+            text = label,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (hint != null) {
             Text(
-                text = label,
-                modifier = if (hint != null) Modifier.weight(1f, fill = false) else Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                text = hint,
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (hint != null) {
-                Text(
-                    text = hint,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        } else {
+            Spacer(Modifier.height(16.dp))
         }
     }
 }

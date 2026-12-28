@@ -252,7 +252,6 @@
     <string name="browser_site_data_cleared">Cleared cookies &amp; data for %1$s</string>
     <string name="browser_site_desktop_mode">Desktop site for this domain</string>
     <string name="browser_speed_dial_add">Add shortcut</string>
-    <string name="browser_speed_dial_add_short">Add</string>
     <string name="browser_speed_dial_edit">Edit shortcut</string>
     <string name="browser_speed_dial_title_hint">Site title</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

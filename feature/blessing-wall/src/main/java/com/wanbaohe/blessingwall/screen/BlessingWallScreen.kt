@@ -103,8 +103,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.common.ui.ImmersiveFadeContent
-import com.shifenmiao.common.ui.rememberImmersiveModeState
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
@@ -117,7 +115,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDraw
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVolumeUp
 import com.wanbaohe.blessingwall.R
@@ -482,7 +479,7 @@ private fun BlessingAlcoveCard(
  * 手机端全屏沉浸祈福殿堂：
  * - 底层：OpenGL ES 3.0 2.5D 静室光影舞台（`blessing_sanctuary_stage`，1.2M 像素钳位 + 透明叠加）
  * - 中层：立体圣物旋转 + 全画幅触点感应（短按轻敲 `+1` / 长按 1.1s 蓄力祈愿 `+3`，静音系统点击音）
- * - 顶层：极简顶栏（音效 + 沉浸 + 更多）+ 雅致心愿签 + 底部殿堂速切
+ * - 顶层：极简顶栏（音效 + 更多）+ 雅致心愿签 + 底部殿堂速切
  */
 @Composable
 private fun BlessingPhoneRitualStage(
@@ -495,7 +492,6 @@ private fun BlessingPhoneRitualStage(
 ) {
     val type = spec.type
     val palette = resolvePalette(spec.paletteSlot)
-    val immersiveModeState = rememberImmersiveModeState(initialValue = false)
     val readOnly = component.isHistoryMode
     val colorScheme = MaterialTheme.colorScheme
 
@@ -561,7 +557,6 @@ private fun BlessingPhoneRitualStage(
         },
         onGoBack = component::exitDetail,
         showNavigationBarsPadding = false,
-        immersiveModeState = immersiveModeState,
         colors = topAppBarColors().copy(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
@@ -581,28 +576,6 @@ private fun BlessingPhoneRitualStage(
                 modifier = Modifier.fillMaxSize(),
             )
         },
-        foreground = {
-            if (immersiveModeState.isImmersive) {
-                GlassSurface(
-                    style = GlassStyle.Thin,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = ThemeCorners(50),
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .navigationBarsPadding()
-                        .padding(16.dp)
-                        .clip(ThemeCorners(50))
-                        .clickable { immersiveModeState.exitImmersive() },
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineVisibility,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(10.dp),
-                    )
-                }
-            }
-        },
         actions = {
             if (!readOnly) {
                 GlassIconButton(onClick = component::toggleSoundEnabled) {
@@ -611,12 +584,6 @@ private fun BlessingPhoneRitualStage(
                         contentDescription = stringResource(
                             if (soundEnabled) R.string.blessing_sound_on else R.string.blessing_sound_off,
                         ),
-                    )
-                }
-                GlassIconButton(onClick = { immersiveModeState.toggle() }) {
-                    Icon(
-                        imageVector = Icons.Outlined.LineVisibility,
-                        contentDescription = stringResource(R.string.blessing_menu_fullscreen),
                     )
                 }
             }
@@ -687,126 +654,124 @@ private fun BlessingPhoneRitualStage(
             }
         },
     ) {
-        ImmersiveFadeContent(visible = immersiveModeState.isUiVisible) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                // 顶部：未写心愿时名称已安放于顶栏居中（永不压头）；写下心愿后由心愿签文优雅呈现
-                if (wish.isNotBlank()) {
-                    Row(
-                        modifier = Modifier
-                            .widthIn(max = 340.dp)
-                            .clip(ThemeCorners(OneBoxDesignSystem.largeRadius))
-                            .then(
-                                if (readOnly) Modifier else Modifier.clickable { isWishSheetVisible = true },
-                            )
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = wish,
-                            color = palette.content,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // 顶部：未写心愿时名称已安放于顶栏居中（永不压头）；写下心愿后由心愿签文优雅呈现
+            if (wish.isNotBlank()) {
+                Row(
+                    modifier = Modifier
+                        .widthIn(max = 340.dp)
+                        .clip(ThemeCorners(OneBoxDesignSystem.largeRadius))
+                        .then(
+                            if (readOnly) Modifier else Modifier.clickable { isWishSheetVisible = true },
                         )
-                        if (!readOnly) {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Icon(
-                                imageVector = Icons.Outlined.LineDraw,
-                                contentDescription = stringResource(R.string.blessing_wish_edit),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(15.dp),
-                            )
-                        }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = wish,
+                        color = palette.content,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (!readOnly) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.Outlined.LineDraw,
+                            contentDescription = stringResource(R.string.blessing_wish_edit),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(15.dp),
+                        )
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.weight(1f))
 
-                // 底部极简交互坞：心愿入口 + 轻柔左右殿堂速切
-                if (readOnly) {
-                    GlassSurface(
-                        style = GlassStyle.Thin,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = ThemeCorners(50),
-                    ) {
+            // 底部极简交互坞：心愿入口 + 轻柔左右殿堂速切
+            if (readOnly) {
+                GlassSurface(
+                    style = GlassStyle.Thin,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = ThemeCorners(50),
+                ) {
+                    Text(
+                        text = stringResource(R.string.blessing_history_readonly_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (count == 0) {
                         Text(
-                            text = stringResource(R.string.blessing_history_readonly_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            text = stringResource(R.string.blessing_hold_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
                         )
                     }
-                } else {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        if (count == 0) {
-                            Text(
-                                text = stringResource(R.string.blessing_hold_hint),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                        GlassIconButton(onClick = { switchByOffset(-1) }) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineChevronLeft,
+                                contentDescription = null,
                             )
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        GlassSurface(
+                            style = GlassStyle.Regular,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = ThemeCorners(50),
+                            modifier = Modifier
+                                .widthIn(max = 220.dp)
+                                .clip(ThemeCorners(50))
+                                .clickable { isWishSheetVisible = true },
                         ) {
-                            GlassIconButton(onClick = { switchByOffset(-1) }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.LineChevronLeft,
-                                    contentDescription = null,
-                                )
-                            }
-                            GlassSurface(
-                                style = GlassStyle.Regular,
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                shape = ThemeCorners(50),
-                                modifier = Modifier
-                                    .widthIn(max = 220.dp)
-                                    .clip(ThemeCorners(50))
-                                    .clickable { isWishSheetVisible = true },
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Text(
-                                        text = if (wish.isBlank()) {
-                                            stringResource(R.string.blessing_wish_placeholder)
-                                        } else {
-                                            pageTitle
-                                        },
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Outlined.LineDraw,
-                                        contentDescription = stringResource(R.string.blessing_wish_edit),
-                                        tint = palette.content,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                }
-                            }
-                            GlassIconButton(onClick = { switchByOffset(+1) }) {
+                                Text(
+                                    text = if (wish.isBlank()) {
+                                        stringResource(R.string.blessing_wish_placeholder)
+                                    } else {
+                                        pageTitle
+                                    },
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                                 Icon(
-                                    imageVector = Icons.Outlined.LineChevronRight,
-                                    contentDescription = null,
+                                    imageVector = Icons.Outlined.LineDraw,
+                                    contentDescription = stringResource(R.string.blessing_wish_edit),
+                                    tint = palette.content,
+                                    modifier = Modifier.size(14.dp),
                                 )
                             }
+                        }
+                        GlassIconButton(onClick = { switchByOffset(+1) }) {
+                            Icon(
+                                imageVector = Icons.Outlined.LineChevronRight,
+                                contentDescription = null,
+                            )
                         }
                     }
                 }
