@@ -76,4 +76,6 @@
         <item>Sat</item>
         <item>Sun</item>
     </string-array>
+    <string name="express_screen_subtitle">Track routes and manage local parcels</string>
+    <string name="express_screen_title">Parcel Tracking</string>
 </resources>

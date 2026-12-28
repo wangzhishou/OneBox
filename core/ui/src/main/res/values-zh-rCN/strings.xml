@@ -76,4 +76,6 @@
         <item>六</item>
         <item>日</item>
     </string-array>
+    <string name="express_screen_subtitle">物流轨迹追踪与本地包裹管理</string>
+    <string name="express_screen_title">快递查询</string>
 </resources>

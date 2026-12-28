@@ -53,4 +53,6 @@
         <item>Sob</item>
         <item>Niedz</item>
     </string-array>
+    <string name="express_screen_subtitle">Śledź trasy i zarządzaj lokalnymi paczkami</string>
+    <string name="express_screen_title">Śledzenie przesyłek</string>
 </resources>

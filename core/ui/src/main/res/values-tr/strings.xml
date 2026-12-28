@@ -72,4 +72,6 @@
     <string name="date_picker_apply">Uygula</string>
     <string name="date_picker_input_title">Tarih girin</string>
     <string name="date_picker_input_hint">İpucu: Tarihi girdikten sonra Uygula düğmesine dokunun</string>
+    <string name="express_screen_title">Kargo Takibi</string>
+    <string name="express_screen_subtitle">Rotaları izleyin ve yerel paketlerinizi yönetin</string>
 </resources>

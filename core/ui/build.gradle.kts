@@ -44,8 +44,6 @@ androidComponents.finalizeDsl { android ->
         // 因此继续通过 src/nogms 与 src/foss 隔离各自的 InAppReviewPrompt 实现
         listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/nogms/java")
-            getByName(flavor).kotlin.directories.add("src/cn/java")
-            getByName(flavor).res.directories.add("src/cn/res")
         }
     }
 }

@@ -53,4 +53,6 @@
         <item>ส</item>
         <item>อา</item>
     </string-array>
+    <string name="express_screen_subtitle">ติดตามเส้นทางพัสดุและจัดการพัสดุในเครื่อง</string>
+    <string name="express_screen_title">ติดตามพัสดุ</string>
 </resources>

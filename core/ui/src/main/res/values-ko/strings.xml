@@ -72,4 +72,6 @@
     <string name="date_picker_apply">적용</string>
     <string name="date_picker_input_title">날짜 입력</string>
     <string name="date_picker_input_hint">팁: 날짜를 입력한 후 적용을 탭하세요</string>
+    <string name="express_screen_title">택배 조회</string>
+    <string name="express_screen_subtitle">배송 경로를 확인하고 로컬 택배를 관리하세요</string>
 </resources>
