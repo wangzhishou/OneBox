@@ -37,6 +37,9 @@ internal object UrlConstantsFlavor {
     const val USER_AGREEMENT_URL = "https://www.oneboxable.com/agreement/global.html"
     const val PRIVACY_POLICY_URL = "https://www.oneboxable.com/privacy/global.html"
 
+    /** 隐私弹窗版本号：foss 无国内广告与 OAID 披露变更，保持 1 不重复打扰老用户 */
+    const val PRIVACY_POLICY_VERSION = 1
+
     // 公开低权限游客 token(与 google 渠道相同, 有意公开): 硬编码以便 F-Droid 构建(无 keystore.properties)也可用
     const val ACCESS_TOKEN: String = "f09ed9c1163256813a9730c0ee4cebce576f7db6b44a37c7906d18a"
 

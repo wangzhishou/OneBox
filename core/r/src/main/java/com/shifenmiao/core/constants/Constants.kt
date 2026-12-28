@@ -83,9 +83,9 @@ object Constants {
     const val COUNT_DOWN_TIME = 8
 
     /**
-     * 隐私策略弹窗版本号
+     * 隐私策略弹窗版本号（按渠道隔离，见各源码集 UrlConstantsFlavor）
      */
-    const val PRIVACY_POLICY_VERSION = 1
+    const val PRIVACY_POLICY_VERSION: Int = UrlConstantsFlavor.PRIVACY_POLICY_VERSION
 
     /**
      * 默认日期格式

@@ -57,6 +57,7 @@ androidComponents.finalizeDsl { android ->
     android.sourceSets {
         listOf("onebox", "xiaomi", "yyb", "oppo", "vivo", "huawei").forEach { flavor ->
             getByName(flavor).kotlin.directories.add("src/domestic/java")
+            getByName(flavor).res.directories.add("src/domestic/res")
         }
     }
 }

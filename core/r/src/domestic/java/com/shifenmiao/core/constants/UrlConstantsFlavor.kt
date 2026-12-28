@@ -35,6 +35,9 @@ internal object UrlConstantsFlavor {
     const val USER_AGREEMENT_URL = "https://www.shifenmiao.com/privacy/agreement.html"
     const val PRIVACY_POLICY_URL = "https://www.shifenmiao.com/privacy/index.html"
 
+    /** 隐私弹窗版本号：本次新增国内 OAID 与广告 SDK 明示，升至 2 让存量用户重新同意 */
+    const val PRIVACY_POLICY_VERSION = 2
+
     val ACCESS_TOKEN: String = BuildConfig.GuestAccessToken
 
     /**

@@ -35,6 +35,9 @@ internal object UrlConstantsFlavor {
     const val USER_AGREEMENT_URL = "https://www.oneboxable.com/agreement/global.html"
     const val PRIVACY_POLICY_URL = "https://www.oneboxable.com/privacy/global.html"
 
+    /** 隐私弹窗版本号：google 渠道不弹首启隐私框，保持 1 */
+    const val PRIVACY_POLICY_VERSION = 1
+
     val ACCESS_TOKEN: String = BuildConfig.GuestAccessToken
 
     /**

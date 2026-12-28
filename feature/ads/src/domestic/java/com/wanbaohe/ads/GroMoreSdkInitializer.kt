@@ -43,7 +43,8 @@ import javax.inject.Singleton
  *
  * 合规红线：
  * 1. 用户未同意隐私协议前绝不触达 `TTAdSdk.init/start`；
- * 2. 关闭位置、应用列表、电话状态、WiFi 状态、外置存储、ANDROID_ID、录音权限、消息推送及 OAID 采集；
+ * 2. 关闭位置、应用列表、电话状态、WiFi 状态、外置存储、ANDROID_ID、录音权限及消息推送采集；
+ *    OAID 用于广告归因与反作弊，已在隐私政策及首启弹窗明示，仅在同意隐私政策后启用；
  * 3. `TTAdSdk.Callback` 可能从子线程回调，所有状态流转与回调派发统一收口到主线程保证线程安全。
  */
 @Singleton
@@ -176,7 +177,7 @@ class GroMoreSdkInitializer @Inject constructor(
             .supportMultiProcess(false)
             // 聚合 SDK 必须显式开启聚合功能，否则瀑布流不生效（报 40006）
             .useMediation(true)
-            // 合规：全量收紧敏感权限与设备标识采集，避免国内渠道机审/隐私审查误伤
+            // 合规：收紧非必要敏感权限采集；OAID 已在隐私政策明示，用于广告归因与竞价填充
             .customController(object : TTCustomController() {
                 override fun isCanUseLocation(): Boolean = false
                 override fun alist(): Boolean = false
@@ -188,8 +189,7 @@ class GroMoreSdkInitializer @Inject constructor(
                 override fun isCanUseMessage(): Boolean = false
                 override fun getMediationPrivacyConfig(): IMediationPrivacyConfig =
                     object : MediationPrivacyConfig() {
-                        // 默认关闭 OAID 采集，保持与当前隐私政策最小化采集承诺一致
-                        override fun isCanUseOaid(): Boolean = false
+                        override fun isCanUseOaid(): Boolean = true
                     }
             })
             .build()
