@@ -112,7 +112,6 @@ import com.wanbaohe.engine.android.tilestage.GlTileStagePalette
 import com.wanbaohe.engine.android.tilestage.TileStageCameraProjection
 import com.wanbaohe.engine.android.tilestage.TileStageViewMode
 import com.wanbaohe.engine.android.tilestage.bakeTextGlyphAtlas
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.sudoku.R
 import com.wanbaohe.sudoku.component.SudokuComponent
 import com.wanbaohe.sudoku.component.SudokuFeedbackEvent
@@ -368,7 +367,8 @@ private fun SudokuBoard(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val isGlassEnabled = LocalSettingsState.current.isGlassAlphaEnabled
+    // Always render the 3D crystal acrylic stage (matching Decision Wheel & Board Games' default crystal glass style)
+    val isGlassEnabled = true
     val isDarkTheme = colorScheme.surface.luminance() < 0.5f
     val viewMode = state.settings.viewMode
     val tiltRad by animateFloatAsState(
@@ -402,10 +402,15 @@ private fun SudokuBoard(
     }
 
     val stagePalette = remember(colorScheme, isGlassEnabled, isDarkTheme) {
+        val trayGlass = lerp(
+            colorScheme.surfaceContainerLow,
+            colorScheme.primaryContainer,
+            if (isDarkTheme) 0.54f else 0.68f
+        )
         GlTileStagePalette(
-            trayColor = colorScheme.surfaceContainer,
-            trayBorderColor = if (isDarkTheme) colorScheme.primaryContainer else colorScheme.onSurfaceVariant,
-            slotColor = colorScheme.primaryContainer.copy(alpha = if (isDarkTheme) 0.42f else 0.48f),
+            trayColor = trayGlass,
+            trayBorderColor = if (isDarkTheme) colorScheme.primaryContainer else colorScheme.primary,
+            slotColor = colorScheme.secondaryContainer.copy(alpha = if (isDarkTheme) 0.44f else 0.48f),
             gridLineColor = Color.Transparent,
             accentColor = colorScheme.primary,
             isDarkTheme = isDarkTheme,
@@ -421,10 +426,9 @@ private fun SudokuBoard(
         state.settings.autoCheck,
         colorScheme,
         isGlassEnabled,
-        isDarkTheme,
-        viewMode
+        isDarkTheme
     ) {
-        buildBoardTiles(state, colorScheme, isGlassEnabled, isDarkTheme, viewMode)
+        buildBoardTiles(state, colorScheme, isGlassEnabled, isDarkTheme)
     }
 
     var ripple by remember { mutableStateOf<GlTileRippleEvent?>(null) }
@@ -616,8 +620,7 @@ private fun buildBoardTiles(
     state: SudokuUiState,
     colorScheme: androidx.compose.material3.ColorScheme,
     isGlassEnabled: Boolean,
-    isDarkTheme: Boolean,
-    viewMode: TileStageViewMode
+    isDarkTheme: Boolean
 ): List<GlTileSpec> {
     val puzzle = state.puzzle
     val entries = state.entries
@@ -627,11 +630,8 @@ private fun buildBoardTiles(
     val selected = state.selectedIndex
     val selectedEntry = selected?.let { entries.getOrNull(it) } ?: 0
     val tileSizeUv = SUDOKU_CELL_SPAN_UV * 0.90f
-    val elevScale = when (viewMode) {
-        TileStageViewMode.Mode2D -> 0.42f
-        TileStageViewMode.Mode25D -> 0.85f
-        TileStageViewMode.Mode3D -> 1.15f
-    }
+    // Height smoothly extrudes via depthFactor in kTileVert across 2D -> 2.5D -> 3D
+    val elevScale = 1.32f
     val containerCycle = arrayOf(
         colorScheme.primaryContainer,
         colorScheme.secondaryContainer,
@@ -664,59 +664,60 @@ private fun buildBoardTiles(
         val specular: Float
         when {
             isSelected -> {
-                fill = lerp(colorScheme.primaryContainer, colorScheme.primary, if (isDarkTheme) 0.18f else 0.16f)
-                    .copy(alpha = if (isGlassEnabled) 0.86f else 0.98f)
+                fill = lerp(colorScheme.primaryContainer, colorScheme.primary, if (isDarkTheme) 0.24f else 0.20f)
+                    .copy(alpha = if (isGlassEnabled) (if (isDarkTheme) 0.44f else 0.46f) else 0.98f)
                 accent = colorScheme.primary
-                elevation = 0.044f * elevScale
-                glow = 0.28f
-                specular = 0.72f
+                elevation = 0.046f * elevScale
+                glow = 0.30f
+                specular = 0.78f
             }
             isError -> {
-                fill = colorScheme.errorContainer.copy(alpha = if (isGlassEnabled) 0.84f else 0.96f)
+                fill = lerp(colorScheme.errorContainer, colorScheme.error, 0.18f)
+                    .copy(alpha = if (isGlassEnabled) 0.45f else 0.96f)
                 accent = colorScheme.error
-                elevation = 0.038f * elevScale
-                glow = 0.36f
-                specular = 0.62f
+                elevation = 0.040f * elevScale
+                glow = 0.38f
+                specular = 0.68f
             }
             sameNumber -> {
-                fill = lerp(colorScheme.secondaryContainer, colorScheme.secondary, 0.14f)
-                    .copy(alpha = if (isGlassEnabled) 0.76f else 0.92f)
+                fill = lerp(colorScheme.secondaryContainer, colorScheme.secondary, 0.18f)
+                    .copy(alpha = if (isGlassEnabled) (if (isDarkTheme) 0.40f else 0.43f) else 0.92f)
                 accent = colorScheme.secondary
-                elevation = 0.030f * elevScale
-                glow = 0.16f
-                specular = 0.64f
+                elevation = 0.034f * elevScale
+                glow = 0.18f
+                specular = 0.70f
             }
             related -> {
-                fill = colorScheme.primaryContainer.copy(alpha = if (isGlassEnabled) (if (isDarkTheme) 0.42f else 0.56f) else 0.62f)
+                fill = colorScheme.primaryContainer.copy(alpha = if (isGlassEnabled) (if (isDarkTheme) 0.32f else 0.36f) else 0.68f)
                 accent = colorScheme.primary
-                elevation = 0.018f * elevScale
-                glow = 0.04f
-                specular = 0.48f
+                elevation = 0.022f * elevScale
+                glow = 0.06f
+                specular = 0.56f
             }
             given -> {
                 fill = palaceBase.copy(
-                    alpha = if (isGlassEnabled) (if (isDarkTheme) 0.42f else 0.62f) else 0.90f
+                    alpha = if (isGlassEnabled) (if (isDarkTheme) 0.35f else 0.39f) else 0.90f
                 )
                 accent = palaceAccent
-                elevation = 0.015f * elevScale
+                elevation = 0.026f * elevScale
                 glow = 0f
-                specular = 0.44f
+                specular = 0.54f
             }
             else -> {
                 fill = palaceBase.copy(
-                    alpha = if (isGlassEnabled) (if (isDarkTheme) 0.20f else 0.36f) else 0.68f
+                    alpha = if (isGlassEnabled) (if (isDarkTheme) 0.14f else 0.18f) else 0.68f
                 )
-                accent = palaceBase
-                elevation = 0.006f * elevScale
+                accent = palaceAccent
+                elevation = 0.0055f
                 glow = 0f
-                specular = 0.24f
+                specular = 0.26f
             }
         }
 
         val glyphTint = when {
-            isError -> colorScheme.error
-            given -> colorScheme.onSurface.copy(alpha = 0.92f)
-            else -> colorScheme.primary
+            isError -> colorScheme.error.copy(alpha = 0.98f)
+            given -> colorScheme.onSurface.copy(alpha = 0.98f)
+            else -> colorScheme.primary.copy(alpha = 0.98f)
         }
 
         val u = sudokuCellCenterUv(col)
@@ -732,7 +733,7 @@ private fun buildBoardTiles(
             toElevation = elevation,
             fromScale = 1f,
             toScale = 1f,
-            cornerRadius = 0.22f,
+            cornerRadius = 0.15f,
             glow = glow,
             specular = specular,
             glyphIndex = if (entry in 1..9) entry - 1 else -1,

@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomOut
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.common.game.ProceduralGameAudio
 import com.wanbaohe.common.game.GameSoundCue
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
@@ -91,7 +90,6 @@ fun MinesweeperBoardStage(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.surface.luminance() < 0.5f
-    val settingsState = LocalSettingsState.current
     val haptic = LocalHapticFeedback.current
 
     val rows = state.board.size.coerceAtLeast(1)
@@ -122,12 +120,18 @@ fun MinesweeperBoardStage(
 
     val atlas = remember { createKeycapGlyphAtlas() }
 
-    val isGlass = settingsState.isGlassAlphaEnabled
+    // Always render the 3D crystal acrylic stage (matching Decision Wheel & Board Games' default crystal glass style)
+    val isGlass = true
 
     val palette = remember(colorScheme, isDark, isGlass) {
+        val trayGlass = mixStageColor(
+            colorScheme.surfaceContainerLow,
+            colorScheme.primaryContainer,
+            if (isDark) 0.54f else 0.68f
+        )
         GlTileStagePalette(
-            trayColor = colorScheme.surfaceContainer,
-            trayBorderColor = if (isDark) colorScheme.primaryContainer else colorScheme.onSurfaceVariant,
+            trayColor = trayGlass,
+            trayBorderColor = if (isDark) colorScheme.primaryContainer else colorScheme.primary,
             slotColor = Color.Transparent,
             gridLineColor = Color.Transparent,
             accentColor = colorScheme.primary,
@@ -281,7 +285,6 @@ fun MinesweeperBoardStage(
         colorScheme,
         isDark,
         isGlass,
-        state.viewMode,
         pressedCell,
         chordPreview,
         waveAnimating,
@@ -291,7 +294,6 @@ fun MinesweeperBoardStage(
             board = state.board,
             isDark = isDark,
             isGlass = isGlass,
-            viewMode = state.viewMode,
             surfaceColor = colorScheme.surfaceContainer,
             wellTint = colorScheme.primaryContainer,
             keycapA = colorScheme.primaryContainer,
@@ -513,7 +515,6 @@ private fun buildKeycapSpecs(
     board: List<List<Cell>>,
     isDark: Boolean,
     isGlass: Boolean,
-    viewMode: TileStageViewMode,
     surfaceColor: Color,
     wellTint: Color,
     keycapA: Color,
@@ -536,19 +537,17 @@ private fun buildKeycapSpecs(
     if (cols == 0) return emptyList()
     val sizeU = 0.89f / cols
     val sizeV = 0.89f / rows
-    val elevScale = when (viewMode) {
-        TileStageViewMode.Mode2D -> 0.42f
-        TileStageViewMode.Mode25D -> 0.85f
-        TileStageViewMode.Mode3D -> 1.15f
-    }
-    val wellAlpha = if (isGlass) (if (isDark) 0.14f else 0.20f) else 0.82f
-    val capAlpha = if (isGlass) (if (isDark) 0.62f else 0.76f) else 1f
-    val flagAlpha = if (isGlass) (if (isDark) 0.78f else 0.88f) else 1f
-    val alertAlpha = if (isGlass) 0.86f else 1f
-    val wellFill = mixStageColor(surfaceColor, wellTint, 0.14f).copy(alpha = wellAlpha)
-    val chordWellFill = mixStageColor(surfaceColor, tertiaryAccent, 0.20f).copy(alpha = if (isGlass) 0.34f else 0.86f)
-    val detonatedFill = mixStageColor(errorContainer, errorColor, 0.2f).copy(alpha = alertAlpha)
-    val revealedMineFill = mixStageColor(surfaceColor, errorContainer, 0.58f).copy(alpha = alertAlpha)
+    // Height smoothly extrudes via depthFactor in kTileVert across 2D -> 2.5D -> 3D
+    val elevScale = 1.32f
+    // Translucent crystal top alpha target: 0.36..0.46 for raised caps, airy recessed panes for revealed cells
+    val wellAlpha = if (isGlass) (if (isDark) 0.14f else 0.18f) else 0.82f
+    val capAlpha = if (isGlass) (if (isDark) 0.38f else 0.42f) else 1f
+    val flagAlpha = if (isGlass) (if (isDark) 0.43f else 0.45f) else 1f
+    val alertAlpha = if (isGlass) 0.46f else 1f
+    val wellFill = mixStageColor(surfaceColor, wellTint, 0.16f).copy(alpha = wellAlpha)
+    val chordWellFill = mixStageColor(surfaceColor, tertiaryAccent, 0.24f).copy(alpha = if (isGlass) 0.30f else 0.86f)
+    val detonatedFill = mixStageColor(errorContainer, errorColor, 0.24f).copy(alpha = alertAlpha)
+    val revealedMineFill = mixStageColor(surfaceColor, errorContainer, 0.62f).copy(alpha = alertAlpha)
     val specs = ArrayList<GlTileSpec>(rows * cols)
 
     for (r in 0 until rows) {
@@ -567,15 +566,15 @@ private fun buildKeycapSpecs(
                             fromV = v,
                             sizeU = sizeU,
                             sizeV = sizeV,
-                            fromElevation = 0.040f * elevScale,
-                            toElevation = 0.040f * elevScale,
-                            cornerRadius = 0.22f,
+                            fromElevation = 0.044f * elevScale,
+                            toElevation = 0.044f * elevScale,
+                            cornerRadius = 0.16f,
                             glow = 0.32f,
-                            specular = if (isGlass) 0.62f else 0.45f,
+                            specular = if (isGlass) 0.66f else 0.45f,
                             glyphIndex = GLYPH_WRONG_FLAG_INDEX,
                             fillColor = detonatedFill,
                             accentColor = errorColor,
-                            glyphTint = errorColor
+                            glyphTint = errorColor.copy(alpha = 0.98f)
                         )
                     )
                 }
@@ -583,20 +582,20 @@ private fun buildKeycapSpecs(
                 cell.isRevealed && cell.isMine -> {
                     val delay = (cell.revealWaveOrder.coerceAtLeast(0) * 0.022f).coerceAtMost(0.32f)
                     val animateWave = waveAnimating && cell.revealWaveOrder >= 0
-                    val targetElev = (if (cell.isDetonatedMine) 0.020f else 0.010f) * elevScale
+                    val targetElev = (if (cell.isDetonatedMine) 0.028f else 0.014f) * elevScale
                     specs.add(
                         GlTileSpec(
                             fromU = u,
                             fromV = v,
                             sizeU = sizeU,
                             sizeV = sizeV,
-                            fromElevation = if (animateWave) 0.048f * elevScale else targetElev,
+                            fromElevation = if (animateWave) 0.052f * elevScale else targetElev,
                             toElevation = targetElev,
                             fromScale = if (animateWave) 0.78f else 1f,
                             toScale = 1f,
-                            cornerRadius = 0.22f,
-                            glow = if (cell.isDetonatedMine) 0.85f else 0.16f,
-                            specular = if (cell.isDetonatedMine) 0.68f else 0.34f,
+                            cornerRadius = 0.16f,
+                            glow = if (cell.isDetonatedMine) 0.85f else 0.18f,
+                            specular = if (cell.isDetonatedMine) 0.72f else 0.38f,
                             glyphIndex = GLYPH_MINE_INDEX,
                             delaySeconds = if (animateWave) delay else 0f,
                             durationSeconds = if (animateWave) 0.26f else 0f,
@@ -604,7 +603,7 @@ private fun buildKeycapSpecs(
                             easeMode = if (cell.isDetonatedMine) TileEaseMode.SpringPop else TileEaseMode.EaseOut,
                             fillColor = if (cell.isDetonatedMine) detonatedFill else revealedMineFill,
                             accentColor = errorColor,
-                            glyphTint = onErrorContainer
+                            glyphTint = onErrorContainer.copy(alpha = 0.98f)
                         )
                     )
                 }
@@ -612,25 +611,25 @@ private fun buildKeycapSpecs(
                 cell.isRevealed -> {
                     val delay = (cell.revealWaveOrder.coerceAtLeast(0) * 0.022f).coerceAtMost(0.32f)
                     val animateWave = waveAnimating && cell.revealWaveOrder >= 0
-                    val targetElev = if (isPressed) 0.003f else 0.005f
+                    val targetElev = if (isPressed) 0.0035f else 0.0055f
                     specs.add(
                         GlTileSpec(
                             fromU = u,
                             fromV = v,
                             sizeU = sizeU,
                             sizeV = sizeV,
-                            fromElevation = if (animateWave) 0.048f * elevScale else targetElev,
+                            fromElevation = if (animateWave) 0.052f * elevScale else targetElev,
                             toElevation = targetElev,
-                            cornerRadius = 0.24f,
-                            glow = if (isChordPreview) 0.14f else 0f,
-                            specular = if (isGlass) 0.20f else 0.14f,
+                            cornerRadius = 0.16f,
+                            glow = if (isChordPreview) 0.16f else 0f,
+                            specular = if (isGlass) 0.24f else 0.14f,
                             glyphIndex = if (cell.neighborMines in 1..8) cell.neighborMines - 1 else -1,
                             delaySeconds = if (animateWave) delay else 0f,
                             durationSeconds = if (animateWave) 0.24f else 0f,
                             flipFromRad = if (animateWave) 0.35f else 0f,
                             fillColor = if (isChordPreview) chordWellFill else wellFill,
                             accentColor = mixStageColor(surfaceColor, tertiaryAccent, 0.3f),
-                            glyphTint = numberColor(cell.neighborMines, isDark)
+                            glyphTint = numberColor(cell.neighborMines, isDark).copy(alpha = 0.98f)
                         )
                     )
                 }
@@ -642,7 +641,7 @@ private fun buildKeycapSpecs(
                         lastEvent.row == r &&
                         lastEvent.col == c
                     val sink = isPressed || isChordPreview
-                    val elev = (if (sink) 0.016f else 0.048f) * elevScale
+                    val elev = (if (sink) 0.018f else 0.052f) * elevScale
                     specs.add(
                         GlTileSpec(
                             fromU = u,
@@ -653,15 +652,15 @@ private fun buildKeycapSpecs(
                             toElevation = elev,
                             fromScale = if (popThisFlag) 0.7f else 1f,
                             toScale = 1f,
-                            cornerRadius = 0.22f,
+                            cornerRadius = 0.16f,
                             glow = 0.28f,
-                            specular = if (isGlass) 0.74f else 0.58f,
+                            specular = if (isGlass) 0.78f else 0.58f,
                             glyphIndex = GLYPH_FLAG_INDEX,
                             durationSeconds = if (popThisFlag) 0.28f else 0f,
                             easeMode = TileEaseMode.SpringPop,
                             fillColor = tertiaryFill.copy(alpha = flagAlpha),
                             accentColor = tertiaryAccent,
-                            glyphTint = flagTint
+                            glyphTint = flagTint.copy(alpha = 0.98f)
                         )
                     )
                 }
@@ -673,7 +672,7 @@ private fun buildKeycapSpecs(
                         else -> keycapC
                     }
                     val sink = isPressed || isChordPreview
-                    val targetElev = (if (sink) 0.016f else 0.048f) * elevScale
+                    val targetElev = (if (sink) 0.018f else 0.048f) * elevScale
                     specs.add(
                         GlTileSpec(
                             fromU = u,
@@ -682,9 +681,9 @@ private fun buildKeycapSpecs(
                             sizeV = sizeV,
                             fromElevation = targetElev,
                             toElevation = targetElev,
-                            cornerRadius = 0.22f,
-                            glow = if (isChordPreview) 0.16f else 0f,
-                            specular = if (isGlass) 0.72f else 0.56f,
+                            cornerRadius = 0.16f,
+                            glow = if (isChordPreview) 0.18f else 0f,
+                            specular = if (isGlass) 0.76f else 0.56f,
                             glyphIndex = -1,
                             delaySeconds = 0f,
                             durationSeconds = 0f,
