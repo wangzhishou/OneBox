@@ -26,11 +26,11 @@
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-%E8%AF%B7%E5%96%9D%E5%92%96%E5%95%A1-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
-  <picture>
+  <a href=".github/readme/hero-zh-light.webp?v=2"><picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-zh-dark.webp?v=2" />
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-zh-light.webp?v=2" />
     <img src=".github/readme/hero-zh-light.webp?v=2" width="100%" alt="万宝盒 OneBox —— 私有 AI 智能体与 120+ 精品离线工具" />
-  </picture>
+  </picture></a>
 </div>
 
 ---
@@ -38,10 +38,10 @@
 <div align="center">
   <table>
     <tr>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-tools.webp?v=2" /><img src=".github/readme/showcase-zh-light-tools.webp?v=2" width="185" alt="一个 App 装下 120+ 精品离线工具" /></picture><br /><sub><b>120+ 离线精品工具</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-ai.webp?v=2" /><img src=".github/readme/showcase-zh-light-ai.webp?v=2" width="185" alt="五项端侧 AI 能力，飞行模式照样干活" /></picture><br /><sub><b>5 项端侧离线 AI</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-agent.webp?v=2" /><img src=".github/readme/showcase-zh-light-agent.webp?v=2" width="185" alt="一句话驱动 Agent，先授权再执行" /></picture><br /><sub><b>先授权 · 再执行 · 全留痕</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-viewer.webp?v=1" /><img src=".github/readme/showcase-zh-light-viewer.webp?v=1" width="185" alt="124 种文件格式统一直开，完全离线" /></picture><br /><sub><b>124 种格式 · 一个查看器</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-zh-tools-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-tools.webp?v=2" /><img src=".github/readme/showcase-zh-light-tools.webp?v=2" width="185" alt="一个 App 装下 120+ 精品离线工具" /></picture></a><br /><sub><b>120+ 离线精品工具</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-zh-ai-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-ai.webp?v=2" /><img src=".github/readme/showcase-zh-light-ai.webp?v=2" width="185" alt="五项端侧 AI 能力，飞行模式照样干活" /></picture></a><br /><sub><b>5 项端侧离线 AI</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-zh-agent-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-agent.webp?v=2" /><img src=".github/readme/showcase-zh-light-agent.webp?v=2" width="185" alt="一句话驱动 Agent，先授权再执行" /></picture></a><br /><sub><b>先授权 · 再执行 · 全留痕</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-zh-viewer-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-viewer.webp?v=1" /><img src=".github/readme/showcase-zh-light-viewer.webp?v=1" width="185" alt="124 种文件格式统一直开，完全离线" /></picture></a><br /><sub><b>124 种格式 · 一个查看器</b></sub></td>
     </tr>
   </table>
 </div>

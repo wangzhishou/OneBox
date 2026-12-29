@@ -26,11 +26,11 @@
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-donate-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
-  <picture>
+  <a href=".github/readme/hero-en-light.webp?v=1"><picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-en-dark.webp?v=1" />
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-en-light.webp?v=1" />
     <img src=".github/readme/hero-en-light.webp?v=1" width="100%" alt="OneBox — Private AI Agent &amp; 120+ Craft Tools" />
-  </picture>
+  </picture></a>
 </div>
 
 ---
@@ -38,10 +38,10 @@
 <div align="center">
   <table>
     <tr>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-tools.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-tools.webp?v=1" /><img src=".github/readme/showcase-en-light-tools.webp?v=1" width="185" alt="120+ offline tools in one native open-source app" /></picture><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-ai.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-ai.webp?v=1" /><img src=".github/readme/showcase-en-light-ai.webp?v=1" width="185" alt="Five on-device AI modalities that work in Airplane Mode" /></picture><br /><sub><b>5 On-Device AI Modalities</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-oss.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-oss.webp?v=1" /><img src=".github/readme/showcase-en-light-oss.webp?v=1" width="185" alt="Auditable Apache-2.0 FOSS build with adaptive light and dark themes" /></picture><br /><sub><b>Apache-2.0 · Yours to Verify</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-viewer.webp?v=1" /><img src=".github/readme/showcase-en-light-viewer.webp?v=1" width="185" alt="124 file formats in one native offline viewer" /></picture><br /><sub><b>124 Formats · One Viewer</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-en-tools-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-tools.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-tools.webp?v=1" /><img src=".github/readme/showcase-en-light-tools.webp?v=1" width="185" alt="120+ offline tools in one native open-source app" /></picture></a><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-en-ai-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-ai.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-ai.webp?v=1" /><img src=".github/readme/showcase-en-light-ai.webp?v=1" width="185" alt="Five on-device AI modalities that work in Airplane Mode" /></picture></a><br /><sub><b>5 On-Device AI Modalities</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-en-oss-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-oss.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-oss.webp?v=1" /><img src=".github/readme/showcase-en-light-oss.webp?v=1" width="185" alt="Auditable Apache-2.0 FOSS build with adaptive light and dark themes" /></picture></a><br /><sub><b>Apache-2.0 · Yours to Verify</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-en-viewer-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-viewer.webp?v=1" /><img src=".github/readme/showcase-en-light-viewer.webp?v=1" width="185" alt="124 file formats in one native offline viewer" /></picture></a><br /><sub><b>124 Formats · One Viewer</b></sub></td>
     </tr>
   </table>
 </div>
