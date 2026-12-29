@@ -1,483 +1,329 @@
 <div align="center">
-  <img src=".github/readme/icon.webp" width="96" alt="OneBox icon" />
+  <img src=".github/readme/icon.webp" width="92" alt="OneBox icon" />
 
-  # OneBox (万宝盒)
+  <h1>OneBox (万宝盒)</h1>
 
-  **English** | [简体中文](README.zh-CN.md)
+  <p><strong>Your Private, Offline-First AI Agent &amp; 120+ Craft Toolbox for Android</strong></p>
 
-  A free AI agent & toolbox for Android: say what you need and the built-in agent drives
-  90+ in-app tools to get it done — plus image & document tools, productivity and daily
-  utilities, and 100+ file formats you can open right away.
+  <p>
+    Run AI models <b>100% on-device</b>, connect <b>your own API key or LAN Ollama</b> with zero middleman, or use the optional cloud —<br />
+    paired with <b>120+ continuously polished offline tools</b> and <b>124 file formats</b> that work even in <b>Airplane Mode</b>.
+  </p>
 
-  [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-  [![Google Play](https://img.shields.io/badge/Google%20Play-OneBox-green?logo=google-play)](https://play.google.com/store/apps/details?id=com.shifenmiao.app)
-  [![F-Droid](https://img.shields.io/badge/F--Droid-in%20review-blue?logo=f-droid)](https://f-droid.org/packages/com.shifenmiao.app)
-  [![Ko-fi](https://img.shields.io/badge/Ko--fi-donate-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/wangzhishou)
+  <p>
+    <b>English</b> · <a href="README.zh-CN.md">简体中文</a> ·
+    <a href="#ai-routing">Transparent AI Routing</a> ·
+    <a href="#offline">Offline Stack</a> ·
+    <a href="#audit">Verify, Don't Trust</a> ·
+    <a href="#download">Download</a>
+  </p>
+
+  <p>
+    <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=GitHub%20APK&logo=github&color=24292e" alt="GitHub Releases" /></a>
+    <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/badge/F--Droid-FOSS%20Build-1976D2?logo=f-droid&logoColor=white" alt="F-Droid" /></a>
+    <a href="https://play.google.com/store/apps/details?id=com.shifenmiao.app"><img src="https://img.shields.io/badge/Google%20Play-OneBox-34A853?logo=google-play&logoColor=white" alt="Google Play" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0 License" /></a>
+    <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-donate-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
+    <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
+  </p>
 </div>
 
-## Screenshots
+---
 
-<table>
-  <tr>
-    <td><img src=".github/readme/en/01.webp?v=3" width="180" alt="90+ tools in one app" /></td>
-    <td><img src=".github/readme/en/02.webp?v=3" width="180" alt="Say the word, AI does it" /></td>
-    <td><img src=".github/readme/en/03.webp?v=3" width="180" alt="Bookkeeping by voice" /></td>
-    <td><a href="https://youtube.com/shorts/eGkwoe3puSw"><img src=".github/readme/intro-en.jpg?v=2" width="180" alt="Intro video (YouTube Shorts)" /></a></td>
-  </tr>
-</table>
+<!-- Visual showcase: swap these assets in-place when updated screenshots/GIFs are ready -->
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src=".github/readme/en/01.webp?v=3" width="185" alt="120+ offline tools in one open-source app" /><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
+      <td align="center"><img src=".github/readme/en/02.webp?v=3" width="185" alt="Permission-gated AI agent with audit trail" /><br /><sub><b>Ask First · Act · Log Everything</b></sub></td>
+      <td align="center"><img src=".github/readme/en/03.webp?v=3" width="185" alt="Bookkeeping and tasks by natural language" /><br /><sub><b>Natural Language → Local Action</b></sub></td>
+      <td align="center"><a href="https://youtube.com/shorts/eGkwoe3puSw"><img src=".github/readme/intro-en.jpg?v=2" width="185" alt="Watch intro video on YouTube Shorts" /></a><br /><sub><b>▶ Watch Demo Video</b></sub></td>
+    </tr>
+  </table>
+</div>
 
-## Download
+## Why OneBox?
 
-- **International**: [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [Official site](https://www.oneboxable.com)
-- **中国**: [万宝盒官网](https://www.wanbaohe.com) · 小米 / 应用宝 / OPPO / vivo / 华为应用商店搜索「万宝盒」
+To merge a PDF, redact an ID photo, strip EXIF GPS tags, scan a document, translate offline, or track expenses, most people end up installing 15 ad-bloated apps that nag for subscriptions and phone home in the background. Meanwhile, almost every mobile AI client is a closed-source black box — you have no way to verify where your prompts, files, or API keys actually go.
 
-## AI Assistant: More Than Just Feature Count
+**OneBox takes the opposite path: open-source, auditable, offline-first by default, and relentlessly polishing every built-in offline tool to standalone quality.**
 
-Plenty of toolbox apps are long on features. OneBox's built-in AI assistant saves you from hunting for tools and memorizing steps — just say what you want:
-
-> "Turn these images into a PDF."
-> "Log this bill screenshot into my ledger."
-> "Make me a to-do list."
-> "Look up today's stock prices online."
-
-It understands, acts, and reports back — in one flow.
-
-- **Bounded by its own permissions**: everything the agent does stays inside the app's own Android sandbox and declared permission set — it never touches contacts, SMS or call logs; local tools run entirely on-device, and only the conversation with your chosen model goes online.
-- **An agent that drives the tools**: the AI agent can invoke 90+ in-app local tools (PDF processing, image editing, file management, bookkeeping…), chaining multi-step tasks across tools — executed locally with per-tool timeouts and iteration limits.
-- **Picture-in-picture robot, no more waiting around**: long agent task? Just leave the app — with an active AI session it drops into system picture-in-picture, where the mini-window robot keeps you posted on progress and one tap brings you back to the result. Native PiP, zero permissions required.
-- **One chat, many models**: talk to multiple mainstream LLMs from a single entry, with custom AI engines and prompt management.
-- **Bring your own key — use it for free**: drop in any OpenAI-compatible API key (including free tiers like Gemini or OpenRouter's free models) and the full assistant + agent is yours at zero cost. Custom engines, endpoints and tokens are fully open in the Google Play build and in builds from this repo.
-- **Models that run on the phone — fully offline**: download a local model (Gemma 3 1B or Qwen3 0.6B) inside the app, or import your own `.litertlm` file, and chat without network, account or token cost — inference runs entirely on-device via LiteRT-LM (Google Play and FOSS builds only). Translation and reading text from photos have on-device paths too — see [On-Device AI](#on-device-ai-chat-translate-and-read-photos-without-a-network).
-- **Transparent by source**: every line is public — how data is processed locally and what never leaves the device is something you can verify, not a promise you have to trust.
-
-## On-Device AI: Chat, Translate and Read Photos Without a Network
-
-Three things in OneBox run on the phone itself. Once the model is on the device, they work without a network, an account or points.
-
-| Task | Runtime | Model | Download |
+| | OneBox | Typical Toolbox Apps | Closed-Source AI Wrappers |
 | --- | --- | --- | --- |
-| Chat | LiteRT-LM | Gemma 3 1B (int4), Qwen3 0.6B, or your own `.litertlm` | ~585 MB / ~615 MB |
-| Translate | LiteRT-LM | Tencent Hy-MT3 1.8B | ~1.8 GB |
-| Read text in photos | ONNX Runtime + OpenCV | PP-OCRv6 small | ~26 MB |
+| **Privacy & Transparency** | **100% Apache-2.0 open source** — inspect every route, header, and storage path | Closed source, splash ads, hidden trackers | Black-box servers; unknown key/prompt handling |
+| **On-Device Offline AI** | **5 on-device AI modalities** (Chat · 102-lang Translate · Whisper ASR · OCR · Cutout) | None or minimal | Useless without internet |
+| **Remote LLMs (BYOK)** | **Direct multi-protocol** (OpenAI Chat · Responses API · Anthropic · **LAN Ollama**) or self-hosted proxy | None | Locked to vendor plans or marked-up proxies |
+| **Tool Craftsmanship** | **120+ offline tools continuously refined** + 124 file formats opened natively | Rushed feature bloat, abandoned UI | Chat box only — can't execute local tools |
+| **Agent Safety** | Android sandbox boundary + **human approval for sensitive calls** + **full local audit log** | None | Either read-only or opaque execution |
+| **Zero-Tracker Build** | Dedicated **FOSS build** (zero GMS, zero Firebase, zero ad SDKs) | Almost never | Almost never |
 
-- **Chat**: download a recommended model or import any `.litertlm` from storage (it is copied in, so the original can go), then set it as the chat model. GPU first, CPU fallback, 4K context; memory pressure releases the engine instead of killing the app.
-- **Translate**: Fast, Default and Local modes. Local runs Hy-MT3 on-device in 102 languages plus auto-detect; camera input goes through the on-device OCR, so the photo is not uploaded. No login or points for the translation itself — read-aloud is a separate cloud TTS call that needs both.
-- **Read text in photos**: the 26 MB PP-OCRv6 pack is downloaded once and SHA-256 checked. Chinese, English, Japanese and common Latin scripts; copy by line, export Markdown, save as a note, history.
-- **Limits**: long documents, tables and image understanding still go to cloud models — on-device OCR returns text only. LiteRT-LM ships in the Google Play and FOSS builds (`feature/ai/src/litertlm/`); domestic builds compile a stub, so local chat and translation are missing there, while OCR is in every build.
+> **✈️ Take the Airplane Mode Test**: install the FOSS build and switch your phone to **Airplane Mode** right away. You can still chat with on-device Gemma/Qwen, translate 102 languages (even from camera photos), transcribe speech with Whisper, extract text with PP-OCR, cut out image subjects, open Word/Excel/PDF/code files, use the encrypted password vault, redact sensitive images, edit photos, log expenses, and play board games — **zero bytes leave your phone**.
 
-## File Opening: 100+ Formats in One App
+---
 
-OneBox is also a file viewer. Tap an attachment in a chat app, a file in a file manager, or share one over from another app — it lands on the right screen, with no separate Office, PDF, media player or unzip app.
+<a id="ai-routing"></a>
 
-| Type | Count | Common formats | Opens in |
-| --- | --- | --- | --- |
-| Images | 24 | jpg / png / gif / webp / heic / tiff / svg / avif / jxl / qoi … | Built-in viewer with swipe and zoom |
-| PDF | 1 | pdf | Built-in PDF preview |
-| Documents | 11 | doc / docx / xls / xlsx / ppt / pptx / odt / ods / odp / rtf / epub | Built-in offline preview (`feature/file-viewer`) with find; Word adds page numbers and night mode |
-| Markdown | 4 | md / markdown / mkd / mdown | Built-in editor, preview + edit |
-| HTML | 3 | html / htm / xhtml | Built-in browser |
-| Text / code / config | 42 | txt / log / json / xml / yaml / csv / kt / java / py / go / rs / sql / sh … | Built-in code editor with syntax highlighting |
-| Audio | 12 | mp3 / wav / flac / ogg / aac / m4a / opus … | Built-in player, background playback + notification controls |
-| Video | 13 | mp4 / mkv / mov / webm / avi / 3gp … | Built-in player with picture-in-picture |
-| Archives | 14 | zip / rar / 7z / tar / gz / xz … | ZIP browsed and extracted in-app; others handed to installed apps |
+## 🔀 Transparent AI Routing: Your Models, Your Rules
 
-**124 unique extensions.** Every single-file entry point — file browser, external intents, deep links, AI agent tool calls — goes through the same `ContentRouter` in `core/ui`, so a file opens the same way wherever it comes from. A few pro formats (camera RAW, uncommon audio codecs) depend on the system decoder; when they can't be decoded, OneBox says so or hands them off.
+OneBox never locks you into one model or hides where a request goes. Pick any of the four routes per engine — **zero middlemen, zero guesswork**:
 
-## Features
+```mermaid
+flowchart LR
+    Phone["📱 Your Phone · OneBox\n120+ Offline Tools · 124 File Formats · Local SQLite"]
 
-OneBox ships **107 feature modules**. Local tools run entirely on-device; only the conversation with your chosen AI model goes online. The tables below list every module — names refer to the `feature/*` directories in this repo.
+    Phone -->|"Mode 1 · LOCAL_ON_DEVICE\n0 bytes leave device"| Local["🧠 On-Device Runtime\nLiteRT-LM / ONNX / TFLite\nChat · Translate · Whisper · OCR · Cutout"]
+    Phone -->|"Mode 2 · DIRECT (BYOK)\nPhone → Endpoint · No login, no fee"| Direct["🔑 Your API / Self-Hosted LLM\nOpenAI · Responses · Anthropic\nGemini · OpenRouter · LAN Ollama"]
+    Phone -->|"Mode 3 · OWN_PROXY\nYour own gateway"| SelfHost["🏠 Self-Hosted Proxy"]
+    Phone -.->|"Mode 4 · PROXY (Optional)\nZero-setup fallback"| Cloud["☁️ Hosted Proxy"]
+```
 
-### AI & Assistant
+| AI Route | Network Path | Passes Through OneBox Servers? | Account / Cost | Best For | Code Proof |
+| --- | --- | --- | --- | --- | --- |
+| **1. Pure On-Device (`LOCAL_ON_DEVICE`)** | **Zero HTTP traffic** (URL resolution explicitly throws) | Never | No login · Free forever | Airplane mode, sensitive notes, pocket offline LLM | [`AiRequestProtocol.kt`](core/model/src/main/java/com/shifenmiao/model/ai/AiRequestProtocol.kt) |
+| **2. Direct BYOK / Local Server (`DIRECT`)** | Phone ➔ Your endpoint (native OpenAI Chat, OpenAI Responses API, Anthropic Messages) | Never | No login · Zero markup | Free tiers (Gemini / OpenRouter) or your home **Ollama / LM Studio / vLLM** | [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) |
+| **3. Self-Hosted Proxy (`OWN_PROXY`)** | Phone ➔ Your own server | Never | Fully yours | Personal/team centralized auth & logging | [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) |
+| **4. Hosted Cloud Proxy (`PROXY`, Optional)** | Phone ➔ Official proxy | Only the chosen chat | Login + points | Zero-config convenience (completely optional; absent in source builds) | Isolated; never required |
 
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/ai` | AI Chat & Agent | Multi-model chat, dual-model duels, prompt execution, an agent that invokes in-app tools, and offline on-device models via LiteRT-LM (Google Play / FOSS builds), with token stats |
-| `feature/ai-image` | AI Image | Text-to-image generation, with share / copy / edit |
-| `feature/ai-detect` | AI Detector | Check whether a text or an image is AI-generated |
-| `feature/visual-automation` | Visual Automation | Feed screenshots to a multimodal model for screenshot-based UI automation |
+---
 
-### Image Viewing & Editing
+<a id="offline"></a>
 
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/image-viewer` | Image Viewer | Immersive viewer with swipe browsing, double-tap / pinch zoom (up to 5×), online image download |
-| `feature/image-preview` | Image Preview | Preview and manage images; the entry point to edit / crop / filter flows |
-| `feature/single-edit` | Single Edit | All-in-one editor: crop, filters, draw, curves, resize, format & quality, before/after compare |
-| `feature/draw` | Draw | Free-form canvas: pen / neon / highlighter / blur / pixelate / text / stickers / healing, shapes and flood fill |
-| `feature/markup-layers` | Layers | Layer-based creation: add / order / merge / blend / opacity, brushes, text, shapes, export settings |
-| `feature/crop` | Crop | Crop with rotation, free-corner crop, shaped outlines and aspect ratios |
-| `feature/image-stitch` | Image Stitch | Horizontal / vertical / grid stitching with alignment, spacing and fading edges |
-| `feature/image-splitting` | Image Split | Split one image into a rows × columns grid of tiles |
-| `feature/image-stacking` | Image Stacking | Overlay multiple images into a single composite |
-| `feature/image-cutting` | Image Cut | Precise cut by horizontal / vertical start–end percentages, with invert |
-| `feature/compare` | Compare | Side-by-side or overlay diff of two images, slider and pixel-level highlight |
-| `feature/load-net-image` | Net Image Loader | Paste a URL to parse, preview and download images from the page |
-| `feature/pick-color` | Color Picker | Tap / drag to pick pixel colors, with pan and zoom modes |
-| `feature/collage-maker` | Collage Maker | Collages of up to 10 photos with templates, spacing, rounded corners, backgrounds |
-| `feature/text-card` | Text Cards | Turn quotes and Markdown (with formulas & diagrams) into styled cards with paper backgrounds, multi-page/long-image export and page annotations |
+## ✈️ The Airplane-Mode Stack: Everything That Runs Offline
 
-### Filters & Effects
+### 1. Five On-Device AI Modalities (Download Once, Run Forever Offline)
 
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/filters` | Filters | 100+ filters (blur, color, artistic, edge, warp) with mask-based partial application |
-| `feature/gradient-maker` | Gradient Maker | Pure / overlay / mesh gradients with configurable color stops |
-| `feature/mesh-gradients` | Mesh Gradients | Browse and download mesh-gradient packs, jump into the editor |
-| `feature/noise-generation` | Noise Textures | Procedural noise via FastNoiseLite (OpenSimplex2 / Perlin / Value…) |
-| `feature/ascii-art` | ASCII Art | Convert images into character-based text art |
-| `feature/color-tools` | Color Tools | Color info (HEX / RGB / HSL), harmonies, shades / gradients, histogram analysis |
-| `feature/palette-tools` | Palette Extract | Extract palettes from images, Material You style, custom palette export |
+Once downloaded to local storage, these models work with **no network, no account, and no points** — your photos, voice, and text stay strictly on your phone:
 
-### Conversion & Compression
+| On-Device Task | Runtime | Model | Download Size | Highlights |
+| --- | --- | --- | --- | --- |
+| **Offline Chat** | LiteRT-LM (GPU first, CPU fallback) | **Gemma 3 1B** (int4), **Qwen3 0.6B**, or **import any `.litertlm`** | ~585 MB / ~615 MB | 4K context; gracefully releases engine under memory pressure |
+| **Offline Translate (102 langs)** | LiteRT-LM + On-Device OCR | **Tencent Hy-MT3 1.8B** | ~1.83 GB | 102 languages + auto-detect; camera translate runs local OCR so photos never upload |
+| **Offline Speech-to-Text (ASR)** | LiteRT-LM | **Whisper Tiny** | ~42 MB | Offline transcription in Voice Studio; private meetings & voice memos stay local |
+| **Offline Photo OCR** | LiteRT / ONNX Runtime + OpenCV | **PP-OCRv6 Small** | ~26 MB | **SHA-256 verified** on download; CJK + Latin text, line copy, Markdown export |
+| **Offline Subject Cutout** | TFLite | On-device segmentation model | ~84 MB | Available in every build; instant offline background removal & ID photos |
 
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/format-conversion` | Format Convert | JPEG / PNG / WebP conversion with quality control, EXIF retention, batch processing |
-| `feature/resize-convert` | Resize & Convert | Resize + convert in one pass: width / height / preset / scale modes, batch |
-| `feature/weight-resize` | Compress by Size | Compress to a target file size, with before/after size comparison |
-| `feature/limits-resize` | Limit Resize | Scale within max width / height; skip / re-encode / scale modes |
-| `feature/gif-tools` | GIF Tools | Multi-image GIFs with frame rate, repeat count, size and per-frame preview |
-| `feature/svg-maker` | SVG Maker | Convert bitmaps into SVG vector graphics |
-| `feature/zip` | ZIP Archive | Pack images into a ZIP; open a ZIP to browse its tree and extract one file or all |
+> **Honest limits**: long multi-page document reasoning and complex multimodal vision still work best on cloud models. LiteRT-LM (local chat, translation, Whisper ASR) ships in the **Google Play and FOSS builds** ([`OnDeviceAiCapabilities.kt`](core/model/src/main/java/com/shifenmiao/model/channel/OnDeviceAiCapabilities.kt)); domestic China store builds disable local chat/translation due to local compliance while keeping on-device OCR and cutout in every build. Board games (Xiangqi, Chess, Gomoku, Go) also support local AI play.
 
-### Metadata & Encoding
+---
 
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/edit-exif` | Edit EXIF | View and modify camera model, capture time, GPS, copyright… |
-| `feature/delete-exif` | Delete EXIF | Batch-strip EXIF for privacy, or add new EXIF data |
-| `feature/base64-tools` | Base64 Tools | Two-way image ↔ Base64 conversion |
-| `feature/checksum-tools` | Checksum Tools | Compute and compare file / text hashes with multiple algorithms |
+### 2. 120+ Offline Tools — Continuously Polished Like Standalone Apps
 
-### Documents & Text
+Most all-in-one toolboxes ship dozens of throwaway screens and never touch them again. **OneBox treats offline utilities as first-class craft**:
 
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/pdf-tools` | PDF Toolbox | Preview, image → PDF, PDF → image, merge, split, compress, rotate, page management |
-| `feature/ocr-document` | OCR | OCR recognition and format conversion with task tracking, preview and export |
-| `feature/on-device-ocr` | On-Device OCR | Offline photo text recognition (PP-OCRv6): copy by line, Markdown export, notes, history |
-| `feature/translator` | Translate | 102 languages with auto-detect, camera OCR, voice input, read-aloud; offline with Hy-MT3 1.8B |
-| `feature/document-scanner` | Document Scanner | Scan paper documents into images / PDF |
-| `feature/markdown-edit` | Markdown Editor | WYSIWYG Markdown editing, export to PDF |
-| `feature/code-editor` | Code Editor | Syntax highlighting, file I/O and history |
-| `feature/file-viewer` | Document Preview | Offline preview for Word / Excel / PowerPoint / OpenDocument / RTF / EPUB with page jump, find and night mode |
+- **Cohesive, modern native UI**: built end-to-end in Jetpack Compose + Material 3 with adaptive Liquid Glass styling, crisp light/dark themes, and phone/tablet responsive layouts — never a stitched-together WebView grab bag.
+- **Built to keep working without a server**: all non-network utilities compute 100% locally; your personal records live in an on-device SQLite database with full local backup & restore.
+- **Details that earn a spot on your home screen**: non-destructive image editing with zoom & before/after comparison, 1440p replay GIF export for board games, a native syntax-highlighted code editor with undo stack, and even an optional offline SQLite classical poetry corpus.
 
-### Watermark & ID Photo
+#### Highlighted Offline Suites
 
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/watermarking` | Watermark | Text / image / steganographic / stamp watermarks with position, rotation, opacity, tiling |
-| `feature/camera-watermark` | Camera Watermark | Stamp photos with time / location / device watermarks |
-| `feature/id-photo` | ID Photo | Standard ID-photo sizes, background replacement, batch export |
-| `feature/wallpapers-export` | Wallpaper Export | Read and save the system and lock-screen wallpapers |
-
-### Scanning & QR
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/scan-qr-code` | QR Tools | Scan (camera / image) and generate QR & barcodes: text, URL, WiFi, contacts… |
-
-### Measurement & Utilities
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/unit-converter` | Unit Converter | Length, weight, temperature, area, volume, speed, time and more |
-| `feature/compass` | Compass | Compass & luopan dials with bearings, magnetic declination and calibration hints |
-| `feature/measurement` | Ruler | On-screen ruler and protractor, cm / inch |
-| `feature/altitude` | Altitude | GPS altitude with history |
-| `feature/speed-test` | Speed Test | Download / upload speed with a gauge animation |
-| `feature/calendar` | Calendar | Calendar with Chinese almanac, bazi chart and lunar conversion |
-| `feature/schedule` | Schedule | Events with system-calendar sync and reminders |
-| `feature/teleprompter` | Teleprompter | Script editing + fullscreen playback with speed / font / color controls |
-| `feature/dead-pixel-test` | Dead Pixel Test | Fullscreen solid colors with color switching and grid overlay |
-| `feature/marquee` | Marquee | Fullscreen scrolling text, LED style and subtitle modes |
-| `feature/audio-cover-extractor` | Cover Extractor | Extract album covers from audio files |
-| `feature/device-status` | Device Status | View and copy the local IP, network and device details |
-
-### Security & Encryption
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/cipher` | Image Cipher | Encrypt / decrypt images with passwords |
-| `feature/password-vault` | Password Vault | Local encrypted account & password storage with categories and search |
-
-### Life & Productivity
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/bookkeeping` | Bookkeeping | Income / expense tracking with charts — the AI can log bills for you |
-| `feature/marktodo` | To-do | Topic-based tasks with tags, priorities, due dates and filters |
-| `feature/habit-tracker` | Habit Tracker | Daily check-ins with reminders, streaks and completion stats |
-| `feature/household-items` | Item Tracker | Track where things are stored, expiry dates and notes; AI can log & query |
-| `feature/period` | Period Tracker | Log periods, flow, symptoms and mood; predicts the next cycle |
-| `feature/record-center` | Health Records | 12 metric types (blood pressure, weight, glucose…), trends and AI insights |
-| `feature/loan-calculator` | Loan Calculator | Equal-payment / equal-principal loans: monthly payment, total interest, schedule |
-| `feature/lifetime` | Lifetime | A timeline of life events and milestones |
-| `feature/decision-wheel` | Decision Wheel | Custom random spinner to help you choose |
-| `feature/blessing-wall` | Blessing Wall | Greeting cards with background music and sharing |
-| `feature/poem` | Chinese Poetry | Random poems, keyword search, AI interpretation, history & favorites |
-| `feature/iching-divination` | I Ching | Shake to cast a hexagram, with changing lines and AI interpretation |
-
-### Games
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/game2048` | 2048 | The classic sliding-tile merge game |
-| `feature/xiangqi` | Chinese Chess | Vs AI, online play, game library, endgame analysis, whole-game or clip GIF export |
-| `feature/gomoku` | Gomoku | 15×15 board, vs LLM, AI battles, game library, review, GIF export |
-| `feature/chess` | Chess | Full rules (castling / en passant / promotion), vs LLM, game library, review, GIF export |
-| `feature/minesweeper` | Minesweeper | Multiple difficulties, timer, flags |
-| `feature/sudoku` | Sudoku | Three difficulties, hints, undo, timer, stats |
-| `feature/survive30s` | Survive 30s | Dodge obstacles for 30 seconds |
-| `feature/dice-roller` | Dice Roller | D4 / D6 / D8 / D10 / D12 / D20 dice |
-
-### Content & Community
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/online` | Discover | Content square aggregating recommended apps, notes and mini-programs |
-| `feature/blog` | Blog & Feedback | Read articles and send feedback |
-| `feature/profile` | Profile | VIP level, data backup & restore, about |
-| `feature/notification` | Notifications | Message center with unread badges |
-| `feature/ad-watch` | Watch & Earn | Watch rewarded ads to earn points, with a daily cap |
-
-### Files & Media
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/file-browser` | File Browser | Directory navigation, search, sort, multi-select operations |
-| `feature/file-transfer` | File Transfer | LAN file transfer with QR pairing and encryption |
-| `feature/cloud-storage` | Cloud Storage | Browse, upload, download and delete cloud files |
-| `feature/media-player` | Media Player | Unified local audio / video playback: video picture-in-picture, background audio with notification controls, media library, favorites and queue |
-| `feature/media-picker` | Media Picker | Image / video picking shared by the other tools |
-
-### App Shell & System
-
-| Module | Feature | Description |
-| --- | --- | --- |
-| `feature/app` | App Shell | Entry navigation with adaptive layout: drawer + bottom bar in portrait, navigation rail in landscape |
-| `feature/settings` | Settings | AI engines, themes, display, TTS, system prompts and more |
-| `feature/common` | Common | Shared UI base, data sync and category management |
-| `feature/search` | Global Search | Search features, content and messages, with quick navigation |
-| `feature/quick-tiles` | Quick Tiles | Quick-settings tiles: screenshot, color picker, scan… |
-| `feature/webview` | Web Browser | Built-in browser with tabs, bookmarks and history |
-| `feature/login` | Sign In | Auth flows and user agreement |
-| `feature/wechat` | WeChat Integration | WeChat SDK sign-in and payment callbacks |
-| `feature/demo` | Demo | Developer component showcase grid |
-| `feature/libraries-info` | Open-source Licenses | License list of all third-party libraries |
-| `feature/library-details` | License Details | Per-library license details |
-| `feature/boardgame` | Board Game Kit | Shared Xiangqi / Gomoku / Chess UI and 480 / 1440-pixel replay export: clip selection, speed, original-size preview, sharing and saving |
-
-## Tech Stack
-
-- **UI**: Jetpack Compose, Material 3
-- **Navigation / components**: Decompose (`StackNavigation`, `childStack`, retained components)
-- **DI**: Hilt
-- **Code generation**: KSP
-- **Build conventions**: custom Gradle convention plugins in `build-logic/convention`
-- **Persistence**: SQLite / Room (`AppDatabase`), MMKV (per-module)
-- **Network & images**: Retrofit / OkHttp, Coil
-- **On-device inference**: LiteRT-LM for chat and translation (`.litertlm` models), ONNX Runtime + OpenCV for OCR
-
-## Repository Structure
-
-| Path | Description |
+| Category | Flagship Offline Tools |
 | --- | --- |
-| `app/` | Application shell and packaging entry; `AppActivity.kt` is the main Activity |
-| `feature/app/` | Top-level shell, root navigation, global CompositionLocals, screen wiring, adaptive layout |
-| `feature/*` | Business / tool feature modules |
-| `feature/ai/` | AI chat, agent, tool-calling chain, AI image features, on-device model runtime (`src/litertlm`) |
-| `feature/common/` | Shared business logic, AI engine catalog/sync |
-| `feature/settings/` | Settings, themes, AI engine configuration, local model management (download / import / set as chat model) |
-| `core/*` | Foundation layers: UI, domain, data, database, theme, settings, etc. |
-| `libs/*` | In-project reusable libraries |
-| `build-logic/convention/` | Custom Gradle convention plugins |
-| `web/` | Web frontend source of the file-transfer module (esbuild project) |
-| `fastlane/` | Google Play listing copy & assets (fastlane supply format) |
+| **🔐 Privacy & Security** | **Privacy Redaction** (blur/mask faces & sensitive info), **Batch EXIF Stripper**, **Encrypted Local Password Vault**, **Image Cipher**, **Encrypted LAN QR File Transfer**, File Checksum |
+| **🎨 Photo, Video & Audio** | Single-Image Studio, Multi-Layer Canvas, 100+ Filters & Masking, Draw & Spot Healing, Crop / Stitch / Split / Compare, ID Photo Maker, Text/Stego/Camera Watermarks, Text Cards (Markdown + LaTeX + Mermaid), **Video Tools**, **Voice Studio**, GIF/SVG & Target-Size Compression |
+| **📄 Documents & Writing** | **Full PDF Toolbox** (preview, merge, split, compress, rotate, PDF ↔ image), **124-Format Offline Viewer**, Document Scanner, WYSIWYG Markdown Editor (PDF export), Native Code Editor, **Text Studio**, Offline OCR & Translate |
+| **📋 Productivity & Life** | Bookkeeping (with AI voice/receipt entry), Household Item & Expiry Tracker, To-Do, Habit Tracker, 12-Metric Health Records, Period Tracker, Schedule & Reminders, Teleprompter, Loan Calculator, Lifetime Timeline, Calendar & Almanac |
+| **🛠️ Dev, Sensors & Learning** | QR & Barcode Scanner/Generator, On-Screen Ruler & Protractor, Compass, GPS Altitude, **Noise Meter**, **Selfie Fill Light**, Dead-Pixel Test, LED Marquee, Unit Converter, Device & Network Info, **App Manager**, **Math Visualizer**, **Periodic Table**, **Piano** |
+| **♟️ Board Games & Classics** | **Chess / Chinese Chess (Xiangqi) / Gomoku / Go (Weiqi)** (offline AI, game library, review, HD GIF export), Sudoku, Minesweeper, 2048, Snake, Pinball, Survive 30s, Polyhedral Dice, Decision Wheel |
 
-## Architecture Entry Points
+#### One Unified Viewer for 124 File Formats (Fully Offline)
 
-Package paths beginning with `com.t8rin.*` are kept for compatibility with the upstream ImageToolbox module layout; the package name alone does **not** indicate provenance. Some files in that namespace were newly written for OneBox, and some inherited files have since been moved or renamed upstream. Provenance is recorded explicitly in each file's header via an `Origin:` marker — unmodified upstream copy, modified derivative, or OneBox original work (see `NOTICE`).
+Tap an attachment in a chat app, open a file from any file manager, or share from another app — every entry point flows through one unified `ContentRouter`, replacing separate Office, PDF, archive, and media viewer apps:
 
-- **App entry**: `app/src/main/java/com/shifenmiao/app/AppActivity.kt`
-- **Runtime navigation root**: `feature/app/src/main/java/com/t8rin/imagetoolbox/feature/root/presentation/screenLogic/RootComponent.kt`
-- **Route definitions**: `core/ui/src/main/kotlin/com/t8rin/imagetoolbox/core/ui/utils/navigation/Screen.kt`
-- **Child factory wiring**: `feature/app/.../navigation/ChildProvider.kt`
-- **Child composable wrappers**: `feature/app/.../navigation/NavigationChild.kt`
-- **Top-level shell selector**: `feature/app/src/main/java/com/wanbaohe/app/screen/ScreenSelector.kt`
-- **Adaptive navigation layout**: `feature/app/src/main/java/com/wanbaohe/app/navigation/AdaptiveNavigationLayout.kt`
+| Type | Count | Common Extensions | Built-in Experience |
+| --- | --- | --- | --- |
+| **Images** | 24 | `jpg / png / gif / webp / heic / tiff / svg / avif / jxl / qoi` … | Swipe gallery with up to 5× pinch/double-tap zoom |
+| **Documents & PDF** | 12 | `pdf / doc / docx / xls / xlsx / ppt / pptx / odt / ods / odp / rtf / epub` | Offline preview, page jump, text search, night mode |
+| **Text / Code / Markdown** | 49 | `md / html / txt / log / json / xml / yaml / csv / kt / py / go / rs / sql` … | Syntax-highlighted code editor / Markdown editor / built-in browser |
+| **Audio & Video** | 25 | `mp3 / flac / wav / opus / aac / mp4 / mkv / mov / webm` … | Background audio + notification controls; video with PiP |
+| **Archives** | 14 | `zip / rar / 7z / tar / gz / xz` … | Browse & extract ZIPs in-app; hand off others to system |
 
-## Building from Source
+<details>
+<summary><b>📂 Expand full feature module directory (128 active feature modules)</b></summary>
 
-### Requirements
+> User-facing `feature/*` modules are listed below; internal shell/infrastructure modules are documented in [`docs/modules.md`](docs/modules.md).
 
-- Use the bundled **Gradle Wrapper 9.8.2**
-- **JDK 21** (CI and the Gradle daemon use it; build-logic bytecode still targets JDK 17)
-- Android targets: **Compile SDK 37.2 / Target SDK 37 / Min SDK 26**
-- Toolchain: **Kotlin 2.4.21 / AGP 9.4.1**
-- When in doubt, `gradle/libs.versions.toml` and `gradle/wrapper/gradle-wrapper.properties` are the source of truth
+**AI & Agent**
+- `feature/ai` · `feature/ai-assistant` · `feature/a2ui` (dynamic native UI rendering) · `feature/ai-image` · `feature/ai-detect` · `feature/visual-automation`
 
-### Clone
+**Privacy, Security & Metadata**
+- `feature/privacy-redaction` · `feature/password-vault` · `feature/cipher` · `feature/delete-exif` · `feature/edit-exif` · `feature/checksum-tools` · `feature/base64-tools`
 
-The repository carries a lot of binary assets, so a full clone is large. For building, a shallow clone is enough:
+**Image Editing, Filters & Conversion**
+- `feature/single-edit` · `feature/markup-layers` · `feature/draw` · `feature/image-viewer` · `feature/image-preview` · `feature/compare` · `feature/load-net-image`
+- `feature/crop` · `feature/image-stitch` · `feature/image-splitting` · `feature/image-stacking` · `feature/image-cutting` · `feature/collage-maker`
+- `feature/filters` · `feature/gradient-maker` · `feature/mesh-gradients` · `feature/noise-generation` · `feature/ascii-art` · `feature/color-tools` · `feature/palette-tools` · `feature/pick-color`
+- `feature/format-conversion` · `feature/resize-convert` · `feature/weight-resize` · `feature/limits-resize` · `feature/gif-tools` · `feature/svg-maker`
+- `feature/watermarking` · `feature/watermark-template` · `feature/camera-watermark` · `feature/id-photo` · `feature/wallpapers-export` · `feature/text-card`
+
+**Documents, Files & Media**
+- `feature/pdf-tools` · `feature/file-viewer` · `feature/document-scanner` · `feature/on-device-ocr` · `feature/ocr-document` · `feature/translator`
+- `feature/markdown-edit` · `feature/code-editor` · `feature/text-studio`
+- `feature/file-browser` · `feature/file-transfer` · `feature/zip` · `feature/media-player` · `feature/video-tools` · `feature/voice-studio` · `feature/audio-cover-extractor`
+
+**Productivity, Sensors & Learning**
+- `feature/bookkeeping` · `feature/marktodo` · `feature/habit-tracker` · `feature/household-items` · `feature/period` · `feature/record-center` · `feature/schedule` · `feature/loan-calculator` · `feature/lifetime` · `feature/express`
+- `feature/scan-qr-code` · `feature/unit-converter` · `feature/compass` · `feature/measurement` · `feature/altitude` · `feature/noise-meter` · `feature/speed-test` · `feature/selfie-light` · `feature/teleprompter` · `feature/dead-pixel-test` · `feature/marquee` · `feature/device-status` · `feature/app-manager` · `feature/quick-tiles` · `feature/webview`
+- `feature/calendar` · `feature/poem` · `feature/math-visualizer` · `feature/periodic-table` · `feature/piano` · `feature/decision-wheel` · `feature/blessing-wall` · `feature/iching-divination` · `feature/constellation` · `feature/chinese-zodiac`
+
+**Offline Board Games & Classics**
+- `feature/chess` · `feature/xiangqi` · `feature/gomoku` · `feature/weiqi` · `feature/boardgame` (shared UI & 480p/1440p replay GIF export)
+- `feature/sudoku` · `feature/minesweeper` · `feature/game2048` · `feature/game-snake` · `feature/game-pinball` · `feature/game-survive30s` · `feature/dice-roller`
+
+</details>
+
+---
+
+## 🤖 An AI Agent That Gets Work Done — With Hard Guardrails
+
+Having 120+ tools shouldn't mean hunting through menus. OneBox's built-in AI Agent connects directly to **120+ in-app local tools** and chains multi-step workflows from plain language:
+
+> "Merge these 5 receipt photos into one PDF and log the total under Dining."
+> "Where did I store the spare AA batteries? Also build a weekend camping checklist."
+> "Strip GPS EXIF metadata from this photo and compress it under 500 KB."
+
+**Autonomy only works when you stay in control. OneBox enforces three hard safety rails:**
+
+1. **Sandbox-Bounded Permissions**: every tool runs strictly inside OneBox's Android sandbox — **never requests contacts, SMS, or call logs**, with per-tool timeouts and loop iteration caps.
+2. **Human-in-the-Loop Approval**: before sensitive writes or record updates run, the agent pauses and presents a risk-tagged confirmation card showing the exact parameters. **Nothing executes until you tap Approve.**
+3. **Full Audit Trail + Zero-Permission PiP Robot**: every write action is logged locally in `ActivityLog` so you can inspect it anytime. Running a longer task? Leave the app — native Android Picture-in-Picture (zero overlay permission needed) turns into a mini robot showing live progress; one tap brings you right back.
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src=".github/readme/cards/en/12.webp" width="240" alt="Permission confirmation before execution" /><br /><sub><b>Approve Before Execution</b></sub></td>
+      <td align="center"><img src=".github/readme/cards/en/11.webp" width="240" alt="Picture-in-picture agent robot" /><br /><sub><b>Zero-Permission PiP Robot</b></sub></td>
+      <td align="center"><img src=".github/readme/cards/en/08.webp" width="240" alt="AI activity audit log" /><br /><sub><b>Complete Local Audit Log</b></sub></td>
+    </tr>
+  </table>
+</div>
+
+---
+
+<a id="audit"></a>
+
+## 🔍 Verify, Don't Trust
+
+Don't take privacy claims on faith — inspect the exact code paths yourself:
+
+- **Audit offline isolation & BYOK routing**: [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) & [`AiRequestProtocol.kt`](core/model/src/main/java/com/shifenmiao/model/ai/AiRequestProtocol.kt) — `LOCAL_ON_DEVICE` explicitly throws if an HTTP URL is ever requested; `DIRECT` sends traffic straight to your configured endpoint and key.
+- **Audit the Agent tool registry & loop**: [`AgentToolRegistry.kt`](feature/ai/src/main/java/com/shifenmiao/ai/agent/tool/AgentToolRegistry.kt) & `feature/ai/.../agent/`.
+- **Audit local storage isolation**: `AppStorageRegistry` enforces four strict tiers (`USER_DATA` / `MODELS` / `CACHE` / `WORKSPACE`) so user databases are never touched by cache cleanup.
+- **Audit zero-backend source builds**: this repository ships **no production API keys, no backend domains, and no private tokens**. Builds straight from source never call official servers and remain 100% yours.
+
+### Build Variants & Distribution Transparency
+
+We believe open-source users deserve full honesty about every distribution channel so you can pick the exact build that fits your threat model:
+
+| Flavor / Channel | Where to Get It | GMS / Firebase | Ads / Commercial SDKs | On-Device LLM · Translate · ASR | Direct BYOK / Ollama |
+| --- | --- | --- | --- | --- | --- |
+| **`foss` (Recommended)** | [GitHub Releases](https://github.com/wangzhishou/OneBox/releases/latest) · [F-Droid](https://f-droid.org/packages/com.shifenmiao.app) · Build from source | ❌ Zero | ❌ Zero | ✅ Full support | ✅ Free & open |
+| **`google` (International)** | [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [oneboxable.com](https://www.oneboxable.com) | Play basics only | Optional rewarded ads (for cloud points) | ✅ Full support | ✅ Free & open |
+| **Domestic China (6 stores)** | [wanbaohe.com](https://www.wanbaohe.com) · Xiaomi / OPPO / vivo / Huawei / YYB | ❌ None | Store compliance / optional rewarded ads | OCR & Cutout only (chat/translate disabled per local rules) | VIP (unlocked in source builds) |
+
+> Localized in **20 languages**: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (BR), Русский, Українська, Polski, Türkçe, العربية, हिन्दी, ไทย, Tiếng Việt, Bahasa Indonesia, Filipino.
+
+---
+
+<a id="download"></a>
+
+## 📥 Download
+
+- **FOSS / Zero-Tracker APK (Recommended)**: [GitHub Releases (Latest APK)](https://github.com/wangzhishou/OneBox/releases/latest) · [F-Droid (in review)](https://f-droid.org/packages/com.shifenmiao.app)
+- **International**: [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [Official Website](https://www.oneboxable.com)
+- **China**: [万宝盒官网](https://www.wanbaohe.com) · Search「万宝盒」on Xiaomi / Yingyongbao / OPPO / vivo / Huawei AppGallery
+
+---
+
+## 🛠️ Build from Source & Contribute
+
+**No keystore, no API keys, and no backend setup required** — build a clean FOSS APK in two commands:
 
 ```bash
-git clone --depth=1 https://github.com/wangzhishou/OneBox.git
+# 1. Shallow clone (saves bandwidth — the repo carries visual assets)
+git clone --depth=1 https://github.com/wangzhishou/OneBox.git && cd OneBox
+
+# 2. Build the 100% FOSS APK (or use :app:assembleGoogleArm64Debug)
+./gradlew :app:assembleFossArm64Debug
 ```
 
-### Common Commands
+- **Tech Stack**: Jetpack Compose · Material 3 · Decompose · Hilt · KSP · Room / MMKV · Retrofit / OkHttp · Coil · LiteRT-LM · ONNX Runtime / OpenCV / TFLite
+- **Requirements**: JDK 21 + bundled Gradle Wrapper (see [`gradle/libs.versions.toml`](gradle/libs.versions.toml) and [`gradle-wrapper.properties`](gradle/wrapper/gradle-wrapper.properties) as the source of truth)
 
-```bash
-./gradlew :app:assembleGoogleArm64Debug       # single-variant debug APK (google = default channel)
-./gradlew tasks --group=assemble              # list all assemble tasks
-./gradlew :app:tasks
-```
+### Contributors Wanted
 
-### Variants
+OneBox is built by a one-person company (OPC) and its surface area is now far bigger than one person can test alone. Genuine help is deeply appreciated:
 
-The `app` module uses two flavor dimensions:
+1. **Translations**: OneBox ships in 20 locales (`core/r/src/main/res/values*` & `fastlane/metadata/android/`). Native speakers spotting awkward phrasing make an immediate impact.
+2. **Device & OEM ROM testing**: test builds and on-device models on your device and report what breaks.
+3. **Open issues**: pick up a [`good first issue` or `help wanted`](https://github.com/wangzhishou/OneBox/contribute) task.
+4. **Agent tool selection feedback**: tell us which prompt picked the wrong tool and what it should have picked instead.
 
-- `app`: `xiaomi` / `yyb` / `oppo` / `vivo` / `huawei` / `onebox` / `google` / `foss`
-  (`foss` is the fully-FOSS build: no GMS, Firebase, WeChat or Alipay SDKs; this is the variant CI verifies)
-- `abi`: `arm64` (64-bit only)
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started, and [`SECURITY.md`](SECURITY.md) for private vulnerability disclosure.
 
-**Build and verify with the `google` (overseas / Play) flavor by default**; pick a domestic flavor only when it is actually needed. Task names combine the two dimensions, e.g.:
+<details>
+<summary><b>⚙️ Expand Developer & Maintainer Docs (Architecture, Signing, Multi-Channel Releases & CI)</b></summary>
 
-- `:app:assembleGoogleArm64Debug`
-- `:app:assembleGoogleArm64Release`
-- `:app:assembleHuaweiArm64Debug`
+#### Repository Map & Entry Points
+- `app/`: application shell and packaging ([`AppActivity.kt`](app/src/main/java/com/shifenmiao/app/AppActivity.kt))
+- `feature/app/`: root navigation, CompositionLocals, adaptive shell (`RootComponent.kt` / `ChildProvider.kt` / `NavigationChild.kt` / `ScreenSelector.kt` / `AdaptiveNavigationLayout.kt`)
+- `feature/ai/`: chat, agent loop (`AgentLoopExecutor` / `ToolCallTaskManager`), on-device runtime (`src/litertlm`)
+- `feature/*`, `core/*`, `libs/*`: 128 feature modules, foundation layers, and internal libraries (full Chinese catalog in [`docs/modules.md`](docs/modules.md); extra build commands in [`run.md`](run.md))
+- `build-logic/convention/`: custom Gradle convention plugins; `web/`: esbuild frontend for LAN file transfer
 
-See `run.md` for more command examples.
+#### Variants, Signing & Self-Hosting
+- Two flavor dimensions: `app` (`foss` / `google` / `onebox` / `xiaomi` / `yyb` / `oppo` / `vivo` / `huawei`) × `abi` (`arm64`).
+- Builds succeed out of the box without key files. For custom release signing or your own backend, copy `keystore.properties.template` → `keystore.properties` and `keystore-google.properties.template` → `keystore-google.properties` (both git-ignored), and point `core/r/**/UrlConstantsFlavor.kt` to your own server.
+- **Forks & redistribution**: change `applicationId` (`com.shifenmiao.app` is taken), replace `app/src/google/assets/google-services.json`, and configure your own backend.
 
-### Signing & API Keys (Optional)
+#### Multi-Channel Release Packaging & CI
+- Local 7-channel release build (requires real `keystore.properties`):
+  ```bash
+  ./build_release.sh                                # all 7 channels (arm64)
+  ./build_release.sh --channel xiaomi huawei        # selected channels
+  ./build_release.sh --no-offline --clean           # fetch online + clean first
+  ```
+- CI (`.github/workflows/android.yml`) publishes overseas releases to GitHub Releases on tag pushes and mirrors domestic 6-channel builds to GitCode (requires `GITCODE_TOKEN` and the tag pushed to a public GitCode repo). Manual mirror publish:
+  ```bash
+  export GITCODE_TOKEN=xxx
+  git push gitcode --tags
+  python3 .github/scripts/publish_gitcode_release.py --tag 1.6.3 --dir release --abi arm64
+  ```
+- In-app update checks read GitHub Releases on `google`/`foss` and GitCode OpenAPI on domestic flavors, with optional `appUpdate` remote-config dialog thresholds.
 
-The project syncs and builds **without any key files**:
+</details>
 
-- release signing falls back to placeholder values (not for production use)
-- debug builds fall back to AGP's default debug signing
-- third-party service keys (AI providers, Google Places, etc.) are empty and the corresponding features stay disabled
+---
 
-To customize, copy the root templates and fill in real values:
+<a id="community"></a>
 
-- `keystore.properties.template` → `keystore.properties`: release signing + service keys
-- `keystore-google.properties.template` → `keystore-google.properties`: dedicated signing for the google flavor
+## 💬 Community, Support & License
 
-Both target files are git-ignored; never commit real values.
+### Community & Feedback
 
-### Multi-channel Release Builds
-
-`build_release.sh` builds **7 channels × 1 ABI (arm64, 64-bit only) = 7 release APKs** into `release/` with a `release/manifest.txt` summary. Examples:
-
-```bash
-./build_release.sh                                # all 7
-./build_release.sh --channel xiaomi huawei        # selected channels
-./build_release.sh --abi arm64                    # 64-bit only
-./build_release.sh --no-offline --clean           # fetch deps online + clean first
-./build_release.sh --skip-build                   # re-collect artifacts only
-```
-
-A real `keystore.properties` is required for release packaging (the script exits early without it).
-
-### CI Releases
-
-`.github/workflows/android.yml` defines the tag-based release pipeline: Ubuntu runner, JDK 21, `assembleRelease`, then APK signing and release upload.
-
-### Update reminders & domestic distribution
-
-The "Open Source Project" row under *Profile → About* shows the latest release (plus a tab badge on
-*Profile* when a newer version exists). A startup dialog can be enabled from the remote config:
-
-```json
-"appUpdate": { "dialogEnabled": true, "dialogForVersionBelow": 150, "dialogCooldownHours": 24 }
-```
-
-The version source depends on the flavor: overseas (google / foss) reads GitHub Releases, the six
-domestic channels read the GitCode OpenAPI. GitCode mirrors only branches/tags/commits — **not**
-releases — so domestic builds need an extra publish step:
-
-```bash
-export GITCODE_TOKEN=xxx          # https://gitcode.com/setting/token-classic
-git push gitcode --tags           # the tag must exist: it is used as target_commitish
-python3 .github/scripts/publish_gitcode_release.py --tag 1.4.0 --dir release --abi arm64
-```
-
-Tag pushes do this automatically: CI additionally builds the six domestic channels (arm64, appended via
-`matrix.include`) and publishes them to GitCode — requires the `GITCODE_TOKEN` secret and the tag being
-pushed to GitCode (the script uses the tag as `target_commitish`). The GitHub Release keeps the overseas
-packages only. The GitCode repository has to be public, otherwise the anonymous API returns 403.
-
-## AI / Agent Capabilities
-
-AI features are composed from several modules:
-
-- `feature/ai/`: AI chat, agent loop, tool-call execution, interactive tool bridging
-- `feature/ai/src/litertlm/`: on-device inference through LiteRT-LM (`LiteRtLmRuntime`, `LocalModelDirectoryRegistry`) — Google Play / FOSS builds, other channels compile a stub runtime
-- `feature/on-device-ocr/`: PP-OCRv6 on ONNX Runtime + OpenCV (`PpOcrV6Engine`); model pack in `noBackupFilesDir/models/ocr/` (via `AppStorageRegistry`), SHA-256 verified
-- `feature/translator/`: `TranslationService` with Local / Fast / Default modes; Local runs Hy-MT3 1.8B on LiteRT-LM and reuses the on-device OCR for camera input
-- `feature/common/`: AI engine catalog, engine sync, shared managers
-- `feature/settings/`: AI engine, model and working-mode configuration UI
-- `feature/settings/.../local/`: local model management — download recommended models, import a `.litertlm` file, set one as the chat model; an installed Hy-MT3 shows up in the translator's Local mode
-
-Local model files live in `noBackupFilesDir/models/llm/` (managed by `AppStorageRegistry`); the one set as the chat model is loaded on first use, and inference falls back to the CPU backend when the GPU backend fails to initialize.
-
-The tool-calling chain is built on `ToolCallTaskManager`, `AgentLoopExecutor` and `AppDatabase`.
-
-## Security & Third-party Services
-
-- **No production secrets in this repo**: payment (WeChat Pay / Alipay), AI provider and Google Places keys are injected via the optional `keystore.properties` or kept server-side.
-- **Backend domains and guest tokens are not in source**: API base URLs and read-only guest tokens are injected from `keystore.properties` at build time, so builds from this repository never contact the production servers and hosted content stays empty. To enable connected features, point the app to your own backend (`core/r/**/UrlConstantsFlavor.kt`).
-- **WeChat appId / WeCom corpId** are public identifiers; the WeChat platform verifies callers by package name + signature, so third-party builds cannot impersonate the official app.
-- **Forks & redistribution**: change the `applicationId` (`com.shifenmiao.app` is taken), replace `app/src/google/assets/google-services.json` with your own Firebase configuration, and point the app to your own backend (API domains in `core/r/**/UrlConstantsFlavor.kt`).
-
-## Documentation
-
-- `run.md`: build / install / lint commands
-- `docs/modules.md`: module catalog (Chinese)
-- `CONTRIBUTING.md`: setup, conventions, and what will not be merged
-- `SECURITY.md`: how to report a vulnerability privately, and what is deliberately public
-- `docs/database-migrations.en.md`: database migration rules ([中文](docs/database-migrations.md))
-
-## Support the Project
-
-OneBox is built and maintained by a one-person company (OPC), with a limited budget for servers and AI resources. If it helps you:
-
-- **In-app donation**: in the app, go to Profile → Buy Me a Coffee (points-based)
-- **Partnership & sponsorship**: AI providers, cloud vendors and partners willing to sponsor tokens or resources are very welcome — reach us at support@oneboxable.com
-
-Every bit of support turns directly into better features and a more stable service.
-
-## Community & Feedback
-
-The same links are in the app under **Profile → Join Community** (overseas builds show Discord / X / YouTube, domestic builds show the QQ and WeChat groups):
+The same links live in-app under **Profile → Join Community**:
 
 - **Discord**: [discord.gg/7j4hEBYGWv](https://discord.gg/7j4hEBYGWv) — chat, show & tell, early builds
 - **X (Twitter)**: [@OneBoxAndroid](https://x.com/OneBoxAndroid)
-- **YouTube**: [@OneBoxAndroid](https://www.youtube.com/@OneBoxAndroid) — intro videos and feature demos
-- **Bug reports & feature requests**: [GitHub Issues](https://github.com/wangzhishou/OneBox/issues)
-- **Questions, ideas, show & tell**: [GitHub Discussions](https://github.com/wangzhishou/OneBox/discussions)
-- **Security problems**: report them privately, see [SECURITY.md](SECURITY.md) — please do not open a public issue
-- **中文用户**:QQ 群 / 微信群见[中文版 README](README.zh-CN.md#交流与反馈)
+- **YouTube**: [@OneBoxAndroid](https://www.youtube.com/@OneBoxAndroid) — demos & walkthroughs
+- **Issues & Ideas**: [GitHub Issues](https://github.com/wangzhishou/OneBox/issues) · [GitHub Discussions](https://github.com/wangzhishou/OneBox/discussions)
+- **中文社区**: QQ & WeChat groups are in [README.zh-CN.md](README.zh-CN.md#community)
 
-## Contributors Wanted
+### Support the Project
 
-OneBox is a one-person project and its surface area is now much larger than one person can cover. Help here is genuinely welcome, not a polite formality.
+OneBox is built and maintained independently by a one-person company (OPC). If it replaced a dozen bloated apps on your phone:
 
-The most useful contributions right now, roughly in order:
+- **Drop a ⭐ Star** or share it with friends who care about privacy and offline-first software — it helps indie open source more than you think!
+- **Donate**: [Ko-fi](https://ko-fi.com/wangzhishou) or in-app under *Profile → Buy Me a Coffee*.
+- **Sponsorship & Partnerships**: AI providers or cloud partners open to sponsoring tokens/compute can reach us at `support@oneboxable.com`.
 
-1. **Translations.** The app and the Play listing ship in 13 locales. If your language reads wrong, only you can tell us. See `fastlane/metadata/android/<locale>/`.
-2. **Device testing.** Confirm a build actually works on your OEM ROM, and report what broke.
-3. **The open `good first issue` and `help wanted` list** — [start here](https://github.com/wangzhishou/OneBox/contribute).
-4. **The agent's tool choices.** 90+ tools are exposed to the agent; telling us which tool it picks badly, and what it should have picked instead, is real feedback.
+### License & Attribution
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). No keystores, API keys or backend access are needed to build.
+Licensed under **Apache-2.0** (see [`LICENSE`](LICENSE)). OneBox is a fork of [ImageToolbox](https://github.com/T8RIN/ImageToolbox) (T8RIN, Apache-2.0): the image-processing core intentionally stays close to upstream so diffs remain reviewable, and upstream copyright notices are preserved in their original files. Package paths under `com.t8rin.*` are kept for module-layout compatibility and do not alone indicate provenance — every file records its exact provenance via an explicit `Origin:` header (see [`NOTICE`](NOTICE)).
 
-## License
+---
 
-Apache-2.0, see `LICENSE`. The project is a fork of [ImageToolbox](https://github.com/T8RIN/ImageToolbox) (T8RIN, Apache-2.0): the image-processing core deliberately stays close to upstream so the diff stays reviewable, and upstream copyright notices are preserved in the files they came from. See `NOTICE` for the project-level attribution and the meaning of the per-file `Origin:` markers.
-
-## Feature Gallery
-
-One box, everything AI. Fully open source, free to use, and your data stays on-device — 18 cards to see what OneBox can do:
+<details>
+<summary><b>🖼️ Expand 18-Card Feature Gallery</b></summary>
 
 <table>
   <tr>
@@ -511,6 +357,8 @@ One box, everything AI. Fully open source, free to use, and your data stays on-d
     <td><img src=".github/readme/cards/en/18.webp" width="240" alt="Agents, prompts and sites" /></td>
   </tr>
 </table>
+
+</details>
 
 ---
 
