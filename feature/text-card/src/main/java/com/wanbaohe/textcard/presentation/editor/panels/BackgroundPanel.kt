@@ -6,9 +6,6 @@
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -22,6 +19,7 @@ package com.wanbaohe.textcard.presentation.editor.panels
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,11 +32,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,8 +50,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,15 +76,20 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.image.Picture
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.meshGradient
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
+import com.wanbaohe.textcard.domain.model.EditorialPreset
+import com.wanbaohe.textcard.domain.model.EditorialPresets
 import com.wanbaohe.textcard.domain.model.GradientPresets
 import com.wanbaohe.textcard.domain.model.PaperKind
 import com.wanbaohe.textcard.domain.model.StationeryPaper
+import com.wanbaohe.textcard.domain.model.isDarkSurface
 import com.wanbaohe.textcard.domain.render.MESH_RESOLUTION
 import com.wanbaohe.textcard.domain.render.toPointPairs
+import com.wanbaohe.textcard.presentation.editor.drawCardArchetypeOrnaments
+import com.wanbaohe.textcard.presentation.editor.drawFilmGrain
 import com.wanbaohe.textcard.presentation.editor.drawPaperTexture
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
 import kotlin.math.roundToInt
@@ -92,22 +102,22 @@ fun StationeryPanel(component: TextCardComponent) {
     val imagePicker = rememberImagePicker { uri: Uri ->
         component.updateBackground(BackgroundSpec.Image(uri.toString()))
     }
-    var selectedCategory by rememberSaveable { mutableStateOf(CategoryAll) }
-    val allLabel = stringResource(R.string.textcard_category_all)
+    var selectedCategory by rememberSaveable { mutableStateOf(CategoryFeatured) }
+    val featuredLabel = stringResource(R.string.textcard_category_featured)
+    val papersLabel = stringResource(R.string.textcard_category_papers)
     val basicLabel = stringResource(R.string.textcard_basic_papers)
     val gradientLabel = stringResource(R.string.textcard_gradient)
     val galleryLabel = stringResource(R.string.textcard_gallery_image)
-    val papersLabel = stringResource(R.string.textcard_category_papers)
     val categories = remember(
         component.stationeryPapers,
-        allLabel,
+        featuredLabel,
+        papersLabel,
         basicLabel,
         gradientLabel,
         galleryLabel,
-        papersLabel,
     ) {
         buildList {
-            add(StationeryCategory(CategoryAll, allLabel))
+            add(StationeryCategory(CategoryFeatured, featuredLabel))
             component.stationeryPapers.forEach { paper ->
                 val key = "remote:${paper.category}"
                 if (none { it.key == key }) {
@@ -123,7 +133,7 @@ fun StationeryPanel(component: TextCardComponent) {
         }
     }
     LaunchedEffect(categories) {
-        if (categories.none { it.key == selectedCategory }) selectedCategory = CategoryAll
+        if (categories.none { it.key == selectedCategory }) selectedCategory = CategoryFeatured
     }
 
     val onCollapse = LocalEditorPanelCollapse.current
@@ -167,19 +177,18 @@ fun StationeryPanel(component: TextCardComponent) {
         }
 
         when {
+            selectedCategory == CategoryFeatured -> FeaturedStationeryRow(component)
             selectedCategory == CategoryBasic -> BasicPaperRow(component)
             selectedCategory == CategoryGradient -> GradientRow(component)
             selectedCategory == CategoryGallery -> GalleryRow(
                 component = component,
                 onPick = { imagePicker.pickImage() },
             )
-            else -> AllStationeryRow(
+            else -> RemoteStationeryRow(
                 component = component,
                 papers = component.stationeryPapers.filter { paper ->
-                    selectedCategory == CategoryAll ||
-                        selectedCategory == "remote:${paper.category}"
+                    selectedCategory == "remote:${paper.category}"
                 },
-                includeBuiltIn = selectedCategory == CategoryAll,
             )
         }
 
@@ -187,7 +196,7 @@ fun StationeryPanel(component: TextCardComponent) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(36.dp),
+                .height(34.dp),
         ) {
             Text(
                 text = stringResource(R.string.textcard_opacity),
@@ -219,17 +228,34 @@ fun StationeryPanel(component: TextCardComponent) {
 }
 
 @Composable
-private fun AllStationeryRow(
+private fun FeaturedStationeryRow(component: TextCardComponent) {
+    StationeryRow {
+        items(
+            items = EditorialPresets.all,
+            key = { "preset:${it.id}" },
+            contentType = { "preset" },
+        ) { preset ->
+            val selected = component.document.archetype == preset.archetype &&
+                component.background == preset.background
+            StationeryCell(
+                label = stringResource(preset.labelRes),
+                selected = selected,
+                onClick = { component.applyEditorialPreset(preset) },
+            ) {
+                PresetMiniCardPreview(preset = preset)
+            }
+        }
+        remoteStationeryItems(component, component.stationeryPapers)
+    }
+}
+
+@Composable
+private fun RemoteStationeryRow(
     component: TextCardComponent,
     papers: List<StationeryPaper>,
-    includeBuiltIn: Boolean,
 ) {
     StationeryRow {
         remoteStationeryItems(component, papers)
-        if (includeBuiltIn) {
-            basicPaperItems(component, includeNone = false)
-            gradientItems(component)
-        }
     }
 }
 
@@ -252,6 +278,71 @@ private fun StationeryRow(content: LazyListScope.() -> Unit) {
     )
 }
 
+@Composable
+private fun PresetMiniCardPreview(preset: EditorialPreset) {
+    val context = LocalContext.current
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (val bg = preset.background) {
+            is BackgroundSpec.Paper -> Canvas(modifier = Modifier.fillMaxSize()) {
+                drawPaperTexture(bg.kind, context)
+            }
+            is BackgroundSpec.Gradient -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .meshGradient(
+                        points = bg.toPointPairs(),
+                        resolutionX = MESH_RESOLUTION,
+                        resolutionY = MESH_RESOLUTION,
+                    )
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawFilmGrain(context, isDark = bg.isDarkSurface())
+                }
+            }
+            else -> Unit
+        }
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCardArchetypeOrnaments(
+                archetype = preset.archetype,
+                insets = preset.archetype.defaultInsets,
+                accentColor = preset.accentColor,
+                isDark = preset.isDark,
+                textBlocks = emptyList(),
+            )
+            // 极简排版示意微线，一眼辨识版式重心与墨色气质
+            val ink = Color(preset.bodyColor).copy(alpha = 0.62f)
+            val titleInk = Color(preset.titleColor).copy(alpha = 0.82f)
+            val startX = size.width * (preset.archetype.defaultInsets.left + preset.archetype.bodyLeftExtraInset)
+            val endX = size.width * (1f - preset.archetype.defaultInsets.right)
+            val contentW = (endX - startX).coerceAtLeast(8f)
+            val baseY = if (preset.archetype.opticalVerticalCenter) size.height * 0.42f else size.height * 0.25f
+            val isCentered = preset.archetype.defaultAlignment ==
+                com.wanbaohe.textcard.domain.model.CardTextAlignment.Center
+            fun lineStart(fraction: Float) = if (isCentered) {
+                (size.width - contentW * fraction) / 2f
+            } else startX
+            drawLine(
+                color = titleInk,
+                start = Offset(lineStart(0.56f), baseY),
+                end = Offset(lineStart(0.56f) + contentW * 0.56f, baseY),
+                strokeWidth = 2.2.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            listOf(0.88f, 0.72f, 0.50f).forEachIndexed { idx, frac ->
+                val y = baseY + (8 + idx * 5).dp.toPx()
+                val x = lineStart(frac)
+                drawLine(
+                    color = ink,
+                    start = Offset(x, y),
+                    end = Offset(x + contentW * frac, y),
+                    strokeWidth = 1.2.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
+        }
+    }
+}
+
 private fun LazyListScope.remoteStationeryItems(
     component: TextCardComponent,
     papers: List<StationeryPaper>,
@@ -261,9 +352,9 @@ private fun LazyListScope.remoteStationeryItems(
         key = { "stationery:${it.documentId}" },
         contentType = { "stationery" },
     ) { paper ->
+        val displayTitle = localizedStationeryTitle(paper.title)
         StationeryCell(
-            label = paper.title,
-            meta = "${paper.width}×${paper.height}",
+            label = displayTitle,
             selected = (component.background as? BackgroundSpec.Stationery)?.paperId ==
                 paper.documentId,
             loading = paper.documentId in component.downloadingStationeryIds,
@@ -271,7 +362,7 @@ private fun LazyListScope.remoteStationeryItems(
         ) {
             Picture(
                 model = paper.thumbnailUrl,
-                contentDescription = paper.title,
+                contentDescription = displayTitle,
                 contentScale = ContentScale.Crop,
                 showTransparencyChecker = false,
                 modifier = Modifier.fillMaxSize(),
@@ -304,12 +395,13 @@ private fun LazyListScope.basicPaperItems(
         key = { "paper:${it.name}" },
         contentType = { "paper" },
     ) { kind ->
+        val context = LocalContext.current
         StationeryCell(
             label = stringResource(kind.labelRes),
             selected = component.background == BackgroundSpec.Paper(kind),
             onClick = { component.updateBackground(BackgroundSpec.Paper(kind)) },
         ) {
-            Canvas(modifier = Modifier.fillMaxSize()) { drawPaperTexture(kind) }
+            Canvas(modifier = Modifier.fillMaxSize()) { drawPaperTexture(kind, context) }
         }
     }
 }
@@ -317,13 +409,15 @@ private fun LazyListScope.basicPaperItems(
 private fun LazyListScope.gradientItems(
     component: TextCardComponent,
 ) {
-    items(
+    itemsIndexed(
         items = GradientPresets.all,
-        key = { "gradient:${it.hashCode()}" },
-        contentType = { "gradient" },
-    ) { preset ->
+        key = { index, _ -> "gradient:$index" },
+        contentType = { _, _ -> "gradient" },
+    ) { index, preset ->
+        val context = LocalContext.current
+        val labelRes = GradientPresets.labelResList.getOrNull(index) ?: R.string.textcard_gradient
         StationeryCell(
-            label = stringResource(R.string.textcard_gradient),
+            label = stringResource(labelRes),
             selected = component.background == preset,
             onClick = { component.updateBackground(preset) },
         ) {
@@ -335,7 +429,11 @@ private fun LazyListScope.gradientItems(
                         resolutionX = MESH_RESOLUTION,
                         resolutionY = MESH_RESOLUTION,
                     )
-            )
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawFilmGrain(context, isDark = preset.isDarkSurface())
+                }
+            }
         }
     }
 }
@@ -382,31 +480,49 @@ private fun GalleryRow(component: TextCardComponent, onPick: () -> Unit) {
     }
 }
 
+/**
+ * 3:4 竖版真比例信纸缩略图（64×86dp），完整展现纸张纹理、边距与情绪气质，
+ * 移除无意义的 1200×1600 工程像素噪音。
+ */
 @Composable
 private fun StationeryCell(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    meta: String? = null,
     loading: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val cardShape = ThemeCorners(10.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(88.dp),
+        modifier = Modifier.width(66.dp),
     ) {
         GlassCard(
             onClick = onClick,
-            shape = ShapeDefaults.default,
+            shape = cardShape,
             style = if (selected) GlassStyle.Thick else GlassStyle.Thin,
             colors = if (selected) {
                 tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
             } else null,
             modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
+                .width(64.dp)
+                .height(84.dp)
+                .then(
+                    if (selected) {
+                        Modifier.border(
+                            1.5.dp,
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
+                            cardShape,
+                        )
+                    } else Modifier
+                ),
         ) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(cardShape),
+                contentAlignment = Alignment.Center,
+            ) {
                 content()
                 if (selected) {
                     Box(
@@ -414,20 +530,20 @@ private fun StationeryCell(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(4.dp)
-                            .size(18.dp)
+                            .size(16.dp)
                             .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.LineCheckCircleOutline,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                         )
                     }
                 }
                 if (loading) {
                     EnhancedLoadingIndicator(
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
@@ -435,26 +551,30 @@ private fun StationeryCell(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) {
                 MaterialTheme.colorScheme.onPrimaryContainer
             } else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 3.dp),
+            modifier = Modifier.padding(top = 4.dp),
         )
-        if (meta != null) {
-            Text(
-                text = meta,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
     }
 }
 
-private const val CategoryAll = "all"
+@Composable
+private fun localizedStationeryTitle(rawTitle: String): String = when (rawTitle.trim().lowercase()) {
+    "cream paper" -> stringResource(R.string.textcard_remote_cream_paper)
+    "kraft paper" -> stringResource(R.string.textcard_remote_kraft_paper)
+    "ruled paper" -> stringResource(R.string.textcard_remote_ruled_paper)
+    "grid paper" -> stringResource(R.string.textcard_remote_grid_paper)
+    "sakura washi" -> stringResource(R.string.textcard_remote_sakura_washi)
+    "sage linen" -> stringResource(R.string.textcard_remote_sage_linen)
+    else -> rawTitle
+}
+
+private const val CategoryFeatured = "featured"
 private const val CategoryBasic = "basic"
 private const val CategoryGradient = "gradient"
 private const val CategoryGallery = "gallery"

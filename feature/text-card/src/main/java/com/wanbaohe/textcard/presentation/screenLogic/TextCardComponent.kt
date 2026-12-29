@@ -45,6 +45,8 @@ import com.wanbaohe.textcard.domain.TextCardPaperRepository
 import com.wanbaohe.textcard.domain.TextCardProjectStore
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.CanvasSpec
+import com.wanbaohe.textcard.domain.model.CardArchetype
+import com.wanbaohe.textcard.domain.model.EditorialPreset
 import com.wanbaohe.textcard.domain.model.StationeryPaper
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardDocument
@@ -58,7 +60,9 @@ import com.wanbaohe.textcard.domain.model.TextCardSourceAnchor
 import com.wanbaohe.textcard.domain.model.TextCardSourceSelection
 import com.wanbaohe.textcard.domain.model.TextStyleSpan
 import com.wanbaohe.textcard.domain.model.clearSourceRangeStyles
+import com.wanbaohe.textcard.domain.model.isDarkSurface
 import com.wanbaohe.textcard.domain.model.normalizedAnchor
+import com.wanbaohe.textcard.domain.model.recommendedTextColor
 import com.wanbaohe.textcard.domain.model.replaceSourceFonts
 import com.wanbaohe.textcard.domain.model.replaceSourceStyles
 import com.wanbaohe.textcard.domain.model.replaceSourceText
@@ -760,14 +764,83 @@ class TextCardComponent @AssistedInject internal constructor(
     fun updateBackground(spec: BackgroundSpec) {
         endContinuousEdit()
         stationeryCoordinator.markExplicitlySelected()
-        mutateDocument {
-            it.copy(
+        mutateDocument { current ->
+            val applyAutoInk = !current.userCustomizedTextColor
+            val ink = spec.recommendedTextColor()
+            val secondary = if (spec.isDarkSurface()) 0xFF9C978E else 0xFF666058
+            current.copy(
                 background = spec,
                 canvas = if (spec !is BackgroundSpec.Stationery &&
-                    it.canvas is CanvasSpec.Stationery
-                ) CanvasSpec.Portrait else it.canvas,
+                    current.canvas is CanvasSpec.Stationery
+                ) CanvasSpec.Portrait else current.canvas,
+                title = if (applyAutoInk) current.title.copy(color = ink) else current.title,
+                body = if (applyAutoInk) current.body.copy(color = ink) else current.body,
+                author = if (applyAutoInk) current.author.copy(color = secondary) else current.author,
+                source = if (applyAutoInk) current.source.copy(color = secondary) else current.source,
             )
         }
+    }
+
+    fun applyArchetype(archetype: CardArchetype) {
+        endContinuousEdit()
+        endCanvasTextEdit()
+        mutateDocument { current ->
+            current.copy(
+                templateId = archetype.id,
+                title = current.title.copy(alignment = archetype.defaultAlignment),
+                body = current.body.copy(
+                    alignment = archetype.defaultAlignment,
+                    lineSpacingMultiplier = archetype.defaultLineSpacing,
+                    letterSpacingEm = archetype.defaultLetterSpacing,
+                ),
+            )
+        }
+    }
+
+    fun applyEditorialPreset(preset: EditorialPreset) {
+        endContinuousEdit()
+        endCanvasTextEdit()
+        stationeryCoordinator.markExplicitlySelected()
+        mutateDocument { current ->
+            current.copy(
+                templateId = preset.archetype.id,
+                background = preset.background,
+                backgroundOpacity = 1f,
+                userCustomizedTextColor = false,
+                canvas = if (current.canvas is CanvasSpec.Stationery) {
+                    CanvasSpec.Portrait
+                } else current.canvas,
+                title = current.title.copy(
+                    color = preset.titleColor,
+                    alignment = preset.archetype.defaultAlignment,
+                ),
+                body = current.body.copy(
+                    color = preset.bodyColor,
+                    alignment = preset.archetype.defaultAlignment,
+                    lineSpacingMultiplier = preset.archetype.defaultLineSpacing,
+                    letterSpacingEm = preset.archetype.defaultLetterSpacing,
+                ),
+                author = current.author.copy(color = preset.secondaryColor),
+                source = current.source.copy(color = preset.secondaryColor),
+            )
+        }
+    }
+
+    fun resetCurrentCard() {
+        endContinuousEdit()
+        endCanvasTextEdit(recompute = false)
+        endTextEdit()
+        annotationEditor.reset()
+        stationeryCoordinator.resetExplicitSelection()
+        mutateDocument {
+            TextCardDocument(
+                exportFormat = it.exportFormat,
+                exportQuality = it.exportQuality,
+            )
+        }
+        _selectedRole.value = null
+        _pageSelection.value = null
+        _contentResetVersion.update { it + 1 }
     }
 
     fun followSelectedStationery() {

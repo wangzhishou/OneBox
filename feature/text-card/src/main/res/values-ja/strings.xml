@@ -203,4 +203,37 @@
     <string name="textcard_markdown_empty_hint">タップして Markdown を編集（数式・図に対応）</string>
     <string name="textcard_open_markdown_editor">Markdown エディタを開く</string>
     <string name="textcard_markdown_editor_title">Markdown 編集</string>
+
+    <!-- Editorial studio redesign -->
+    <string name="textcard_paper_obsidian">黒曜紙</string>
+    <string name="textcard_tab_typography">組版</string>
+    <string name="textcard_category_featured">おすすめ</string>
+    <string name="textcard_more_fonts">フォント一覧</string>
+    <string name="textcard_reset_card">リセット</string>
+    <string name="textcard_archetype_letter">便箋</string>
+    <string name="textcard_archetype_quote">名言</string>
+    <string name="textcard_archetype_excerpt">読書メモ</string>
+    <string name="textcard_archetype_notebook">ノート</string>
+    <string name="textcard_archetype_gallery">ギャラリー</string>
+    <string name="textcard_archetype_poem">詩箋</string>
+    <string name="textcard_preset_xuan_letter">和紙便箋</string>
+    <string name="textcard_preset_warm_quote">フィルム語録</string>
+    <string name="textcard_preset_midnight_poem">黒曜詩箋</string>
+    <string name="textcard_preset_kraft_excerpt">クラフト書摘</string>
+    <string name="textcard_preset_ruled_note">青磁ノート</string>
+    <string name="textcard_preset_nocturne_gallery">夜想ギャラリー</string>
+    <string name="textcard_gradient_mist_lavender">霧ラベンダー</string>
+    <string name="textcard_gradient_warm_film">ウォームフィルム</string>
+    <string name="textcard_gradient_celadon_mist">青磁の朝霧</string>
+    <string name="textcard_gradient_oat_sand">オートサンド</string>
+    <string name="textcard_gradient_nocturne_pine">夜松の森</string>
+    <string name="textcard_gradient_midnight_slate">ミッドナイト</string>
+    <string name="textcard_gradient_dusk_espresso">夕暮れエスプレッソ</string>
+    <string name="textcard_gradient_obsidian_vinyl">黒曜バイナル</string>
+    <string name="textcard_remote_cream_paper">クリーム紙</string>
+    <string name="textcard_remote_kraft_paper">クラフト紙</string>
+    <string name="textcard_remote_ruled_paper">横罫紙</string>
+    <string name="textcard_remote_grid_paper">方眼紙</string>
+    <string name="textcard_remote_sakura_washi">桜和紙</string>
+    <string name="textcard_remote_sage_linen">セージリネン</string>
 </resources>

@@ -46,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +78,7 @@ import com.shifenmiao.common.components.text.clearSelectionStyles
 import com.shifenmiao.common.components.text.fullRangeColor
 import com.shifenmiao.common.components.text.withoutFullRangeColor
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
 import com.wanbaohe.core.settings.di.FontCatalogEntryPoint
@@ -92,12 +94,14 @@ import com.wanbaohe.core.ui.widget.color_picker.ColorSelectionRow
 import com.wanbaohe.core.ui.widget.controls.selection.PickFontFamilySheet
 import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
 import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.CardTextAlignment
+import com.wanbaohe.textcard.domain.model.EditorialInkPalettes
 import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.effectiveColorAt
 import com.wanbaohe.textcard.domain.model.effectiveSizeScaleAt
@@ -134,19 +138,19 @@ fun TextStylePanel(
     val blockId = block.id
 
     val styleLabel = stringResource(R.string.textcard_tab_style)
-    val layoutLabel = stringResource(R.string.textcard_tab_layout)
+    val layoutLabel = stringResource(R.string.textcard_tab_typography)
     val effectsLabel = stringResource(R.string.textcard_tab_effects)
     val tabs = remember(styleLabel, layoutLabel, effectsLabel) {
         listOf(
             EditorPanelTab(id = "style", label = styleLabel),
-            EditorPanelTab(id = "layout", label = layoutLabel),
+            EditorPanelTab(id = "typography", label = layoutLabel),
             EditorPanelTab(id = "effects", label = effectsLabel),
         )
     }
 
     EditorPagedPanel(
         tabs = tabs,
-        pageHeight = 148.dp,
+        pageHeight = 156.dp,
         userScrollEnabled = false,
         trailingHeaderContent = if (selectionCtx != null) {
             {
@@ -164,31 +168,61 @@ fun TextStylePanel(
             }
         } else null,
     ) { page ->
-        when (page) {
-            0 -> StyleTabPage(
-                component = component,
-                block = block,
-                blockId = blockId,
-                selectionCtx = selectionCtx,
-                onEditingSync = onEditingSync,
-                onWholeBlockStyleApplied = onWholeBlockStyleApplied,
-            )
+        TextStyleTabBody(
+            page = page,
+            component = component,
+            editingState = editingState,
+            editingBlock = editingBlock,
+            onEditingSync = onEditingSync,
+            onWholeBlockStyleApplied = onWholeBlockStyleApplied,
+        )
+    }
+}
 
-            1 -> LayoutTabPage(
-                component = component,
-                block = block,
-                blockId = blockId,
-                selectionCtx = selectionCtx,
-                onEditingSync = onEditingSync,
-            )
-
-            else -> EffectsTabPage(
-                component = component,
-                block = block,
-                blockId = blockId,
-                enabled = selectionCtx == null,
-            )
+/**
+ * 扁平单层子页内容入口（供主编辑器与「内容」Tab 并列挂载，彻底消灭双层套娃 Tab）：
+ * page = 0 样式（快选字体 + 策展墨水色盘 + B/I/U/S）
+ * page = 1 排版（对齐 + 字号/行距/字距/不透明度）
+ * page = 2 特效（文字背景/描边）
+ */
+@Composable
+internal fun TextStyleTabBody(
+    page: Int,
+    component: TextCardComponent,
+    editingState: TextFieldState? = null,
+    editingBlock: TextBlock? = null,
+    onEditingSync: () -> Unit = {},
+    onWholeBlockStyleApplied: () -> Unit = {},
+) {
+    val selectionCtx = editingState?.let { state ->
+        editingBlock?.let { blk ->
+            state.selection.takeUnless { it.collapsed }?.let { Triple(state, blk, it) }
         }
+    }
+    val block = component.selectedTextBlock() ?: component.document.body
+    val blockId = block.id
+    when (page) {
+        0 -> StyleTabPage(
+            component = component,
+            block = block,
+            blockId = blockId,
+            selectionCtx = selectionCtx,
+            onEditingSync = onEditingSync,
+            onWholeBlockStyleApplied = onWholeBlockStyleApplied,
+        )
+        1 -> LayoutTabPage(
+            component = component,
+            block = block,
+            blockId = blockId,
+            selectionCtx = selectionCtx,
+            onEditingSync = onEditingSync,
+        )
+        else -> EffectsTabPage(
+            component = component,
+            block = block,
+            blockId = blockId,
+            enabled = selectionCtx == null,
+        )
     }
 }
 
@@ -212,6 +246,9 @@ private fun StyleTabPage(
                 compact = true,
             )
         }
+        val curatedInks = remember(component.background) {
+            EditorialInkPalettes.forBackground(component.background).map(::Color)
+        }
         ColorSelectionRow(
             value = selectionCtx?.let { (_, blk, sel) ->
                 Color(blk.effectiveColorAt(sel.min, sel.max))
@@ -219,6 +256,7 @@ private fun StyleTabPage(
                 block.styleSpans.fullRangeColor(block.content.length)?.toInt()
                     ?: block.color.toInt()
             ),
+            defaultColors = curatedInks,
             onValueChange = { color ->
                 val ctx = selectionCtx
                 if (ctx != null) {
@@ -722,37 +760,83 @@ internal fun FontPickerRow(
             ?: stringResource(CoreR.string.system)
     }
 
+    val applyFont = onFontSelected ?: component::applyFont
+    val catalogSnapshot = fontCatalog?.snapshots?.collectAsState()?.value
+    val quickFonts = remember(catalogSnapshot) {
+        catalogSnapshot?.fonts?.sortedBy { it.order }?.take(4).orEmpty()
+    }
+    var downloadingFontId by remember { mutableStateOf<String?>(null) }
+
     if (compact) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(38.dp)
-                .clip(ShapeDefaults.small)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable { showFontSheet = true }
-                .padding(horizontal = 12.dp),
+                .horizontalScroll(rememberScrollState()),
         ) {
-            Text(
-                text = stringResource(CoreR.string.font),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // 系统默认字体芯片
+            val isSystemSelected = block.font == null
+            QuickFontChip(
+                label = stringResource(CoreR.string.system),
+                selected = isSystemSelected,
+                downloading = false,
+                needsDownload = false,
+                onClick = { applyFont(null) },
             )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = blockFontName,
-                fontFamily = block.font.toUiFont().fontFamily,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                imageVector = Icons.Outlined.LineExpandMore,
-                contentDescription = stringResource(CoreR.string.font),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
-            )
+            // 来自 FontCatalog 的策展按需字体快选芯片（0 KB 安装包增量）
+            quickFonts.forEach { remoteFont ->
+                val downloaded = fontCatalog?.downloadedFont(remoteFont)
+                val isSelected = downloaded != null && block.font == downloaded
+                val isDownloading = downloadingFontId == remoteFont.id
+                QuickFontChip(
+                    label = remoteFont.displayName(),
+                    selected = isSelected,
+                    downloading = isDownloading,
+                    needsDownload = downloaded == null,
+                    onClick = {
+                        if (downloaded != null) {
+                            applyFont(downloaded)
+                        } else if (downloadingFontId == null && fontCatalog != null) {
+                            downloadingFontId = remoteFont.id
+                            scope.launch {
+                                fontCatalog.download(remoteFont, onProgress = {})
+                                    .onSuccess { fontFile -> applyFont(fontFile) }
+                                    .onFailure(AppToastHost::showFailureToast)
+                                downloadingFontId = null
+                            }
+                        }
+                    },
+                )
+            }
+            // 当前选中字体若不在前 4 枚里，仍清晰显示其名称；点此芯片拉起完整字体库
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(ShapeDefaults.small)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .clickable { showFontSheet = true }
+                    .padding(horizontal = 10.dp),
+            ) {
+                Text(
+                    text = if (block.font != null && quickFonts.none { fontCatalog?.downloadedFont(it) == block.font }) {
+                        blockFontName
+                    } else {
+                        stringResource(R.string.textcard_more_fonts)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                Icon(
+                    imageVector = Icons.Outlined.LineExpandMore,
+                    contentDescription = stringResource(CoreR.string.font),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
+                )
+            }
         }
     } else {
         PanelSettingRow(label = stringResource(CoreR.string.font)) {
@@ -798,7 +882,6 @@ internal fun FontPickerRow(
         }
     )
 
-    val applyFont = onFontSelected ?: component::applyFont
     PickFontFamilySheet(
         visible = showFontSheet,
         onDismiss = { showFontSheet = false },
@@ -837,4 +920,53 @@ internal fun FontPickerRow(
             }
         }
     )
+}
+
+@Composable
+private fun QuickFontChip(
+    label: String,
+    selected: Boolean,
+    downloading: Boolean,
+    needsDownload: Boolean,
+    onClick: () -> Unit,
+) {
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .height(34.dp)
+            .clip(ShapeDefaults.small)
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                }
+            )
+            .clickable(enabled = !downloading, onClick = onClick)
+            .padding(horizontal = 10.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = contentColor,
+            maxLines = 1,
+        )
+        if (downloading) {
+            EnhancedLoadingIndicator(modifier = Modifier.size(12.dp))
+        } else if (needsDownload) {
+            Icon(
+                imageVector = Icons.Outlined.LineCloudDownload,
+                contentDescription = null,
+                tint = contentColor.copy(alpha = 0.7f),
+                modifier = Modifier.size(13.dp),
+            )
+        }
+    }
 }

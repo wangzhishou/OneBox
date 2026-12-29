@@ -21,12 +21,15 @@
 
 package com.wanbaohe.textcard.presentation.editor
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -53,11 +56,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -65,6 +72,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
@@ -73,6 +81,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -105,7 +114,7 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.settings.presentation.model.toUiFont
 import com.t8rin.imagetoolbox.core.utils.toTypeface
-import com.wanbaohe.core.ui.widget.editor.AnimatedSelectionBorder
+import com.wanbaohe.core.ui.widget.enhanced.press
 import com.wanbaohe.core.ui.widget.image.Picture
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.modifier.meshGradient
@@ -119,6 +128,7 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.CardTextAlignment
+import com.wanbaohe.textcard.domain.model.EditorialPresets
 import com.wanbaohe.textcard.domain.model.LongImageMode
 import com.wanbaohe.textcard.domain.model.NineSliceMiddleMode
 import com.wanbaohe.textcard.domain.model.TextBlock
@@ -129,6 +139,7 @@ import com.wanbaohe.textcard.domain.model.TextCardSegment
 import com.wanbaohe.textcard.domain.model.buildAnnotatedContent
 import com.wanbaohe.textcard.domain.model.effectiveColorAt
 import com.wanbaohe.textcard.domain.model.effectiveSizeScaleAt
+import com.wanbaohe.textcard.domain.model.isDarkSurface
 import com.wanbaohe.textcard.domain.model.isRangeEffectivelyBold
 import com.wanbaohe.textcard.domain.model.isRangeEffectivelyItalic
 import com.wanbaohe.textcard.domain.render.CardLayout
@@ -150,8 +161,9 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineTune
 internal fun CardCanvasPreview(
     state: TextCardRenderState,
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 20.dp,
+    cornerRadius: Dp = 18.dp,
     interactive: Boolean = true,
+    elevated: Boolean = interactive,
     liveDocument: TextCardDocument? = null,
     selectedRole: TextCardRole? = null,
     editingSession: CanvasTextEditSession? = null,
@@ -190,9 +202,13 @@ internal fun CardCanvasPreview(
         }
     }
     val segmentBlocks = segments.associate { it.block.id to it.block }
+    val effectiveBg = liveDocument?.background ?: state.background
     val baseRenderState = state.copy(
-        background = liveDocument?.background ?: state.background,
+        background = effectiveBg,
         backgroundOpacity = liveDocument?.backgroundOpacity ?: state.backgroundOpacity,
+        archetype = liveDocument?.archetype ?: state.archetype,
+        contentInsets = liveDocument?.effectiveContentInsets() ?: state.contentInsets,
+        accentColor = EditorialPresets.accentFor(effectiveBg),
         textBlocks = state.textBlocks.map { segmentBlocks[it.id] ?: it },
         segments = segments,
         annotations = state.annotations.map { annotation ->
@@ -233,19 +249,49 @@ internal fun CardCanvasPreview(
                 it.id.startsWith(TextCardDocument.ROLE_BODY)
             }
             val bodyTopPx = bodyBlock?.let { canvasWidthPx * it.baseTopRatio }
-                ?: (estimatedHeightPx * renderState.background.contentInsets.top)
-            val bottomPadPx = (estimatedHeightPx * renderState.background.contentInsets.bottom)
+                ?: (estimatedHeightPx * renderState.contentInsets.top)
+            val bottomPadPx = (estimatedHeightPx * renderState.contentInsets.bottom)
                 .coerceAtMost(estimatedHeightPx * 0.3f)
             maxOf(canvasWidthPx, bodyTopPx + measuredMarkdownBodyHeightPx + bottomPadPx)
         } else {
             if (isMarkdownContinuousLongImage) estimatedHeightPx else constraints.maxHeight.toFloat()
         }
+        val cardShape = ThemeCorners(cornerRadius)
+        val isStageDark = MaterialTheme.colorScheme.surface.luminance() < 0.4f
+        var showCenterSnapGuide by remember { mutableStateOf(false) }
+        val shadowModifier = if (elevated) {
+            Modifier
+                .dropShadow(cardShape) {
+                    radius = if (isStageDark) 28.dp.toPx() else 26.dp.toPx()
+                    offset = Offset(0f, if (isStageDark) 14.dp.toPx() else 12.dp.toPx())
+                    color = if (isStageDark) Color.Black else Color(0xFF2B2218)
+                    alpha = if (isStageDark) 0.42f else 0.11f
+                }
+                .dropShadow(cardShape) {
+                    radius = if (isStageDark) 6.dp.toPx() else 5.dp.toPx()
+                    offset = Offset(0f, 2.dp.toPx())
+                    color = if (isStageDark) Color.Black else Color(0xFF1F1912)
+                    alpha = if (isStageDark) 0.28f else 0.07f
+                }
+        } else {
+            Modifier
+        }
+        val rimHighlightColor = if (isStageDark) {
+            Color.White.copy(alpha = 0.11f)
+        } else {
+            Color.White.copy(alpha = 0.55f)
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(with(density) { canvasHeightPx.toDp() })
-                .clip(ThemeCorners(cornerRadius))
+                .then(shadowModifier)
+                .clip(cardShape)
                 .clipToBounds()
+                .then(
+                    if (elevated) Modifier.border(0.6.dp, rimHighlightColor, cardShape)
+                    else Modifier
+                )
                 .pointerInput(interactive, annotationMode) {
                     if (interactive && annotationMode) {
                         detectTapGestures(onTap = { onCanvasTap() })
@@ -262,6 +308,25 @@ internal fun CardCanvasPreview(
             onCanvasTap = onCanvasTap,
             modifier = Modifier.fillMaxSize()
         )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCardArchetypeOrnaments(
+                archetype = renderState.archetype,
+                insets = renderState.contentInsets,
+                accentColor = renderState.accentColor,
+                isDark = renderState.background.isDarkSurface(),
+                textBlocks = renderState.textBlocks,
+            )
+            if (showCenterSnapGuide) {
+                val guideColor = Color(renderState.accentColor).copy(alpha = 0.55f)
+                drawLine(
+                    color = guideColor,
+                    start = Offset(size.width / 2f, size.height * 0.06f),
+                    end = Offset(size.width / 2f, size.height * 0.94f),
+                    strokeWidth = 0.9.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)),
+                )
+            }
+        }
         renderState.textBlocks.forEach { block ->
             val segment = renderState.segments.firstOrNull { it.block.id == block.id }
             val isMarkdownBody = renderState.contentMode ==
@@ -287,6 +352,12 @@ internal fun CardCanvasPreview(
                 )
             } else null
             if (block.content.isNotBlank() || isEditing || placeholder != null) {
+                val extraLeftRatio = if (
+                    segment?.role == TextCardRole.Body ||
+                    block.id.startsWith(TextCardDocument.ROLE_BODY)
+                ) {
+                    renderState.archetype.bodyLeftExtraInset
+                } else 0f
                 CardTextElement(
                     block = block,
                     placeholder = placeholder,
@@ -297,7 +368,8 @@ internal fun CardCanvasPreview(
                         segment != null && segment.role == selectedRole,
                     editingSession = editingSession.takeIf { isEditing },
                     editingState = editingState.takeIf { isEditing },
-                    contentInsets = renderState.background.contentInsets,
+                    contentInsets = renderState.contentInsets,
+                    extraLeftRatio = extraLeftRatio,
                     canvasWidthPx = canvasWidthPx,
                     canvasHeightPx = canvasHeightPx,
                     interactive = interactive && !annotationMode,
@@ -310,8 +382,12 @@ internal fun CardCanvasPreview(
                         }
                     },
                     onSegmentTransform = onSegmentTransform,
+                    onCenterSnapChange = { showCenterSnapGuide = it },
                     onGestureStart = onGestureStart,
-                    onGestureEnd = onGestureEnd,
+                    onGestureEnd = {
+                        showCenterSnapGuide = false
+                        onGestureEnd()
+                    },
                     onEditingSync = onEditingSync,
                     onOpenStylePanel = onOpenStylePanel,
                     onClearSelectionStyles = onClearSelectionStyles,
@@ -359,10 +435,16 @@ private fun BackgroundLayerContent(
     onCanvasTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val isImageBackground = state.background is BackgroundSpec.Image
+    val baseFillColor = if (state.background.isDarkSurface()) {
+        Color(CardLayout.PAPER_OBSIDIAN_COLOR)
+    } else {
+        Color(CardLayout.CARD_BASE_COLOR)
+    }
     Box(
         modifier = modifier
-            .background(Color(CardLayout.CARD_BASE_COLOR))
+            .background(baseFillColor)
             .then(if (interactive) Modifier.clickable(onClick = onCanvasTap) else Modifier)
             .pointerInput(interactive, isImageBackground, canvasWidthPx, canvasHeightPx) {
                 if (!interactive || !isImageBackground) return@pointerInput
@@ -387,7 +469,7 @@ private fun BackgroundLayerContent(
             when (val background = state.background) {
                 BackgroundSpec.None -> Unit
                 is BackgroundSpec.Paper -> Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawPaperTexture(background.kind)
+                    drawPaperTexture(background.kind, context)
                 }
                 is BackgroundSpec.Gradient -> Box(
                     modifier = Modifier
@@ -397,7 +479,11 @@ private fun BackgroundLayerContent(
                             resolutionX = MESH_RESOLUTION,
                             resolutionY = MESH_RESOLUTION
                         )
-                )
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawFilmGrain(context, isDark = background.isDarkSurface())
+                    }
+                }
                 is BackgroundSpec.Image -> Picture(
                     model = background.uri,
                     contentDescription = null,
@@ -558,6 +644,7 @@ private fun CardTextElement(
     editingSession: CanvasTextEditSession?,
     editingState: TextFieldState?,
     contentInsets: com.wanbaohe.textcard.domain.model.ContentInsets,
+    extraLeftRatio: Float = 0f,
     canvasWidthPx: Float,
     canvasHeightPx: Float,
     interactive: Boolean,
@@ -566,6 +653,7 @@ private fun CardTextElement(
     onMarkdownEdit: () -> Unit = {},
     onMarkdownHeightMeasured: (Int) -> Unit = {},
     onSegmentTransform: (TextCardSegment, TextBlock) -> Unit,
+    onCenterSnapChange: (Boolean) -> Unit = {},
     onGestureStart: () -> Unit,
     onGestureEnd: () -> Unit,
     onEditingSync: () -> Unit,
@@ -574,8 +662,10 @@ private fun CardTextElement(
     selectionToolbarVisible: Boolean,
 ) {
     val density = LocalDensity.current
+    val haptics = LocalHapticFeedback.current
     var localBlock by remember(block.id) { mutableStateOf(block) }
     var changing by remember(block.id) { mutableStateOf(false) }
+    var wasCenterSnapped by remember(block.id) { mutableStateOf(false) }
     var boxSize by remember(block.id) { mutableStateOf(IntSize.Zero) }
     var elementCoordinates by remember(block.id) {
         mutableStateOf<LayoutCoordinates?>(null)
@@ -588,7 +678,8 @@ private fun CardTextElement(
         if (!changing) localBlock = block
     }
 
-    val paddingPx = (canvasWidthPx * contentInsets.left).coerceAtMost(canvasWidthPx * 0.3f)
+    val paddingPx = (canvasWidthPx * contentInsets.left).coerceAtMost(canvasWidthPx * 0.3f) +
+        canvasWidthPx * extraLeftRatio
     val leftPx = paddingPx + localBlock.offsetX * canvasWidthPx
     val topPx = canvasWidthPx * localBlock.baseTopRatio + localBlock.offsetY * canvasHeightPx
     val widthDp = with(density) { (canvasWidthPx * localBlock.widthRatio).toDp() }
@@ -656,11 +747,18 @@ private fun CardTextElement(
                                     change.consume()
                                     val canvasDrag = dragAmount
                                         .rotateBy(currentBlock.rotation) * currentBlock.scale
+                                    val rawOffsetX = (
+                                        currentBlock.offsetX + canvasDrag.x / canvasWidthPx
+                                        ).coerceIn(-1f, 1f)
+                                    val snapped = kotlin.math.abs(rawOffsetX) < 0.014f
+                                    if (snapped && !wasCenterSnapped) {
+                                        haptics.press()
+                                    }
+                                    wasCenterSnapped = snapped
+                                    onCenterSnapChange(snapped)
                                     updateTransform(
                                         currentBlock.copy(
-                                            offsetX = (
-                                                currentBlock.offsetX + canvasDrag.x / canvasWidthPx
-                                                ).coerceIn(-1f, 1f),
+                                            offsetX = if (snapped) 0f else rawOffsetX,
                                             offsetY = (
                                                 currentBlock.offsetY + canvasDrag.y / canvasHeightPx
                                                 ).coerceIn(-1f, 1f)
@@ -703,11 +801,12 @@ private fun CardTextElement(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        AnimatedSelectionBorder(
+        EditorialSelectionBorder(
             isVisible = isSelected,
             scale = localBlock.scale,
+            isDarkBackground = isDarkBackground,
             modifier = Modifier.matchParentSize(),
-            cornerRadius = 4.dp,
+            cornerRadius = 6.dp,
             alphaScale = if (isEditing) 0.4f else 1f
         )
         if (isSelected && !isEditing && segment != null) {
@@ -973,4 +1072,42 @@ internal fun cardTextStyle(
             CardTextAlignment.Justify -> TextAlign.Justify
         }
     )
+}
+
+/**
+ * 克制的编辑部细线选框（零 60fps 无限空转动画）：
+ * 1dp 主色圆角细线 + 0.5dp 反差内描边，保证浅色宣纸与暗夜黑胶上都清晰却不抢戏。
+ */
+@Composable
+private fun EditorialSelectionBorder(
+    isVisible: Boolean,
+    scale: Float,
+    isDarkBackground: Boolean,
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = 6.dp,
+    alphaScale: Float = 1f,
+) {
+    val safeScale = scale.coerceAtLeast(0.01f)
+    val alpha by animateFloatAsState(
+        targetValue = if (isVisible) alphaScale else 0f,
+        label = "editorialSelectionBorderAlpha",
+    )
+    if (alpha <= 0.01f) return
+    val accent = MaterialTheme.colorScheme.onPrimaryContainer
+    val contrastRing = if (isDarkBackground) Color.Black else Color.White
+    Canvas(modifier = modifier) {
+        val stroke = 1.1.dp.toPx() / safeScale
+        val halo = 2.2.dp.toPx() / safeScale
+        val corner = CornerRadius(cornerRadius.toPx() / safeScale)
+        drawRoundRect(
+            color = contrastRing.copy(alpha = 0.45f * alpha),
+            cornerRadius = corner,
+            style = Stroke(width = halo),
+        )
+        drawRoundRect(
+            color = accent.copy(alpha = 0.72f * alpha),
+            cornerRadius = corner,
+            style = Stroke(width = stroke),
+        )
+    }
 }

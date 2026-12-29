@@ -43,35 +43,45 @@ data class TextCardDocument(
         content = "",
         baseSizeRatio = CardLayout.TITLE_BASE_SIZE_RATIO,
         baseTopRatio = CardLayout.CONTENT_PADDING_RATIO,
-        isBold = true
+        lineSpacingMultiplier = 1.28f,
+        letterSpacingEm = 0.02f,
+        isBold = true,
+        color = 0xFF1A1816,
     ),
     val body: TextBlock = TextBlock(
         id = ROLE_BODY,
         content = "",
         baseSizeRatio = CardLayout.BODY_BASE_SIZE_RATIO,
         baseTopRatio = CardLayout.BODY_BASE_TOP_RATIO,
-        lineSpacingMultiplier = 1.35f
+        lineSpacingMultiplier = 1.58f,
+        letterSpacingEm = 0.025f,
+        color = 0xFF24211E,
     ),
     val author: TextBlock = TextBlock(
         id = ROLE_AUTHOR,
         content = "",
         baseSizeRatio = 0.028f,
         baseTopRatio = 0f,
-        alignment = CardTextAlignment.Right
+        letterSpacingEm = 0.03f,
+        alignment = CardTextAlignment.Right,
+        color = 0xFF5C564E,
+        alpha = 0.88f,
     ),
     val source: TextBlock = TextBlock(
         id = ROLE_SOURCE,
         content = "",
         baseSizeRatio = 0.023f,
         baseTopRatio = 0f,
+        letterSpacingEm = 0.025f,
         alignment = CardTextAlignment.Right,
-        alpha = 0.72f
+        color = 0xFF6E685F,
+        alpha = 0.72f,
     ),
     val canvas: CanvasSpec = CanvasSpec.Portrait,
     val background: BackgroundSpec = BackgroundSpec.Paper(PaperKind.Letter),
     val backgroundOpacity: Float = 1f,
     val userCustomizedTextColor: Boolean = false,
-    val templateId: String = "quote_gradient",
+    val templateId: String = CardArchetype.EditorialLetter.id,
     val showPageNumber: Boolean = true,
     val contentMode: TextCardContentMode = TextCardContentMode.PlainText,
     val outputMode: TextCardOutputMode = TextCardOutputMode.Pages,
@@ -79,6 +89,18 @@ data class TextCardDocument(
     val exportQuality: Int = 90,
     val annotations: List<TextCardAnnotation> = emptyList(),
 ) {
+    val archetype: CardArchetype
+        get() = CardArchetype.fromId(templateId)
+
+    fun effectiveContentInsets(): ContentInsets = when (background) {
+        is BackgroundSpec.Stationery -> if (background.insets == ContentInsets.Default) {
+            archetype.defaultInsets
+        } else {
+            background.insets
+        }
+        else -> archetype.defaultInsets
+    }
+
     val isMarkdownMode: Boolean
         get() = contentMode == TextCardContentMode.Markdown
 
@@ -119,9 +141,15 @@ data class TextCardDocument(
     }
 
     fun emptyBodySegment(): TextCardSegment {
-        val insets = background.contentInsets
-        val top = (canvas.height * insets.top).coerceAtMost(canvas.height * 0.3f)
-        val contentWidthRatio = (1f - insets.left - insets.right).coerceAtLeast(0.1f)
+        val insets = effectiveContentInsets()
+        val arch = archetype
+        val top = if (arch.opticalVerticalCenter) {
+            canvas.height * 0.36f
+        } else {
+            (canvas.height * insets.top).coerceAtMost(canvas.height * 0.3f)
+        }
+        val extraLeft = arch.bodyLeftExtraInset
+        val contentWidthRatio = (1f - insets.left - insets.right - extraLeft).coerceAtLeast(0.1f)
         return TextCardSegment(
             block = body.copy(
                 baseTopRatio = top / canvas.width,

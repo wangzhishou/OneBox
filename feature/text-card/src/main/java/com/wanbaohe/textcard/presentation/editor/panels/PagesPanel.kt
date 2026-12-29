@@ -19,6 +19,7 @@
 
 package com.wanbaohe.textcard.presentation.editor.panels
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,12 +59,14 @@ import com.wanbaohe.core.ui.widget.editor.LocalEditorPanelCollapse
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.textcard.R
 import com.wanbaohe.textcard.domain.model.CanvasSpec
+import com.wanbaohe.textcard.domain.model.CardArchetype
 import com.wanbaohe.textcard.domain.model.TextCardDocument
 import com.wanbaohe.textcard.domain.model.TextCardOutputMode
 import com.wanbaohe.textcard.domain.model.TextCardRenderState
@@ -90,6 +96,24 @@ private fun CanvasPagesPanel(component: TextCardComponent, modifier: Modifier = 
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
+        // 出版级版式骨架横滚示意卡
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(
+                items = CardArchetype.entries,
+                key = { "archetype:${it.id}" },
+                contentType = { "archetype" },
+            ) { archetype ->
+                ArchetypeCell(
+                    archetype = archetype,
+                    selected = component.document.archetype == archetype,
+                    onClick = { component.applyArchetype(archetype) },
+                )
+            }
+        }
+
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth(),
@@ -320,9 +344,12 @@ private fun CanvasCell(
                         canvas = canvas,
                         background = document.background,
                         backgroundOpacity = document.backgroundOpacity,
+                        archetype = document.archetype,
+                        contentInsets = document.effectiveContentInsets(),
                     ),
                     cornerRadius = 4.dp,
                     interactive = false,
+                    elevated = false,
                     modifier = Modifier.size(previewWidth, previewHeight),
                 )
             }
@@ -336,13 +363,103 @@ private fun CanvasCell(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text(
+                        Text(
                 text = ratioLabel,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (selected) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 } else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ArchetypeCell(
+    archetype: CardArchetype,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    GlassCard(
+        onClick = onClick,
+        shape = ThemeCorners(12.dp),
+        style = if (selected) GlassStyle.Medium else GlassStyle.Thin,
+        colors = if (selected) {
+            tintedGlassCardColors(MaterialTheme.colorScheme.primaryContainer)
+        } else null,
+        modifier = Modifier.width(68.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp),
+        ) {
+            Canvas(modifier = Modifier.size(width = 32.dp, height = 40.dp)) {
+                val stroke = 1.1.dp.toPx()
+                val faint = contentColor.copy(alpha = 0.28f)
+                val accent = contentColor.copy(alpha = 0.85f)
+                // 外纸廓
+                drawRoundRect(
+                    color = faint,
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
+                    style = Stroke(width = stroke),
+                )
+                val padX = size.width * 0.2f
+                when (archetype) {
+                    CardArchetype.EditorialLetter -> {
+                        drawLine(accent, Offset(padX, size.height * 0.2f), Offset(size.width * 0.48f, size.height * 0.2f), stroke * 1.4f, StrokeCap.Round)
+                        drawLine(faint, Offset(padX, size.height * 0.36f), Offset(size.width - padX, size.height * 0.36f), stroke, StrokeCap.Round)
+                        drawLine(faint, Offset(padX, size.height * 0.48f), Offset(size.width * 0.72f, size.height * 0.48f), stroke, StrokeCap.Round)
+                        drawLine(faint, Offset(padX, size.height * 0.8f), Offset(size.width - padX, size.height * 0.8f), stroke * 0.8f)
+                    }
+                    CardArchetype.QuotePoster -> {
+                        drawCircle(accent.copy(alpha = 0.55f), radius = 2.dp.toPx(), center = Offset(padX + 2.dp.toPx(), size.height * 0.34f))
+                        drawLine(accent, Offset(padX, size.height * 0.48f), Offset(size.width - padX, size.height * 0.48f), stroke * 1.3f, StrokeCap.Round)
+                        drawLine(faint, Offset(padX, size.height * 0.6f), Offset(size.width * 0.7f, size.height * 0.6f), stroke, StrokeCap.Round)
+                        drawLine(accent, Offset(size.width * 0.38f, size.height * 0.78f), Offset(size.width * 0.62f, size.height * 0.78f), stroke, StrokeCap.Round)
+                    }
+                    CardArchetype.BookExcerpt -> {
+                        drawLine(accent, Offset(padX, size.height * 0.28f), Offset(padX, size.height * 0.72f), stroke * 1.8f, StrokeCap.Round)
+                        val tx = padX + 4.dp.toPx()
+                        drawLine(accent, Offset(tx, size.height * 0.36f), Offset(size.width - padX, size.height * 0.36f), stroke, StrokeCap.Round)
+                        drawLine(faint, Offset(tx, size.height * 0.5f), Offset(size.width - padX, size.height * 0.5f), stroke, StrokeCap.Round)
+                        drawLine(faint, Offset(tx, size.height * 0.64f), Offset(size.width * 0.72f, size.height * 0.64f), stroke, StrokeCap.Round)
+                    }
+                    CardArchetype.RuledNotebook -> {
+                        drawLine(accent, Offset(padX, size.height * 0.2f), Offset(size.width - padX, size.height * 0.2f), stroke * 1.2f)
+                        listOf(0.35f, 0.50f, 0.65f, 0.80f).forEach { y ->
+                            drawLine(faint, Offset(padX, size.height * y), Offset(size.width - padX, size.height * y), stroke * 0.85f)
+                        }
+                    }
+                    CardArchetype.GalleryMat -> {
+                        val ins = 4.dp.toPx()
+                        drawRect(accent.copy(alpha = 0.55f), topLeft = Offset(ins, ins), size = size.copy(width = size.width - ins * 2, height = size.height - ins * 2), style = Stroke(stroke * 0.9f))
+                        drawLine(accent, Offset(size.width * 0.28f, size.height * 0.48f), Offset(size.width * 0.72f, size.height * 0.48f), stroke, StrokeCap.Round)
+                        drawLine(faint, Offset(size.width * 0.34f, size.height * 0.60f), Offset(size.width * 0.66f, size.height * 0.60f), stroke, StrokeCap.Round)
+                    }
+                    CardArchetype.MidnightPoem -> {
+                        val ins1 = 3.dp.toPx()
+                        val ins2 = 5.5.dp.toPx()
+                        drawRect(accent.copy(alpha = 0.5f), topLeft = Offset(ins1, ins1), size = size.copy(width = size.width - ins1 * 2, height = size.height - ins1 * 2), style = Stroke(stroke * 0.85f))
+                        drawRect(faint, topLeft = Offset(ins2, ins2), size = size.copy(width = size.width - ins2 * 2, height = size.height - ins2 * 2), style = Stroke(stroke * 0.65f))
+                        drawLine(accent, Offset(size.width * 0.30f, size.height * 0.44f), Offset(size.width * 0.70f, size.height * 0.44f), stroke, StrokeCap.Round)
+                        drawLine(faint, Offset(size.width * 0.26f, size.height * 0.56f), Offset(size.width * 0.74f, size.height * 0.56f), stroke, StrokeCap.Round)
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(archetype.labelRes),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

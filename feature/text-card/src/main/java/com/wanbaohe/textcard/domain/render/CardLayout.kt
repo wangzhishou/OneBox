@@ -26,13 +26,13 @@ package com.wanbaohe.textcard.domain.render
 object CardLayout {
 
     /** 内容区四周内边距(相对画布宽) */
-    const val CONTENT_PADDING_RATIO = 0.075f
+    const val CONTENT_PADDING_RATIO = 0.10f
 
     /** 标题基础字号(相对画布宽) */
-    const val TITLE_BASE_SIZE_RATIO = 0.075f
+    const val TITLE_BASE_SIZE_RATIO = 0.068f
 
     /** 正文基础字号(相对画布宽) */
-    const val BODY_BASE_SIZE_RATIO = 0.032f
+    const val BODY_BASE_SIZE_RATIO = 0.036f
 
     /** 模板预览的正文起始位置;正式排版由排版引擎根据真实行高计算 */
     const val BODY_BASE_TOP_RATIO = 0.30f
@@ -43,7 +43,7 @@ object CardLayout {
     const val DEFAULT_TEXT_WIDTH_RATIO = 1f - CONTENT_PADDING_RATIO * 2
 
     /** 卡片底色(背景层半透明时透出) */
-    const val CARD_BASE_COLOR = 0xFFFFFFFF
+    const val CARD_BASE_COLOR = 0xFFFAF7F1
 
     // ---- 自定义背景图 ----
 
@@ -56,29 +56,33 @@ object CardLayout {
     /** 背景图归一化拖动偏移上限:过扫余量的一半,钳制在不出边的范围内 */
     const val BACKGROUND_IMAGE_MAX_OFFSET = (BACKGROUND_IMAGE_OVERSCAN - 1f) / 2f
 
-    // ---- 纸张纹理 ----
+    // ---- 纸张纹理（物理纸基色 + 微纹理参数）----
 
-    /** 横线/方格纸线条颜色 */
-    const val PAPER_LINE_COLOR = 0xFFD9DEE8
+    /** 横笺纸底色与暖灰线条色 */
+    const val PAPER_LINED_BASE_COLOR = 0xFFFAF7F0
+    const val PAPER_LINE_COLOR = 0xFFDAD5C9
+    const val PAPER_LINED_MARGIN_RATIO = 0.072f
 
     /** 横线纸行距(相对画布宽) */
-    const val PAPER_LINE_SPACING_RATIO = 0.055f
+    const val PAPER_LINE_SPACING_RATIO = 0.062f
 
-    /** 方格纸格距(相对画布宽) */
-    const val PAPER_GRID_SPACING_RATIO = 0.055f
+    /** 方格纸底色与极淡格线色 */
+    const val PAPER_GRID_BASE_COLOR = 0xFFF8F7F2
+    const val PAPER_GRID_LINE_COLOR = 0xFFE2E0D8
+    const val PAPER_GRID_SPACING_RATIO = 0.052f
 
-    /** 牛皮纸底色 / 边框色 */
-    const val PAPER_KRAFT_COLOR = 0xFFE3C9A0
-    const val PAPER_KRAFT_EDGE_COLOR = 0xFFC9A777
+    /** 原木牛皮纸底色 / 暗角色 */
+    const val PAPER_KRAFT_COLOR = 0xFFDEC7A4
+    const val PAPER_KRAFT_EDGE_COLOR = 0xFFAE8C5C
 
-    /** 信纸底色 / 顶部装饰条色 */
-    const val PAPER_LETTER_COLOR = 0xFFFBF6EC
-    const val PAPER_LETTER_ACCENT_COLOR = 0xFFD98C8C
+    /** 宣纸信笺底色 / 细框印色 */
+    const val PAPER_LETTER_COLOR = 0xFFF8F3E8
+    const val PAPER_LETTER_ACCENT_COLOR = 0xFFB8A892
 
-    /** 彩色纸底色 / 波点色 */
-    const val PAPER_COLORFUL_COLOR = 0xFFFFF3E8
-    const val PAPER_COLORFUL_DOT_COLOR = 0xFFF2C9A8
+    /** 曜石黑胶纸底色 / 中心柔和聚光色 */
+    const val PAPER_OBSIDIAN_COLOR = 0xFF161618
+    const val PAPER_OBSIDIAN_GLOW_COLOR = 0xFF232327
 
-    /** 纯色纸近似用的边框宽度(相对画布宽) */
-    const val PAPER_EDGE_WIDTH_RATIO = 0.012f
+    /** 纸张边线装饰基准宽(相对画布宽) */
+    const val PAPER_EDGE_WIDTH_RATIO = 0.002f
 }

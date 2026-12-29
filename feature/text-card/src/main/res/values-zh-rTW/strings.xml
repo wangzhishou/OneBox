@@ -203,4 +203,37 @@
     <string name="textcard_markdown_empty_hint">點擊編輯 Markdown（支援公式與流程圖）</string>
     <string name="textcard_open_markdown_editor">開啟 Markdown 編輯器</string>
     <string name="textcard_markdown_editor_title">Markdown 編輯</string>
+
+    <!-- Editorial studio redesign -->
+    <string name="textcard_paper_obsidian">曜石黑紙</string>
+    <string name="textcard_tab_typography">排版</string>
+    <string name="textcard_category_featured">精選</string>
+    <string name="textcard_more_fonts">更多字體</string>
+    <string name="textcard_reset_card">重設卡片</string>
+    <string name="textcard_archetype_letter">信箋</string>
+    <string name="textcard_archetype_quote">語錄</string>
+    <string name="textcard_archetype_excerpt">書摘</string>
+    <string name="textcard_archetype_notebook">手帳</string>
+    <string name="textcard_archetype_gallery">畫廊</string>
+    <string name="textcard_archetype_poem">詩籤</string>
+    <string name="textcard_preset_xuan_letter">松煙宣紙</string>
+    <string name="textcard_preset_warm_quote">底片語錄</string>
+    <string name="textcard_preset_midnight_poem">曜石詩籤</string>
+    <string name="textcard_preset_kraft_excerpt">原木書摘</string>
+    <string name="textcard_preset_ruled_note">青瓷手帳</string>
+    <string name="textcard_preset_nocturne_gallery">暗夜畫廊</string>
+    <string name="textcard_gradient_mist_lavender">霧靄雲紫</string>
+    <string name="textcard_gradient_warm_film">底片暖霧</string>
+    <string name="textcard_gradient_celadon_mist">青瓷晨霧</string>
+    <string name="textcard_gradient_oat_sand">奶油暖沙</string>
+    <string name="textcard_gradient_nocturne_pine">暗夜松林</string>
+    <string name="textcard_gradient_midnight_slate">曜石暮藍</string>
+    <string name="textcard_gradient_dusk_espresso">暮色焦糖</string>
+    <string name="textcard_gradient_obsidian_vinyl">極夜黑膠</string>
+    <string name="textcard_remote_cream_paper">棉柔米宣</string>
+    <string name="textcard_remote_kraft_paper">原木牛皮</string>
+    <string name="textcard_remote_ruled_paper">極簡橫箋</string>
+    <string name="textcard_remote_grid_paper">手帳方格</string>
+    <string name="textcard_remote_sakura_washi">落櫻和紙</string>
+    <string name="textcard_remote_sage_linen">青嵐亞麻</string>
 </resources>

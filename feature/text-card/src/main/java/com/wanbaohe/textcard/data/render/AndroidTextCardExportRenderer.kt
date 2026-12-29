@@ -48,6 +48,7 @@ import com.wanbaohe.textcard.domain.model.TextBlock
 import com.wanbaohe.textcard.domain.model.TextCardAnnotation
 import com.wanbaohe.textcard.domain.model.TextCardAnnotationType
 import com.wanbaohe.textcard.domain.model.TextCardRenderState
+import com.wanbaohe.textcard.domain.model.isDarkSurface
 import com.wanbaohe.textcard.domain.render.CardLayout
 import com.wanbaohe.textcard.domain.render.MESH_RESOLUTION
 import com.wanbaohe.textcard.domain.render.NineSliceGeometry
@@ -104,7 +105,7 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
 
         val isContinuousLongImage = state.textBlocks.any { it.id.contains("_long_") }
         val finalHeight = if (isContinuousLongImage && markdownBitmaps.isNotEmpty()) {
-            val paddingBottom = (baseHeight * state.background.contentInsets.bottom)
+            val paddingBottom = (baseHeight * state.contentInsets.bottom)
                 .coerceAtMost(baseHeight * 0.3f)
             val maxContentBottom = state.textBlocks.maxOfOrNull { block ->
                 val top = width * block.baseTopRatio
@@ -136,10 +137,24 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
                 val bitmap = Bitmap.createBitmap(width, finalHeight, Bitmap.Config.ARGB_8888)
                 try {
                     val canvas = Canvas(bitmap)
-                    canvas.drawColor(CardLayout.CARD_BASE_COLOR.toInt())
+                    val isDarkSurface = state.background.isDarkSurface()
+                    canvas.drawColor(
+                        if (isDarkSurface) CardLayout.PAPER_OBSIDIAN_COLOR.toInt()
+                        else CardLayout.CARD_BASE_COLOR.toInt()
+                    )
                     val outputState = state.copy(canvas = CanvasSpec.Custom(width, finalHeight))
                     if (state.backgroundVisible) {
                         drawBackground(canvas, outputState, width, finalHeight)
+                        PaperTexturePainter.drawArchetypeOrnaments(
+                            canvas = canvas,
+                            archetype = outputState.archetype,
+                            width = width.toFloat(),
+                            height = finalHeight.toFloat(),
+                            insets = outputState.contentInsets,
+                            accentColor = outputState.accentColor,
+                            isDark = isDarkSurface,
+                            textBlocks = outputState.textBlocks,
+                        )
                     }
                     outputState.textBlocks.forEach { block ->
                         val rasterized = markdownBitmaps[block.id]
@@ -150,7 +165,8 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
                                 bitmap = rasterized,
                                 width = width,
                                 height = finalHeight,
-                                insets = outputState.background.contentInsets,
+                                insets = outputState.contentInsets,
+                                bodyExtraLeftRatio = outputState.archetype.bodyLeftExtraInset,
                             )
                         } else {
                             drawTextBlock(
@@ -158,7 +174,8 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
                                 block,
                                 width,
                                 finalHeight,
-                                outputState.background.contentInsets,
+                                outputState.contentInsets,
+                                bodyExtraLeftRatio = outputState.archetype.bodyLeftExtraInset,
                             )
                         }
                     }
@@ -183,8 +200,12 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
         width: Int,
         height: Int,
         insets: ContentInsets,
+        bodyExtraLeftRatio: Float = 0f,
     ) {
-        val leftInset = (width * insets.left).coerceAtMost(width * 0.3f)
+        val extraLeft = if (block.id.startsWith(com.wanbaohe.textcard.domain.model.TextCardDocument.ROLE_BODY)) {
+            width * bodyExtraLeftRatio
+        } else 0f
+        val leftInset = (width * insets.left).coerceAtMost(width * 0.3f) + extraLeft
         val left = leftInset + block.offsetX * width
         val top = width * block.baseTopRatio + block.offsetY * height
         canvas.save()
@@ -213,11 +234,21 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
             BackgroundSpec.None -> Unit
             is BackgroundSpec.Paper -> PaperTexturePainter.draw(
                 canvas = canvas,
+                context = context,
                 kind = background.kind,
                 width = width.toFloat(),
                 height = height.toFloat(),
             )
-            is BackgroundSpec.Gradient -> drawGradient(canvas, background, width, height)
+            is BackgroundSpec.Gradient -> {
+                drawGradient(canvas, background, width, height)
+                PaperTexturePainter.drawFilmGrainOverlay(
+                    canvas = canvas,
+                    context = context,
+                    width = width.toFloat(),
+                    height = height.toFloat(),
+                    isDark = background.isDarkSurface(),
+                )
+            }
             is BackgroundSpec.Image -> drawImageBackground(canvas, background, width, height)
             is BackgroundSpec.Stationery -> drawStationeryBackground(
                 canvas,
@@ -346,9 +377,13 @@ class AndroidTextCardExportRenderer @Inject internal constructor(
         width: Int,
         height: Int,
         insets: ContentInsets,
+        bodyExtraLeftRatio: Float = 0f,
     ) {
         if (block.content.isBlank()) return
-        val leftInset = (width * insets.left).coerceAtMost(width * 0.3f)
+        val extraLeft = if (block.id.startsWith(com.wanbaohe.textcard.domain.model.TextCardDocument.ROLE_BODY)) {
+            width * bodyExtraLeftRatio
+        } else 0f
+        val leftInset = (width * insets.left).coerceAtMost(width * 0.3f) + extraLeft
         val maxContentWidth = (width * block.widthRatio).toInt().coerceAtLeast(1)
         val left = leftInset + block.offsetX * width
         val top = width * block.baseTopRatio + block.offsetY * height

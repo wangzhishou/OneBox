@@ -36,6 +36,18 @@ data class TextCardPaper(
     val sort: Int = 0,
     val updatedAt: String = "",
     val image: StrapiImage? = null,
+    // 以下为向后兼容的可选扩展元数据，后端下发时自动启用暗调信纸、自定义安全区与长图九宫格
+    val category: String? = null,
+    val categoryLabel: String? = null,
+    val isDark: Boolean? = null,
+    val defaultTextColor: String? = null,
+    val insetTop: Float? = null,
+    val insetBottom: Float? = null,
+    val insetLeft: Float? = null,
+    val insetRight: Float? = null,
+    val longImageMode: String? = null,
+    val nineSliceTop: Float? = null,
+    val nineSliceBottom: Float? = null,
 )
 
 @Serializable

@@ -55,12 +55,15 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
         val canvas = document.canvas
         val width = canvas.width
         val height = canvas.height
-        val insets = document.background.contentInsets
+        val arch = document.archetype
+        val insets = document.effectiveContentInsets()
         val paddingLeft = (width * insets.left).coerceAtMost(width * 0.3f)
         val paddingRight = (width * insets.right).coerceAtMost(width * 0.3f)
         val paddingTop = (height * insets.top).coerceAtMost(height * 0.3f)
         val paddingBottom = (height * insets.bottom).coerceAtMost(height * 0.3f)
+        val extraBodyLeft = width * arch.bodyLeftExtraInset
         val contentWidth = (width - paddingLeft - paddingRight).toInt().coerceAtLeast(1)
+        val bodyContentWidth = (width - paddingLeft - extraBodyLeft - paddingRight).toInt().coerceAtLeast(1)
         val availableHeight = height - paddingTop - paddingBottom
         val pageNumberSpace = if (document.showPageNumber) {
             (width * 0.045f).coerceAtMost(availableHeight / 3f)
@@ -88,7 +91,8 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
             end: Int,
             topPx: Float,
         ): TextCardSegment {
-            val blockWidth = (width * block.widthRatio).toInt().coerceIn(1, contentWidth)
+            val maxRoleWidth = if (role == TextCardRole.Body) bodyContentWidth else contentWidth
+            val blockWidth = (width * block.widthRatio).toInt().coerceIn(1, maxRoleWidth)
             return TextCardSegment(
                 block = block.copy(
                     id = "${block.id}_page_${pages.size}_segment_${segmentIndex++}",
@@ -106,12 +110,13 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
         TextCardRole.entries.forEachIndexed { roleIndex, role ->
             val source = document.block(role)
             if (source.content.isBlank()) return@forEachIndexed
-            val roleContentWidth = (width * source.widthRatio).toInt().coerceIn(1, contentWidth)
+            val maxRoleWidth = if (role == TextCardRole.Body) bodyContentWidth else contentWidth
+            val roleContentWidth = (width * source.widthRatio).toInt().coerceIn(1, maxRoleWidth)
             if (current.isNotEmpty()) {
                 y += when (roleIndex) {
-                    1 -> width * 0.04f
-                    2 -> width * 0.055f
-                    else -> width * 0.018f
+                    1 -> width * 0.045f
+                    2 -> width * 0.062f
+                    else -> width * 0.02f
                 }
             }
             if (document.isMarkdownMode && role == TextCardRole.Body) {
@@ -203,11 +208,32 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
         }
         if (current.isNotEmpty() || pages.isEmpty()) pages += current
 
-        return pages.mapIndexed { index, blocks ->
-            val pageNumber = if (document.showPageNumber && pages.size > 1) {
+        // 单页短文且版式启用了黄金视觉重心居中时，将整组文字微移至 44% 光学重心，彻底消除底部大面积死白
+        val finalContentHeight = (y - top).coerceAtLeast(0f)
+        val verticalSpan = (bottom - top).coerceAtLeast(1f)
+        val centeredPages = if (
+            arch.opticalVerticalCenter &&
+            pages.size == 1 &&
+            pages.first().isNotEmpty() &&
+            finalContentHeight > 0f &&
+            finalContentHeight < verticalSpan * 0.68f
+        ) {
+            val opticalDelta = ((verticalSpan - finalContentHeight) * 0.42f).coerceAtLeast(0f)
+            val deltaRatio = opticalDelta / width.toFloat()
+            listOf(
+                pages.first().map { seg ->
+                    seg.copy(block = seg.block.copy(baseTopRatio = seg.block.baseTopRatio + deltaRatio))
+                }
+            )
+        } else {
+            pages
+        }
+
+        return centeredPages.mapIndexed { index, blocks ->
+            val pageNumber = if (document.showPageNumber && centeredPages.size > 1) {
                 TextBlock(
                     id = "${TextCardDocument.ROLE_PAGE_NUMBER}_$index",
-                    content = "${index + 1} / ${pages.size}",
+                    content = "${index + 1} / ${centeredPages.size}",
                     baseSizeRatio = 0.021f,
                     baseTopRatio = (
                         height - paddingBottom - min(width * 0.032f, pageNumberSpace * 0.8f)
@@ -218,7 +244,7 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
                     alignment = CardTextAlignment.Center,
                     color = document.body.color,
                     font = document.body.font,
-                    alpha = 0.62f
+                    alpha = 0.56f
                 )
             } else null
             document.renderState(canvas, blocks, listOfNotNull(pageNumber))
@@ -228,12 +254,15 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
     private fun layoutLongImage(document: TextCardDocument): TextCardRenderState {
         val canvas = document.canvas
         val width = canvas.width
-        val insets = document.background.contentInsets
+        val arch = document.archetype
+        val insets = document.effectiveContentInsets()
         val paddingLeft = (width * insets.left).coerceAtMost(width * 0.3f)
         val paddingRight = (width * insets.right).coerceAtMost(width * 0.3f)
         val paddingTop = (canvas.height * insets.top).coerceAtMost(canvas.height * 0.3f)
         val paddingBottom = (canvas.height * insets.bottom).coerceAtMost(canvas.height * 0.3f)
+        val extraBodyLeft = width * arch.bodyLeftExtraInset
         val contentWidth = (width - paddingLeft - paddingRight).toInt().coerceAtLeast(1)
+        val bodyContentWidth = (width - paddingLeft - extraBodyLeft - paddingRight).toInt().coerceAtLeast(1)
         val blocks = mutableListOf<TextCardSegment>()
         var y = paddingTop
         var segmentIndex = 0
@@ -255,12 +284,13 @@ class AndroidTextCardLayoutEngine @Inject internal constructor() : TextCardLayou
             if (block.content.isBlank()) return@forEachIndexed
             if (blocks.isNotEmpty()) {
                 y += when (roleIndex) {
-                    1 -> width * 0.04f
-                    2 -> width * 0.055f
-                    else -> width * 0.018f
+                    1 -> width * 0.045f
+                    2 -> width * 0.062f
+                    else -> width * 0.02f
                 }
             }
-            val blockWidth = (width * block.widthRatio).toInt().coerceIn(1, contentWidth)
+            val maxRoleWidth = if (role == TextCardRole.Body) bodyContentWidth else contentWidth
+            val blockWidth = (width * block.widthRatio).toInt().coerceIn(1, maxRoleWidth)
             val laidOut = block.copy(
                 widthRatio = blockWidth.toFloat() / width,
                 widthManuallySet = true
@@ -319,6 +349,9 @@ private fun TextCardDocument.renderState(
     background = background,
     backgroundOpacity = backgroundOpacity,
     contentMode = contentMode,
+    archetype = archetype,
+    contentInsets = effectiveContentInsets(),
+    accentColor = com.wanbaohe.textcard.domain.model.EditorialPresets.accentFor(background),
     textBlocks = segments.map { it.block } + additionalBlocks,
     segments = segments
 )

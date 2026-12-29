@@ -19,102 +19,76 @@
 
 package com.wanbaohe.textcard.presentation.editor
 
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import android.content.Context
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import com.wanbaohe.textcard.data.render.PaperTexturePainter
+import com.wanbaohe.textcard.domain.model.CardArchetype
+import com.wanbaohe.textcard.domain.model.ContentInsets
 import com.wanbaohe.textcard.domain.model.PaperKind
-import com.wanbaohe.textcard.domain.render.CardLayout
+import com.wanbaohe.textcard.domain.model.TextBlock
 
 /**
- * 纸张纹理预览侧绘制(Compose DrawScope)。间距/颜色常量与导出侧共用 [CardLayout],
- * 导出侧的 android Canvas 实现见 data/render/PaperTexturePainter.kt。
+ * 纸张纹理、胶片颗粒与版式装饰的预览侧薄桥接：
+ * 直接委托给 [PaperTexturePainter]，保证屏幕预览与离屏导出的像素 100% 一致。
  */
-fun DrawScope.drawPaperTexture(kind: PaperKind) {
-    val width = size.width
-    val height = size.height
-    when (kind) {
-        PaperKind.Lined -> drawLinedPaper(width, height)
-        PaperKind.Grid -> drawGridPaper(width, height)
-        PaperKind.Kraft -> drawSolidPaper(
-            width, height,
-            baseColor = Color(CardLayout.PAPER_KRAFT_COLOR),
-            edgeColor = Color(CardLayout.PAPER_KRAFT_EDGE_COLOR)
-        )
-
-        PaperKind.Letter -> drawLetterPaper(width, height)
-        PaperKind.Colorful -> drawColorfulPaper(width, height)
-    }
-}
-
-private fun DrawScope.drawLinedPaper(width: Float, height: Float) {
-    val spacing = width * CardLayout.PAPER_LINE_SPACING_RATIO
-    val lineColor = Color(CardLayout.PAPER_LINE_COLOR)
-    val stroke = (width * 0.0012f).coerceAtLeast(1f)
-    var y = spacing
-    while (y < height) {
-        drawLine(lineColor, Offset(0f, y), Offset(width, y), strokeWidth = stroke)
-        y += spacing
-    }
-}
-
-private fun DrawScope.drawGridPaper(width: Float, height: Float) {
-    val spacing = width * CardLayout.PAPER_GRID_SPACING_RATIO
-    val lineColor = Color(CardLayout.PAPER_LINE_COLOR)
-    val stroke = (width * 0.0012f).coerceAtLeast(1f)
-    var y = spacing
-    while (y < height) {
-        drawLine(lineColor, Offset(0f, y), Offset(width, y), strokeWidth = stroke)
-        y += spacing
-    }
-    var x = spacing
-    while (x < width) {
-        drawLine(lineColor, Offset(x, 0f), Offset(x, height), strokeWidth = stroke)
-        x += spacing
-    }
-}
-
-/** 纯色纸近似:底色 + 内描边(牛皮纸用) */
-private fun DrawScope.drawSolidPaper(
-    width: Float,
-    height: Float,
-    baseColor: Color,
-    edgeColor: Color,
+fun DrawScope.drawPaperTexture(
+    kind: PaperKind,
+    context: Context? = null,
 ) {
-    drawRect(baseColor)
-    val edgeWidth = width * CardLayout.PAPER_EDGE_WIDTH_RATIO
-    drawRect(
-        color = edgeColor,
-        topLeft = Offset(edgeWidth / 2f, edgeWidth / 2f),
-        size = size.copy(width = width - edgeWidth, height = height - edgeWidth),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = edgeWidth)
-    )
-}
-
-/** 信纸近似:米色底 + 顶/底部装饰条 */
-private fun DrawScope.drawLetterPaper(width: Float, height: Float) {
-    drawRect(Color(CardLayout.PAPER_LETTER_COLOR))
-    val barHeight = width * CardLayout.PAPER_EDGE_WIDTH_RATIO
-    val accent = Color(CardLayout.PAPER_LETTER_ACCENT_COLOR)
-    drawRect(accent, size = size.copy(height = barHeight))
-    drawRect(accent, topLeft = Offset(0f, height - barHeight), size = size.copy(height = barHeight))
-}
-
-/** 彩色纸近似:暖色底 + 规则波点 */
-private fun DrawScope.drawColorfulPaper(width: Float, height: Float) {
-    drawRect(Color(CardLayout.PAPER_COLORFUL_COLOR))
-    val spacing = width * CardLayout.PAPER_GRID_SPACING_RATIO * 1.5f
-    val radius = width * 0.006f
-    val dotColor = Color(CardLayout.PAPER_COLORFUL_DOT_COLOR)
-    var y = spacing / 2f
-    var row = 0
-    while (y < height) {
-        val offset = if (row % 2 == 0) 0f else spacing / 2f
-        var x = spacing / 2f + offset
-        while (x < width) {
-            drawCircle(dotColor, radius = radius, center = Offset(x, y))
-            x += spacing
+    drawIntoCanvas { canvas ->
+        if (context != null) {
+            PaperTexturePainter.draw(
+                canvas = canvas.nativeCanvas,
+                context = context,
+                kind = kind,
+                width = size.width,
+                height = size.height,
+            )
+        } else {
+            PaperTexturePainter.draw(
+                canvas = canvas.nativeCanvas,
+                kind = kind,
+                width = size.width,
+                height = size.height,
+            )
         }
-        y += spacing
-        row++
+    }
+}
+
+fun DrawScope.drawFilmGrain(
+    context: Context,
+    isDark: Boolean,
+) {
+    drawIntoCanvas { canvas ->
+        PaperTexturePainter.drawFilmGrainOverlay(
+            canvas = canvas.nativeCanvas,
+            context = context,
+            width = size.width,
+            height = size.height,
+            isDark = isDark,
+        )
+    }
+}
+
+fun DrawScope.drawCardArchetypeOrnaments(
+    archetype: CardArchetype,
+    insets: ContentInsets,
+    accentColor: Long,
+    isDark: Boolean,
+    textBlocks: List<TextBlock>,
+) {
+    drawIntoCanvas { canvas ->
+        PaperTexturePainter.drawArchetypeOrnaments(
+            canvas = canvas.nativeCanvas,
+            archetype = archetype,
+            width = size.width,
+            height = size.height,
+            insets = insets,
+            accentColor = accentColor,
+            isDark = isDark,
+            textBlocks = textBlocks,
+        )
     }
 }

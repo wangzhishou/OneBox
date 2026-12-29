@@ -203,4 +203,37 @@
     <string name="textcard_markdown_empty_hint">Markdown düzenlemek için dokunun (formüller ve diyagramlar)</string>
     <string name="textcard_open_markdown_editor">Markdown Düzenleyiciyi Aç</string>
     <string name="textcard_markdown_editor_title">Markdown Düzenleyici</string>
+
+    <!-- Editorial studio redesign -->
+    <string name="textcard_paper_obsidian">Obsidyen</string>
+    <string name="textcard_tab_typography">Tipografi</string>
+    <string name="textcard_category_featured">Öne Çıkanlar</string>
+    <string name="textcard_more_fonts">Daha fazla yazı tipi</string>
+    <string name="textcard_reset_card">Kartı sıfırla</string>
+    <string name="textcard_archetype_letter">Mektup</string>
+    <string name="textcard_archetype_quote">Alıntı</string>
+    <string name="textcard_archetype_excerpt">Pasaj</string>
+    <string name="textcard_archetype_notebook">Not</string>
+    <string name="textcard_archetype_gallery">Galeri</string>
+    <string name="textcard_archetype_poem">Şiir</string>
+    <string name="textcard_preset_xuan_letter">Xuan Letter</string>
+    <string name="textcard_preset_warm_quote">Warm Quote</string>
+    <string name="textcard_preset_midnight_poem">Midnight</string>
+    <string name="textcard_preset_kraft_excerpt">Kraft Book</string>
+    <string name="textcard_preset_ruled_note">Celadon Note</string>
+    <string name="textcard_preset_nocturne_gallery">Pine Gallery</string>
+    <string name="textcard_gradient_mist_lavender">Mist Lavender</string>
+    <string name="textcard_gradient_warm_film">Warm Film</string>
+    <string name="textcard_gradient_celadon_mist">Celadon Mist</string>
+    <string name="textcard_gradient_oat_sand">Oat Sand</string>
+    <string name="textcard_gradient_nocturne_pine">Nocturne Pine</string>
+    <string name="textcard_gradient_midnight_slate">Midnight Slate</string>
+    <string name="textcard_gradient_dusk_espresso">Dusk Espresso</string>
+    <string name="textcard_gradient_obsidian_vinyl">Obsidian Vinyl</string>
+    <string name="textcard_remote_cream_paper">Cream Paper</string>
+    <string name="textcard_remote_kraft_paper">Kraft Paper</string>
+    <string name="textcard_remote_ruled_paper">Ruled Paper</string>
+    <string name="textcard_remote_grid_paper">Grid Paper</string>
+    <string name="textcard_remote_sakura_washi">Sakura Washi</string>
+    <string name="textcard_remote_sage_linen">Sage Linen</string>
 </resources>

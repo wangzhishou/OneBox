@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -122,10 +123,11 @@ internal fun BoxScope.TextBlockTransformHandles(
         var rotationStartBlock by remember { mutableStateOf(block) }
         var rotationCenterRoot by remember { mutableStateOf(Offset.Zero) }
         var startAngle by remember { mutableStateOf(0f) }
+        // 旋转手柄下移至文字框底部正中，彻底消除与画布上方悬浮工具条的物理碰撞
         TextBlockTransformHandle(
             description = stringResource(R.string.textcard_rotate_text),
-            alignment = Alignment.TopCenter,
-            offsetY = -(16.dp * inverseScale),
+            alignment = Alignment.BottomCenter,
+            offsetY = 20.dp * inverseScale,
             inverseScale = inverseScale,
             counterRotation = counterRotation,
             onStart = { root ->
@@ -149,14 +151,21 @@ internal fun BoxScope.TextBlockTransformHandles(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(24.dp)
+                    .dropShadow(CircleShape) {
+                        radius = 6.dp.toPx()
+                        offset = Offset(0f, 2.dp.toPx())
+                        color = Color.Black
+                        alpha = 0.16f
+                    }
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .border(1.dp, MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.35f), CircleShape)
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRotateRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(18.dp)
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(14.dp)
                 )
             }
         }
@@ -286,13 +295,18 @@ private fun BoxScope.TextBlockTransformHandle(
 
 @Composable
 private fun HandleSquare() {
-    val shape = ThemeCorners(2.dp)
     Box(
         modifier = Modifier
-            .size(13.5.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.primaryContainer, shape)
-            .border(1.dp, Color.White, shape)
+            .size(10.dp)
+            .dropShadow(CircleShape) {
+                radius = 4.dp.toPx()
+                offset = Offset(0f, 1.dp.toPx())
+                color = Color.Black
+                alpha = 0.18f
+            }
+            .clip(CircleShape)
+            .background(Color.White, CircleShape)
+            .border(1.5.dp, MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f), CircleShape)
     )
 }
 
@@ -301,10 +315,15 @@ private fun HandleEdgeBar(maxHeight: Dp) {
     val shape = ThemeCorners(3.dp)
     Box(
         modifier = Modifier
-            .size(width = 6.dp, height = maxHeight)
+            .size(width = 4.5.dp, height = maxHeight.coerceAtMost(16.dp))
+            .dropShadow(shape) {
+                radius = 3.dp.toPx()
+                color = Color.Black
+                alpha = 0.14f
+            }
             .clip(shape)
-            .background(MaterialTheme.colorScheme.primaryContainer, shape)
-            .border(1.dp, Color.White, shape)
+            .background(Color.White, shape)
+            .border(1.dp, MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f), shape)
     )
 }
 

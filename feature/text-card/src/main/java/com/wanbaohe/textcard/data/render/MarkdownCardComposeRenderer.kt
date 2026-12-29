@@ -54,6 +54,7 @@ import com.wanbaohe.markdown.OneBoxMarkdown
 import com.wanbaohe.markdown.OneBoxMarkdownComponents
 import com.wanbaohe.textcard.domain.model.BackgroundSpec
 import com.wanbaohe.textcard.domain.model.TextBlock
+import com.wanbaohe.textcard.domain.model.isDarkSurface
 import com.wanbaohe.textcard.presentation.editor.cardTextStyle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +67,7 @@ import java.io.IOException
  */
 internal fun BackgroundSpec.isDarkForMarkdown(textColorArgb: Long): Boolean = when (this) {
     is BackgroundSpec.Stationery -> isDark
+    is BackgroundSpec.Paper, is BackgroundSpec.Gradient -> isDarkSurface()
     else -> Color(textColorArgb).luminance() > 0.55f
 }
 

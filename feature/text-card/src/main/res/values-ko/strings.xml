@@ -203,4 +203,37 @@
     <string name="textcard_markdown_empty_hint">탭하여 Markdown 편집(수식 및 다이어그램 지원)</string>
     <string name="textcard_open_markdown_editor">Markdown 편집기 열기</string>
     <string name="textcard_markdown_editor_title">Markdown 편집기</string>
+
+    <!-- Editorial studio redesign -->
+    <string name="textcard_paper_obsidian">흑요석지</string>
+    <string name="textcard_tab_typography">조판</string>
+    <string name="textcard_category_featured">추천</string>
+    <string name="textcard_more_fonts">글꼴 더보기</string>
+    <string name="textcard_reset_card">카드 초기화</string>
+    <string name="textcard_archetype_letter">편지지</string>
+    <string name="textcard_archetype_quote">명언</string>
+    <string name="textcard_archetype_excerpt">발췌</string>
+    <string name="textcard_archetype_notebook">노트</string>
+    <string name="textcard_archetype_gallery">갤러리</string>
+    <string name="textcard_archetype_poem">시집</string>
+    <string name="textcard_preset_xuan_letter">한지 편지</string>
+    <string name="textcard_preset_warm_quote">필름 문구</string>
+    <string name="textcard_preset_midnight_poem">심야 시집</string>
+    <string name="textcard_preset_kraft_excerpt">크래프트 발췌</string>
+    <string name="textcard_preset_ruled_note">청자 노트</string>
+    <string name="textcard_preset_nocturne_gallery">야상 갤러리</string>
+    <string name="textcard_gradient_mist_lavender">안개 라벤더</string>
+    <string name="textcard_gradient_warm_film">따뜻한 필름</string>
+    <string name="textcard_gradient_celadon_mist">청자 안개</string>
+    <string name="textcard_gradient_oat_sand">오트 샌드</string>
+    <string name="textcard_gradient_nocturne_pine">밤 소나무</string>
+    <string name="textcard_gradient_midnight_slate">미드나잇 슬레이트</string>
+    <string name="textcard_gradient_dusk_espresso">황혼 에스프레소</string>
+    <string name="textcard_gradient_obsidian_vinyl">옵시디언 바이닐</string>
+    <string name="textcard_remote_cream_paper">크림지</string>
+    <string name="textcard_remote_kraft_paper">크래프트지</string>
+    <string name="textcard_remote_ruled_paper">줄노트지</string>
+    <string name="textcard_remote_grid_paper">모눈지</string>
+    <string name="textcard_remote_sakura_washi">벚꽃 화지</string>
+    <string name="textcard_remote_sage_linen">세이지 린넨</string>
 </resources>

@@ -141,21 +141,47 @@ internal class StationeryRepository @Inject constructor(
         val title = dto.title.trim()
         if (title.isBlank()) return null
         val documentId = dto.documentId.ifBlank { "paper-${dto.id}" }
+        val isDark = dto.isDark ?: false
+        val parsedTextColor = parseHexColor(dto.defaultTextColor)
+            ?: if (isDark) DefaultDarkTextColor else DefaultTextColor
+        val insets = ContentInsets(
+            top = dto.insetTop?.coerceIn(0.04f, 0.30f) ?: ContentInsets.DefaultRatio,
+            bottom = dto.insetBottom?.coerceIn(0.04f, 0.30f) ?: ContentInsets.DefaultRatio,
+            left = dto.insetLeft?.coerceIn(0.04f, 0.30f) ?: ContentInsets.DefaultRatio,
+            right = dto.insetRight?.coerceIn(0.04f, 0.30f) ?: ContentInsets.DefaultRatio,
+        )
+        val nineSlice = com.wanbaohe.textcard.domain.model.NineSliceSpec.fromRatios(
+            topRatio = dto.nineSliceTop,
+            bottomRatio = dto.nineSliceBottom,
+        )
+        val mode = when (dto.longImageMode?.trim()?.lowercase()) {
+            "tile" -> LongImageMode.Tile
+            "nineslice", "nine_slice" -> if (nineSlice != null) LongImageMode.NineSlice else LongImageMode.PaginateOnly
+            else -> LongImageMode.PaginateOnly
+        }
         return StationeryPaper(
             documentId = documentId,
             title = title,
-            category = StationeryCategory,
-            categoryLabel = "",
+            category = dto.category?.trim()?.takeIf { it.isNotEmpty() } ?: StationeryCategory,
+            categoryLabel = dto.categoryLabel?.trim().orEmpty(),
             width = width,
             height = height,
             thumbnailUrl = thumbnailUrl,
             imageUrl = imageUrl,
             updatedAt = dto.updatedAt,
-            insets = ContentInsets.Default,
-            defaultTextColor = DefaultTextColor,
-            isDark = false,
-            longImageMode = LongImageMode.PaginateOnly,
+            insets = insets,
+            defaultTextColor = parsedTextColor,
+            isDark = isDark,
+            longImageMode = mode,
+            nineSlice = nineSlice,
         )
+    }
+
+    private fun parseHexColor(raw: String?): Long? {
+        val hex = raw?.trim()?.removePrefix("#")?.takeIf { it.length == 6 || it.length == 8 }
+            ?: return null
+        val value = hex.toLongOrNull(16) ?: return null
+        return if (hex.length == 6) (0xFF000000L or value) else value
     }
 
     private fun readManifest(): List<StationeryPaper> {
@@ -247,8 +273,9 @@ internal class StationeryRepository @Inject constructor(
         /** 1.5.x 及更早版本的「举牌」背景 sort 为 1–99,新编辑器信纸从 100 起。 */
         const val StationerySortBase = 100
 
-        /** 新信纸都是浅色纸面,统一用深灰正文色。 */
-        const val DefaultTextColor = 0xFF1F1F1F
+        /** 浅色信纸默认深墨色，暗调信纸默认月白色。 */
+        const val DefaultTextColor = 0xFF24211E
+        const val DefaultDarkTextColor = 0xFFECEAE4
 
         /** text-card-paper 没有分类字段,新编辑器统一归到「纸张」分类。 */
         const val StationeryCategory = "paper"

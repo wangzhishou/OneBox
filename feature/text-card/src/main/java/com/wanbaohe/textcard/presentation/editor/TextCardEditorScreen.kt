@@ -30,11 +30,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -73,9 +73,13 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.text.clearSelectionStyles
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.common.ui.rememberImmersiveModeState
+import com.shifenmiao.theme.AppTheme
+import com.shifenmiao.theme.AppWidthMode
 import com.t8rin.imagetoolbox.core.resources.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCrop
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFormatClear
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMarkupLayers
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
@@ -95,6 +99,7 @@ import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
 import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.editor.GlassEditorBottomChrome
 import com.wanbaohe.core.ui.widget.editor.GlassEditorTab
+import com.wanbaohe.core.ui.widget.enhanced.EditorPreviewBlurScope
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
@@ -114,7 +119,7 @@ import com.wanbaohe.textcard.presentation.editor.panels.ContentPanel
 import com.wanbaohe.textcard.presentation.editor.panels.PageSelectionPanel
 import com.wanbaohe.textcard.presentation.editor.panels.PagesPanel
 import com.wanbaohe.textcard.presentation.editor.panels.StationeryPanel
-import com.wanbaohe.textcard.presentation.editor.panels.TextStylePanel
+import com.wanbaohe.textcard.presentation.editor.panels.TextStyleTabBody
 import com.wanbaohe.textcard.presentation.screenLogic.EditorPanel
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardAnnotationPanel
 import com.wanbaohe.textcard.presentation.screenLogic.TextCardComponent
@@ -271,20 +276,33 @@ fun TextCardEditorScreen(component: TextCardComponent) {
         if (component.canvasTextEditSession != null) finishCanvasEditing()
         component.beginCanvasTextEdit(segment, pageIndex, cursor)
     }
+    val immersiveModeState = rememberImmersiveModeState()
     val onCanvasTap = {
         if (!component.document.hasContent && component.canvasTextEditSession == null) {
-            if (component.document.isMarkdownMode) {
+            if (immersiveModeState.isImmersive) {
+                immersiveModeState.exitImmersive()
+            } else if (component.document.isMarkdownMode) {
                 showMarkdownEditor = true
             } else {
                 component.beginEmptyBodyEdit()
             }
-        } else {
+        } else if (
+            component.canvasTextEditSession != null ||
+            component.editingTextBlockId != null ||
+            component.selectedRole != null ||
+            component.activePanel != null ||
+            component.annotationEditor.selectedId != null
+        ) {
             finishCanvasEditing()
             component.endTextEdit()
             component.clearTextSelection()
+            component.setActivePanel(null)
             component.annotationEditor.select(null)
             focusManager.clearFocus()
             keyboardController?.hide()
+        } else if (!component.annotationEditor.isActive) {
+            // 面板已收起且无选中态时，单击画布切换纯净画廊沉浸态
+            immersiveModeState.toggle()
         }
         Unit
     }
@@ -388,35 +406,16 @@ fun TextCardEditorScreen(component: TextCardComponent) {
         }
     }
 
-    val keyboardBottomPadding = with(androidx.compose.ui.platform.LocalDensity.current) {
-        WindowInsets.ime.getBottom(this).toDp()
-    }
     var moreMenuExpanded by remember { mutableStateOf(false) }
     var undoRedoBarExpanded by rememberSaveable { mutableStateOf(true) }
+    val widthMode = AppTheme.uiProfile.widthMode
+    val isWideStudio = widthMode == AppWidthMode.Medium || widthMode == AppWidthMode.Expanded
+    EditorPreviewBlurScope {
     Box(modifier = Modifier.fillMaxSize()) {
     BaseScreen(
-        modifier = Modifier.fillMaxSize().padding(bottom = keyboardBottomPadding),
+        modifier = Modifier.fillMaxSize().imePadding(),
         title = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.textcard_title))
-                val status = component.projectSaveStatus
-                Text(
-                    text = stringResource(
-                        when (status) {
-                            TextCardProjectSaveStatus.Dirty -> R.string.textcard_unsaved_changes
-                            TextCardProjectSaveStatus.Saving -> R.string.textcard_autosave_saving
-                            TextCardProjectSaveStatus.Saved -> R.string.textcard_autosave_saved
-                            TextCardProjectSaveStatus.Failed -> R.string.textcard_save_failed_retry
-                        }
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (status == TextCardProjectSaveStatus.Failed) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
+            Text(stringResource(R.string.textcard_title))
         },
         onGoBack = {
             finishCanvasEditing()
@@ -427,24 +426,14 @@ fun TextCardEditorScreen(component: TextCardComponent) {
             scrolledContainerColor = Color.Transparent
         ),
         showNavigationBarsPadding = false,
+        immersiveModeState = immersiveModeState,
         isBackHandler = !showMarkdownEditor &&
+            !immersiveModeState.isImmersive &&
             component.canvasTextEditSession == null &&
             component.editingTextBlockId == null &&
             component.activePanel == null &&
             !component.annotationEditor.isActive,
         actions = {
-            GlassIconButton(
-                onClick = {
-                    finishCanvasEditing()
-                    component.saveProject()
-                },
-                enabled = component.projectSaveStatus != TextCardProjectSaveStatus.Saving
-            ) {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
-                    contentDescription = stringResource(R.string.textcard_save_now),
-                )
-            }
             Box {
                 GlassIconButton(onClick = { moreMenuExpanded = true }) {
                     Icon(
@@ -471,6 +460,31 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                             },
                         )
                     }
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (component.projectSaveStatus == TextCardProjectSaveStatus.Failed) {
+                                        R.string.textcard_save_failed_retry
+                                    } else {
+                                        R.string.textcard_save_now
+                                    }
+                                )
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
+                                contentDescription = null,
+                            )
+                        },
+                        enabled = component.projectSaveStatus != TextCardProjectSaveStatus.Saving,
+                        onClick = {
+                            moreMenuExpanded = false
+                            finishCanvasEditing()
+                            component.saveProject()
+                        },
+                    )
                     if (component.document.hasContent) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.textcard_share_images)) },
@@ -504,18 +518,33 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                                 AppToastHost.showToast(R.string.textcard_source_copied)
                             },
                         )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.textcard_reset_card)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFormatClear,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                moreMenuExpanded = false
+                                component.resetCurrentCard()
+                            },
+                        )
                     }
                 }
             }
         },
         content = {
             BackHandler(
-                enabled = component.canvasTextEditSession != null ||
+                enabled = immersiveModeState.isImmersive ||
+                    component.canvasTextEditSession != null ||
                     component.editingTextBlockId != null ||
                     component.activePanel != null ||
                     component.annotationEditor.isActive
             ) {
                 when {
+                    immersiveModeState.isImmersive -> immersiveModeState.exitImmersive()
                     component.annotationEditor.panel != null -> component.annotationEditor.dismissPanel()
                     component.annotationEditor.textEditId != null -> onTextEditCommit()
                     component.annotationEditor.drawSession != null -> component.annotationEditor.cancelDrawing()
@@ -529,11 +558,10 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                     }
                 }
             }
+            val stageContent: @Composable (Modifier) -> Unit = { stageModifier ->
             BoxWithConstraints(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = stageModifier
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
                 val pages = component.layout?.pages.orEmpty()
@@ -744,60 +772,68 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                         containerHeightPx = constraints.maxHeight.toFloat(),
                     )
                 }
-                CollapsibleFloatingBar(
-                    expanded = undoRedoBarExpanded,
-                    onExpandedChange = { undoRedoBarExpanded = it },
-                    expandContentDescription = stringResource(R.string.textcard_undo),
-                    collapseContentDescription = stringResource(R.string.textcard_hide_options),
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 4.dp),
-                ) {
-                    EnhancedIconButton(
-                        onClick = {
-                            val drawSession = component.annotationEditor.drawSession
-                            if (drawSession != null) {
-                                drawSession.undo()
-                            } else {
-                                syncCanvasState()
-                                component.undo()
-                            }
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
-                        },
-                        enabled = component.annotationEditor.drawSession?.canUndo ?: component.canUndo,
-                        modifier = Modifier.size(40.dp),
+                val showUndoBar = !immersiveModeState.isImmersive && (
+                    component.canUndo ||
+                        component.canRedo ||
+                        component.annotationEditor.drawSession != null
+                    )
+                if (showUndoBar) {
+                    CollapsibleFloatingBar(
+                        expanded = undoRedoBarExpanded,
+                        onExpandedChange = { undoRedoBarExpanded = it },
+                        expandContentDescription = stringResource(R.string.textcard_undo),
+                        collapseContentDescription = stringResource(R.string.textcard_hide_options),
+                        modifier = Modifier
+                            .align(Alignment.TopStart),
                     ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
-                            contentDescription = stringResource(R.string.textcard_undo),
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    EnhancedIconButton(
-                        onClick = {
-                            val drawSession = component.annotationEditor.drawSession
-                            if (drawSession != null) {
-                                drawSession.redo()
-                            } else {
-                                syncCanvasState()
-                                component.redo()
-                            }
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
-                        },
-                        enabled = component.annotationEditor.drawSession?.canRedo ?: component.canRedo,
-                        modifier = Modifier.size(40.dp),
-                    ) {
-                        Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRedo,
-                            contentDescription = stringResource(R.string.textcard_redo),
-                            modifier = Modifier.size(18.dp),
-                        )
+                        EnhancedIconButton(
+                            onClick = {
+                                val drawSession = component.annotationEditor.drawSession
+                                if (drawSession != null) {
+                                    drawSession.undo()
+                                } else {
+                                    syncCanvasState()
+                                    component.undo()
+                                }
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                            },
+                            enabled = component.annotationEditor.drawSession?.canUndo ?: component.canUndo,
+                            modifier = Modifier.size(38.dp),
+                        ) {
+                            Icon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineUndo,
+                                contentDescription = stringResource(R.string.textcard_undo),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        EnhancedIconButton(
+                            onClick = {
+                                val drawSession = component.annotationEditor.drawSession
+                                if (drawSession != null) {
+                                    drawSession.redo()
+                                } else {
+                                    syncCanvasState()
+                                    component.redo()
+                                }
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                            },
+                            enabled = component.annotationEditor.drawSession?.canRedo ?: component.canRedo,
+                            modifier = Modifier.size(38.dp),
+                        ) {
+                            Icon(
+                                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRedo,
+                                contentDescription = stringResource(R.string.textcard_redo),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }
+            }
 
+            val chromeContent: @Composable () -> Unit = {
             if (component.annotationEditor.isActive) {
                 AnnotationBottomBar(
                     component = component,
@@ -819,103 +855,109 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                         when (panel) {
                             EditorPanel.Stationery -> StationeryPanel(component)
                             EditorPanel.Content -> {
-                                val contentLabel = stringResource(R.string.textcard_tab_content)
-                                val styleLabel = stringResource(R.string.textcard_text_settings)
-                                val tabs = remember(contentLabel, styleLabel) {
-                                    listOf(
-                                        EditorPanelTab(id = "content", label = contentLabel),
-                                        EditorPanelTab(id = "style", label = styleLabel),
-                                    )
-                                }
-                                key(textPanelVersion) {
-                                    EditorPagedPanel(
-                                        tabs = tabs,
-                                        initialPage = textPanelInitialPage,
-                                        pageHeight = 216.dp,
-                                        userScrollEnabled = false,
-                                    ) { page ->
-                                        if (page == 0) {
-                                            ContentPanel(
-                                                states = fieldStates,
-                                                selectedRole = component.selectedRole ?: TextCardRole.Body,
-                                                onSelectRole = { role ->
-                                                    component.selectRole(role)
-                                                },
-                                                contentMode = component.document.contentMode,
-                                                onContentModeChange = component::updateContentMode,
-                                                onOpenMarkdownEditor = { showMarkdownEditor = true },
-                                                onFocusRole = { role ->
-                                                    component.beginTextEdit(
-                                                        component.document.block(role).id
-                                                    )
-                                                },
-                                                onPaste = { role ->
-                                                    clipboard.getText()?.text?.let { pasted ->
-                                                        val state = fieldStates.getValue(role)
-                                                        state.edit { replace(0, length, pasted) }
-                                                        component.beginTextEdit(
-                                                            component.document.block(role).id
+                                val state = canvasFieldState
+                                if (state != null && component.pageSelection != null) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .verticalScroll(rememberScrollState()),
+                                    ) {
+                                        PageSelectionPanel(
+                                            component = component,
+                                            state = state,
+                                            onStylesChanged = syncCanvasState,
+                                        )
+                                    }
+                                } else {
+                                    val contentLabel = stringResource(R.string.textcard_tab_content)
+                                    val styleLabel = stringResource(R.string.textcard_tab_style)
+                                    val typographyLabel = stringResource(R.string.textcard_tab_typography)
+                                    val effectsLabel = stringResource(R.string.textcard_tab_effects)
+                                    // 单层扁平 4 Tab，彻底消除旧版「内容/文字设置 → 样式/页面/特效」三层套娃
+                                    val tabs = remember(contentLabel, styleLabel, typographyLabel, effectsLabel) {
+                                        listOf(
+                                            EditorPanelTab(id = "content", label = contentLabel),
+                                            EditorPanelTab(id = "style", label = styleLabel),
+                                            EditorPanelTab(id = "typography", label = typographyLabel),
+                                            EditorPanelTab(id = "effects", label = effectsLabel),
+                                        )
+                                    }
+                                    val role = component.selectedRole
+                                    val activeEditingState = if (
+                                        component.editingTextBlockId != null && role != null
+                                    ) fieldStates.getValue(role) else null
+                                    val applyWholeBlockSync = {
+                                        if (role != null) {
+                                            val field = fieldStates.getValue(role)
+                                            val spans = component.document.block(role).styleSpans
+                                            field.edit {
+                                                getSpanStyles(
+                                                    TextRange(0, field.text.length)
+                                                ).forEach { removeStyle(it) }
+                                                spans.forEach { span ->
+                                                    span.clamped(field.text.length)?.let {
+                                                        addStyle(
+                                                            it.toSpanStyle(),
+                                                            it.start,
+                                                            it.end,
                                                         )
                                                     }
-                                                },
-                                                onImport = {
-                                                    importLauncher.launch(
-                                                        arrayOf(
-                                                            "text/plain",
-                                                            "text/markdown",
-                                                            "text/x-markdown",
-                                                        )
-                                                    )
-                                                },
-                                            )
-                                        } else {
-                                            val state = canvasFieldState
-                                            if (state != null && component.pageSelection != null) {
-                                                Column(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .verticalScroll(rememberScrollState()),
-                                                ) {
-                                                    PageSelectionPanel(
-                                                        component = component,
-                                                        state = state,
-                                                        onStylesChanged = syncCanvasState,
-                                                    )
                                                 }
+                                            }
+                                            syncRole(role)
+                                        }
+                                    }
+                                    key(textPanelVersion) {
+                                        EditorPagedPanel(
+                                            tabs = tabs,
+                                            initialPage = textPanelInitialPage,
+                                            pageHeight = null,
+                                            userScrollEnabled = false,
+                                        ) { page ->
+                                            if (page == 0) {
+                                                ContentPanel(
+                                                    states = fieldStates,
+                                                    selectedRole = component.selectedRole ?: TextCardRole.Body,
+                                                    onSelectRole = { selected ->
+                                                        component.selectRole(selected)
+                                                    },
+                                                    contentMode = component.document.contentMode,
+                                                    onContentModeChange = component::updateContentMode,
+                                                    onOpenMarkdownEditor = { showMarkdownEditor = true },
+                                                    onFocusRole = { focused ->
+                                                        component.beginTextEdit(
+                                                            component.document.block(focused).id
+                                                        )
+                                                    },
+                                                    onPaste = { target ->
+                                                        clipboard.getText()?.text?.let { pasted ->
+                                                            val targetState = fieldStates.getValue(target)
+                                                            targetState.edit { replace(0, length, pasted) }
+                                                            component.beginTextEdit(
+                                                                component.document.block(target).id
+                                                            )
+                                                        }
+                                                    },
+                                                    onImport = {
+                                                        importLauncher.launch(
+                                                            arrayOf(
+                                                                "text/plain",
+                                                                "text/markdown",
+                                                                "text/x-markdown",
+                                                            )
+                                                        )
+                                                    },
+                                                )
                                             } else {
-                                                val role = component.selectedRole
-                                                TextStylePanel(
+                                                TextStyleTabBody(
+                                                    page = page - 1,
                                                     component = component,
-                                                    editingState = if (
-                                                        component.editingTextBlockId != null && role != null
-                                                    ) {
-                                                        fieldStates.getValue(role)
-                                                    } else null,
+                                                    editingState = activeEditingState,
                                                     editingBlock = component.selectedTextBlock(),
                                                     onEditingSync = {
                                                         if (role != null) syncRole(role)
                                                     },
-                                                    onWholeBlockStyleApplied = {
-                                                        if (role != null) {
-                                                            val field = fieldStates.getValue(role)
-                                                            val spans = component.document.block(role).styleSpans
-                                                            field.edit {
-                                                                getSpanStyles(
-                                                                    TextRange(0, field.text.length)
-                                                                ).forEach { removeStyle(it) }
-                                                                spans.forEach { span ->
-                                                                    span.clamped(field.text.length)?.let {
-                                                                        addStyle(
-                                                                            it.toSpanStyle(),
-                                                                            it.start,
-                                                                            it.end,
-                                                                        )
-                                                                    }
-                                                                }
-                                                            }
-                                                            syncRole(role)
-                                                        }
-                                                    },
+                                                    onWholeBlockStyleApplied = applyWholeBlockSync,
                                                 )
                                             }
                                         }
@@ -927,6 +969,33 @@ fun TextCardEditorScreen(component: TextCardComponent) {
                         }
                     },
                 )
+            }
+            }
+
+            if (isWideStudio && !immersiveModeState.isImmersive) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    stageContent(Modifier.weight(1f).fillMaxHeight())
+                    Box(
+                        modifier = Modifier
+                            .width(360.dp)
+                            .fillMaxHeight()
+                            .padding(end = 16.dp, bottom = 12.dp),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        chromeContent()
+                    }
+                }
+            } else {
+                stageContent(Modifier.weight(1f).fillMaxWidth())
+                if (!immersiveModeState.isImmersive) {
+                    chromeContent()
+                }
             }
         }
     )
@@ -979,6 +1048,7 @@ fun TextCardEditorScreen(component: TextCardComponent) {
             component.updateMarkdownBody(markdown)
         },
     )
+    }
     }
 }
 
@@ -1057,7 +1127,7 @@ private fun EditorBottomBar(
         tabs = tabs,
         activeTabId = activeTabId,
         panelVisible = activePanel != null && activePanel != EditorPanel.Annotation,
-        maxPanelHeight = 280.dp,
+        maxPanelHeight = 300.dp,
         onTabClick = { tabId ->
             val panel = panels.firstOrNull { it.name == tabId } ?: return@GlassEditorBottomChrome
             if (panel == EditorPanel.Annotation) {
