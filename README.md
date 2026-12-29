@@ -26,17 +26,21 @@
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-donate-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.webp?v=2" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.webp?v=2" />
+    <img src=".github/readme/hero-light.webp?v=2" width="100%" alt="OneBox — Private AI Agent &amp; 120+ Craft Tools" />
+  </picture>
 </div>
 
 ---
 
-<!-- Visual showcase: swap these assets in-place when updated screenshots/GIFs are ready -->
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src=".github/readme/en/01.webp?v=3" width="185" alt="120+ offline tools in one open-source app" /><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
-      <td align="center"><img src=".github/readme/en/02.webp?v=3" width="185" alt="Permission-gated AI agent with audit trail" /><br /><sub><b>Ask First · Act · Log Everything</b></sub></td>
-      <td align="center"><img src=".github/readme/en/03.webp?v=3" width="185" alt="Bookkeeping and tasks by natural language" /><br /><sub><b>Natural Language → Local Action</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-tools.webp?v=2" /><img src=".github/readme/showcase-light-tools.webp?v=2" width="185" alt="120+ offline tools in one native open-source app" /></picture><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-ai.webp?v=2" /><img src=".github/readme/showcase-light-ai.webp?v=2" width="185" alt="Five on-device AI modalities that work in Airplane Mode" /></picture><br /><sub><b>5 On-Device AI Modalities</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-agent.webp?v=2" /><img src=".github/readme/showcase-light-agent.webp?v=2" width="185" alt="Permission-gated AI agent with audit trail" /></picture><br /><sub><b>Ask First · Act · Log Everything</b></sub></td>
       <td align="center"><a href="https://youtube.com/shorts/eGkwoe3puSw"><img src=".github/readme/intro-en.jpg?v=2" width="185" alt="Watch intro video on YouTube Shorts" /></a><br /><sub><b>▶ Watch Demo Video</b></sub></td>
     </tr>
   </table>

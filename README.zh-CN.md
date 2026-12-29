@@ -26,17 +26,21 @@
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-%E8%AF%B7%E5%96%9D%E5%92%96%E5%95%A1-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.webp?v=2" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.webp?v=2" />
+    <img src=".github/readme/hero-light.webp?v=2" width="100%" alt="万宝盒 OneBox —— 私有 AI 智能体与 120+ 精品离线工具" />
+  </picture>
 </div>
 
 ---
 
-<!-- 配图区：后续替换为新版精美配图时直接覆盖对应路径即可 -->
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src=".github/readme/zh/01.webp?v=3" width="185" alt="一个 App 装下 120+ 精品离线工具" /><br /><sub><b>120+ 离线精品工具</b></sub></td>
-      <td align="center"><img src=".github/readme/zh/02.webp?v=3" width="185" alt="一句话驱动 Agent，先授权再执行" /><br /><sub><b>先授权 · 再执行 · 全留痕</b></sub></td>
-      <td align="center"><img src=".github/readme/zh/03.webp?v=3" width="185" alt="一句话自动记账与统计" /><br /><sub><b>自然语言直驱本地工具</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-tools.webp?v=2" /><img src=".github/readme/showcase-light-tools.webp?v=2" width="185" alt="一个 App 装下 120+ 精品离线工具" /></picture><br /><sub><b>120+ 离线精品工具</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-ai.webp?v=2" /><img src=".github/readme/showcase-light-ai.webp?v=2" width="185" alt="五项端侧 AI 能力，飞行模式照样干活" /></picture><br /><sub><b>5 项端侧离线 AI</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-agent.webp?v=2" /><img src=".github/readme/showcase-light-agent.webp?v=2" width="185" alt="一句话驱动 Agent，先授权再执行" /></picture><br /><sub><b>先授权 · 再执行 · 全留痕</b></sub></td>
       <td align="center"><a href="https://www.youtube.com/shorts/DSCKCWa0L2g"><img src=".github/readme/intro-zh.jpg?v=2" width="185" alt="观看视频介绍 (YouTube Shorts)" /></a><br /><sub><b>▶ 观看演示视频</b></sub></td>
     </tr>
   </table>
