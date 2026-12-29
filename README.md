@@ -359,7 +359,3 @@ Licensed under **Apache-2.0** (see [`LICENSE`](LICENSE)). OneBox is a fork of [I
 </table>
 
 </details>
-
----
-
-[![Featured on Origin Tech](https://origintech.live/badge.svg)](https://origintech.live/products/onebox)
