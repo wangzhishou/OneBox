@@ -27,9 +27,9 @@
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.webp?v=2" />
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.webp?v=2" />
-    <img src=".github/readme/hero-light.webp?v=2" width="100%" alt="万宝盒 OneBox —— 私有 AI 智能体与 120+ 精品离线工具" />
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-zh-dark.webp?v=2" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-zh-light.webp?v=2" />
+    <img src=".github/readme/hero-zh-light.webp?v=2" width="100%" alt="万宝盒 OneBox —— 私有 AI 智能体与 120+ 精品离线工具" />
   </picture>
 </div>
 
@@ -38,9 +38,9 @@
 <div align="center">
   <table>
     <tr>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-tools.webp?v=2" /><img src=".github/readme/showcase-light-tools.webp?v=2" width="185" alt="一个 App 装下 120+ 精品离线工具" /></picture><br /><sub><b>120+ 离线精品工具</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-ai.webp?v=2" /><img src=".github/readme/showcase-light-ai.webp?v=2" width="185" alt="五项端侧 AI 能力，飞行模式照样干活" /></picture><br /><sub><b>5 项端侧离线 AI</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-agent.webp?v=2" /><img src=".github/readme/showcase-light-agent.webp?v=2" width="185" alt="一句话驱动 Agent，先授权再执行" /></picture><br /><sub><b>先授权 · 再执行 · 全留痕</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-tools.webp?v=2" /><img src=".github/readme/showcase-zh-light-tools.webp?v=2" width="185" alt="一个 App 装下 120+ 精品离线工具" /></picture><br /><sub><b>120+ 离线精品工具</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-ai.webp?v=2" /><img src=".github/readme/showcase-zh-light-ai.webp?v=2" width="185" alt="五项端侧 AI 能力，飞行模式照样干活" /></picture><br /><sub><b>5 项端侧离线 AI</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-agent.webp?v=2" /><img src=".github/readme/showcase-zh-light-agent.webp?v=2" width="185" alt="一句话驱动 Agent，先授权再执行" /></picture><br /><sub><b>先授权 · 再执行 · 全留痕</b></sub></td>
       <td align="center"><a href="https://www.youtube.com/shorts/DSCKCWa0L2g"><img src=".github/readme/intro-zh.jpg?v=2" width="185" alt="观看视频介绍 (YouTube Shorts)" /></a><br /><sub><b>▶ 观看演示视频</b></sub></td>
     </tr>
   </table>

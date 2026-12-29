@@ -27,9 +27,9 @@
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.webp?v=2" />
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-light.webp?v=2" />
-    <img src=".github/readme/hero-light.webp?v=2" width="100%" alt="OneBox — Private AI Agent &amp; 120+ Craft Tools" />
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-en-dark.webp?v=1" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-en-light.webp?v=1" />
+    <img src=".github/readme/hero-en-light.webp?v=1" width="100%" alt="OneBox — Private AI Agent &amp; 120+ Craft Tools" />
   </picture>
 </div>
 
@@ -38,9 +38,9 @@
 <div align="center">
   <table>
     <tr>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-tools.webp?v=2" /><img src=".github/readme/showcase-light-tools.webp?v=2" width="185" alt="120+ offline tools in one native open-source app" /></picture><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-ai.webp?v=2" /><img src=".github/readme/showcase-light-ai.webp?v=2" width="185" alt="Five on-device AI modalities that work in Airplane Mode" /></picture><br /><sub><b>5 On-Device AI Modalities</b></sub></td>
-      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-light-agent.webp?v=2" /><img src=".github/readme/showcase-light-agent.webp?v=2" width="185" alt="Permission-gated AI agent with audit trail" /></picture><br /><sub><b>Ask First · Act · Log Everything</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-tools.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-tools.webp?v=1" /><img src=".github/readme/showcase-en-light-tools.webp?v=1" width="185" alt="120+ offline tools in one native open-source app" /></picture><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-ai.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-ai.webp?v=1" /><img src=".github/readme/showcase-en-light-ai.webp?v=1" width="185" alt="Five on-device AI modalities that work in Airplane Mode" /></picture><br /><sub><b>5 On-Device AI Modalities</b></sub></td>
+      <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-oss.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-oss.webp?v=1" /><img src=".github/readme/showcase-en-light-oss.webp?v=1" width="185" alt="Auditable Apache-2.0 FOSS build with adaptive light and dark themes" /></picture><br /><sub><b>Apache-2.0 · Yours to Verify</b></sub></td>
       <td align="center"><a href="https://youtube.com/shorts/eGkwoe3puSw"><img src=".github/readme/intro-en.jpg?v=2" width="185" alt="Watch intro video on YouTube Shorts" /></a><br /><sub><b>▶ Watch Demo Video</b></sub></td>
     </tr>
   </table>
