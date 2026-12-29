@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">Judul</string>
     <string name="gomoku_export_initial_fen_label">Posisi awal</string>
     <string name="gomoku_export_result_label">Hasil</string>
-    <string name="gomoku_settings_sound_subtitle">Suara langkah, suara akhir permainan, dan musik latar. Pemutaran pertama mengunduh dan menyimpan berkas ke cache.</string>
+    <string name="gomoku_settings_sound_subtitle">Suara langkah dan akhir permainan disintesis lokal tanpa perlu jaringan.</string>
     <string name="gomoku_settings_sound_enabled">Suara</string>
     <string name="gomoku_settings_preview_move">Suara langkah</string>
     <string name="gomoku_settings_preview_win">Suara akhir permainan</string>
-    <string name="gomoku_settings_preview_bgm">Putar musik latar</string>
-    <string name="gomoku_settings_stop_bgm">Hentikan musik latar</string>
-    <string name="gomoku_settings_tts_title">Pengumuman suara</string>
-    <string name="gomoku_settings_tts_subtitle">Umumkan kemenangan dan seri dengan text-to-speech.</string>
-    <string name="gomoku_settings_tts_enabled">Pengumuman suara</string>
-    <string name="gomoku_settings_tts_preview">Pratinjau suara</string>
     <string name="gomoku_settings_ai_title">AI Gomoku</string>
     <string name="gomoku_settings_ai_subtitle">Mesin langkah untuk mode Manusia vs AI dan AI vs AI.</string>
     <string name="gomoku_settings_ai_fast">Manusia vs AI</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Mesin gomoku sisi server</string>
     <string name="gomoku_ai_tag_free">Gratis</string>
     <string name="gomoku_settings_empty_value">Belum diatur</string>
-    <string name="gomoku_tts_default_win">Lima berturut-turut, permainan selesai!</string>
-    <string name="gomoku_tts_default_draw">Seri!</string>
-    <string name="gomoku_tts_win">Pengumuman kemenangan</string>
-    <string name="gomoku_tts_draw">Pengumuman seri</string>
-    <string name="gomoku_tts_test_text">Halo, ini suara Gomoku.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="other">Mengimpor %1$d langkah, melewati %2$d</item>
     </plurals>
@@ -159,9 +148,4 @@ Ketuk atau pindai untuk bergabung: %2$s</string>
     <string name="gomoku_starting">Memulai…</string>
     <string name="gomoku_bar_ai_create">AI</string>
     <string name="gomoku_bar_import">Impor</string>
-    <string name="gomoku_settings_generate">Buat</string>
-    <string name="gomoku_settings_generate_loading">Membuat…</string>
-    <string name="gomoku_settings_regenerate">Buat ulang</string>
-    <string name="gomoku_settings_regenerate_loading">Membuat ulang…</string>
-    <string name="gomoku_settings_tts_config">Mesin suara</string>
 </resources>

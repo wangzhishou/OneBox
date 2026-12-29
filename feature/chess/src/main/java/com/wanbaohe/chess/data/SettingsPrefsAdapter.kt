@@ -51,14 +51,11 @@ class SettingsPrefsAdapter @Inject constructor(
 
     override suspend fun update(settings: AudioSettings) {
         prefs.edit().apply {
-            putString(KEY_MOVE_SOUND_URL, settings.moveSoundUrl)
-            putString(KEY_BACKGROUND_MUSIC_URL, settings.backgroundMusicUrl)
-            putString(KEY_CHECK_SOUND_URL, settings.checkSoundUrl)
             putBoolean(KEY_TTS_ENABLED, settings.ttsEnabled)
             putBoolean(KEY_SOUND_ENABLED, settings.soundEnabled)
             TTS_TAGS.forEach { remove("tts_text_$it") }
             settings.ttsTemplateTexts.forEach { (tag, text) ->
-                putString("tts_text_$tag", text)
+                if (tag in TTS_TAGS) putString("tts_text_$tag", text)
             }
             apply()
         }
@@ -70,9 +67,6 @@ class SettingsPrefsAdapter @Inject constructor(
             prefs.getString("tts_text_$tag", null)?.let { ttsTexts[tag] = it }
         }
         return AudioSettings(
-            moveSoundUrl = prefs.getString(KEY_MOVE_SOUND_URL, "").orEmpty(),
-            backgroundMusicUrl = prefs.getString(KEY_BACKGROUND_MUSIC_URL, "").orEmpty(),
-            checkSoundUrl = prefs.getString(KEY_CHECK_SOUND_URL, "").orEmpty(),
             ttsEnabled = prefs.getBoolean(KEY_TTS_ENABLED, true),
             ttsTemplateTexts = ttsTexts,
             soundEnabled = prefs.getBoolean(KEY_SOUND_ENABLED, true),
@@ -81,11 +75,8 @@ class SettingsPrefsAdapter @Inject constructor(
 
     companion object {
         private const val PREFS_NAME = "chess_settings"
-        private const val KEY_MOVE_SOUND_URL = "move_sound_url"
-        private const val KEY_BACKGROUND_MUSIC_URL = "background_music_url"
-        private const val KEY_CHECK_SOUND_URL = "check_sound_url"
         private const val KEY_TTS_ENABLED = "tts_enabled"
         private const val KEY_SOUND_ENABLED = "sound_enabled"
-        private val TTS_TAGS = listOf("chess-capture", "chess-check", "chess-checkmate", "chess-draw")
+        private val TTS_TAGS = listOf("chess-check", "chess-checkmate")
     }
 }

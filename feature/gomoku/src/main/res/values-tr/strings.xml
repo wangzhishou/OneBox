@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">Başlık</string>
     <string name="gomoku_export_initial_fen_label">Başlangıç konumu</string>
     <string name="gomoku_export_result_label">Sonuç</string>
-    <string name="gomoku_settings_sound_subtitle">Hamle sesi, oyun sonu sesi ve arka plan müziği. İlk oynatmada dosya indirilir ve önbelleğe alınır.</string>
+    <string name="gomoku_settings_sound_subtitle">Hamle ve oyun sonu sesleri yerel olarak sentezlenir, ağ gerekmez.</string>
     <string name="gomoku_settings_sound_enabled">Ses</string>
     <string name="gomoku_settings_preview_move">Hamle sesi</string>
     <string name="gomoku_settings_preview_win">Oyun sonu sesi</string>
-    <string name="gomoku_settings_preview_bgm">Arka plan müziğini çal</string>
-    <string name="gomoku_settings_stop_bgm">Arka plan müziğini durdur</string>
-    <string name="gomoku_settings_tts_title">Sesli duyurular</string>
-    <string name="gomoku_settings_tts_subtitle">Kazanmaları ve beraberlikleri metin okuma ile duyurun.</string>
-    <string name="gomoku_settings_tts_enabled">Sesli duyurular</string>
-    <string name="gomoku_settings_tts_preview">Sesi önizle</string>
     <string name="gomoku_settings_ai_title">Gomoku AI</string>
     <string name="gomoku_settings_ai_subtitle">İnsan vs AI ve AI vs AI modları için hamle motoru.</string>
     <string name="gomoku_settings_ai_fast">İnsan vs AI</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Sunucu tarafı gomoku motoru</string>
     <string name="gomoku_ai_tag_free">Ücretsiz</string>
     <string name="gomoku_settings_empty_value">Ayarlanmadı</string>
-    <string name="gomoku_tts_default_win">Beş taş yan yana, oyun bitti!</string>
-    <string name="gomoku_tts_default_draw">Berabere!</string>
-    <string name="gomoku_tts_win">Kazanma duyurusu</string>
-    <string name="gomoku_tts_draw">Beraberlik duyurusu</string>
-    <string name="gomoku_tts_test_text">Merhaba, bu Gomoku sesi.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="one">%1$d hamle içe aktarıldı, %2$d atlandı</item>
         <item quantity="other">%1$d hamle içe aktarıldı, %2$d atlandı</item>
@@ -160,9 +149,4 @@ Katılmak için dokunun veya tarayın: %2$s</string>
     <string name="gomoku_starting">Başlatılıyor…</string>
     <string name="gomoku_bar_ai_create">AI</string>
     <string name="gomoku_bar_import">İçe aktar</string>
-    <string name="gomoku_settings_generate">Oluştur</string>
-    <string name="gomoku_settings_generate_loading">Oluşturuluyor…</string>
-    <string name="gomoku_settings_regenerate">Yeniden oluştur</string>
-    <string name="gomoku_settings_regenerate_loading">Yeniden oluşturuluyor…</string>
-    <string name="gomoku_settings_tts_config">Ses motoru</string>
 </resources>

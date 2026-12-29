@@ -34,18 +34,6 @@ class SettingsUseCase @Inject constructor(
 
     suspend fun current(): AudioSettings = store.get()
 
-    suspend fun updateMoveSoundUrl(url: String) {
-        store.update(store.get().copy(moveSoundUrl = url.trim()))
-    }
-
-    suspend fun updateBackgroundMusicUrl(url: String) {
-        store.update(store.get().copy(backgroundMusicUrl = url.trim()))
-    }
-
-    suspend fun updateCheckSoundUrl(url: String) {
-        store.update(store.get().copy(checkSoundUrl = url.trim()))
-    }
-
     suspend fun updateTTSEnabled(enabled: Boolean) {
         store.update(store.get().copy(ttsEnabled = enabled))
     }

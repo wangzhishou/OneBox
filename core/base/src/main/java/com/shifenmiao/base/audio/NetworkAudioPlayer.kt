@@ -34,6 +34,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import javax.inject.Inject
@@ -307,15 +308,38 @@ class NetworkAudioPlayer @Inject constructor(
                     val target = File(cacheDir, normalizedUrl.cacheFileName())
                     if (target.exists() && target.length() > 0L) return@runCatching target
                     val temp = File(cacheDir, "${target.name}.tmp")
-                    URL(normalizedUrl).openStream().use { input ->
-                        temp.outputStream().use { output -> input.copyTo(output) }
+                    val connection = URL(normalizedUrl).openConnection().apply {
+                        connectTimeout = CONNECT_TIMEOUT_MS
+                        readTimeout = READ_TIMEOUT_MS
+                        if (this is HttpURLConnection) {
+                            instanceFollowRedirects = true
+                        }
+                    }
+                    try {
+                        if (connection is HttpURLConnection) {
+                            val code = connection.responseCode
+                            if (code !in 200..299) {
+                                return@runCatching null
+                            }
+                        }
+                        connection.getInputStream().use { stream ->
+                            temp.outputStream().use { output -> stream.copyTo(output) }
+                        }
+                    } catch (e: Throwable) {
+                        temp.delete()
+                        throw e
+                    } finally {
+                        (connection as? HttpURLConnection)?.disconnect()
                     }
                     if (temp.length() <= 0L) {
                         temp.delete()
                         return@runCatching null
                     }
                     if (target.exists()) target.delete()
-                    temp.renameTo(target)
+                    if (!temp.renameTo(target)) {
+                        temp.delete()
+                        return@runCatching null
+                    }
                     target
                 }.onFailure { it.makeLog("NetworkAudioPlayer") }.getOrNull()
             }
@@ -339,6 +363,8 @@ class NetworkAudioPlayer @Inject constructor(
     private companion object {
         const val CACHE_DIR_NAME = "network_audio"
         const val DEFAULT_EXTENSION = "media"
+        const val CONNECT_TIMEOUT_MS = 5_000
+        const val READ_TIMEOUT_MS = 8_000
     }
 }
 

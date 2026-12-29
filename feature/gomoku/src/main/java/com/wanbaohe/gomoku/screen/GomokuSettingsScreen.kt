@@ -30,10 +30,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -48,36 +46,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMemory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
-import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.boardgame.model.BoardGameKind
 import com.wanbaohe.boardgame.ui.BoardAppearanceSection
 import com.wanbaohe.boardgame.ui.OfflineEngineManageCard
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.gomoku.R
-import com.shifenmiao.theme.AppTheme
-import com.wanbaohe.gomoku.data.GomokuTTSTemplate
-import com.wanbaohe.gomoku.data.GomokuTTSTemplates
+import com.wanbaohe.gomoku.application.dto.GameAiPlayerConfig
 import com.wanbaohe.gomoku.application.port.outbound.EngineSlot
 import com.wanbaohe.gomoku.application.port.outbound.GomokuAiSource
-import com.wanbaohe.gomoku.application.dto.GameAiPlayerConfig
-import com.wanbaohe.gomoku.ui.GomokuOpponentPicker
 import com.wanbaohe.gomoku.router.screenLogic.GomokuRouterComponent
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
+import com.wanbaohe.gomoku.ui.GomokuOpponentPicker
 
 private enum class AiSlot { FAST, DUEL_A, DUEL_B }
 
 /**
- * 简化设置页(一期):声音开关与试听、TTS 播报开关、走棋 AI 槽位来源。
- * 自定义音效 URL / TTS 模板编辑留到二期(沿用象棋设置的完整形态)。
+ * 五子棋设置页：棋盘器物与视角、离线引擎管理、本地程序化音效开关与试听、走棋 AI 槽位来源。
  */
 @Composable
 fun GomokuSettingsScreen(
@@ -89,7 +81,6 @@ fun GomokuSettingsScreen(
     val duelA by component.duelEngineA.collectAsState()
     val duelB by component.duelEngineB.collectAsState()
     val aiConfig by component.gomokuAiConfig.collectAsState()
-    val runningActions by component.runningSettingsActions.collectAsState()
     var pickingSlot by remember { mutableStateOf<AiSlot?>(null) }
 
     val pickingSlotValue = pickingSlot
@@ -137,7 +128,6 @@ fun GomokuSettingsScreen(
             packaged = component.isLocalEnginePackaged,
             weights = component.localEngine.weights,
         )
-        // 声音:总开关 + 三个试听
         SettingsSection(
             title = stringResource(BoardGameR.string.boardgame_settings_sound_title),
             subtitle = stringResource(R.string.gomoku_settings_sound_subtitle),
@@ -151,93 +141,17 @@ fun GomokuSettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PreviewButton(
                     label = stringResource(R.string.gomoku_settings_preview_move),
-                    running = GomokuRouterComponent.SettingsAction.PreviewMoveSound in runningActions,
                     onClick = component::previewMoveSound,
                     modifier = Modifier.weight(1f),
                 )
                 PreviewButton(
                     label = stringResource(R.string.gomoku_settings_preview_win),
-                    running = GomokuRouterComponent.SettingsAction.PreviewCheckSound in runningActions,
                     onClick = component::previewWinSound,
                     modifier = Modifier.weight(1f),
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PreviewButton(
-                    label = stringResource(R.string.gomoku_settings_preview_bgm),
-                    running = GomokuRouterComponent.SettingsAction.PreviewBackgroundMusic in runningActions,
-                    onClick = component::previewBackgroundMusic,
-                    modifier = Modifier.weight(1f),
-                )
-                PreviewButton(
-                    label = stringResource(R.string.gomoku_settings_stop_bgm),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop,
-                    running = GomokuRouterComponent.SettingsAction.StopBackgroundMusic in runningActions,
-                    onClick = component::stopBackgroundMusicPreview,
-                    modifier = Modifier.weight(1f),
-                )
-            }
         }
 
-        // TTS 播报
-        SettingsSection(
-            title = stringResource(R.string.gomoku_settings_tts_title),
-            subtitle = stringResource(R.string.gomoku_settings_tts_subtitle),
-            icon = { Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver, contentDescription = null) },
-        ) {
-            SettingSwitchRow(
-                label = stringResource(R.string.gomoku_settings_tts_enabled),
-                checked = settings.ttsEnabled,
-                onCheckedChange = component::updateTTSEnabled,
-            )
-            if (settings.ttsEnabled) {
-                PreviewButton(
-                    label = stringResource(R.string.gomoku_settings_tts_preview),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
-                    running = GomokuRouterComponent.SettingsAction.PreviewTTSConfig in runningActions,
-                    onClick = {
-                        component.showTTSLoginIfNeeded(source = "gomoku_tts_preview") {
-                            component.previewTTSConfig()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                PreviewButton(
-                    label = stringResource(R.string.gomoku_settings_tts_config),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRecordVoiceOver,
-                    running = false,
-                    onClick = component::openTTSConfigSettings,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                GomokuTTSTemplates.ALL.forEach { template ->
-                    TtsLineRow(
-                        template = template,
-                        customText = settings.ttsTemplateTexts[template.tag] ?: "",
-                        onTextChange = { component.updateTTSTemplateText(template.tag, it) },
-                        onGenerate = {
-                            component.showTTSLoginIfNeeded(source = "gomoku_tts_generate") {
-                                component.generateTTS(template, it)
-                            }
-                        },
-                        onRegenerate = {
-                            component.showTTSLoginIfNeeded(source = "gomoku_tts_regenerate") {
-                                component.regenerateTTS(template, it)
-                            }
-                        },
-                        onPlay = { text ->
-                            component.showTTSLoginIfNeeded(source = "gomoku_tts_play") {
-                                component.playTTSAudio(template, text)
-                            }
-                        },
-                        isGenerating = GomokuRouterComponent.SettingsAction.GenerateTTS(template.tag) in runningActions,
-                        isRegenerating = GomokuRouterComponent.SettingsAction.RegenerateTTS(template.tag) in runningActions,
-                        isPlaying = GomokuRouterComponent.SettingsAction.PlayTTS(template.tag) in runningActions,
-                    )
-                }
-            }
-        }
-
-        // 走棋 AI 来源
         SettingsSection(
             title = stringResource(R.string.gomoku_settings_ai_title),
             subtitle = stringResource(R.string.gomoku_settings_ai_subtitle),
@@ -296,25 +210,15 @@ private fun SettingSwitchRow(
 @Composable
 private fun PreviewButton(
     label: String,
-    running: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
 ) {
     GlassTonalButton(
         onClick = onClick,
-        enabled = !running,
         modifier = modifier,
     ) {
-        if (running) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        } else {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
-        }
+        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
         Text(label, modifier = Modifier.padding(start = 6.dp).weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -384,80 +288,6 @@ private fun SettingsSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             content()
-        }
-    }
-}
-
-@Composable
-private fun TtsLineRow(
-    template: GomokuTTSTemplate,
-    customText: String,
-    onTextChange: (String) -> Unit,
-    onGenerate: (String) -> Unit,
-    onRegenerate: (String) -> Unit,
-    onPlay: (String) -> Unit,
-    isGenerating: Boolean,
-    isRegenerating: Boolean,
-    isPlaying: Boolean,
-) {
-    val fallback = stringResource(template.defaultTextRes)
-    val text = customText.ifBlank { fallback }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(template.labelResId),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        GlassOutlinedTextField(
-            value = customText,
-            onValueChange = onTextChange,
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(fallback) },
-            singleLine = true,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            GlassTonalButton(
-                onClick = { onPlay(text) },
-                enabled = !isPlaying,
-                modifier = Modifier.weight(1f),
-            ) {
-                if (isPlaying) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay, contentDescription = null)
-                }
-            }
-            GlassTonalButton(
-                onClick = { onGenerate(text) },
-                enabled = !isGenerating,
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    stringResource(
-                        if (isGenerating) R.string.gomoku_settings_generate_loading
-                        else R.string.gomoku_settings_generate
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            GlassTonalButton(
-                onClick = { onRegenerate(text) },
-                enabled = !isRegenerating,
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    stringResource(
-                        if (isRegenerating) R.string.gomoku_settings_regenerate_loading
-                        else R.string.gomoku_settings_regenerate
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
     }
 }

@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">शीर्षक</string>
     <string name="gomoku_export_initial_fen_label">प्रारंभिक स्थिति</string>
     <string name="gomoku_export_result_label">परिणाम</string>
-    <string name="gomoku_settings_sound_subtitle">चाल की ध्वनि, खेल समाप्ति की ध्वनि और पृष्ठभूमि संगीत। पहली बार चलाने पर फ़ाइल डाउनलोड और कैश की जाएगी।</string>
+    <string name="gomoku_settings_sound_subtitle">बिना इंटरनेट के स्थानीय रूप से उत्पन्न चाल और खेल समाप्ति की ध्वनियाँ।</string>
     <string name="gomoku_settings_sound_enabled">ध्वनि</string>
     <string name="gomoku_settings_preview_move">चाल की ध्वनि</string>
     <string name="gomoku_settings_preview_win">खेल समाप्ति की ध्वनि</string>
-    <string name="gomoku_settings_preview_bgm">BGM चलाएं</string>
-    <string name="gomoku_settings_stop_bgm">BGM रोकें</string>
-    <string name="gomoku_settings_tts_title">आवाज़ घोषणाएँ</string>
-    <string name="gomoku_settings_tts_subtitle">टेक्स्ट-टू-स्पीच से जीत और ड्रॉ की घोषणा करें।</string>
-    <string name="gomoku_settings_tts_enabled">आवाज़ घोषणाएँ</string>
-    <string name="gomoku_settings_tts_preview">आवाज़ का पूर्वावलोकन</string>
     <string name="gomoku_settings_ai_title">गोमोकू AI</string>
     <string name="gomoku_settings_ai_subtitle">मानव बनाम AI और AI बनाम AI मोड के लिए चाल इंजन।</string>
     <string name="gomoku_settings_ai_fast">मानव बनाम AI</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">सर्वर-साइड गोमोकू इंजन</string>
     <string name="gomoku_ai_tag_free">मुफ़्त</string>
     <string name="gomoku_settings_empty_value">सेट नहीं</string>
-    <string name="gomoku_tts_default_win">पाँच कतार में, खेल समाप्त!</string>
-    <string name="gomoku_tts_default_draw">यह ड्रॉ है!</string>
-    <string name="gomoku_tts_win">जीत की घोषणा</string>
-    <string name="gomoku_tts_draw">ड्रॉ की घोषणा</string>
-    <string name="gomoku_tts_test_text">नमस्ते, यह गोमोकू की आवाज़ है।</string>
     <plurals name="gomoku_import_partial">
         <item quantity="one">%1$d चाल आयात की, %2$d छोड़ीं</item>
         <item quantity="other">%1$d चालें आयात कीं, %2$d छोड़ीं</item>
@@ -160,9 +149,4 @@
     <string name="gomoku_starting">शुरू हो रहा है…</string>
     <string name="gomoku_bar_ai_create">AI</string>
     <string name="gomoku_bar_import">आयात करें</string>
-    <string name="gomoku_settings_generate">बनाएँ</string>
-    <string name="gomoku_settings_generate_loading">बनाया जा रहा है…</string>
-    <string name="gomoku_settings_regenerate">फिर से बनाएँ</string>
-    <string name="gomoku_settings_regenerate_loading">फिर से बनाया जा रहा है…</string>
-    <string name="gomoku_settings_tts_config">वॉइस इंजन</string>
 </resources>

@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">Título</string>
     <string name="gomoku_export_initial_fen_label">Posição inicial</string>
     <string name="gomoku_export_result_label">Resultado</string>
-    <string name="gomoku_settings_sound_subtitle">Som de movimento, som de fim de jogo e música de fundo. A primeira reprodução baixa e armazena o arquivo em cache.</string>
+    <string name="gomoku_settings_sound_subtitle">Sons de jogada e fim de partida sintetizados localmente, sem internet.</string>
     <string name="gomoku_settings_sound_enabled">Som</string>
     <string name="gomoku_settings_preview_move">Som de movimento</string>
     <string name="gomoku_settings_preview_win">Som de fim de jogo</string>
-    <string name="gomoku_settings_preview_bgm">Reproduzir música de fundo</string>
-    <string name="gomoku_settings_stop_bgm">Parar música de fundo</string>
-    <string name="gomoku_settings_tts_title">Anúncios de voz</string>
-    <string name="gomoku_settings_tts_subtitle">Anuncie vitórias e empates com síntese de voz.</string>
-    <string name="gomoku_settings_tts_enabled">Anúncios de voz</string>
-    <string name="gomoku_settings_tts_preview">Pré-visualizar voz</string>
     <string name="gomoku_settings_ai_title">IA de Gomoku</string>
     <string name="gomoku_settings_ai_subtitle">Motor de jogadas para os modos Humano vs IA e IA vs IA.</string>
     <string name="gomoku_settings_ai_fast">Humano vs IA</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Motor de gomoku no servidor</string>
     <string name="gomoku_ai_tag_free">Grátis</string>
     <string name="gomoku_settings_empty_value">Não definido</string>
-    <string name="gomoku_tts_default_win">Cinco em linha, fim de jogo!</string>
-    <string name="gomoku_tts_default_draw">Empate!</string>
-    <string name="gomoku_tts_win">Anúncio de vitória</string>
-    <string name="gomoku_tts_draw">Anúncio de empate</string>
-    <string name="gomoku_tts_test_text">Olá, esta é a voz do Gomoku.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="one">Importado %1$d lance, %2$d ignorado</item>
         <item quantity="other">Importados %1$d lances, %2$d ignorados</item>
@@ -160,9 +149,4 @@ Toque ou escaneie para entrar: %2$s</string>
     <string name="gomoku_starting">Iniciando…</string>
     <string name="gomoku_bar_ai_create">IA</string>
     <string name="gomoku_bar_import">Importar</string>
-    <string name="gomoku_settings_generate">Gerar</string>
-    <string name="gomoku_settings_generate_loading">Gerando…</string>
-    <string name="gomoku_settings_regenerate">Gerar novamente</string>
-    <string name="gomoku_settings_regenerate_loading">Gerando novamente…</string>
-    <string name="gomoku_settings_tts_config">Motor de voz</string>
 </resources>

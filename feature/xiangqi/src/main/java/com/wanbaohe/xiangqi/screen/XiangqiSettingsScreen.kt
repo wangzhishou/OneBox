@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.shifenmiao.core.R as CoreR
@@ -71,7 +72,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMemory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
@@ -209,44 +209,43 @@ fun XiangqiSettingsScreen(
                     onCheckedChange = component::updateSoundEnabled,
                 )
             }
-            AudioUrlField(
-                label = stringResource(R.string.xiangqi_settings_move_sound),
-                value = settings.moveSoundUrl,
-                onValueChange = component::updateMoveSoundUrl,
-                onPreview = component::previewMoveSound,
-                isPreviewing = XiangqiRouterComponent.SettingsAction.PreviewMoveSound in runningSettingsActions,
-            )
-            AudioUrlField(
-                label = stringResource(R.string.xiangqi_settings_background_music),
-                value = settings.backgroundMusicUrl,
-                onValueChange = component::updateBackgroundMusicUrl,
-                onPreview = component::previewBackgroundMusic,
-                isPreviewing = XiangqiRouterComponent.SettingsAction.PreviewBackgroundMusic in runningSettingsActions,
-                trailingAction = {
-                    GlassTonalButton(
-                        onClick = component::stopBackgroundMusicPreview,
-                        enabled = XiangqiRouterComponent.SettingsAction.StopBackgroundMusic !in runningSettingsActions,
-                    ) {
-                        Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop, contentDescription = null)
-                        Text(
-                            stringResource(
-                                if (XiangqiRouterComponent.SettingsAction.StopBackgroundMusic in runningSettingsActions) {
-                                    R.string.xiangqi_settings_stop_loading
-                                } else {
-                                    R.string.xiangqi_settings_stop_preview
-                                }
-                            )
-                        )
-                    }
-                },
-            )
-            AudioUrlField(
-                label = stringResource(R.string.xiangqi_settings_check_sound),
-                value = settings.checkSoundUrl,
-                onValueChange = component::updateCheckSoundUrl,
-                onPreview = component::previewCheckSound,
-                isPreviewing = XiangqiRouterComponent.SettingsAction.PreviewCheckSound in runningSettingsActions,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                GlassTonalButton(
+                    onClick = component::previewMoveSound,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.xiangqi_settings_move_sound),
+                        modifier = Modifier.padding(start = 6.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                GlassTonalButton(
+                    onClick = component::previewCheckSound,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.xiangqi_settings_check_sound),
+                        modifier = Modifier.padding(start = 6.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
 
         SettingsSection(
@@ -417,49 +416,6 @@ internal fun SettingsSection(
                 }
             }
             content()
-        }
-    }
-}
-
-@Composable
-private fun AudioUrlField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    onPreview: () -> Unit,
-    isPreviewing: Boolean,
-    trailingAction: (@Composable () -> Unit)? = null,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlassOutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(label) },
-            placeholder = { Text(stringResource(R.string.xiangqi_settings_audio_url_hint)) },
-            singleLine = false,
-            maxLines = 3,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            GlassTonalButton(
-                onClick = onPreview,
-                enabled = !isPreviewing,
-                modifier = Modifier.weight(1f),
-            ) {
-                // 播放中只切换图标, 不换文字, 避免按钮宽度变化引起页面跳动
-                if (isPreviewing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                    )
-                } else {
-                    Icon(com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay, contentDescription = null)
-                }
-            }
-            trailingAction?.invoke()
         }
     }
 }

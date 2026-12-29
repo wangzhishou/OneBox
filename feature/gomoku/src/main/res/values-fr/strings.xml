@@ -72,21 +72,10 @@
     <string name="gomoku_export_title_label">Titre</string>
     <string name="gomoku_export_initial_fen_label">Position initiale</string>
     <string name="gomoku_export_result_label">Résultat</string>
-    <string name="gomoku_settings_sound_subtitle">Effets sonores de pose et de fin de partie, et musique de fond. Le premier lancement téléchargera et mettra en cache.</string>
+    <string name="gomoku_settings_sound_subtitle">Sons de coup et de fin de partie synthétisés localement, sans réseau.</string>
     <string name="gomoku_settings_sound_enabled">Interrupteur général du son</string>
     <string name="gomoku_settings_preview_move">Effet sonore de pose</string>
     <string name="gomoku_settings_preview_win">Effet sonore de fin</string>
-    <string name="gomoku_settings_preview_bgm">Écouter la musique de fond</string>
-    <string name="gomoku_settings_stop_bgm">Arrêter la musique de fond</string>
-    <string name="gomoku_settings_tts_title">Annonce vocale</string>
-    <string name="gomoku_settings_tts_subtitle">Annoncer vocalement la victoire, la défaite ou le match nul en fin de partie.</string>
-    <string name="gomoku_settings_tts_enabled">Interrupteur d\'annonce vocale</string>
-    <string name="gomoku_settings_tts_preview">Écouter l\'annonce</string>
-    <string name="gomoku_settings_tts_config">Moteur vocal</string>
-    <string name="gomoku_settings_generate">Générer</string>
-    <string name="gomoku_settings_generate_loading">Génération…</string>
-    <string name="gomoku_settings_regenerate">Régénérer</string>
-    <string name="gomoku_settings_regenerate_loading">Régénération…</string>
     <string name="gomoku_settings_ai_title">IA de Gomoku</string>
     <string name="gomoku_settings_ai_subtitle">Source de coups pour le jeu contre l\'ordinateur et les combats d\'IA.</string>
     <string name="gomoku_settings_ai_fast">Contre l\'ordinateur</string>
@@ -103,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Moteur de Gomoku côté serveur</string>
     <string name="gomoku_ai_tag_free">Gratuit</string>
     <string name="gomoku_settings_empty_value">Non défini</string>
-    <string name="gomoku_tts_default_win">Cinq alignés, partie terminée !</string>
-    <string name="gomoku_tts_default_draw">Match nul !</string>
-    <string name="gomoku_tts_win">Annonce de victoire</string>
-    <string name="gomoku_tts_draw">Annonce de match nul</string>
-    <string name="gomoku_tts_test_text">Bonjour, ceci est le son d\'annonce du Gomoku.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="other">%1$d coups importés, %2$d coups ignorés</item>
     </plurals>

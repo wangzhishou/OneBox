@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">Pamagat</string>
     <string name="gomoku_export_initial_fen_label">Paunang posisyon</string>
     <string name="gomoku_export_result_label">Resulta</string>
-    <string name="gomoku_settings_sound_subtitle">Tunog ng galaw, tunog ng pagtatapos at musika sa background. Ang unang playback ay nagda-download at nag-cache ng file.</string>
+    <string name="gomoku_settings_sound_subtitle">Lokal na nililikhang tunog ng galaw at pagtatapos ng laro nang walang internet.</string>
     <string name="gomoku_settings_sound_enabled">Tunog</string>
     <string name="gomoku_settings_preview_move">Tunog ng galaw</string>
     <string name="gomoku_settings_preview_win">Tunog ng pagtatapos</string>
-    <string name="gomoku_settings_preview_bgm">I-play ang BGM</string>
-    <string name="gomoku_settings_stop_bgm">Itigil ang BGM</string>
-    <string name="gomoku_settings_tts_title">Mga anunsyo ng boses</string>
-    <string name="gomoku_settings_tts_subtitle">I-anunsyo ang mga panalo at tabla sa pamamagitan ng text-to-speech.</string>
-    <string name="gomoku_settings_tts_enabled">Mga anunsyo ng boses</string>
-    <string name="gomoku_settings_tts_preview">I-preview ang boses</string>
     <string name="gomoku_settings_ai_title">AI sa Gomoku</string>
     <string name="gomoku_settings_ai_subtitle">Move engine para sa mga mode na Tao laban sa AI at AI laban sa AI.</string>
     <string name="gomoku_settings_ai_fast">Tao laban sa AI</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Server-side na gomoku engine</string>
     <string name="gomoku_ai_tag_free">Libre</string>
     <string name="gomoku_settings_empty_value">Hindi nakatakda</string>
-    <string name="gomoku_tts_default_win">Limang sunod-sunod, tapos na ang laro!</string>
-    <string name="gomoku_tts_default_draw">Tabla!</string>
-    <string name="gomoku_tts_win">Anunsyo ng panalo</string>
-    <string name="gomoku_tts_draw">Anunsyo ng tabla</string>
-    <string name="gomoku_tts_test_text">Kumusta, ito ang boses ng Gomoku.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="one">Nag-import ng %1$d galaw, nilaktawan ang %2$d</item>
         <item quantity="other">Nag-import ng %1$d na galaw, nilaktawan ang %2$d</item>
@@ -160,9 +149,4 @@ I-tap o i-scan upang sumali: %2$s</string>
     <string name="gomoku_starting">Nagsisimula…</string>
     <string name="gomoku_bar_ai_create">AI</string>
     <string name="gomoku_bar_import">I-import</string>
-    <string name="gomoku_settings_generate">Gumawa</string>
-    <string name="gomoku_settings_generate_loading">Ginagawa…</string>
-    <string name="gomoku_settings_regenerate">Gawin muli</string>
-    <string name="gomoku_settings_regenerate_loading">Ginagawa muli…</string>
-    <string name="gomoku_settings_tts_config">Voice engine</string>
 </resources>

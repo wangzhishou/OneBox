@@ -72,21 +72,10 @@
     <string name="gomoku_export_title_label">Tiêu đề</string>
     <string name="gomoku_export_initial_fen_label">Thế cờ ban đầu</string>
     <string name="gomoku_export_result_label">Kết quả</string>
-    <string name="gomoku_settings_sound_subtitle">Hiệu ứng âm thanh đặt quân, kết thúc ván và nhạc nền, lần phát đầu tiên sẽ tải và lưu vào bộ nhớ đệm.</string>
+    <string name="gomoku_settings_sound_subtitle">Âm thanh đặt quân và kết thúc ván được tổng hợp cục bộ, không cần mạng.</string>
     <string name="gomoku_settings_sound_enabled">Công tắc âm thanh tổng</string>
     <string name="gomoku_settings_preview_move">Hiệu ứng âm thanh đặt quân</string>
     <string name="gomoku_settings_preview_win">Hiệu ứng âm thanh kết thúc</string>
-    <string name="gomoku_settings_preview_bgm">Nghe thử nhạc nền</string>
-    <string name="gomoku_settings_stop_bgm">Dừng nhạc nền</string>
-    <string name="gomoku_settings_tts_title">Thông báo bằng giọng nói</string>
-    <string name="gomoku_settings_tts_subtitle">Dùng giọng nói thông báo thắng thua và hòa khi kết thúc ván.</string>
-    <string name="gomoku_settings_tts_enabled">Công tắc thông báo giọng nói</string>
-    <string name="gomoku_settings_tts_preview">Nghe thử thông báo</string>
-    <string name="gomoku_settings_tts_config">Công cụ giọng nói</string>
-    <string name="gomoku_settings_generate">Tạo</string>
-    <string name="gomoku_settings_generate_loading">Đang tạo…</string>
-    <string name="gomoku_settings_regenerate">Tạo lại</string>
-    <string name="gomoku_settings_regenerate_loading">Đang tạo lại…</string>
     <string name="gomoku_settings_ai_title">AI cờ caro</string>
     <string name="gomoku_settings_ai_subtitle">Nguồn nước đi cho chế độ người đấu với AI và AI đấu với AI.</string>
     <string name="gomoku_settings_ai_fast">Người đấu với AI</string>
@@ -103,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Engine cờ caro phía máy chủ</string>
     <string name="gomoku_ai_tag_free">Miễn phí</string>
     <string name="gomoku_settings_empty_value">Chưa thiết lập</string>
-    <string name="gomoku_tts_default_win">Năm quân liền, thắng thua đã phân!</string>
-    <string name="gomoku_tts_default_draw">Hòa cờ!</string>
-    <string name="gomoku_tts_win">Thông báo thắng</string>
-    <string name="gomoku_tts_draw">Thông báo hòa</string>
-    <string name="gomoku_tts_test_text">Xin chào, đây là âm thanh thông báo của cờ caro.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="other">Đã nhập %1$d nước, bỏ qua %2$d nước</item>
     </plurals>

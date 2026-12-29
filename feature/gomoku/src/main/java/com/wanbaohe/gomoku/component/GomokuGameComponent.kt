@@ -492,19 +492,15 @@ class GomokuGameComponent @AssistedInject constructor(
                             }
                         }
                     }
-                    if (committed && isVisible && !isNavigatingAway) {
-                        if (uiState.mode == GameMode.ONLINE_PVP) {
-                            componentScope.launch {
-                                if (isVisible && !isNavigatingAway) playSound(boardBefore, pending)
-                            }
-                        } else playSound(boardBefore, pending)
-                    }
                 } finally {
                     if (moveCommitJob === handlingJob) moveCommitJob = null
                     uiState = uiState.copy(
                         interaction = InteractionState(),
                         isUpdating = onlineCommitJob?.isActive == true,
                     )
+                }
+                if (committed && isVisible && !isNavigatingAway) {
+                    playSound(boardBefore, pending)
                 }
                 if (committed) requestAiMove()
             }
@@ -765,12 +761,27 @@ class GomokuGameComponent @AssistedInject constructor(
         onNavigate(Screen.GomokuRouter(Screen.GomokuRouter.Type.Analysis(gameId, uiState.currentPly)))
     }
 
+    fun pauseForModal(onPaused: () -> Unit) {
+        mayResumeAfterSetup = false
+        immediateStartPending = false
+        suppressAiRequests = true
+        cancelAiRequest()
+        componentScope.launch {
+            operationJob?.join()
+            setupPauseJob?.join()
+            awaitPendingMoves()
+            pauseOfflineGame()?.let(::applyPosition)
+            onPaused()
+        }
+    }
+
     fun pauseBeforeNavigating(onPaused: () -> Unit) {
         isNavigatingAway = true
         mayResumeAfterSetup = false
         immediateStartPending = false
         suppressAiRequests = true
         cancelAiRequest()
+        audioFeedback.stopEffects()
         componentScope.launch {
             operationJob?.join()
             setupPauseJob?.join()
@@ -917,12 +928,8 @@ class GomokuGameComponent @AssistedInject constructor(
         when (val result = onlineSync.accept(gameId, event)) {
             is GomokuOnlineGameSync.Result.Applied -> {
                 applyPosition(result.detail)
-                if (event is OnlineGameEvent.Move) {
-                    componentScope.launch {
-                        if (isVisible && !isNavigatingAway) {
-                            audioFeedback.playForMove(result.detail.currentFen, audioSettings)
-                        }
-                    }
+                if (event is OnlineGameEvent.Move && isVisible && !isNavigatingAway) {
+                    audioFeedback.playForMove(result.detail.currentFen, audioSettings)
                 }
             }
             is GomokuOnlineGameSync.Result.Rejected -> reportOnlineSyncError(result.reason)
@@ -1176,7 +1183,6 @@ class GomokuGameComponent @AssistedInject constructor(
         componentScope.launch {
             settingsUseCase.observe().collect { settings ->
                 audioSettings = settings
-                componentScope.launch { audioFeedback.prepareCustomVoice(settings) }
             }
         }
     }
@@ -1211,7 +1217,7 @@ class GomokuGameComponent @AssistedInject constructor(
         start()
     }
 
-    private suspend fun playSound(boardBefore: BoardState, move: GomokuMove) {
+    private fun playSound(boardBefore: BoardState, move: GomokuMove) {
         // 落子音效用「走前局面」推导走后局面:提交成功后 DB observer 尚未回灌,uiState 还是旧局面
         val after = boardBefore.withStonePlaced(move)
         audioFeedback.playForMove(FenCodec.encode(after), audioSettings)

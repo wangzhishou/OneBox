@@ -42,12 +42,10 @@ import com.shifenmiao.database.chat_prompt.dao.PromptDao
 import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.AiModel
-import com.shifenmiao.model.tts.TTSConfig
-import com.shifenmiao.tts.service.TTSService
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.boardgame.audio.BoardGameSoundCue
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.gomoku.application.audio.GomokuAudioDefaults
 import com.wanbaohe.gomoku.application.port.outbound.EngineSlot
 import com.wanbaohe.gomoku.application.port.outbound.SoundPlayer
 import com.wanbaohe.gomoku.application.port.outbound.GomokuAiConfig
@@ -67,22 +65,17 @@ import com.wanbaohe.gomoku.domain.model.Side
 import com.wanbaohe.gomoku.component.GomokuGameUiState
 import com.wanbaohe.gomoku.presentation.displayNames
 import com.shifenmiao.base.utils.ActionUtils
-import com.wanbaohe.gomoku.application.usecase.AudioFeedbackUseCase
 import com.wanbaohe.gomoku.application.usecase.SettingsUseCase
 import com.wanbaohe.gomoku.component.GomokuAnalysisComponent
 import com.wanbaohe.gomoku.component.GomokuGameComponent
 import com.wanbaohe.gomoku.component.GomokuLibraryComponent
 import com.wanbaohe.gomoku.data.GomokuSettings
-import com.wanbaohe.gomoku.data.GomokuTTSTemplate
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.wanbaohe.gomoku.R
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.StateFlow
@@ -90,7 +83,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import java.io.File
 
 class GomokuRouterComponent @AssistedInject constructor(
     @Assisted componentContext: ComponentContext,
@@ -102,8 +94,6 @@ class GomokuRouterComponent @AssistedInject constructor(
     private val analysisFactory: GomokuAnalysisComponent.Factory,
     private val settingsUseCase: SettingsUseCase,
     private val soundPlayer: SoundPlayer,
-    private val audioFeedback: AudioFeedbackUseCase,
-    private val ttsService: TTSService,
     private val aiEngineManager: AIEngineManager,
     localEngines: com.wanbaohe.boardgame.engine.BoardEngines,
     private val gomokuAiStore: GomokuAiStore,
@@ -113,17 +103,6 @@ class GomokuRouterComponent @AssistedInject constructor(
     private val promptDao: PromptDao,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
-
-    sealed interface SettingsAction {
-        data object PreviewTTSConfig : SettingsAction
-        data object PreviewMoveSound : SettingsAction
-        data object PreviewCheckSound : SettingsAction
-        data object PreviewBackgroundMusic : SettingsAction
-        data object StopBackgroundMusic : SettingsAction
-        data class GenerateTTS(val tag: String) : SettingsAction
-        data class RegenerateTTS(val tag: String) : SettingsAction
-        data class PlayTTS(val tag: String) : SettingsAction
-    }
 
     enum class Tab { Play, Analyze, Library, Settings }
 
@@ -168,11 +147,6 @@ class GomokuRouterComponent @AssistedInject constructor(
     val modelsByProvider: StateFlow<Map<String, List<AiModel>>> =
         aiEngineCatalogManager.observeModelsByProvider()
             .stateIn(componentScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    val ttsConfig: Flow<TTSConfig> = ttsService.observeConfig()
-
-    private val _runningSettingsActions = MutableStateFlow<Set<SettingsAction>>(emptySet())
-    val runningSettingsActions: StateFlow<Set<SettingsAction>> = _runningSettingsActions.asStateFlow()
 
     var preparation by mutableStateOf(GamePreparation())
         private set
@@ -390,22 +364,17 @@ class GomokuRouterComponent @AssistedInject constructor(
     var pendingJoinRoomId by mutableStateOf(type.initialJoinRoomId())
         private set
 
-    private var backgroundPreviewActive = false
-
     init {
         maybeOpenRecentGame()
         lifecycle.doOnStart {
             if (childStack.value.active.configuration == Route.AnalysisHome) openRecentAnalysis()
         }
-        lifecycle.doOnStop { stopSettingsPreview() }
         lifecycle.doOnDestroy {
-            soundPlayer.stopBackground()
             soundPlayer.stopEffect()
         }
     }
 
     fun selectTab(tab: Tab) {
-        if (tab != Tab.Settings) stopSettingsPreview()
         when (val route = childStack.value.active.configuration) {
             is Route.Game -> selectedGameId = route.gameId
             is Route.Analysis -> selectedGameId = route.gameId
@@ -420,11 +389,9 @@ class GomokuRouterComponent @AssistedInject constructor(
     }
 
     fun openLibrary() {
-        stopSettingsPreview()
         pauseBeforeLeavingGame { navigation.replaceAll(Route.Library) }
     }
     fun openGame(gameId: String, startImmediately: Boolean = false) {
-        stopSettingsPreview()
         selectedGameId = gameId
         val route = Route.Game(gameId)
         if (childStack.value.active.configuration == route) return
@@ -436,7 +403,6 @@ class GomokuRouterComponent @AssistedInject constructor(
         }
     }
     fun openAnalysis(gameId: String, initialPly: Int = -1, fromTab: Boolean = false) {
-        stopSettingsPreview()
         if (gameId.isBlank()) {
             openRecentAnalysis(fromTab = fromTab)
             return
@@ -454,11 +420,12 @@ class GomokuRouterComponent @AssistedInject constructor(
         }
     }
     fun joinOnlineRoom(roomId: String) {
-        pauseBeforeLeavingGame { pendingJoinRoomId = roomId.trim() }
+        val child = childStack.value.active.instance
+        if (child is Child.Game) child.component.pauseForModal { pendingJoinRoomId = roomId.trim() }
+        else pendingJoinRoomId = roomId.trim()
     }
     fun clearPendingJoinRoom() { pendingJoinRoomId = "" }
     fun navigateBack() {
-        stopSettingsPreview()
         val child = childStack.value.active.instance
         if (child is Child.Game && child.component.setupDraft != null) {
             child.component.cancelSetup()
@@ -480,7 +447,6 @@ class GomokuRouterComponent @AssistedInject constructor(
 
 
     fun exitModule() {
-        stopSettingsPreview()
         pauseBeforeLeavingGame(onGoBack)
     }
 
@@ -501,27 +467,10 @@ class GomokuRouterComponent @AssistedInject constructor(
 
     fun canPop(): Boolean = childStack.value.items.size > 1
 
-    fun updateMoveSoundUrl(url: String) { componentScope.launch { settingsUseCase.updateMoveSoundUrl(url) } }
-    fun updateBackgroundMusicUrl(url: String) { componentScope.launch { settingsUseCase.updateBackgroundMusicUrl(url) } }
-    fun updateCheckSoundUrl(url: String) { componentScope.launch { settingsUseCase.updateCheckSoundUrl(url) } }
-    fun updateTTSEnabled(enabled: Boolean) {
-        componentScope.launch {
-            settingsUseCase.updateTTSEnabled(enabled)
-            if (enabled) audioFeedback.prepareCustomVoice(settingsUseCase.current())
-        }
-    }
     fun updateSoundEnabled(enabled: Boolean) {
         componentScope.launch { settingsUseCase.updateSoundEnabled(enabled) }
         if (!enabled) {
-            backgroundPreviewActive = false
-            soundPlayer.stopBackground()
             soundPlayer.stopEffect()
-        }
-    }
-    fun updateTTSTemplateText(tag: String, text: String) {
-        componentScope.launch {
-            settingsUseCase.updateTTSTemplateText(tag, text)
-            audioFeedback.prepareCustomVoice(settingsUseCase.current())
         }
     }
 
@@ -536,128 +485,23 @@ class GomokuRouterComponent @AssistedInject constructor(
     }
 
     fun openAiModelSettings() {
-        stopSettingsPreview()
         pauseBeforeLeavingGame { onNavigate(Screen.AISettings(Screen.AISettings.Type.WorkingModel)) }
     }
     fun openGomokuPromptSettings() {
         componentScope.launch {
             val prompt = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_GOMOKU_MOVE)
             if (prompt != null) {
-                stopSettingsPreview()
                 pauseBeforeLeavingGame { onNavigate(Screen.SystemPromptDetail(promptId = prompt.id)) }
             }
         }
     }
-    fun openTTSConfigSettings() {
-        stopSettingsPreview()
-        pauseBeforeLeavingGame { onNavigate(Screen.TTSSettings) }
+
+    fun previewMoveSound() {
+        soundPlayer.play(BoardGameSoundCue.STONE_MOVE)
     }
 
-    fun showTTSLoginIfNeeded(source: String, onSuccess: () -> Unit) {
-        if (ttsService.isProxyRoute()) {
-            ActionUtils.showLogin(source = source, onSuccess = onSuccess)
-        } else {
-            onSuccess()
-        }
-    }
-
-    fun generateTTS(template: GomokuTTSTemplate, customText: String) {
-        runSettingsAction(SettingsAction.GenerateTTS(template.tag)) {
-            val text = customText.ifBlank { template.defaultText() }
-            ttsService.synthesize(text = text, tag = template.tag)
-        }
-    }
-
-    fun regenerateTTS(template: GomokuTTSTemplate, customText: String) {
-        runSettingsAction(SettingsAction.RegenerateTTS(template.tag)) {
-            val text = customText.ifBlank { template.defaultText() }
-            ttsService.regenerate(text = text, tag = template.tag)
-        }
-    }
-
-    fun playTTSAudio(template: GomokuTTSTemplate, customText: String) {
-        runSettingsAction(SettingsAction.PlayTTS(template.tag)) {
-            val text = customText.ifBlank { template.defaultText() }
-            val audio = ttsService.getAudioByTextAndTag(text, template.tag)
-            if (audio != null) {
-                soundPlayer.playLocalFile(File(audio.filePath))
-            } else {
-                ttsService.synthesize(text = text, tag = template.tag)
-                    .onSuccess { file -> soundPlayer.playLocalFile(file) }
-            }
-        }
-    }
-
-    fun previewTTSConfig() {
-        runSettingsAction(SettingsAction.PreviewTTSConfig) {
-            ttsService.synthesize(text = AppContext.getString(R.string.gomoku_tts_test_text), tag = TTSService.PREVIEW_TAG)
-                .onSuccess { file -> soundPlayer.playLocalFile(file) }
-        }
-    }
-
-    fun previewMoveSound() = previewSound(
-        action = SettingsAction.PreviewMoveSound,
-        url = gomokuSettings.value.moveSoundUrl,
-        defaultUrl = GomokuAudioDefaults.MOVE,
-    )
-
-    fun previewWinSound() = previewSound(
-        action = SettingsAction.PreviewCheckSound,
-        url = gomokuSettings.value.checkSoundUrl,
-        defaultUrl = GomokuAudioDefaults.WIN,
-    )
-
-    fun previewBackgroundMusic() {
-        backgroundPreviewActive = true
-        runSettingsAction(SettingsAction.PreviewBackgroundMusic) {
-            val url = gomokuSettings.value.backgroundMusicUrl
-                .ifBlank { GomokuAudioDefaults.BACKGROUND }
-            soundPlayer.playBackground(url)
-        }
-    }
-
-    fun stopBackgroundMusicPreview() {
-        runSettingsAction(SettingsAction.StopBackgroundMusic) {
-            stopSettingsPreview()
-        }
-    }
-
-    private fun stopSettingsPreview() {
-        if (!backgroundPreviewActive) return
-        backgroundPreviewActive = false
-        soundPlayer.stopBackground()
-    }
-
-    private fun previewSound(action: SettingsAction, url: String, defaultUrl: String) {
-        runSettingsAction(action) {
-            // 没填 URL 就试听内置默认音, 否则点"试听"什么也听不到
-            soundPlayer.playEffect(url.ifBlank { defaultUrl })
-        }
-    }
-
-    private fun runSettingsAction(
-        action: SettingsAction,
-        block: suspend () -> Unit,
-    ) {
-        componentScope.launch {
-            markSettingsActionRunning(action, true)
-            try {
-                block()
-            } finally {
-                markSettingsActionRunning(action, false)
-            }
-        }
-    }
-
-    private fun markSettingsActionRunning(
-        action: SettingsAction,
-        isRunning: Boolean,
-    ) {
-        _runningSettingsActions.value = if (isRunning) {
-            _runningSettingsActions.value + action
-        } else {
-            _runningSettingsActions.value - action
-        }
+    fun previewWinSound() {
+        soundPlayer.play(BoardGameSoundCue.WIN)
     }
 
     private fun createChild(route: Route, context: ComponentContext): Child = when (route) {
@@ -757,11 +601,6 @@ class GomokuRouterComponent @AssistedInject constructor(
         map { it.toLegacy() }
 
     private fun com.wanbaohe.gomoku.application.port.outbound.AudioSettings.toLegacy() = GomokuSettings(
-        moveSoundUrl = moveSoundUrl,
-        backgroundMusicUrl = backgroundMusicUrl,
-        checkSoundUrl = checkSoundUrl,
-        ttsEnabled = ttsEnabled,
-        ttsTemplateTexts = ttsTemplateTexts,
         soundEnabled = soundEnabled,
     )
 

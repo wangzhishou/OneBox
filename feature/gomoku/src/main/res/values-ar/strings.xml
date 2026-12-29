@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">العنوان</string>
     <string name="gomoku_export_initial_fen_label">الوضع الابتدائي</string>
     <string name="gomoku_export_result_label">النتيجة</string>
-    <string name="gomoku_settings_sound_subtitle">صوت النقلات وصوت نهاية المباراة والموسيقى الخلفية. عند أول تشغيل يُنزَّل الملف ويُخزَّن مؤقتًا.</string>
+    <string name="gomoku_settings_sound_subtitle">أصوات الحركات ونهاية اللعبة مُولَّدة محلياً دون الحاجة إلى اتصال بالإنترنت.</string>
     <string name="gomoku_settings_sound_enabled">الصوت</string>
     <string name="gomoku_settings_preview_move">صوت النقلة</string>
     <string name="gomoku_settings_preview_win">صوت نهاية المباراة</string>
-    <string name="gomoku_settings_preview_bgm">تشغيل الموسيقى الخلفية</string>
-    <string name="gomoku_settings_stop_bgm">إيقاف الموسيقى الخلفية</string>
-    <string name="gomoku_settings_tts_title">الإعلانات الصوتية</string>
-    <string name="gomoku_settings_tts_subtitle">إعلان الفوز والتعادل عبر تحويل النص إلى كلام.</string>
-    <string name="gomoku_settings_tts_enabled">الإعلانات الصوتية</string>
-    <string name="gomoku_settings_tts_preview">معاينة الصوت</string>
     <string name="gomoku_settings_ai_title">ذكاء اصطناعي جوموكو</string>
     <string name="gomoku_settings_ai_subtitle">محرّك النقلات لأوضاع الإنسان ضد الذكاء الاصطناعي والذكاء الاصطناعي ضد الذكاء الاصطناعي.</string>
     <string name="gomoku_settings_ai_fast">إنسان ضد ذكاء اصطناعي</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">محرّك جوموكو من جهة الخادم</string>
     <string name="gomoku_ai_tag_free">مجاني</string>
     <string name="gomoku_settings_empty_value">غير محدّد</string>
-    <string name="gomoku_tts_default_win">خمسة على التوالي، انتهت اللعبة!</string>
-    <string name="gomoku_tts_default_draw">إنها تعادل!</string>
-    <string name="gomoku_tts_win">إعلان الفوز</string>
-    <string name="gomoku_tts_draw">إعلان التعادل</string>
-    <string name="gomoku_tts_test_text">مرحبًا، هذا صوت جوموكو.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="zero">لم يتم استيراد أي نقلة، وتم تخطي %2$d</item>
         <item quantity="one">تم استيراد نقلة واحدة، وتم تخطي %2$d</item>
@@ -163,9 +152,4 @@
     <string name="gomoku_starting">جارٍ البدء…</string>
     <string name="gomoku_bar_ai_create">AI</string>
     <string name="gomoku_bar_import">استيراد</string>
-    <string name="gomoku_settings_generate">إنشاء</string>
-    <string name="gomoku_settings_generate_loading">جارٍ الإنشاء…</string>
-    <string name="gomoku_settings_regenerate">إعادة الإنشاء</string>
-    <string name="gomoku_settings_regenerate_loading">جارٍ إعادة الإنشاء…</string>
-    <string name="gomoku_settings_tts_config">محرك الصوت</string>
 </resources>

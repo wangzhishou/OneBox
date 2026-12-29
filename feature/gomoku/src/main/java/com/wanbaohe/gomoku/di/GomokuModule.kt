@@ -26,7 +26,6 @@ import com.wanbaohe.gomoku.application.port.outbound.MoveStore
 import com.wanbaohe.gomoku.application.port.outbound.SettingsStore
 import com.wanbaohe.gomoku.application.port.outbound.SignalingClient
 import com.wanbaohe.gomoku.application.port.outbound.SoundPlayer
-import com.wanbaohe.gomoku.application.port.outbound.TtsEngine
 import com.wanbaohe.gomoku.application.port.outbound.GomokuAiStore
 import com.wanbaohe.gomoku.data.AiTaskDaoAdapter
 import com.wanbaohe.gomoku.data.AudioAdapter
@@ -34,7 +33,6 @@ import com.wanbaohe.gomoku.data.DispatchingMoveChooser
 import com.wanbaohe.gomoku.data.GameDaoAdapter
 import com.wanbaohe.gomoku.data.PlyDaoAdapter
 import com.wanbaohe.gomoku.data.SettingsPrefsAdapter
-import com.wanbaohe.gomoku.data.TtsAdapter
 import com.wanbaohe.gomoku.data.GomokuAiPrefsAdapter
 import com.wanbaohe.gomoku.data.online.SignalingApi
 import com.wanbaohe.gomoku.data.online.SignalingClientImpl
@@ -80,10 +78,6 @@ abstract class GomokuModule {
     @Binds
     @Singleton
     abstract fun bindSoundPlayer(adapter: AudioAdapter): SoundPlayer
-
-    @Binds
-    @Singleton
-    abstract fun bindTtsEngine(adapter: TtsAdapter): TtsEngine
 
     @Binds
     @Singleton

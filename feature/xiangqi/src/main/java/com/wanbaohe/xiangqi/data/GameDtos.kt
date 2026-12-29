@@ -32,9 +32,6 @@ typealias XiangqiPlyRecord = com.wanbaohe.xiangqi.application.dto.PlyRecord
 typealias TextExportLabels = com.wanbaohe.xiangqi.application.dto.ExportLabels
 
 data class XiangqiSettings(
-    val moveSoundUrl: String = "",
-    val backgroundMusicUrl: String = "",
-    val checkSoundUrl: String = "",
     val ttsEnabled: Boolean = true,
     val ttsTemplateTexts: Map<String, String> = emptyMap(),
     val soundEnabled: Boolean = true,
@@ -49,11 +46,6 @@ data class XiangqiTTSTemplate(
 }
 
 object XiangqiTTSTemplates {
-    val CAPTURE = XiangqiTTSTemplate(
-        "xiangqi-capture",
-        com.wanbaohe.xiangqi.R.string.xiangqi_tts_capture,
-        com.wanbaohe.xiangqi.R.string.xiangqi_tts_default_capture,
-    )
     val CHECK = XiangqiTTSTemplate(
         "xiangqi-check",
         com.wanbaohe.xiangqi.R.string.xiangqi_tts_check,
@@ -64,10 +56,5 @@ object XiangqiTTSTemplates {
         com.wanbaohe.xiangqi.R.string.xiangqi_tts_checkmate,
         com.wanbaohe.xiangqi.R.string.xiangqi_tts_default_checkmate,
     )
-    val DRAW = XiangqiTTSTemplate(
-        "xiangqi-draw",
-        com.wanbaohe.xiangqi.R.string.xiangqi_tts_draw,
-        com.wanbaohe.xiangqi.R.string.xiangqi_tts_default_draw,
-    )
-    val ALL = listOf(CAPTURE, CHECK, CHECKMATE, DRAW)
+    val ALL = listOf(CHECK, CHECKMATE)
 }

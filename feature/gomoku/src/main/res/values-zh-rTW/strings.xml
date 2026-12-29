@@ -72,21 +72,10 @@
     <string name="gomoku_export_title_label">標題</string>
     <string name="gomoku_export_initial_fen_label">初始局面</string>
     <string name="gomoku_export_result_label">結果</string>
-    <string name="gomoku_settings_sound_subtitle">落子、終局音效與背景音樂,首次播放會下載快取。</string>
+    <string name="gomoku_settings_sound_subtitle">本機合成落子與終局音效，無需聯網。</string>
     <string name="gomoku_settings_sound_enabled">聲音總開關</string>
     <string name="gomoku_settings_preview_move">落子音效</string>
     <string name="gomoku_settings_preview_win">終局音效</string>
-    <string name="gomoku_settings_preview_bgm">試聽背景樂</string>
-    <string name="gomoku_settings_stop_bgm">停止背景樂</string>
-    <string name="gomoku_settings_tts_title">語音播報</string>
-    <string name="gomoku_settings_tts_subtitle">終局時用語音播報勝負與和棋。</string>
-    <string name="gomoku_settings_tts_enabled">語音播報開關</string>
-    <string name="gomoku_settings_tts_preview">試聽播報</string>
-    <string name="gomoku_settings_tts_config">語音引擎</string>
-    <string name="gomoku_settings_generate">生成</string>
-    <string name="gomoku_settings_generate_loading">生成中…</string>
-    <string name="gomoku_settings_regenerate">重新生成</string>
-    <string name="gomoku_settings_regenerate_loading">重新生成中…</string>
     <string name="gomoku_settings_ai_title">五子棋 AI</string>
     <string name="gomoku_settings_ai_subtitle">人機對弈與 AI 對戰的走子來源。</string>
     <string name="gomoku_settings_ai_fast">人機對弈</string>
@@ -103,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">伺服器五子棋引擎</string>
     <string name="gomoku_ai_tag_free">免費</string>
     <string name="gomoku_settings_empty_value">未設定</string>
-    <string name="gomoku_tts_default_win">五連,勝負已分!</string>
-    <string name="gomoku_tts_default_draw">和棋!</string>
-    <string name="gomoku_tts_win">勝利播報</string>
-    <string name="gomoku_tts_draw">和棋播報</string>
-    <string name="gomoku_tts_test_text">你好,這是五子棋的播報聲音。</string>
     <plurals name="gomoku_import_partial"><item quantity="other">已匯入 %1$d 手,跳過 %2$d 手</item></plurals>
     <string name="gomoku_player_remote">網友</string>
     <string name="gomoku_new_online_game">網友對戰</string>

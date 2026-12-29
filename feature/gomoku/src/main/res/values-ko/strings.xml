@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">제목</string>
     <string name="gomoku_export_initial_fen_label">초기 위치</string>
     <string name="gomoku_export_result_label">결과</string>
-    <string name="gomoku_settings_sound_subtitle">수 효과음, 게임 종료 효과음, 배경 음악입니다. 처음 재생할 때 파일을 내려받아 캐시합니다.</string>
+    <string name="gomoku_settings_sound_subtitle">착수음과 대국 종료음을 로컬에서 합성해 재생합니다(네트워크 불필요).</string>
     <string name="gomoku_settings_sound_enabled">소리</string>
     <string name="gomoku_settings_preview_move">수 효과음</string>
     <string name="gomoku_settings_preview_win">게임 종료 효과음</string>
-    <string name="gomoku_settings_preview_bgm">배경 음악 재생</string>
-    <string name="gomoku_settings_stop_bgm">배경 음악 중지</string>
-    <string name="gomoku_settings_tts_title">음성 안내</string>
-    <string name="gomoku_settings_tts_subtitle">승리와 무승부를 음성으로 안내합니다.</string>
-    <string name="gomoku_settings_tts_enabled">음성 안내</string>
-    <string name="gomoku_settings_tts_preview">음성 미리 듣기</string>
     <string name="gomoku_settings_ai_title">오목 AI</string>
     <string name="gomoku_settings_ai_subtitle">인간 대 AI 및 AI 대 AI 모드에서 사용할 착수 엔진입니다.</string>
     <string name="gomoku_settings_ai_fast">인간 대 AI</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">서버 측 오목 엔진</string>
     <string name="gomoku_ai_tag_free">무료</string>
     <string name="gomoku_settings_empty_value">설정 안 됨</string>
-    <string name="gomoku_tts_default_win">오목 완성, 게임 종료!</string>
-    <string name="gomoku_tts_default_draw">무승부!</string>
-    <string name="gomoku_tts_win">승리 알림</string>
-    <string name="gomoku_tts_draw">무승부 알림</string>
-    <string name="gomoku_tts_test_text">안녕하세요, 오목 음성입니다.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="other">%1$d수 가져옴, %2$d수 건너뜀</item>
     </plurals>
@@ -159,9 +148,4 @@
     <string name="gomoku_starting">시작 중…</string>
     <string name="gomoku_bar_ai_create">AI</string>
     <string name="gomoku_bar_import">가져오기</string>
-    <string name="gomoku_settings_generate">생성</string>
-    <string name="gomoku_settings_generate_loading">생성 중…</string>
-    <string name="gomoku_settings_regenerate">다시 생성</string>
-    <string name="gomoku_settings_regenerate_loading">다시 생성 중…</string>
-    <string name="gomoku_settings_tts_config">음성 엔진</string>
 </resources>

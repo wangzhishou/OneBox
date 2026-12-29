@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">タイトル</string>
     <string name="gomoku_export_initial_fen_label">初期局面</string>
     <string name="gomoku_export_result_label">結果</string>
-    <string name="gomoku_settings_sound_subtitle">指し手の効果音、対局終了の効果音、BGM。初回の再生時にファイルをダウンロードしてキャッシュします。</string>
+    <string name="gomoku_settings_sound_subtitle">着手音・終局音をローカル合成で再生します（通信不要）。</string>
     <string name="gomoku_settings_sound_enabled">効果音</string>
     <string name="gomoku_settings_preview_move">指し手の効果音</string>
     <string name="gomoku_settings_preview_win">対局終了の効果音</string>
-    <string name="gomoku_settings_preview_bgm">BGMを再生</string>
-    <string name="gomoku_settings_stop_bgm">BGMを停止</string>
-    <string name="gomoku_settings_tts_title">音声読み上げ</string>
-    <string name="gomoku_settings_tts_subtitle">勝利と引き分けを音声合成で読み上げます。</string>
-    <string name="gomoku_settings_tts_enabled">音声読み上げ</string>
-    <string name="gomoku_settings_tts_preview">音声をプレビュー</string>
     <string name="gomoku_settings_ai_title">五目並べAI</string>
     <string name="gomoku_settings_ai_subtitle">「人間対AI」および「AI対AI」モードの指し手エンジンです。</string>
     <string name="gomoku_settings_ai_fast">人間対AI</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">サーバー側五目並べエンジン</string>
     <string name="gomoku_ai_tag_free">無料</string>
     <string name="gomoku_settings_empty_value">未設定</string>
-    <string name="gomoku_tts_default_win">五連がそろいました、対局終了！</string>
-    <string name="gomoku_tts_default_draw">引き分け！</string>
-    <string name="gomoku_tts_win">勝利の読み上げ</string>
-    <string name="gomoku_tts_draw">引き分けの読み上げ</string>
-    <string name="gomoku_tts_test_text">こんにちは、五目並べの音声です。</string>
     <plurals name="gomoku_import_partial">
         <item quantity="other">%1$d手をインポート、%2$d手をスキップ</item>
     </plurals>
@@ -159,9 +148,4 @@
     <string name="gomoku_starting">開始中…</string>
     <string name="gomoku_bar_ai_create">AI</string>
     <string name="gomoku_bar_import">読み込み</string>
-    <string name="gomoku_settings_generate">生成</string>
-    <string name="gomoku_settings_generate_loading">生成中…</string>
-    <string name="gomoku_settings_regenerate">再生成</string>
-    <string name="gomoku_settings_regenerate_loading">再生成中…</string>
-    <string name="gomoku_settings_tts_config">音声エンジン</string>
 </resources>

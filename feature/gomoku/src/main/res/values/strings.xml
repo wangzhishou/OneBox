@@ -72,21 +72,10 @@
     <string name="gomoku_export_title_label">Title</string>
     <string name="gomoku_export_initial_fen_label">Initial position</string>
     <string name="gomoku_export_result_label">Result</string>
-    <string name="gomoku_settings_sound_subtitle">Move sound, game-over sound and background music. First playback downloads and caches the file.</string>
+    <string name="gomoku_settings_sound_subtitle">Locally synthesized move and game-over sounds, no network required.</string>
     <string name="gomoku_settings_sound_enabled">Sound</string>
     <string name="gomoku_settings_preview_move">Move sound</string>
     <string name="gomoku_settings_preview_win">Game-over sound</string>
-    <string name="gomoku_settings_preview_bgm">Play BGM</string>
-    <string name="gomoku_settings_stop_bgm">Stop BGM</string>
-    <string name="gomoku_settings_tts_title">Voice announcements</string>
-    <string name="gomoku_settings_tts_subtitle">Announce wins and draws with text-to-speech.</string>
-    <string name="gomoku_settings_tts_enabled">Voice announcements</string>
-    <string name="gomoku_settings_tts_preview">Preview voice</string>
-    <string name="gomoku_settings_tts_config">Voice engine</string>
-    <string name="gomoku_settings_generate">Generate</string>
-    <string name="gomoku_settings_generate_loading">Generating…</string>
-    <string name="gomoku_settings_regenerate">Regenerate</string>
-    <string name="gomoku_settings_regenerate_loading">Regenerating…</string>
     <string name="gomoku_settings_ai_title">Gomoku AI</string>
     <string name="gomoku_settings_ai_subtitle">Move engine for Human vs AI and AI vs AI modes.</string>
     <string name="gomoku_settings_ai_fast">Human vs AI</string>
@@ -103,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Server-side gomoku engine</string>
     <string name="gomoku_ai_tag_free">Free</string>
     <string name="gomoku_settings_empty_value">Not set</string>
-    <string name="gomoku_tts_default_win">Five in a row, game over!</string>
-    <string name="gomoku_tts_default_draw">It\'s a draw!</string>
-    <string name="gomoku_tts_win">Win announcement</string>
-    <string name="gomoku_tts_draw">Draw announcement</string>
-    <string name="gomoku_tts_test_text">Hello, this is the Gomoku voice.</string>
     <plurals name="gomoku_import_partial"><item quantity="one">Imported %1$d move, %2$d skipped</item><item quantity="other">Imported %1$d moves, %2$d skipped</item></plurals>
     <string name="gomoku_player_remote">Online player</string>
     <string name="gomoku_new_online_game">Online match</string>

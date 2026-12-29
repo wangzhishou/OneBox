@@ -19,14 +19,9 @@
 
 package com.wanbaohe.gomoku.application.port.outbound
 
-import java.io.File
+import com.wanbaohe.boardgame.audio.BoardGameSoundCue
 
 interface SoundPlayer {
-    suspend fun playLocalFile(file: File)
-    suspend fun playEffect(url: String)
+    fun play(cue: BoardGameSoundCue)
     fun stopEffect()
-    suspend fun playBackground(url: String)
-    fun pauseBackground()
-    fun stopBackground()
-    suspend fun playBeep()
 }

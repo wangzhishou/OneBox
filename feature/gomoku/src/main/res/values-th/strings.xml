@@ -53,21 +53,10 @@
     <string name="gomoku_export_title_label">ชื่อเรื่อง</string>
     <string name="gomoku_export_initial_fen_label">ตำแหน่งเริ่มต้น</string>
     <string name="gomoku_export_result_label">ผลลัพธ์</string>
-    <string name="gomoku_settings_sound_subtitle">เสียงวางหมาก เสียงจบเกม และเพลงพื้นหลัง การเล่นครั้งแรกจะดาวน์โหลดและแคชไว้</string>
+    <string name="gomoku_settings_sound_subtitle">สังเคราะห์เสียงวางหมากและจบเกมในเครื่อง ไม่ต้องใช้เครือข่าย</string>
     <string name="gomoku_settings_sound_enabled">สวิตช์เสียงหลัก</string>
     <string name="gomoku_settings_preview_move">เสียงวางหมาก</string>
     <string name="gomoku_settings_preview_win">เสียงจบเกม</string>
-    <string name="gomoku_settings_preview_bgm">ฟังเพลงพื้นหลังตัวอย่าง</string>
-    <string name="gomoku_settings_stop_bgm">หยุดเพลงพื้นหลัง</string>
-    <string name="gomoku_settings_tts_title">ประกาศด้วยเสียง</string>
-    <string name="gomoku_settings_tts_subtitle">ประกาศผลแพ้ชนะและเสมอด้วยเสียงเมื่อจบเกม</string>
-    <string name="gomoku_settings_tts_enabled">สวิตช์ประกาศด้วยเสียง</string>
-    <string name="gomoku_settings_tts_preview">ฟังประกาศตัวอย่าง</string>
-    <string name="gomoku_settings_tts_config">เอนจินเสียง</string>
-    <string name="gomoku_settings_generate">สร้าง</string>
-    <string name="gomoku_settings_generate_loading">กำลังสร้าง…</string>
-    <string name="gomoku_settings_regenerate">สร้างใหม่</string>
-    <string name="gomoku_settings_regenerate_loading">กำลังสร้างใหม่…</string>
     <string name="gomoku_settings_ai_title">AI โกะ</string>
     <string name="gomoku_settings_ai_subtitle">แหล่งการเดินหมากสำหรับการเล่นกับ AI และการแข่งกับ AI</string>
     <string name="gomoku_settings_ai_fast">เล่นกับ AI</string>
@@ -84,11 +73,6 @@
     <string name="gomoku_ai_source_engine_desc">เอนจินโกะฝั่งเซิร์ฟเวอร์</string>
     <string name="gomoku_ai_tag_free">ฟรี</string>
     <string name="gomoku_settings_empty_value">ยังไม่ได้ตั้งค่า</string>
-    <string name="gomoku_tts_default_win">ห้าเม็ดติดกัน แพ้ชนะตัดสินแล้ว!</string>
-    <string name="gomoku_tts_default_draw">เสมอ!</string>
-    <string name="gomoku_tts_win">ประกาศชัยชนะ</string>
-    <string name="gomoku_tts_draw">ประกาศผลเสมอ</string>
-    <string name="gomoku_tts_test_text">สวัสดี นี่คือเสียงประกาศของโกะ</string>
     <plurals name="gomoku_import_partial">
         <item quantity="other">นำเข้าแล้ว %1$d ตา ข้ามไป %2$d ตา</item>
     </plurals>

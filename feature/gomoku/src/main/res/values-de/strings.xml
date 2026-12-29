@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">Titel</string>
     <string name="gomoku_export_initial_fen_label">Startposition</string>
     <string name="gomoku_export_result_label">Ergebnis</string>
-    <string name="gomoku_settings_sound_subtitle">Zug-Sound, Partieende-Sound und Hintergrundmusik. Bei der ersten Wiedergabe wird die Datei heruntergeladen und zwischengespeichert.</string>
+    <string name="gomoku_settings_sound_subtitle">Lokal erzeugte Zug- und Spielende-Töne ohne Netzwerkverbindung.</string>
     <string name="gomoku_settings_sound_enabled">Ton</string>
     <string name="gomoku_settings_preview_move">Zug-Sound</string>
     <string name="gomoku_settings_preview_win">Partieende-Sound</string>
-    <string name="gomoku_settings_preview_bgm">Hintergrundmusik abspielen</string>
-    <string name="gomoku_settings_stop_bgm">Hintergrundmusik stoppen</string>
-    <string name="gomoku_settings_tts_title">Sprachansagen</string>
-    <string name="gomoku_settings_tts_subtitle">Siege und Unentschieden per Sprachausgabe ansagen.</string>
-    <string name="gomoku_settings_tts_enabled">Sprachansagen</string>
-    <string name="gomoku_settings_tts_preview">Stimme testen</string>
     <string name="gomoku_settings_ai_title">Gomoku-KI</string>
     <string name="gomoku_settings_ai_subtitle">Zug-Engine für die Modi „Mensch gegen KI“ und „KI gegen KI“.</string>
     <string name="gomoku_settings_ai_fast">Mensch gegen KI</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Serverseitige Gomoku-Engine</string>
     <string name="gomoku_ai_tag_free">Kostenlos</string>
     <string name="gomoku_settings_empty_value">Nicht festgelegt</string>
-    <string name="gomoku_tts_default_win">Fünf in einer Reihe – Spiel vorbei!</string>
-    <string name="gomoku_tts_default_draw">Unentschieden!</string>
-    <string name="gomoku_tts_win">Siegansage</string>
-    <string name="gomoku_tts_draw">Unentschiedenansage</string>
-    <string name="gomoku_tts_test_text">Hallo, das ist die Stimme für Fünf in einer Reihe.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="one">%1$d Zug importiert, %2$d übersprungen</item>
         <item quantity="other">%1$d Züge importiert, %2$d übersprungen</item>
@@ -160,9 +149,4 @@ Tippen oder scannen, um beizutreten: %2$s</string>
     <string name="gomoku_starting">Startet…</string>
     <string name="gomoku_bar_ai_create">KI</string>
     <string name="gomoku_bar_import">Importieren</string>
-    <string name="gomoku_settings_generate">Erzeugen</string>
-    <string name="gomoku_settings_generate_loading">Wird erzeugt…</string>
-    <string name="gomoku_settings_regenerate">Neu erzeugen</string>
-    <string name="gomoku_settings_regenerate_loading">Wird neu erzeugt…</string>
-    <string name="gomoku_settings_tts_config">Sprach-Engine</string>
 </resources>

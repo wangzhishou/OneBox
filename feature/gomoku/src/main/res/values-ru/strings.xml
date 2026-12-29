@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">Название</string>
     <string name="gomoku_export_initial_fen_label">Начальная позиция</string>
     <string name="gomoku_export_result_label">Результат</string>
-    <string name="gomoku_settings_sound_subtitle">Звук хода, звук окончания партии и фоновая музыка. При первом воспроизведении файл скачивается и кэшируется.</string>
+    <string name="gomoku_settings_sound_subtitle">Звуки хода и окончания партии синтезируются локально, без сети.</string>
     <string name="gomoku_settings_sound_enabled">Звук</string>
     <string name="gomoku_settings_preview_move">Звук хода</string>
     <string name="gomoku_settings_preview_win">Звук окончания партии</string>
-    <string name="gomoku_settings_preview_bgm">Включить фоновую музыку</string>
-    <string name="gomoku_settings_stop_bgm">Остановить фоновую музыку</string>
-    <string name="gomoku_settings_tts_title">Голосовые объявления</string>
-    <string name="gomoku_settings_tts_subtitle">Озвучивать победы и ничьи с помощью синтеза речи.</string>
-    <string name="gomoku_settings_tts_enabled">Голосовые объявления</string>
-    <string name="gomoku_settings_tts_preview">Прослушать голос</string>
     <string name="gomoku_settings_ai_title">ИИ для гомоку</string>
     <string name="gomoku_settings_ai_subtitle">Движок ходов для режимов «Человек против ИИ» и «ИИ против ИИ».</string>
     <string name="gomoku_settings_ai_fast">Человек против ИИ</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Серверный движок гомоку</string>
     <string name="gomoku_ai_tag_free">Бесплатно</string>
     <string name="gomoku_settings_empty_value">Не задано</string>
-    <string name="gomoku_tts_default_win">Пять в ряд — партия окончена!</string>
-    <string name="gomoku_tts_default_draw">Ничья!</string>
-    <string name="gomoku_tts_win">Объявление победы</string>
-    <string name="gomoku_tts_draw">Объявление ничьей</string>
-    <string name="gomoku_tts_test_text">Здравствуйте, это голос для гомоку.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="one">Импортирован %1$d ход, пропущено: %2$d</item>
         <item quantity="few">Импортировано %1$d хода, пропущено: %2$d</item>
@@ -162,9 +151,4 @@
     <string name="gomoku_starting">Запуск…</string>
     <string name="gomoku_bar_ai_create">ИИ</string>
     <string name="gomoku_bar_import">Импорт</string>
-    <string name="gomoku_settings_generate">Создать</string>
-    <string name="gomoku_settings_generate_loading">Создание…</string>
-    <string name="gomoku_settings_regenerate">Создать заново</string>
-    <string name="gomoku_settings_regenerate_loading">Повторное создание…</string>
-    <string name="gomoku_settings_tts_config">Голосовой движок</string>
 </resources>

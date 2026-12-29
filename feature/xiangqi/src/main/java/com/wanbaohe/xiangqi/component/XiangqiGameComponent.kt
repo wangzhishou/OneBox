@@ -387,7 +387,11 @@ class XiangqiGameComponent @AssistedInject constructor(
             when (result) {
                 is PlayMoveUseCase.Result.Success -> {
                     applyPosition(result.detail)
-                    if (isVisible && !isNavigatingAway) playSound(boardBefore, pending)
+                    if (isVisible && !isNavigatingAway) {
+                        componentScope.launch {
+                            if (isVisible && !isNavigatingAway) playSound(boardBefore, pending)
+                        }
+                    }
                     if (uiState.mode == GameMode.ONLINE_PVP) {
                         onlinePlay.sendMove(pending)
                     }
@@ -627,10 +631,23 @@ class XiangqiGameComponent @AssistedInject constructor(
         onNavigate(Screen.XiangqiRouter(Screen.XiangqiRouter.Type.Analysis(gameId, uiState.currentPly)))
     }
 
+    fun pauseForModal(onPaused: () -> Unit) {
+        suppressAiRequests = true
+        cancelAiRequest()
+        componentScope.launch {
+            awaitPendingMoves()
+            if (uiState.mode != GameMode.ONLINE_PVP) {
+                manageGame.pause(gameId)?.let(::applyPosition)
+            }
+            onPaused()
+        }
+    }
+
     fun pauseBeforeNavigating(onPaused: () -> Unit) {
         isNavigatingAway = true
         suppressAiRequests = true
         cancelAiRequest()
+        audioFeedback.stopEffects()
         componentScope.launch {
             awaitPendingMoves()
             if (uiState.mode != GameMode.ONLINE_PVP) {
@@ -917,7 +934,11 @@ class XiangqiGameComponent @AssistedInject constructor(
                         applyPosition(outcome.detail)
                         val lastPly = outcome.detail.plies.firstOrNull { it.ply == outcome.detail.currentPly }
                         if (lastPly != null && isVisible && !isNavigatingAway) {
-                            audioFeedback.playForMove(lastPly.beforeFen, lastPly.afterFen, audioSettings)
+                            componentScope.launch {
+                                if (isVisible && !isNavigatingAway) {
+                                    audioFeedback.playForMove(lastPly.beforeFen, lastPly.afterFen, audioSettings)
+                                }
+                            }
                         }
                         continueAi = true
                     }

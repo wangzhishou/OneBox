@@ -420,7 +420,11 @@ class ChessGameComponent @AssistedInject constructor(
             }
             if (result is PlayMoveUseCase.Result.Success) {
                 applyPosition(result.detail)
-                if (isVisible && !isNavigatingAway) playSound(before, move)
+                if (isVisible && !isNavigatingAway) {
+                    componentScope.launch {
+                        if (isVisible && !isNavigatingAway) playSound(before, move)
+                    }
+                }
                 if (result.detail.mode == GameMode.ONLINE_PVP && !onlinePlay.sendMove(
                         move, result.detail.onlineMetadata.roomId, result.detail.onlineMetadata.mySide,
                     )
@@ -510,6 +514,7 @@ class ChessGameComponent @AssistedInject constructor(
         suppressAiRequests = true
         cancelStart()
         cancelAiRequest()
+        audioFeedback.stopEffects()
         componentScope.launch {
             awaitPendingMoves()
             setupPauseJob?.join()
@@ -989,7 +994,11 @@ class ChessGameComponent @AssistedInject constructor(
                         applyPosition(outcome.detail)
                         val lastPly = outcome.detail.plies.firstOrNull { it.ply == outcome.detail.currentPly }
                         if (lastPly != null && isVisible && !isNavigatingAway) {
-                            audioFeedback.playForMove(lastPly.beforeFen, lastPly.afterFen, audioSettings)
+                            componentScope.launch {
+                                if (isVisible && !isNavigatingAway) {
+                                    audioFeedback.playForMove(lastPly.beforeFen, lastPly.afterFen, audioSettings)
+                                }
+                            }
                         }
                         continueAi = true
                     }

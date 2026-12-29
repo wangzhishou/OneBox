@@ -47,9 +47,9 @@ import com.shifenmiao.model.ai.AiModel
 import com.shifenmiao.model.tts.TTSConfig
 import com.shifenmiao.tts.service.TTSService
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.boardgame.audio.BoardGameSoundCue
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.xiangqi.application.audio.XiangqiAudioDefaults
 import com.wanbaohe.xiangqi.application.port.outbound.EngineSlot
 import com.wanbaohe.xiangqi.application.port.outbound.SoundPlayer
 import com.wanbaohe.xiangqi.application.port.outbound.XiangqiAiConfig
@@ -121,10 +121,6 @@ class XiangqiRouterComponent @AssistedInject constructor(
 
     sealed interface SettingsAction {
         data object PreviewTTSConfig : SettingsAction
-        data object PreviewMoveSound : SettingsAction
-        data object PreviewCheckSound : SettingsAction
-        data object PreviewBackgroundMusic : SettingsAction
-        data object StopBackgroundMusic : SettingsAction
         data class GenerateTTS(val tag: String) : SettingsAction
         data class RegenerateTTS(val tag: String) : SettingsAction
         data class PlayTTS(val tag: String) : SettingsAction
@@ -442,26 +438,21 @@ class XiangqiRouterComponent @AssistedInject constructor(
     var pendingJoinRoomId by mutableStateOf(type.initialJoinRoomId())
         private set
 
-    private var backgroundPreviewActive = false
-
     init {
         lifecycle.doOnStop {
             cancelPreparationStart()
             gamesToStart.clear()
-            stopSettingsPreview()
         }
         maybeOpenRecentGame()
         lifecycle.doOnStart {
             if (childStack.value.active.configuration == Route.AnalysisHome) openRecentAnalysis()
         }
         lifecycle.doOnDestroy {
-            soundPlayer.stopBackground()
             soundPlayer.stopEffect()
         }
     }
 
     fun selectTab(tab: Tab) {
-        if (tab != Tab.Settings) stopSettingsPreview()
         when (tab) {
             Tab.Play -> openPlayTab()
             Tab.Analyze -> openAnalyzeTab()
@@ -471,11 +462,9 @@ class XiangqiRouterComponent @AssistedInject constructor(
     }
 
     fun openLibrary() {
-        stopSettingsPreview()
         pauseBeforeLeavingGame { navigation.replaceAll(Route.Library) }
     }
     fun openGame(gameId: String, startImmediately: Boolean = false) {
-        stopSettingsPreview()
         selectedGameId = gameId
         val route = Route.Game(gameId)
         if (childStack.value.active.configuration == route) return
@@ -487,7 +476,6 @@ class XiangqiRouterComponent @AssistedInject constructor(
         }
     }
     fun openAnalysis(gameId: String, initialPly: Int = -1, fromTab: Boolean = false) {
-        stopSettingsPreview()
         if (gameId.isBlank()) {
             openRecentAnalysis(fromTab = fromTab)
             return
@@ -505,15 +493,13 @@ class XiangqiRouterComponent @AssistedInject constructor(
         }
     }
     fun joinOnlineRoom(roomId: String) {
-        pauseBeforeLeavingGame { pendingJoinRoomId = roomId.trim() }
+        beforeOpeningModal { pendingJoinRoomId = roomId.trim() }
     }
     fun clearPendingJoinRoom() { pendingJoinRoomId = "" }
     fun exitModule() {
-        stopSettingsPreview()
         pauseBeforeLeavingGame(onGoBack)
     }
     fun navigateBack() {
-        stopSettingsPreview()
         val child = childStack.value.active.instance
         if (child is Child.Game && child.component.setupDraft != null) {
             child.component.cancelSetup()
@@ -539,6 +525,16 @@ class XiangqiRouterComponent @AssistedInject constructor(
         if (child is Child.Game) child.component.pauseBeforeNavigating(onPaused) else onPaused()
     }
 
+    private fun beforeOpeningModal(onReady: () -> Unit) {
+        preparationTouched = true
+        val child = childStack.value.active.instance
+        if (child is Child.Game) child.component.pauseForModal(onReady)
+        else {
+            if (child == Child.PlayHome && isStartingPreparation) cancelPreparationStart()
+            onReady()
+        }
+    }
+
     fun tabOf(route: Route): Tab = when (route) {
         Route.PlayHome, is Route.Game -> Tab.Play
         Route.AnalysisHome, is Route.Analysis -> Tab.Analyze
@@ -548,9 +544,6 @@ class XiangqiRouterComponent @AssistedInject constructor(
 
     fun canPop(): Boolean = childStack.value.items.size > 1
 
-    fun updateMoveSoundUrl(url: String) { componentScope.launch { settingsUseCase.updateMoveSoundUrl(url) } }
-    fun updateBackgroundMusicUrl(url: String) { componentScope.launch { settingsUseCase.updateBackgroundMusicUrl(url) } }
-    fun updateCheckSoundUrl(url: String) { componentScope.launch { settingsUseCase.updateCheckSoundUrl(url) } }
     fun updateTTSEnabled(enabled: Boolean) {
         componentScope.launch {
             settingsUseCase.updateTTSEnabled(enabled)
@@ -560,8 +553,6 @@ class XiangqiRouterComponent @AssistedInject constructor(
     fun updateSoundEnabled(enabled: Boolean) {
         componentScope.launch { settingsUseCase.updateSoundEnabled(enabled) }
         if (!enabled) {
-            backgroundPreviewActive = false
-            soundPlayer.stopBackground()
             soundPlayer.stopEffect()
         }
     }
@@ -583,20 +574,17 @@ class XiangqiRouterComponent @AssistedInject constructor(
     }
 
     fun openAiModelSettings() {
-        stopSettingsPreview()
         pauseBeforeLeavingGame { onNavigate(Screen.AISettings(Screen.AISettings.Type.WorkingModel)) }
     }
     fun openXiangqiPromptSettings() {
         componentScope.launch {
             val prompt = promptDao.getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_XIANGQI_MOVE)
             if (prompt != null) {
-                stopSettingsPreview()
                 pauseBeforeLeavingGame { onNavigate(Screen.SystemPromptDetail(promptId = prompt.id)) }
             }
         }
     }
     fun openTTSConfigSettings() {
-        stopSettingsPreview()
         pauseBeforeLeavingGame { onNavigate(Screen.TTSSettings) }
     }
 
@@ -642,45 +630,12 @@ class XiangqiRouterComponent @AssistedInject constructor(
         }
     }
 
-    fun previewMoveSound() = previewSound(
-        action = SettingsAction.PreviewMoveSound,
-        url = xiangqiSettings.value.moveSoundUrl,
-        defaultUrl = XiangqiAudioDefaults.MOVE,
-    )
-
-    fun previewCheckSound() = previewSound(
-        action = SettingsAction.PreviewCheckSound,
-        url = xiangqiSettings.value.checkSoundUrl,
-        defaultUrl = XiangqiAudioDefaults.CHECK,
-    )
-
-    fun previewBackgroundMusic() {
-        backgroundPreviewActive = true
-        runSettingsAction(SettingsAction.PreviewBackgroundMusic) {
-            // 没填 URL 就试听内置的默认 BGM，否则点"试听"什么也听不到
-            val url = xiangqiSettings.value.backgroundMusicUrl
-                .ifBlank { XiangqiAudioDefaults.BACKGROUND }
-            soundPlayer.playBackground(url)
-        }
+    fun previewMoveSound() {
+        soundPlayer.play(BoardGameSoundCue.WOOD_MOVE)
     }
 
-    fun stopBackgroundMusicPreview() {
-        runSettingsAction(SettingsAction.StopBackgroundMusic) {
-            stopSettingsPreview()
-        }
-    }
-
-    private fun stopSettingsPreview() {
-        if (!backgroundPreviewActive) return
-        backgroundPreviewActive = false
-        soundPlayer.stopBackground()
-    }
-
-    private fun previewSound(action: SettingsAction, url: String, defaultUrl: String) {
-        runSettingsAction(action) {
-            // 没填 URL 就试听内置默认音, 否则点"试听"什么也听不到
-            soundPlayer.playEffect(url.ifBlank { defaultUrl })
-        }
+    fun previewCheckSound() {
+        soundPlayer.play(BoardGameSoundCue.CHECK)
     }
 
     private fun runSettingsAction(
@@ -798,9 +753,6 @@ class XiangqiRouterComponent @AssistedInject constructor(
         map { it.toLegacy() }
 
     private fun com.wanbaohe.xiangqi.application.port.outbound.AudioSettings.toLegacy() = XiangqiSettings(
-        moveSoundUrl = moveSoundUrl,
-        backgroundMusicUrl = backgroundMusicUrl,
-        checkSoundUrl = checkSoundUrl,
         ttsEnabled = ttsEnabled,
         ttsTemplateTexts = ttsTemplateTexts,
         soundEnabled = soundEnabled,

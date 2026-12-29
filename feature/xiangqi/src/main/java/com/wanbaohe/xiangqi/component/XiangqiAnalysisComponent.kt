@@ -29,12 +29,9 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
-import com.shifenmiao.base.audio.NetworkAudioPlayer
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.xiangqi.application.audio.XiangqiAudioDefaults
-import com.wanbaohe.xiangqi.application.port.outbound.AudioSettings
 import com.wanbaohe.xiangqi.application.port.outbound.SoundPlayer
 import com.wanbaohe.xiangqi.application.usecase.AudioFeedbackUseCase
 import com.wanbaohe.xiangqi.application.usecase.ExportGameUseCase
@@ -91,7 +88,6 @@ class XiangqiAnalysisComponent @AssistedInject constructor(
     private val audioFeedback: AudioFeedbackUseCase,
     private val settingsUseCase: SettingsUseCase,
     private val soundPlayer: SoundPlayer,
-    private val audioPlayer: NetworkAudioPlayer,
     private val manageGame: ManageGameUseCase,
     val gifExporter: BoardGameGifExporter,
     dispatchersHolder: DispatchersHolder,
@@ -107,27 +103,17 @@ class XiangqiAnalysisComponent @AssistedInject constructor(
     /**
      * 声音开关（复盘页顶上的小喇叭）。
      *
-     * 关掉时 BGM 和在放的音效一起停；再打开时 BGM 重新起。
-     * 状态写进设置，下次进复盘页保持关闭。
+     * 状态写进设置，下次进复盘页保持同步。
      */
     fun toggleSound() {
         val next = !uiState.isSoundOn
         uiState = uiState.copy(isSoundOn = next)
         componentScope.launch {
             settingsUseCase.updateSoundEnabled(next)
-            if (next) {
-                startBackgroundMusic(settingsUseCase.current())
-            } else {
-                audioPlayer.stopBackground()
-                audioPlayer.stopEffect()
+            if (!next) {
+                soundPlayer.stopEffect()
             }
         }
-    }
-
-    private suspend fun startBackgroundMusic(settings: AudioSettings) {
-        if (!isVisible || !settings.soundEnabled) return
-        val url = settings.backgroundMusicUrl.ifBlank { XiangqiAudioDefaults.BACKGROUND }
-        runCatching { soundPlayer.playBackground(url) }
     }
 
     fun toggleAutoPlay() {
@@ -164,27 +150,20 @@ class XiangqiAnalysisComponent @AssistedInject constructor(
     }
 
     init {
-        // 先落盘缓存，等真落第一子的时候再下载就来不及了（自动播放 800ms 一步）
-        componentScope.launch {
-            XiangqiAudioDefaults.ALL.forEach { audioPlayer.warmUp(it) }
-        }
         lifecycle.doOnStart {
             isVisible = true
             componentScope.launch {
                 val settings = settingsUseCase.current()
                 uiState = uiState.copy(isSoundOn = settings.soundEnabled)
-                startBackgroundMusic(settings)
                 audioFeedback.prepareCustomVoice(settings)
             }
         }
         lifecycle.doOnStop {
             isVisible = false
             stopAutoPlay()
-            soundPlayer.pauseBackground()
             soundPlayer.stopEffect()
         }
         lifecycle.doOnDestroy {
-            soundPlayer.stopBackground()
             soundPlayer.stopEffect()
         }
         componentScope.launch {

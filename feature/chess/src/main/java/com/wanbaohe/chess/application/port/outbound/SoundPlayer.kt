@@ -19,14 +19,11 @@
 
 package com.wanbaohe.chess.application.port.outbound
 
+import com.wanbaohe.boardgame.audio.BoardGameSoundCue
 import java.io.File
 
 interface SoundPlayer {
+    fun play(cue: BoardGameSoundCue)
     suspend fun playLocalFile(file: File)
-    suspend fun playEffect(url: String)
     fun stopEffect()
-    suspend fun playBackground(url: String)
-    fun pauseBackground()
-    fun stopBackground()
-    suspend fun playBeep()
 }

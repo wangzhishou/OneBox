@@ -51,7 +51,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMemory
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMusicNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRecordVoiceOver
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
@@ -137,7 +136,7 @@ fun ChessSettingsScreen(
             packaged = component.isLocalEnginePackaged,
             weights = component.localEngine.weights,
         )
-        // 声音:总开关 + 三个试听
+        // 声音:总开关 + 本地程序化音效试听
         SettingsSection(
             title = stringResource(R.string.chess_settings_sound_title),
             subtitle = stringResource(R.string.chess_settings_sound_subtitle),
@@ -151,29 +150,12 @@ fun ChessSettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PreviewButton(
                     label = stringResource(R.string.chess_settings_preview_move),
-                    running = ChessRouterComponent.SettingsAction.PreviewMoveSound in runningActions,
                     onClick = component::previewMoveSound,
                     modifier = Modifier.weight(1f),
                 )
                 PreviewButton(
                     label = stringResource(R.string.chess_settings_preview_check),
-                    running = ChessRouterComponent.SettingsAction.PreviewCheckSound in runningActions,
                     onClick = component::previewCheckSound,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PreviewButton(
-                    label = stringResource(R.string.chess_settings_preview_bgm),
-                    running = ChessRouterComponent.SettingsAction.PreviewBackgroundMusic in runningActions,
-                    onClick = component::previewBackgroundMusic,
-                    modifier = Modifier.weight(1f),
-                )
-                PreviewButton(
-                    label = stringResource(R.string.chess_settings_stop_bgm),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineStop,
-                    running = ChessRouterComponent.SettingsAction.StopBackgroundMusic in runningActions,
-                    onClick = component::stopBackgroundMusicPreview,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -291,9 +273,9 @@ private fun SettingSwitchRow(
 @Composable
 private fun PreviewButton(
     label: String,
-    running: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    running: Boolean = false,
     icon: ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePlay,
 ) {
     GlassTonalButton(

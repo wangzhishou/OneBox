@@ -19,58 +19,33 @@
 
 package com.wanbaohe.chess.data
 
-import android.media.AudioManager
-import android.media.ToneGenerator
 import com.shifenmiao.base.audio.NetworkAudioPlayer
+import com.wanbaohe.boardgame.audio.BoardGameSoundCue
+import com.wanbaohe.boardgame.audio.BoardGameSoundSynthesizer
 import com.wanbaohe.chess.application.port.outbound.CachedAudio
 import com.wanbaohe.chess.application.port.outbound.SoundPlayer
 import com.wanbaohe.chess.application.port.outbound.TtsEngine
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class AudioAdapter @Inject constructor(
+    private val synthesizer: BoardGameSoundSynthesizer,
     private val networkAudioPlayer: NetworkAudioPlayer,
 ) : SoundPlayer {
+
+    override fun play(cue: BoardGameSoundCue) {
+        synthesizer.play(cue)
+    }
 
     override suspend fun playLocalFile(file: File) {
         networkAudioPlayer.playLocalFile(file)
     }
 
-    override suspend fun playEffect(url: String) {
-        networkAudioPlayer.playEffect(url)
-    }
-
     override fun stopEffect() {
+        synthesizer.stopAll()
         networkAudioPlayer.stopEffect()
-    }
-
-    override suspend fun playBackground(url: String) {
-        networkAudioPlayer.playBackground(url)
-    }
-
-    override fun pauseBackground() {
-        networkAudioPlayer.pauseBackground()
-    }
-
-    override fun stopBackground() {
-        networkAudioPlayer.stopBackground()
-    }
-
-    override suspend fun playBeep() {
-        withContext(Dispatchers.Main) {
-            runCatching {
-                val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 80)
-                tone.startTone(ToneGenerator.TONE_PROP_BEEP, 90)
-                Thread {
-                    Thread.sleep(160)
-                    runCatching { tone.release() }
-                }.start()
-            }
-        }
     }
 }
 

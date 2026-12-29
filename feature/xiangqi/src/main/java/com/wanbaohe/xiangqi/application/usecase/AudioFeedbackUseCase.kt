@@ -20,16 +20,14 @@
 package com.wanbaohe.xiangqi.application.usecase
 
 import com.shifenmiao.interfaces.singleton.AppContext
+import com.wanbaohe.boardgame.audio.BoardGameSoundCue
 import com.wanbaohe.xiangqi.R
-import com.wanbaohe.xiangqi.application.audio.XiangqiAudioDefaults
 import com.wanbaohe.xiangqi.application.port.outbound.AudioSettings
 import com.wanbaohe.xiangqi.application.port.outbound.SoundPlayer
 import com.wanbaohe.xiangqi.application.port.outbound.TtsEngine
 import com.wanbaohe.xiangqi.domain.model.GameStatus
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -55,8 +53,8 @@ class AudioFeedbackUseCase @Inject constructor(
         if (!settings.soundEnabled) return
         val cue = cueOf(profile)
         if (cue == Cue.SILENT) return
-        if (cue != Cue.MOVE && tryTts(cue, settings)) return
-        playCue(cue, settings)
+        if ((cue == Cue.CHECK || cue == Cue.MATE) && tryTts(cue, settings)) return
+        playCue(cue)
     }
 
     suspend fun playForMove(
@@ -64,8 +62,9 @@ class AudioFeedbackUseCase @Inject constructor(
         afterFen: String,
         settings: AudioSettings,
     ) {
+        if (!settings.soundEnabled) return
         val status = com.wanbaohe.xiangqi.domain.GameArbiter.evaluateStatus(
-            com.wanbaohe.xiangqi.domain.FenCodec.parse(afterFen)
+            com.wanbaohe.xiangqi.domain.FenCodec.parse(afterFen),
         )
         val before = com.wanbaohe.xiangqi.domain.FenCodec.parse(beforeFen)
         val after = com.wanbaohe.xiangqi.domain.FenCodec.parse(afterFen)
@@ -74,8 +73,8 @@ class AudioFeedbackUseCase @Inject constructor(
     }
 
     /**
-     * 配置可用且语音开关开着时，把还没有文件的默认句补上。
-     * 合成失败保持安静，调用方继续用音效。
+     * 配置可用且语音开关开着时，仅补全「将军 / 绝杀」语音缓存。
+     * 合成失败保持安静，调用方回落到本地程序化音效。
      */
     suspend fun prepareCustomVoice(settings: AudioSettings) {
         if (!settings.ttsEnabled || !ttsEngine.canPrepareVoice()) return
@@ -95,7 +94,7 @@ class AudioFeedbackUseCase @Inject constructor(
 
     private suspend fun tryTts(cue: Cue, settings: AudioSettings): Boolean {
         if (!settings.ttsEnabled) return false
-        val template = templateFor(cue)
+        val template = templateFor(cue) ?: return false
         val text = lineText(settings, template)
         if (!hasCachedVoice(text, template.tag)) return false
         val audio = ttsEngine.getAudioByTextAndTag(text, template.tag) ?: return false
@@ -109,26 +108,16 @@ class AudioFeedbackUseCase @Inject constructor(
         return file.exists() && file.length() > 0L
     }
 
-    private suspend fun playCue(cue: Cue, settings: AudioSettings) {
-        val url = when (cue) {
-            Cue.MOVE -> settings.moveSoundUrl.ifBlank { XiangqiAudioDefaults.MOVE }
-            Cue.CAPTURE -> XiangqiAudioDefaults.CAPTURE
-            Cue.CHECK -> settings.checkSoundUrl.ifBlank { XiangqiAudioDefaults.CHECK }
-            Cue.MATE -> XiangqiAudioDefaults.CHECKMATE
-            Cue.DRAW -> XiangqiAudioDefaults.DRAW
+    private fun playCue(cue: Cue) {
+        val synthesized = when (cue) {
+            Cue.MOVE -> BoardGameSoundCue.WOOD_MOVE
+            Cue.CAPTURE -> BoardGameSoundCue.CAPTURE
+            Cue.CHECK -> BoardGameSoundCue.CHECK
+            Cue.MATE -> BoardGameSoundCue.WIN
+            Cue.DRAW -> BoardGameSoundCue.DRAW
             Cue.SILENT -> return
         }
-        if (url.isBlank()) {
-            playBeep()
-        } else {
-            soundPlayer.playEffect(url)
-        }
-    }
-
-    private suspend fun playBeep() {
-        withContext(Dispatchers.Main) {
-            soundPlayer.playBeep()
-        }
+        soundPlayer.play(synthesized)
     }
 
     private fun lineText(settings: AudioSettings, template: TtsTemplate): String =
@@ -144,11 +133,10 @@ class AudioFeedbackUseCase @Inject constructor(
         else -> if (profile.isCapture) Cue.CAPTURE else Cue.MOVE
     }
 
-    private fun templateFor(cue: Cue): TtsTemplate = when (cue) {
-        Cue.MATE -> TtsTemplate.CHECKMATE
-        Cue.DRAW -> TtsTemplate.DRAW
+    private fun templateFor(cue: Cue): TtsTemplate? = when (cue) {
         Cue.CHECK -> TtsTemplate.CHECK
-        else -> TtsTemplate.CAPTURE
+        Cue.MATE -> TtsTemplate.CHECKMATE
+        else -> null
     }
 
     data class TtsTemplate(
@@ -158,11 +146,9 @@ class AudioFeedbackUseCase @Inject constructor(
         fun defaultText(): String = AppContext.getString(defaultTextRes)
 
         companion object {
-            val CAPTURE = TtsTemplate("xiangqi-capture", R.string.xiangqi_tts_default_capture)
             val CHECK = TtsTemplate("xiangqi-check", R.string.xiangqi_tts_default_check)
             val CHECKMATE = TtsTemplate("xiangqi-checkmate", R.string.xiangqi_tts_default_checkmate)
-            val DRAW = TtsTemplate("xiangqi-draw", R.string.xiangqi_tts_default_draw)
-            val ALL = listOf(CAPTURE, CHECK, CHECKMATE, DRAW)
+            val ALL = listOf(CHECK, CHECKMATE)
         }
     }
 }

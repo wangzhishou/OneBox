@@ -72,16 +72,10 @@
     <string name="gomoku_export_title_label">Título</string>
     <string name="gomoku_export_initial_fen_label">Posición inicial</string>
     <string name="gomoku_export_result_label">Resultado</string>
-    <string name="gomoku_settings_sound_subtitle">Sonido de movimiento, sonido de fin de partida y música de fondo. La primera reproducción descarga y guarda el archivo en caché.</string>
+    <string name="gomoku_settings_sound_subtitle">Sonidos de jugada y fin de partida generados localmente sin conexión.</string>
     <string name="gomoku_settings_sound_enabled">Sonido</string>
     <string name="gomoku_settings_preview_move">Sonido de movimiento</string>
     <string name="gomoku_settings_preview_win">Sonido de fin de partida</string>
-    <string name="gomoku_settings_preview_bgm">Reproducir música de fondo</string>
-    <string name="gomoku_settings_stop_bgm">Detener música de fondo</string>
-    <string name="gomoku_settings_tts_title">Anuncios de voz</string>
-    <string name="gomoku_settings_tts_subtitle">Anuncia victorias y tablas con síntesis de voz.</string>
-    <string name="gomoku_settings_tts_enabled">Anuncios de voz</string>
-    <string name="gomoku_settings_tts_preview">Vista previa de la voz</string>
     <string name="gomoku_settings_ai_title">IA de cinco en línea</string>
     <string name="gomoku_settings_ai_subtitle">Motor de jugadas para los modos Humano vs IA e IA vs IA.</string>
     <string name="gomoku_settings_ai_fast">Humano vs IA</string>
@@ -98,11 +92,6 @@
     <string name="gomoku_ai_source_engine_desc">Motor de cinco en línea en el servidor</string>
     <string name="gomoku_ai_tag_free">Gratis</string>
     <string name="gomoku_settings_empty_value">Sin configurar</string>
-    <string name="gomoku_tts_default_win">¡Cinco en línea, fin de la partida!</string>
-    <string name="gomoku_tts_default_draw">¡Tablas!</string>
-    <string name="gomoku_tts_win">Anuncio de victoria</string>
-    <string name="gomoku_tts_draw">Anuncio de tablas</string>
-    <string name="gomoku_tts_test_text">Hola, esta es la voz del cinco en línea.</string>
     <plurals name="gomoku_import_partial">
         <item quantity="one">Se importó %1$d jugada y se omitieron %2$d</item>
         <item quantity="other">Se importaron %1$d jugadas y se omitieron %2$d</item>
@@ -160,9 +149,4 @@ Toca o escanea para unirte: %2$s</string>
     <string name="gomoku_starting">Iniciando…</string>
     <string name="gomoku_bar_ai_create">IA</string>
     <string name="gomoku_bar_import">Importar</string>
-    <string name="gomoku_settings_generate">Generar</string>
-    <string name="gomoku_settings_generate_loading">Generando…</string>
-    <string name="gomoku_settings_regenerate">Volver a generar</string>
-    <string name="gomoku_settings_regenerate_loading">Volviendo a generar…</string>
-    <string name="gomoku_settings_tts_config">Motor de voz</string>
 </resources>

@@ -32,9 +32,6 @@ typealias ChessPlyRecord = com.wanbaohe.chess.application.dto.PlyRecord
 typealias TextExportLabels = com.wanbaohe.chess.application.dto.ExportLabels
 
 data class ChessSettings(
-    val moveSoundUrl: String = "",
-    val backgroundMusicUrl: String = "",
-    val checkSoundUrl: String = "",
     val ttsEnabled: Boolean = true,
     val ttsTemplateTexts: Map<String, String> = emptyMap(),
     val soundEnabled: Boolean = true,
@@ -49,11 +46,6 @@ data class ChessTTSTemplate(
 }
 
 object ChessTTSTemplates {
-    val CAPTURE = ChessTTSTemplate(
-        "chess-capture",
-        com.wanbaohe.chess.R.string.chess_tts_capture,
-        com.wanbaohe.chess.R.string.chess_tts_default_capture,
-    )
     val CHECK = ChessTTSTemplate(
         "chess-check",
         com.wanbaohe.chess.R.string.chess_tts_check,
@@ -64,10 +56,5 @@ object ChessTTSTemplates {
         com.wanbaohe.chess.R.string.chess_tts_checkmate,
         com.wanbaohe.chess.R.string.chess_tts_default_checkmate,
     )
-    val DRAW = ChessTTSTemplate(
-        "chess-draw",
-        com.wanbaohe.chess.R.string.chess_tts_draw,
-        com.wanbaohe.chess.R.string.chess_tts_default_draw,
-    )
-    val ALL = listOf(CAPTURE, CHECK, CHECKMATE, DRAW)
+    val ALL = listOf(CHECK, CHECKMATE)
 }
