@@ -733,7 +733,6 @@ private fun WideScreenAssistantPane(
         style = OneBoxDesignSystem.drawerGlassStyle,
         shape = ThemeCorners(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        borderWidth = 0.dp,
     ) {
         if (loaded == null) {
             AIAssistantPanePlaceholder(modifier = Modifier.fillMaxSize())

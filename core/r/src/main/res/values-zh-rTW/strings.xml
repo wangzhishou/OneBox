@@ -1265,11 +1265,7 @@
     <string name="gradient_style_warm_glow">焦糖餘暉</string>
     <string name="gradient_style_ethereal">絲霧</string>
     <string name="gradient_style_morning_mist">極簡晨霧</string>
-    <string name="compact_home_shortcuts">精簡顯示最近使用與置頂項目</string>
-    <string name="card_color_mode">卡片配色</string>
-    <string name="card_color_cycle">三色輪替</string>
     <string name="gradient_style_dusk">暮色山嵐</string>
-    <string name="home_catalog_all_pinned">全部已置頂</string>
     <string name="home_assistant_title">想做點什麼？</string>
     <string name="ai_chat_mode_chat_title">對話</string>
     <string name="ai_chat_mode_agent_title">使用工具</string>

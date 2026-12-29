@@ -19,7 +19,6 @@
 
 package com.wanbaohe.core.ui.utils
 
-import com.wanbaohe.settings.CardColorMode
 import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.domain.model.SystemBarsVisibility
 import com.t8rin.imagetoolbox.core.settings.domain.model.DomainFontFamily
@@ -46,8 +45,6 @@ fun loadStartupSettingsSnapshot(): SettingsState {
         appColorTuple = AppSharedStorage.loadStartupAppColorTuple(),
         isAmoledMode = AppSharedStorage.loadStartupIsAmoledMode(),
         themeStyle = AppSharedStorage.loadStartupThemeStyle(),
-        compactHomeShortcuts = AppSharedStorage.loadStartupCompactHomeShortcuts(default.compactHomeShortcuts),
-        cardColorMode = CardColorMode.fromName(AppSharedStorage.loadStartupCardColorMode()),
         themeContrastLevel = AppSharedStorage.loadStartupThemeContrastLevel(),
         themeColorSpec = AppSharedStorage.loadStartupThemeColorSpec(),
         isExpressiveTheme = AppSharedStorage.loadStartupIsExpressiveTheme(),

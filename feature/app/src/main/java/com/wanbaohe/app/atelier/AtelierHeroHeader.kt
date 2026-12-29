@@ -80,17 +80,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineViewColumn
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsManager
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.wanbaohe.app.daily.data.DailyCalendarInfoProvider
 import com.wanbaohe.base.ui.modifier.onGloballyPositionedDebounced
-import com.wanbaohe.calendar.ui.rememberCalendarLocalizer
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -100,26 +95,19 @@ import java.util.Locale
 val LocalTodayWhisperLine = compositionLocalOf<String?> { null }
 
 /**
- * 首页竖屏开放式情境门厅（AtelierHeroHeader）：
- * - 日常启动默认收起为 50dp 紧凑顶栏（左品牌+日期、右直接落位可拖拽机器人，无圆环与盒体）；
- * - 首次启动外观引导或点击标题/下拉时平滑展开 3 行问候门厅，机器人始终原地驻守右上角不飞来飞去；
+ * 首页竖屏开放式品牌门厅（AtelierHeroHeader）：
+ * - 收起态为紧凑单行品牌主标（不重复展示系统状态栏已有的时间信息），右侧直接落位可拖拽机器人；
+ * - 展开态展示品牌主标 + 应用 Slogan；
  * - 随列表滚动（[collapsedFraction] `0f..1f`）连续线性插值高度与透明度，零硬切跳变。
  */
 @Composable
 fun AtelierHeroHeader(
     collapsedFraction: Float,
-    whisperLine: String?,
-    clockRefreshTick: Int,
     onDockSlotPositioned: ((LayoutCoordinates) -> Unit)?,
-    onEyebrowClick: () -> Unit,
     onTitleClick: () -> Unit,
-    onWhisperClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val datePill = rememberAtelierDateSummary(clockRefreshTick)
-    val greeting = rememberTimeOfDayGreeting(clockRefreshTick)
-    val subtitleText = whisperLine?.takeIf { it.isNotBlank() } ?: greeting
-
+    val sloganText = stringResource(CoreR.string.app_slogan)
     val density = LocalDensity.current
     val heroTitleStyle = MaterialTheme.typography.headlineSmallEmphasized.copy(
         fontSize = 28.sp,
@@ -127,19 +115,17 @@ fun AtelierHeroHeader(
         letterSpacing = brandTracking(),
     )
     val expandedContentHeight = with(density) {
-        val typography = MaterialTheme.typography
-        typography.labelSmall.lineHeight.toDp() + 2.dp +
-            heroTitleStyle.lineHeight.toDp() +
-            typography.bodySmall.lineHeight.toDp() + 2.dp +
-            4.dp + 10.dp
+        heroTitleStyle.lineHeight.toDp() +
+            4.dp +
+            MaterialTheme.typography.bodySmall.lineHeight.toDp() +
+            8.dp
     }
     val clamped = collapsedFraction.coerceIn(0f, 1f)
-    val headerHeight = lerp(expandedContentHeight, 48.dp, clamped)
-    val dockSlotSize = lerp(64.dp, 46.dp, clamped)
-    val headerTopPad = lerp(4.dp, 2.dp, clamped)
+    val headerHeight = lerp(expandedContentHeight, 46.dp, clamped)
+    val dockSlotSize = lerp(58.dp, 46.dp, clamped)
+    val headerTopPad = lerp(6.dp, 2.dp, clamped)
     val expandedAlpha = (1f - clamped * 1.6f).coerceIn(0f, 1f)
     val compactAlpha = ((clamped - 0.45f) / 0.55f).coerceIn(0f, 1f)
-    val compactDateText = rememberAtelierCompactDateSummary(clockRefreshTick)
 
     Row(
         modifier = modifier
@@ -159,35 +145,19 @@ fun AtelierHeroHeader(
                 .weight(1f)
                 .height(headerHeight)
                 .clipToBounds(),
-            contentAlignment = Alignment.TopStart,
+            contentAlignment = Alignment.CenterStart,
         ) {
-            // 展开开放式门厅层（随滚动连续淡出并轻微上移）
+            // 展开品牌门厅层：品牌名 + Slogan（随滚动连续淡出并轻微上移）
             if (expandedAlpha > 0.01f) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer {
                             alpha = expandedAlpha
-                            translationY = -clamped * 14.dp.toPx()
+                            translationY = -clamped * 12.dp.toPx()
                         },
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    // 1. 纯净编辑部风日期眉标（去圆点去灰胶囊，轻点直达「日常」Tab）
-                    Text(
-                        text = datePill,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            letterSpacing = 0.2.sp,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .clip(ThemeCorners(6.dp))
-                            .clickable(onClick = onEyebrowClick)
-                            .padding(vertical = 1.dp),
-                    )
-
-                    // 2. 品牌视觉锚点（克制有力，点击可手动切换收起/展开门厅）
                     Text(
                         text = stringResource(CoreR.string.app_name),
                         style = heroTitleStyle,
@@ -198,32 +168,28 @@ fun AtelierHeroHeader(
                             .clip(ThemeCorners(10.dp))
                             .clickable(onClick = onTitleClick),
                     )
-
-                    // 3. 今日物语 / 昼夜问候（克制低存在感，赋予第一眼人文温度；轻点直达物语）
                     Text(
-                        text = subtitleText,
+                        text = sloganText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .clip(ThemeCorners(8.dp))
-                            .clickable(onClick = onWhisperClick)
-                            .padding(vertical = 1.dp),
+                            .clickable(onClick = onTitleClick),
                     )
                 }
             }
 
-            // 折叠吸顶层（上滑后平滑收敛：品牌主标 + 纯净无壳短日期，绝不喧宾夺主）
+            // 折叠吸顶层：纯净品牌主标，不重复展示时间/日期
             if (compactAlpha > 0.01f) {
                 Row(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(46.dp)
                         .graphicsLayer { alpha = compactAlpha },
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
                         text = stringResource(CoreR.string.app_name),
@@ -238,21 +204,6 @@ fun AtelierHeroHeader(
                             .clip(ThemeCorners(10.dp))
                             .clickable(onClick = onTitleClick)
                             .padding(vertical = 4.dp),
-                    )
-
-                    Text(
-                        text = compactDateText,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            letterSpacing = 0.15.sp,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .clip(ThemeCorners(8.dp))
-                            .clickable(onClick = onEyebrowClick)
-                            .padding(horizontal = 4.dp, vertical = 4.dp),
                     )
                 }
             }
@@ -303,13 +254,12 @@ fun UnifiedCommandBar(
                         RobotController.updateSearchAnchor(left, left + coords.size.width)
                     }
                 }
-                .clip(searchShape)
                 .glassBackground(
-                    style = GlassStyle.Medium,
+                    style = GlassStyle.Thin,
                     shape = searchShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    borderWidth = 0.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                 )
+                .clip(searchShape)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = ripple(bounded = true),
@@ -363,19 +313,16 @@ fun UnifiedCommandBar(
 
 /**
  * Pad 横屏专属单行融合顶栏（HorizontalAtelierHeader）：
- * 紧凑一行融合品牌 + 日期情境徽标 + 内嵌搜索胶囊 + 按需密度切 + 右上角透明机器人落位槽（无盒体无圆圈）；
+ * 紧凑一行融合品牌 + 内嵌搜索胶囊 + 按需密度切 + 右上角透明机器人落位槽（无盒体无圆圈）；
  * 助手栏开关统一收口至左侧常驻导航轨与右侧栏顶部的 `>` 收起钮，彻底消除同屏双 Assistant 按钮。
  */
 @Composable
 fun HorizontalAtelierHeader(
     appComponent: AppComponent,
-    clockRefreshTick: Int,
     showDensityToggle: Boolean,
     onDockSlotPositioned: ((LayoutCoordinates) -> Unit)?,
-    onEyebrowClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val datePill = rememberAtelierDateSummary(clockRefreshTick)
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
 
@@ -392,38 +339,20 @@ fun HorizontalAtelierHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(CoreR.string.app_name),
-                style = MaterialTheme.typography.titleLargeEmphasized.copy(
-                    fontSize = 20.sp,
-                    letterSpacing = brandTracking(compact = true),
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = datePill,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    letterSpacing = 0.15.sp,
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .clip(ThemeCorners(8.dp))
-                    .clickable(onClick = onEyebrowClick)
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-            )
-        }
+        Text(
+            text = stringResource(CoreR.string.app_name),
+            style = MaterialTheme.typography.titleLargeEmphasized.copy(
+                fontSize = 20.sp,
+                letterSpacing = brandTracking(compact = true),
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // 紧凑横屏搜索胶囊
+        // 紧凑横屏搜索胶囊（与右侧按钮保持同一玻璃档位）
         val searchShape = ThemeCorners(50)
         Row(
             modifier = Modifier
@@ -435,13 +364,12 @@ fun HorizontalAtelierHeader(
                         RobotController.updateSearchAnchor(left, left + coords.size.width)
                     }
                 }
-                .clip(searchShape)
                 .glassBackground(
-                    style = GlassStyle.Medium,
+                    style = GlassStyle.Thin,
                     shape = searchShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    borderWidth = 0.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
                 )
+                .clip(searchShape)
                 .clickable(role = Role.Button) {
                     appComponent.onNavigate(Screen.Search())
                 }
@@ -511,13 +439,12 @@ private fun HomeLayoutDensityButton(
     Box(
         modifier = Modifier
             .size(buttonSize)
-            .clip(shape)
             .glassBackground(
                 style = GlassStyle.Thin,
                 shape = shape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                borderWidth = 0.dp,
             )
+            .clip(shape)
             .clickable(role = Role.Button) {
                 scope.launch {
                     settingsManager.setItemListStyle(nextStyle)
@@ -558,13 +485,12 @@ private fun CommandBarIconButton(
     Box(
         modifier = Modifier
             .size(buttonSize)
-            .clip(shape)
             .glassBackground(
                 style = GlassStyle.Thin,
                 shape = shape,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                borderWidth = 0.dp,
             )
+            .clip(shape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -582,78 +508,3 @@ private fun brandTracking(compact: Boolean = false) =
     if (LocalConfiguration.current.locales[0]?.language == Locale.CHINESE.language) {
         if (compact) 0.4.sp else 1.sp
     } else if (compact) (-0.3).sp else (-0.4).sp
-
-@Composable
-private fun rememberAtelierDateSummary(refreshTick: Int): String {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    val localizer = rememberCalendarLocalizer()
-    val today = remember(refreshTick) { LocalDate.now() }
-    val provider = remember { DailyCalendarInfoProvider() }
-    val info = remember(today) { provider.getInfo(today) }
-    val isChinese = locale.language == Locale.CHINESE.language
-    val solarText = remember(today, locale, isChinese) {
-        if (isChinese) {
-            today.format(DateTimeFormatter.ofPattern("M月d日 · EEE", locale))
-        } else {
-            val pattern = runCatching {
-                android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMEd")
-            }.getOrDefault("EEE, MMM d")
-            today.format(DateTimeFormatter.ofPattern(pattern, locale))
-        }
-    }
-    val festival = if (!info.festivalName.isNullOrBlank() && info.festivalType != null) {
-        localizer.festivalName(info.festivalName, info.festivalType)
-    } else {
-        null
-    }
-    val lunar = if (isChinese) {
-        localizer.lunarMonthDay(info.lunarMonth, info.lunarDay, info.isLeapMonth)
-    } else {
-        null
-    }
-    return listOfNotNull(solarText, festival ?: lunar).joinToString(" · ")
-}
-
-@Composable
-private fun rememberAtelierCompactDateSummary(refreshTick: Int): String {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    val localizer = rememberCalendarLocalizer()
-    val today = remember(refreshTick) { LocalDate.now() }
-    val provider = remember { DailyCalendarInfoProvider() }
-    val info = remember(today) { provider.getInfo(today) }
-    val isChinese = locale.language == Locale.CHINESE.language
-    val solarText = remember(today, locale, isChinese) {
-        if (isChinese) {
-            today.format(DateTimeFormatter.ofPattern("M月d日", locale))
-        } else {
-            val pattern = runCatching {
-                android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMEd")
-            }.getOrDefault("EEE, MMM d")
-            today.format(DateTimeFormatter.ofPattern(pattern, locale))
-        }
-    }
-    val festival = if (!info.festivalName.isNullOrBlank() && info.festivalType != null) {
-        localizer.festivalName(info.festivalName, info.festivalType)
-    } else {
-        null
-    }
-    val lunar = if (isChinese) {
-        localizer.lunarMonthDay(info.lunarMonth, info.lunarDay, info.isLeapMonth)
-    } else {
-        null
-    }
-    return listOfNotNull(solarText, festival ?: lunar).joinToString(" · ")
-}
-
-@Composable
-private fun rememberTimeOfDayGreeting(refreshTick: Int): String {
-    val hour = remember(refreshTick) { LocalTime.now().hour }
-    val resId = when (hour) {
-        in 5..10 -> CoreR.string.home_greeting_morning
-        in 11..13 -> CoreR.string.home_greeting_noon
-        in 14..17 -> CoreR.string.home_greeting_afternoon
-        in 18..22 -> CoreR.string.home_greeting_evening
-        else -> CoreR.string.home_greeting_night
-    }
-    return stringResource(resId)
-}

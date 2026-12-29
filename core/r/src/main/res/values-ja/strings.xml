@@ -1138,11 +1138,7 @@
     <string name="gradient_style_warm_glow">キャラメルの輝き</string>
     <string name="gradient_style_ethereal">シルクの霞</string>
     <string name="gradient_style_morning_mist">朝霧</string>
-    <string name="compact_home_shortcuts">最近使った項目と固定項目をコンパクトに表示</string>
-    <string name="card_color_mode">カードの配色</string>
-    <string name="card_color_cycle">3 色を順番に</string>
     <string name="gradient_style_dusk">夕暮れの山並み</string>
-    <string name="home_catalog_all_pinned">すべて固定済み</string>
     <string name="home_assistant_title">何をしましょうか？</string>
     <string name="ai_chat_mode_chat_title">チャット</string>
     <string name="ai_chat_mode_agent_title">ツールを使う</string>

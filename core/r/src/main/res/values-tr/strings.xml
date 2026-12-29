@@ -1137,11 +1137,7 @@
     <string name="gradient_style_warm_glow">Karamel Parıltısı</string>
     <string name="gradient_style_ethereal">İpek Sisi</string>
     <string name="gradient_style_morning_mist">Sabah Sisi</string>
-    <string name="compact_home_shortcuts">Son kullanılanları ve sabitlenenleri kompakt göster</string>
-    <string name="card_color_mode">Kart renkleri</string>
-    <string name="card_color_cycle">Üçünü sırayla kullan</string>
     <string name="gradient_style_dusk">Alacakaranlıkta dağlar</string>
-    <string name="home_catalog_all_pinned">Tümü sabitlendi</string>
     <string name="home_assistant_title">Ne yapmamı istersiniz?</string>
     <string name="ai_chat_mode_chat_title">Sohbet</string>
     <string name="ai_chat_mode_agent_title">Araç kullan</string>

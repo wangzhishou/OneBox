@@ -1137,11 +1137,7 @@
     <string name="gradient_style_warm_glow">Cahaya Karamel</string>
     <string name="gradient_style_ethereal">Kabut Sutra</string>
     <string name="gradient_style_morning_mist">Kabut Pagi</string>
-    <string name="compact_home_shortcuts">Tampilan ringkas untuk item terbaru dan tersemat</string>
-    <string name="card_color_mode">Warna kartu</string>
-    <string name="card_color_cycle">Ketiganya bergantian</string>
     <string name="gradient_style_dusk">Gunung senja</string>
-    <string name="home_catalog_all_pinned">Semua disematkan</string>
     <string name="home_assistant_title">Apa yang bisa saya bantu?</string>
     <string name="ai_chat_mode_chat_title">Obrolan</string>
     <string name="ai_chat_mode_agent_title">Gunakan alat</string>

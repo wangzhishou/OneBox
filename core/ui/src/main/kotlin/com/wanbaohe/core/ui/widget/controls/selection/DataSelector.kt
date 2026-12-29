@@ -111,8 +111,7 @@ fun <T : Any> DataSelector(
         top = 12.dp,
         start = 12.dp,
         bottom = 8.dp
-    ),
-    itemLeadingContent: (@Composable (T, Boolean) -> Unit)? = null,
+    )
 ) {
     val realSpanCount = spanCount.coerceAtLeast(1)
 
@@ -229,7 +228,6 @@ fun <T : Any> DataSelector(
                         onValueChange = onValueChange,
                         itemContentText = itemContentText,
                         itemContentIcon = itemContentIcon,
-                        itemLeadingContent = itemLeadingContent,
                         itemEqualityDelegate = itemEqualityDelegate,
                         selectedItemColor = selectedItemColor
                     )
@@ -276,7 +274,6 @@ fun <T : Any> DataSelector(
                         onValueChange = onValueChange,
                         itemContentText = itemContentText,
                         itemContentIcon = itemContentIcon,
-                        itemLeadingContent = itemLeadingContent,
                         itemEqualityDelegate = itemEqualityDelegate,
                         selectedItemColor = selectedItemColor
                     )
@@ -299,7 +296,6 @@ fun <T : Any> DataSelector(
                         onValueChange = onValueChange,
                         itemContentText = itemContentText,
                         itemContentIcon = itemContentIcon,
-                        itemLeadingContent = itemLeadingContent,
                         itemEqualityDelegate = itemEqualityDelegate,
                         selectedItemColor = selectedItemColor
                     )
@@ -330,7 +326,6 @@ private fun <T> ChipItem(
     onValueChange: (T) -> Unit,
     itemContentText: @Composable (T) -> String,
     itemContentIcon: ((T, Boolean) -> ImageVector?)?,
-    itemLeadingContent: (@Composable (T, Boolean) -> Unit)?,
     itemEqualityDelegate: (T, T) -> Boolean,
     selectedItemColor: Color,
 ) {
@@ -349,14 +344,12 @@ private fun <T> ChipItem(
             horizontal = 12.dp,
             vertical = 8.dp
         ),
-        modifier = if (itemLeadingContent == null) Modifier.height(36.dp) else Modifier.heightIn(min = 36.dp)
+        modifier = Modifier.height(36.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (itemLeadingContent != null) {
-                itemLeadingContent(item, selected)
-            } else AnimatedContent(
+            AnimatedContent(
                 targetState = itemContentIcon?.invoke(item, selected),
                 contentKey = { it == null }
             ) { icon ->

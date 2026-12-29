@@ -1381,11 +1381,7 @@
     <string name="gradient_style_warm_glow">Caramel Glow</string>
     <string name="gradient_style_ethereal">Silk Mist</string>
     <string name="gradient_style_morning_mist">Morning Mist</string>
-    <string name="compact_home_shortcuts">Compact recent and pinned items</string>
-    <string name="card_color_mode">Card colors</string>
-    <string name="card_color_cycle">Cycle all three</string>
     <string name="gradient_style_dusk">Dusk peaks</string>
-    <string name="home_catalog_all_pinned">All pinned</string>
     <string name="home_assistant_title">What can I do for you?</string>
     <string name="ai_chat_mode_chat_title">Chat</string>
     <string name="ai_chat_mode_agent_title">Use tools</string>

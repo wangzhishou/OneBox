@@ -1493,11 +1493,7 @@
     <string name="gradient_style_warm_glow">焦糖余晖</string>
     <string name="gradient_style_ethereal">丝雾</string>
     <string name="gradient_style_morning_mist">极简晨雾</string>
-    <string name="compact_home_shortcuts">紧凑显示最近使用和置顶</string>
-    <string name="card_color_mode">卡片配色</string>
-    <string name="card_color_cycle">三色轮换</string>
     <string name="gradient_style_dusk">暮色山岚</string>
-    <string name="home_catalog_all_pinned">全部已置顶</string>
     <string name="home_assistant_title">想做点什么？</string>
     <string name="ai_chat_mode_chat_title">对话</string>
     <string name="ai_chat_mode_agent_title">调用工具</string>

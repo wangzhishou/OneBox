@@ -224,9 +224,8 @@ fun HomeCatalogScreen(
                         onAiCreate = aiCreateAction.takeIf { showAiCreate },
                     ),
                     recentItems = recentItems,
-                    content = { index, item, modifier, role ->
+                    content = { index, item, modifier ->
                         VerticalStaggeredCard(
-                            homeRole = role,
                             index = index,
                             useHomeColorCycle = true,
                             showCategoryFooter = false,

@@ -25,9 +25,6 @@
 
 package com.t8rin.imagetoolbox.feature.settings.data
 
-import com.t8rin.imagetoolbox.feature.settings.data.keys.COMPACT_HOME_SHORTCUTS
-import com.t8rin.imagetoolbox.feature.settings.data.keys.CARD_COLOR_MODE
-import com.wanbaohe.settings.CardColorMode
 import com.t8rin.imagetoolbox.core.domain.content.safeOpenInputStream
 import com.t8rin.imagetoolbox.feature.settings.data.keys.ITEM_LIST_STYLE
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
@@ -270,8 +267,6 @@ internal class AndroidSettingsManager @Inject constructor(
             appColorTuple = state.appColorTuple,
             isAmoledMode = state.isAmoledMode,
             themeStyle = state.themeStyle,
-            cardColorMode = state.cardColorMode.name,
-            compactHomeShortcuts = state.compactHomeShortcuts,
             themeContrastLevel = state.themeContrastLevel,
             themeColorSpec = state.themeColorSpec,
             isExpressiveTheme = state.isExpressiveTheme,
@@ -454,14 +449,6 @@ internal class AndroidSettingsManager @Inject constructor(
         key = AUTO_CACHE_CLEAR,
         defaultValue = default.clearCacheOnLaunch
     )
-
-    override suspend fun setCompactHomeShortcuts(enabled: Boolean) = edit {
-        it[COMPACT_HOME_SHORTCUTS] = enabled
-    }
-
-    override suspend fun setCardColorMode(mode: CardColorMode) = edit {
-        it[CARD_COLOR_MODE] = mode.name
-    }
 
     override suspend fun setItemListStyle(style: ItemListStyle) = edit {
         it[ITEM_LIST_STYLE] = style.name

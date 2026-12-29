@@ -224,7 +224,6 @@ fun OneBoxSectionCard(
         onClick = onClick,
         shape = OneBoxDesignSystem.sectionCardShape,
         style = GlassStyle.Medium,
-        borderWidth = 0.dp,
         colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = containerColor,
             contentColor = MaterialTheme.colorScheme.onSurface

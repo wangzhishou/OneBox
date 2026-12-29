@@ -688,7 +688,6 @@ private fun UnavailableEngineBanner(
         shape = MaterialTheme.shapes.large,
         style = GlassStyle.Regular,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        borderWidth = 0.dp,
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

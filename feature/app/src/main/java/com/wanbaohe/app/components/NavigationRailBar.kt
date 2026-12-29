@@ -89,7 +89,6 @@ fun NavigationRailBar(
         style = OneBoxDesignSystem.drawerGlassStyle,
         shape = ThemeCorners(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        borderWidth = 0.dp,
     ) {
         NavigationRail(
             // 外层已处理 statusBars/navigationBars，这里置空 windowInsets 避免重复扣除 Start/Vertical 系统栏把内容挤窄。

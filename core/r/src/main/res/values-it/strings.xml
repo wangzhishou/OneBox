@@ -1383,11 +1383,7 @@
     <string name="gradient_style_warm_glow">Bagliore caramello</string>
     <string name="gradient_style_ethereal">Nebbia di seta</string>
     <string name="gradient_style_morning_mist">Foschia mattutina minimal</string>
-    <string name="compact_home_shortcuts">Vista compatta per elementi recenti e fissati</string>
-    <string name="card_color_mode">Colore delle schede</string>
-    <string name="card_color_cycle">Alterna i tre colori</string>
     <string name="gradient_style_dusk">Cime al tramonto</string>
-    <string name="home_catalog_all_pinned">Tutto fissato</string>
     <string name="home_assistant_title">Come posso aiutarti?</string>
     <string name="ai_chat_mode_chat_title">Chat</string>
     <string name="ai_chat_mode_agent_title">Usa strumenti</string>

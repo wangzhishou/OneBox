@@ -37,7 +37,7 @@ fun ProfileGroup(
 ) {
     OneBoxSectionCard(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.Top,
         content = content,
     )

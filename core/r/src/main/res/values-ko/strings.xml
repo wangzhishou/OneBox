@@ -1137,11 +1137,7 @@
     <string name="gradient_style_warm_glow">카라멜 글로우</string>
     <string name="gradient_style_ethereal">실크 미스트</string>
     <string name="gradient_style_morning_mist">모닝 미스트</string>
-    <string name="compact_home_shortcuts">최근 사용 및 고정 항목을 간략하게 표시</string>
-    <string name="card_color_mode">카드 색상</string>
-    <string name="card_color_cycle">세 가지 색 교대로</string>
     <string name="gradient_style_dusk">해 질 녘 산자락</string>
-    <string name="home_catalog_all_pinned">모두 고정됨</string>
     <string name="home_assistant_title">무엇을 도와드릴까요?</string>
     <string name="ai_chat_mode_chat_title">대화</string>
     <string name="ai_chat_mode_agent_title">도구 사용</string>

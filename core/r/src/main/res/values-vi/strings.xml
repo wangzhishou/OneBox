@@ -1275,11 +1275,7 @@
     <string name="gradient_style_warm_glow">Hoàng hôn caramel</string>
     <string name="gradient_style_ethereal">Sương mờ</string>
     <string name="gradient_style_morning_mist">Sương sớm</string>
-    <string name="compact_home_shortcuts">Hiển thị gọn các mục gần đây và đã ghim</string>
-    <string name="card_color_mode">Màu thẻ</string>
-    <string name="card_color_cycle">Luân phiên ba màu</string>
     <string name="gradient_style_dusk">Núi lúc hoàng hôn</string>
-    <string name="home_catalog_all_pinned">Đã ghim tất cả</string>
     <string name="home_assistant_title">Bạn muốn làm gì?</string>
     <string name="ai_chat_mode_chat_title">Trò chuyện</string>
     <string name="ai_chat_mode_agent_title">Dùng công cụ</string>

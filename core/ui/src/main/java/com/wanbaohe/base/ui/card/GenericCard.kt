@@ -402,9 +402,10 @@ fun GenericTonalCard(
             .glassBackground(
                 style = TonalCardPaletteDefaults.containerStyle,
                 shape = interactiveShape,
-                borderWidth = 0.dp,
+                borderWidth = 0.8.dp,
                 color = resolvedPalette.containerColor
             )
+            .clip(interactiveShape)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true),
@@ -424,9 +425,10 @@ fun GenericTonalCard(
             .glassBackground(
                 style = TonalCardPaletteDefaults.containerStyle,
                 shape = shape,
-                borderWidth = 0.dp,
+                borderWidth = 0.8.dp,
                 color = resolvedPalette.containerColor,
             )
+            .clip(shape)
     }
 
     // 外框总高随字体缩放比（sp -> dp）等比锁定，保证同行两列严格齐平；

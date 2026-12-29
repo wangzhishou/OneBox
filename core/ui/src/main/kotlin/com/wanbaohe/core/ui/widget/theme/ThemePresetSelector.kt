@@ -38,7 +38,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,6 +82,7 @@ import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsS
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalThemeRepository
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.flatAmbientShadow
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -289,10 +289,7 @@ fun ThemePresetRow(
         }
     }
 
-    val shadowRoom = if (
-        LocalSettingsState.current.drawContainerShadows &&
-        LocalSettingsState.current.isGlassAlphaEnabled
-    ) 12.dp else 0.dp
+    val shadowRoom = if (LocalSettingsState.current.drawContainerShadows) 12.dp else 0.dp
 
     val reserveActions = onCopy != null || remember(allThemes) { allThemes.any { !it.isBuiltin } }
     LazyRow(
@@ -342,12 +339,13 @@ private fun ThemePresetCard(
     val label = preset.displayName()
     val cardWidth = rememberCardWidth(label)
     val cardHeight = rememberCardHeight(reserveActions)
-    val shape = RoundedCornerShape(13.dp)
+    val shape = ThemeCorners(13.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .width(cardWidth)
             .height(cardHeight)
+            .flatAmbientShadow(shape = shape)
             .clip(shape)
             .background(containerColor)
             .clickable { onClick() }
@@ -474,19 +472,18 @@ private fun CreateThemeCard(reserveActions: Boolean = true, onClick: () -> Unit)
     val label = stringResource(R.string.theme_preset_create)
     val cardWidth = rememberCardWidth(label)
     val cardHeight = rememberCardHeight(reserveActions)
-    val shape = RoundedCornerShape(13.dp)
+    val shape = ThemeCorners(13.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(cardWidth)
             .height(cardHeight)
-            .clip(shape)
             .glassBackground(
                 style = GlassStyle.Regular,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = shape,
-                borderWidth = 0.dp,
             )
+            .clip(shape)
             .clickable { onClick() }
             .padding(bottom = 4.dp)
     ) {

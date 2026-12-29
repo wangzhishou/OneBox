@@ -1137,11 +1137,7 @@
     <string name="gradient_style_warm_glow">Карамельное сияние</string>
     <string name="gradient_style_ethereal">Шёлковый туман</string>
     <string name="gradient_style_morning_mist">Утренний туман</string>
-    <string name="compact_home_shortcuts">Компактный вид недавних и закреплённых</string>
-    <string name="card_color_mode">Цвет карточек</string>
-    <string name="card_color_cycle">Чередовать три цвета</string>
     <string name="gradient_style_dusk">Горы в сумерках</string>
-    <string name="home_catalog_all_pinned">Всё закреплено</string>
     <string name="home_assistant_title">Чем помочь?</string>
     <string name="ai_chat_mode_chat_title">Чат</string>
     <string name="ai_chat_mode_agent_title">Инструменты</string>

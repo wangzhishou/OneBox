@@ -25,7 +25,6 @@
 
 package com.t8rin.imagetoolbox.core.settings.domain.model
 
-import com.wanbaohe.settings.CardColorMode
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageScaleMode
 import com.t8rin.imagetoolbox.core.domain.image.model.Preset
@@ -54,8 +53,6 @@ data class SettingsState(
     val clearCacheOnLaunch: Boolean,
     val showUpdateDialogOnStartup: Boolean,
     val itemListStyle: ItemListStyle,
-    val cardColorMode: CardColorMode,
-    val compactHomeShortcuts: Boolean,
     val groupOptionsByTypes: Boolean,
     val screenList: List<Int>,
     val colorTupleList: String?,
@@ -188,8 +185,6 @@ data class SettingsState(
                 clearCacheOnLaunch = false,
                 showUpdateDialogOnStartup = true,
                 itemListStyle = ItemListStyle.Columns,
-                cardColorMode = CardColorMode.Cycle,
-                compactHomeShortcuts = true,
                 groupOptionsByTypes = true,
                 screenList = emptyList(),
                 colorTupleList = null,

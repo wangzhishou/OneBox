@@ -132,7 +132,8 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val CHAT_QUICK_START_VISIBLE_COUNT = 4
 private const val CHAT_QUICK_START_REFRESH_THRESHOLD = 8
 private const val QUICK_START_STAGGER_DELAY_MILLIS = 45L
-private val QuickStartCardMinWidth = 292.dp
+private val QuickStartCardIconTextGap = 8.dp
+private val QuickStartCardMinWidth = 152.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -598,17 +599,18 @@ private fun ChatQuickStartCard(
         onClick = onClick,
         modifier = modifier,
         shape = TonalCardPaletteDefaults.shape,
-        style = com.wanbaohe.core.ui.widget.glass.GlassStyle.Regular,
+        style = TonalCardPaletteDefaults.containerStyle,
         colors = CardDefaults.cardColors(
             containerColor = palette.containerColor,
             contentColor = palette.titleColor,
         ),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp)
-                .padding(horizontal = TonalCardPaletteDefaults.contentPadding, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
-            verticalAlignment = Alignment.CenterVertically,
+        // 图标独占一行置顶: 2 列 × 2 行网格下文案拿满卡片宽度, 同行卡片齐平
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(TonalCardPaletteDefaults.contentPadding),
+            verticalArrangement = Arrangement.spacedBy(QuickStartCardIconTextGap),
         ) {
             TonalCardIcon(palette) { iconModifier, tint ->
                 Icon(
@@ -623,7 +625,8 @@ private fun ChatQuickStartCard(
                 text = remember(item.text) { item.text.toQuickStartDisplayText() },
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.titleColor,
-                maxLines = 3,
+                minLines = 2,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

@@ -1137,11 +1137,7 @@
     <string name="gradient_style_warm_glow">Caramel Glow</string>
     <string name="gradient_style_ethereal">Silk Mist</string>
     <string name="gradient_style_morning_mist">Morning Mist</string>
-    <string name="compact_home_shortcuts">Ipakita nang compact ang mga kamakailan at naka-pin</string>
-    <string name="card_color_mode">Kulay ng card</string>
-    <string name="card_color_cycle">Salit-salitang tatlo</string>
     <string name="gradient_style_dusk">Bundok sa takipsilim</string>
-    <string name="home_catalog_all_pinned">Naka-pin lahat</string>
     <string name="home_assistant_title">Ano ang maitutulong ko?</string>
     <string name="ai_chat_mode_chat_title">Chat</string>
     <string name="ai_chat_mode_agent_title">Gumamit ng tools</string>

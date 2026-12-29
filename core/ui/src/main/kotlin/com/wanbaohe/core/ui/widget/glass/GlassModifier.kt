@@ -146,7 +146,8 @@ internal fun Modifier.glassControlStyle(
 }
 
 /**
- * 玻璃关闭时的平涂底面。只用原来的容器色覆盖率，不跟开着时的白霜走。
+ * 玻璃关闭时的平涂底面。只用原来的容器色覆盖率，不跟开着时的白霜走；
+ * 全局「卡片柔和阴影」在此路径同样生效。
  */
 @Composable
 internal fun Modifier.glassFlatSurface(
@@ -154,11 +155,19 @@ internal fun Modifier.glassFlatSurface(
     color: Color = Color.Unspecified,
     style: GlassStyle = GlassStyle.Regular,
     backgroundAlpha: Float = style.backgroundAlpha,
+    isControl: Boolean = false,
+    enabled: Boolean = true,
+    contour: Boolean = true,
 ): Modifier {
-    if (style == GlassStyle.Transparent) {
+    if (style == GlassStyle.Transparent || color == Color.Transparent) {
         return clip(shape).background(Color.Transparent, shape)
     }
-    return clip(shape).background(
+    return flatAmbientShadow(
+        shape = shape,
+        isControl = isControl,
+        enabled = enabled,
+        contour = contour,
+    ).clip(shape).background(
         color = flatGlassContainerColor(
             color = color,
             style = style,
@@ -290,11 +299,13 @@ private fun Modifier.fallbackGlassBackground(
     shape: Shape,
     color: Color,
     style: GlassStyle,
+    contour: Boolean = true,
 ): Modifier {
     return glassFlatSurface(
         shape = shape,
         color = color,
         style = style,
+        contour = contour,
     )
 }
 
@@ -409,7 +420,12 @@ fun Modifier.flatGlassCardSegment(
     if (!LocalSettingsState.current.isGlassAlphaEnabled || style == GlassStyle.None ||
         style == GlassStyle.Transparent || color == Color.Transparent
     ) {
-        return fallbackGlassBackground(shape = shape, color = color, style = style)
+        return fallbackGlassBackground(
+            shape = shape,
+            color = color,
+            style = style,
+            contour = hasTop && hasBottom,
+        )
     }
     return glassMaterial(
         style = style,
@@ -447,6 +463,7 @@ fun Modifier.glassCardSegment(
             shape = resolvedShape,
             color = color,
             style = style,
+            contour = showTopEdgeEffects && showBottomEdgeEffects,
         )
     }
 

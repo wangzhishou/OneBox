@@ -1383,11 +1383,7 @@
     <string name="gradient_style_warm_glow">Карамельний присмерк</string>
     <string name="gradient_style_ethereal">Шовковистий туман</string>
     <string name="gradient_style_morning_mist">Мінімалістичний ранковий туман</string>
-    <string name="compact_home_shortcuts">Компактний вигляд нещодавніх і закріплених</string>
-    <string name="card_color_mode">Кольори карток</string>
-    <string name="card_color_cycle">Чергувати три кольори</string>
     <string name="gradient_style_dusk">Гори в сутінках</string>
-    <string name="home_catalog_all_pinned">Усе закріплено</string>
     <string name="home_assistant_title">Чим допомогти?</string>
     <string name="ai_chat_mode_chat_title">Чат</string>
     <string name="ai_chat_mode_agent_title">Інструменти</string>

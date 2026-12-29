@@ -84,18 +84,18 @@ private const val ACHROMATIC_CHROMA = 8f
  * - 大面积卡面保留主题色相但收拢至极轻透空气感微染，避免浅色下整屏粉雾发闷；
  * - 图标微光底座与线性图标承接完整三色韵律，让第一眼既通透干净又有辨识度。
  */
-private const val CYCLE_LIGHT_CONTAINER_MIN_CHROMA = 6f
-private const val CYCLE_LIGHT_CONTAINER_MAX_CHROMA = 12f
-private const val CYCLE_LIGHT_CONTAINER_TONE = 95f
+private const val CYCLE_LIGHT_CONTAINER_MIN_CHROMA = 10f
+private const val CYCLE_LIGHT_CONTAINER_MAX_CHROMA = 18f
+private const val CYCLE_LIGHT_CONTAINER_TONE = 91f
 private const val CYCLE_LIGHT_ICON_BG_MIN_CHROMA = 26f
 private const val CYCLE_LIGHT_ICON_BG_MAX_CHROMA = 42f
-private const val CYCLE_LIGHT_ICON_BG_TONE = 86f
+private const val CYCLE_LIGHT_ICON_BG_TONE = 85f
 private const val CYCLE_LIGHT_CONTENT_MIN_CHROMA = 34f
 private const val CYCLE_LIGHT_CONTENT_MAX_CHROMA = 50f
 private const val CYCLE_LIGHT_CONTENT_TONE = 34f
-private const val CYCLE_DARK_CONTAINER_MIN_CHROMA = 12f
-private const val CYCLE_DARK_CONTAINER_MAX_CHROMA = 20f
-private const val CYCLE_DARK_CONTAINER_TONE = 24f
+private const val CYCLE_DARK_CONTAINER_MIN_CHROMA = 16f
+private const val CYCLE_DARK_CONTAINER_MAX_CHROMA = 26f
+private const val CYCLE_DARK_CONTAINER_TONE = 26f
 private const val CYCLE_DARK_ICON_BG_MIN_CHROMA = 18f
 private const val CYCLE_DARK_ICON_BG_MAX_CHROMA = 28f
 private const val CYCLE_DARK_ICON_BG_TONE = 34f
@@ -163,7 +163,6 @@ private class TonalCardCycle(
     val scheme: ColorScheme,
     private val custom: List<CardColors?>? = null,
     private val preserveContrast: Boolean = false,
-    val fixedSlot: Int? = null,
 ) {
     private val isLight = scheme.surface.luminance() > 0.5f
 
@@ -241,8 +240,7 @@ private class TonalCardCycle(
         )
     }
 
-    fun atSlot(index: Int) = palettes[Math.floorMod(index, palettes.size)]
-    operator fun get(index: Int) = atSlot(fixedSlot ?: index)
+    operator fun get(index: Int) = palettes[Math.floorMod(index, palettes.size)]
 }
 
 private val LocalTonalCardCycle = compositionLocalOf<TonalCardCycle?> { null }
@@ -262,9 +260,8 @@ internal fun ProvideTonalCardPalettes(content: @Composable () -> Unit) {
         val isLight = !settings.isNightMode
         remember(seeds, isLight, adjustedScheme) { seeds.cardColors(isLight, adjustedScheme) }
     } else null
-    val slot = settings.cardColorMode.slot
-    val cycle = remember(scheme, custom, isAdjusted, slot) {
-        TonalCardCycle(scheme, custom, preserveContrast = isAdjusted, fixedSlot = slot)
+    val cycle = remember(scheme, custom, isAdjusted) {
+        TonalCardCycle(scheme, custom, preserveContrast = isAdjusted)
     }
     CompositionLocalProvider(LocalTonalCardCycle provides cycle, content = content)
 }
@@ -312,21 +309,14 @@ object TonalCardPaletteDefaults {
     @Composable
     fun tonedContent(color: Color): Color = uniformCardContentColor(color)
 
+    /** 列表只按位置读色，局部 MaterialTheme 和预览按自身配色回退。 */
     @Composable
-    private fun currentCycle(): TonalCardCycle {
+    fun forIndex(index: Int): TonalCardPalette {
         val scheme = MaterialTheme.colorScheme
         val cycle = LocalTonalCardCycle.current
-        if (cycle != null && cycle.scheme === scheme) return cycle
-        val slot = cycle?.fixedSlot
-        return remember(scheme, slot) { TonalCardCycle(scheme, fixedSlot = slot) }
+        if (cycle != null && cycle.scheme === scheme) return cycle[index]
+        return remember(scheme) { TonalCardCycle(scheme) }[index]
     }
-
-    @Composable
-    fun forIndex(index: Int): TonalCardPalette = currentCycle()[index]
-
-    /** Expose all theme colors to the picker even when a single slot is in use. */
-    @Composable
-    fun previewSlot(index: Int): TonalCardPalette = currentCycle().atSlot(index)
 
     /**
      * 调色板颜色只负责色调, 不携带透明度 —— 这些颜色全部经玻璃管线

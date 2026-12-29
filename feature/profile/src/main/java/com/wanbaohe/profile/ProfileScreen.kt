@@ -536,15 +536,15 @@ private fun ProfileStatsRow(
                 val palette = TonalCardPaletteDefaults.forIndex(asset.themeIndex)
                 Column(
                     modifier = cell
-                        .clip(MaterialTheme.shapes.large)
                         .glassBackground(
                             shape = MaterialTheme.shapes.large,
-                            style = GlassStyle.Thin,
+                            style = TonalCardPaletteDefaults.containerStyle,
                             color = palette.containerColor,
-                            borderWidth = 0.dp,
+                            borderWidth = 0.8.dp,
                         )
+                        .clip(MaterialTheme.shapes.large)
                         .clickable(onClick = asset.onClick)
-                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                        .padding(horizontal = 8.dp, vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) {
@@ -583,13 +583,12 @@ private fun ProfileStatsRow(
                 Row(
                     modifier = cell
                         .heightIn(min = 48.dp)
-                        .clip(OneBoxDesignSystem.pillShape)
                         .glassBackground(
                             shape = OneBoxDesignSystem.pillShape,
                             style = GlassStyle.Regular,
                             color = palette.containerColor,
-                            borderWidth = 0.dp,
                         )
+                        .clip(OneBoxDesignSystem.pillShape)
                         .clickable(onClick = asset.onClick)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -642,14 +641,20 @@ private fun countFilesInSaveFolder(folderUri: Uri?): Int = try {
 @Composable
 private fun ProfileAssetSummary(assets: List<ProfileAssetEntry>) {
     val gap = AppTheme.dimens.contentGap
+    val summaryPalette = TonalCardPaletteDefaults.forIndex(0)
+    val summaryShape = TonalCardPaletteDefaults.shape
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         BoxWithConstraints(
-            Modifier.fillMaxWidth().glassBackground(
-                shape = MaterialTheme.shapes.large,
-                style = GlassStyle.Regular,
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                borderWidth = 0.dp,
-            ),
+            Modifier
+                .fillMaxWidth()
+                .glassBackground(
+                    shape = summaryShape,
+                    style = GlassStyle.Regular,
+                    color = summaryPalette.containerColor,
+                    borderWidth = 0.8.dp,
+                )
+                .clip(summaryShape)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
             val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
             val minCellWidth = maxOf(80.dp, 16.dp + 13.dp * assets.maxOf { it.value.length }) * scale
@@ -680,7 +685,7 @@ private fun ProfileAssetCell(entry: ProfileAssetEntry, modifier: Modifier) {
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = entry.onClick)
-            .padding(horizontal = 4.dp, vertical = 14.dp),
+            .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

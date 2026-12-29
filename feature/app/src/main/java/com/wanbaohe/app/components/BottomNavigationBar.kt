@@ -29,21 +29,17 @@ import com.wanbaohe.app.update.rememberUpdateAvailable
 import com.wanbaohe.core.ui.widget.navigation.BottomNavCenterAction
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBarStyle
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.resources.icons.Add
-import androidx.compose.ui.unit.dp
 
 /**
  * 底部导航栏 — 整体容器使用玻璃透明，中间放置突出的 ADD 按钮。
  *
  * 布局结构：左侧 2 个 tab → 中间 ADD 按钮 → 右侧 2 个 tab
  *
- * - **导航栏容器**：Regular 毛玻璃悬浮岛，纯色与极光背景上都清晰分界
+ * - **导航栏容器**：通栏毛玻璃背景
  * - **选中态胶囊**：和顶栏选中标签同一档玻璃，明度和浓淡对齐
- * - **ADD 按钮**：中性玻璃圆形按钮配主题色图标，不与当前位置选中态争主次，点击展开浮动面板
+ * - **ADD 按钮**：同一档选中玻璃的圆形按钮，点击展开浮动面板
  */
 @Composable
 fun AppBottomNavigationBar(
@@ -78,20 +74,6 @@ fun AppBottomNavigationBar(
         tabs.getOrNull(currentTabPageIndex)?.first
     }
 
-    val floatingStyle = BottomNavigationBarStyle(
-        containerGlassStyle = GlassStyle.Regular,
-        containerShape = ThemeCorners(28.dp),
-        outerHorizontalPadding = 12.dp,
-        outerBottomPadding = 2.dp,
-        isFloatingDock = true,
-        innerHorizontalPadding = 8.dp,
-        innerTopPadding = 5.dp,
-        innerBottomPadding = 5.dp,
-        tabItemShape = ThemeCorners(20.dp),
-        centerButtonSize = 44.dp,
-        centerIconSize = 24.dp,
-    )
-
     BottomNavigationBar(
         items = items,
         selectedItemId = selectedItemId,
@@ -101,7 +83,6 @@ fun AppBottomNavigationBar(
         modifier = modifier,
         height = height,
         showBar = showBottomBar,
-        style = floatingStyle,
         centerAction = BottomNavCenterAction(
             label = "",
             icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Add,

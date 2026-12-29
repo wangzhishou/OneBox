@@ -1137,11 +1137,7 @@
     <string name="gradient_style_warm_glow">Brillo de Caramelo</string>
     <string name="gradient_style_ethereal">Niebla de Seda</string>
     <string name="gradient_style_morning_mist">Niebla Matinal</string>
-    <string name="compact_home_shortcuts">Vista compacta de recientes y fijados</string>
-    <string name="card_color_mode">Color de las tarjetas</string>
-    <string name="card_color_cycle">Alternar los tres</string>
     <string name="gradient_style_dusk">Cumbres al anochecer</string>
-    <string name="home_catalog_all_pinned">Todo fijado</string>
     <string name="home_assistant_title">¿En qué te ayudo?</string>
     <string name="ai_chat_mode_chat_title">Chat</string>
     <string name="ai_chat_mode_agent_title">Usar herramientas</string>

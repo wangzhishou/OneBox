@@ -62,6 +62,7 @@ import com.kyant.backdrop.drawPlainBackdrop
 import com.kyant.backdrop.effects.colorControls
 import com.kyant.backdrop.effects.effect
 import com.kyant.backdrop.effects.lens
+import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import kotlin.math.abs
 
@@ -141,7 +142,12 @@ internal fun glassVeil(
     val settings = LocalSettingsState.current
     val scheme = MaterialTheme.colorScheme
     val glassBaseAlpha = settings.glassBaseAlpha.coerceIn(0f, 1f)
-    val hasWallpaper = settings.isMeshGradientBackgroundEnabled ||
+    val hasBackdrop = settings.isMeshGradientBackgroundEnabled ||
+        settings.customBackgroundImageUri != null
+    // 「暮色山岚」只在顶栏区绘制山景，下方卡片区仍为纯净 surface；
+    // 若按满屏彩色壁纸叠加高白霜，浅色玻璃卡片会在白底上被洗淡发隐。
+    val hasFullWallpaper = (settings.isMeshGradientBackgroundEnabled &&
+        settings.gradientBackgroundStyle != GradientBackgroundStyle.Dusk) ||
         settings.customBackgroundImageUri != null
     val drawCardShadows = settings.drawContainerShadows
     val borderSetting = settings.glassBorderAlpha.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.2f
@@ -161,7 +167,8 @@ internal fun glassVeil(
         contour,
         borderWidth,
         glassBaseAlpha,
-        hasWallpaper,
+        hasBackdrop,
+        hasFullWallpaper,
         drawCardShadows,
         borderSetting,
         surface,
@@ -175,14 +182,15 @@ internal fun glassVeil(
         val rimStrength = when {
             !enabled -> 0.4f
             !contour -> 0f
-            borderSetting <= 0f && hasWallpaper -> 0f
-            hasWallpaper -> borderSetting
+            borderSetting <= 0f && hasBackdrop -> 0f
+            hasBackdrop -> borderSetting
             else -> 0.45f
         }.coerceIn(0f, 1f)
         val coverage = (backgroundAlpha / style.backgroundAlpha.coerceAtLeast(0.04f)).coerceIn(0.65f, 1.35f)
         val weight = styleWeight(style) * glassBaseAlpha * coverage * (if (isControl) 1.05f else 1f) *
             (if (enabled) 1f else 0.65f)
         val liquidScale = if (isLiquid) 0.84f else 1f
+        val hasWallpaper = hasFullWallpaper
         val plain = !hasWallpaper
         val base = if (color == Color.Unspecified) surfaceContainer else color
         val hueRoom = ((0.10f - base.chroma()) / 0.10f).coerceIn(0f, 1f)
@@ -220,8 +228,8 @@ internal fun glassVeil(
             isNeutralControl -> if (hasWallpaper) 0.11f else 0.09f
             isControl && isLight -> 0.18f
             isControl -> 0.04f
-            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.42f else 0.28f
-            isLight && plain -> 0.16f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.34f else 0.24f
+            isLight && plain -> 0.08f
             hasWallpaper -> 0.14f
             else -> 0.12f
         }
@@ -234,8 +242,8 @@ internal fun glassVeil(
                 isNeutralControl -> 0.14f
                 isControl && isLight -> 0.22f
                 isControl -> 0.08f
-                isLight && hasWallpaper -> 0.48f
-                isLight -> 0.32f
+                isLight && hasWallpaper -> 0.42f
+                isLight -> 0.16f
                 hasWallpaper -> 0.26f
                 else -> 0.22f
             },
@@ -250,8 +258,8 @@ internal fun glassVeil(
             isControl && isLight -> 0.58f
             isControl && plain -> 0.46f
             isControl -> 0.48f
-            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.20f else 0.46f
-            isLight && plain -> if (hueRoom > 0.35f) 0.14f else 0.40f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.30f else 0.50f
+            isLight && plain -> if (hueRoom > 0.35f) 0.42f else 0.56f
             hasWallpaper -> 0.40f
             else -> 0.36f
         }
@@ -272,7 +280,7 @@ internal fun glassVeil(
                     isControl && isLight -> 0.70f
                     isControl -> 0.60f
                     isLight && hasWallpaper -> 0.62f
-                    isLight -> 0.48f
+                    isLight -> 0.58f
                     hasWallpaper -> 0.54f
                     else -> 0.46f
                 },
@@ -347,6 +355,49 @@ internal fun glassVeil(
     }
 }
 
+/**
+ * 平涂底面（关闭玻璃或 GlassStyle.None）共用的柔和环境投影颜色，
+ * 让「卡片柔和阴影」在开启或关闭玻璃时都能生效。
+ */
+@Composable
+internal fun flatAmbientShadowColor(
+    isControl: Boolean = false,
+    enabled: Boolean = true,
+    contour: Boolean = true,
+): Color {
+    val settings = LocalSettingsState.current
+    if (!settings.drawContainerShadows || !contour || !enabled) return Color.Transparent
+    val scheme = MaterialTheme.colorScheme
+    val surface = scheme.surface
+    val scrimColor = scheme.scrim
+    val surfaceTint = scheme.surfaceTint
+    return remember(isControl, surface, scrimColor, surfaceTint) {
+        val isLight = surface.luminance() > 0.5f
+        val alpha = when {
+            isLight && isControl -> 0.12f
+            isLight -> 0.15f
+            isControl -> 0.18f
+            else -> 0.22f
+        }
+        lerp(scrimColor, surfaceTint, if (isLight) 0.24f else 0.06f).copy(alpha = alpha)
+    }
+}
+
+@Composable
+internal fun Modifier.flatAmbientShadow(
+    shape: Shape,
+    isControl: Boolean = false,
+    enabled: Boolean = true,
+    contour: Boolean = true,
+): Modifier {
+    val shadowColor = flatAmbientShadowColor(
+        isControl = isControl,
+        enabled = enabled,
+        contour = contour,
+    )
+    return ambientShadow(shape, shadowColor)
+}
+
 @Composable
 internal fun Modifier.glassMaterial(
     style: GlassStyle,
@@ -364,26 +415,18 @@ internal fun Modifier.glassMaterial(
     if (style == GlassStyle.Transparent || color == Color.Transparent) {
         return clip(shape)
     }
+    val contour = showTopEdge && showBottomEdge
     if (style == GlassStyle.None) {
         val solid = if (color != Color.Unspecified) color else MaterialTheme.colorScheme.surfaceContainer
-        // 玻璃关掉时阴影开关也不可用，实底保持原来的平涂。
-        if (!LocalSettingsState.current.isGlassAlphaEnabled) {
-            return clip(shape).background(solid, shape)
-        }
-        val veil = glassVeil(
-            color = solid,
-            style = style,
-            backgroundAlpha = style.backgroundAlpha,
-            isLiquid = false,
+        // 阴影在裁切外面。调用方如果再在这一层之外 clip，柔影还是会被切掉。
+        return flatAmbientShadow(
+            shape = shape,
             isControl = isControl,
             enabled = enabled,
-            contour = showTopEdge && showBottomEdge,
-            borderWidth = 0.dp,
-        )
-        // 阴影在裁切外面。调用方如果再在这一层之外 clip，柔影还是会被切掉。
-        return ambientShadow(shape, veil).clip(shape).background(solid, shape)
+            contour = contour,
+        ).clip(shape).background(solid, shape)
     }
-    // 关玻璃：只铺平涂底，不画高光边。分段选中条、滑杆、按钮都从这里走。
+    // 关玻璃：只铺平涂底，不画高光边；卡片柔和阴影仍随全局开关生效。
     val settings = LocalSettingsState.current
     if (!settings.isGlassAlphaEnabled) {
         return glassFlatSurface(
@@ -391,10 +434,12 @@ internal fun Modifier.glassMaterial(
             color = color,
             style = style,
             backgroundAlpha = backgroundAlpha,
+            isControl = isControl,
+            enabled = enabled,
+            contour = contour,
         )
     }
     val isLiquidEnabled = isLiquid && settings.isLiquidGlassEnabled
-    val contour = showTopEdge && showBottomEdge
     val veil = glassVeil(
         color = color,
         style = style,
@@ -406,7 +451,7 @@ internal fun Modifier.glassMaterial(
         borderWidth = borderWidth,
     )
     val backdrop = LocalGlassBackdrop.current
-    val shadowed = ambientShadow(shape, veil)
+    val shadowed = ambientShadow(shape, veil.ambientShadow)
     if (isLiquidEnabled && blurRadius > 0.dp && backdrop != null) {
         return shadowed
             .liquidGlassBackdrop(
@@ -478,9 +523,9 @@ private fun Modifier.liquidGlassBackdrop(
  */
 private fun Modifier.ambientShadow(
     shape: Shape,
-    veil: GlassVeil,
+    shadowColor: Color,
 ): Modifier {
-    if (veil.ambientShadow.alpha <= 0f) return this
+    if (shadowColor.alpha <= 0f) return this
     return drawWithCache {
         val minSide = size.minDimension.toDp()
         if (minSide < 16.dp) {
@@ -511,7 +556,7 @@ private fun Modifier.ambientShadow(
         val shadowPaint = Paint().apply {
             nativePaint.apply {
                 isAntiAlias = true
-                color = veil.ambientShadow.copy(alpha = veil.ambientShadow.alpha * alphaScale).toArgb()
+                color = shadowColor.copy(alpha = shadowColor.alpha * alphaScale).toArgb()
                 maskFilter = BlurMaskFilter(blurRadiusPx, BlurMaskFilter.Blur.NORMAL)
             }
         }

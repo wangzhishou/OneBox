@@ -908,7 +908,6 @@ private fun GlassEffectCard(
             label = stringResource(R.string.theme_glass_card_shadow),
             checked = drawContainerShadows,
             onCheckedChange = onDrawContainerShadowsChange,
-            enabled = isGlassmorphismEnabled,
         )
 
         AnimatedVisibility(
@@ -1379,11 +1378,11 @@ private fun BackgroundActionTile(
 ) {
     Column(
         modifier = modifier
-            .clip(OneBoxDesignSystem.compactBadgeShape)
             .glassBackground(
                 style = GlassStyle.Thin,
                 shape = OneBoxDesignSystem.compactBadgeShape,
             )
+            .clip(OneBoxDesignSystem.compactBadgeShape)
             .clickable(enabled = !loading, onClick = onClick)
             .padding(vertical = OneBoxDesignSystem.itemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,

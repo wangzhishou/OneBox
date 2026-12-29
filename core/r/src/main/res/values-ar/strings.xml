@@ -1215,11 +1215,7 @@
     <string name="gradient_style_warm_glow">وهج الكراميل</string>
     <string name="gradient_style_ethereal">ضباب حريري</string>
     <string name="gradient_style_morning_mist">ضباب الصباح</string>
-    <string name="compact_home_shortcuts">عرض العناصر الأخيرة والمثبّتة بشكل مضغوط</string>
-    <string name="card_color_mode">ألوان البطاقات</string>
-    <string name="card_color_cycle">تناوب الألوان الثلاثة</string>
     <string name="gradient_style_dusk">جبال الغسق</string>
-    <string name="home_catalog_all_pinned">الكل مثبّت</string>
     <string name="home_assistant_title">كيف أساعدك؟</string>
     <string name="ai_chat_mode_chat_title">دردشة</string>
     <string name="ai_chat_mode_agent_title">استخدام الأدوات</string>

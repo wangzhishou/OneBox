@@ -1137,11 +1137,7 @@
     <string name="gradient_style_warm_glow">Karamellglanz</string>
     <string name="gradient_style_ethereal">Seidennebel</string>
     <string name="gradient_style_morning_mist">Morgennebel</string>
-    <string name="compact_home_shortcuts">Zuletzt verwendete und angeheftete Einträge kompakt anzeigen</string>
-    <string name="card_color_mode">Kartenfarben</string>
-    <string name="card_color_cycle">Drei im Wechsel</string>
     <string name="gradient_style_dusk">Berge im Abendlicht</string>
-    <string name="home_catalog_all_pinned">Alle angeheftet</string>
     <string name="home_assistant_title">Was kann ich für dich tun?</string>
     <string name="ai_chat_mode_chat_title">Chat</string>
     <string name="ai_chat_mode_agent_title">Tools nutzen</string>

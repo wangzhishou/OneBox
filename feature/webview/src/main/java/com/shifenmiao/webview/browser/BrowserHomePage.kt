@@ -81,13 +81,14 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
 import com.wanbaohe.webview.browser.ui.BrowserSpeedDialEditDialog
@@ -251,81 +252,87 @@ fun BrowserHomePage(
 
                 Spacer(modifier = Modifier.height(if (isWideLayout) 24.dp else 20.dp))
 
-                // 光学英雄搜索胶囊（黄金视觉重心，点击直达搜索）
-                GlassSurface(
+                // 紧凑搜索胶囊（与首页搜索条比例协调，内嵌轻量扫码与搜索引擎切换）
+                val heroSearchShape = ThemeCorners(50)
+                val enginePillShape = ThemeCorners(50)
+                Row(
                     modifier = Modifier
                         .widthIn(max = 600.dp)
                         .fillMaxWidth()
-                        .clip(ThemeCorners(28.dp))
+                        .height(44.dp)
+                        .glassBackground(
+                            style = GlassStyle.Thin,
+                            shape = heroSearchShape,
+                            color = scheme.surfaceContainer,
+                        )
+                        .clip(heroSearchShape)
                         .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onPlaySound(BrowserSoundCue.TAP)
                             onStageTapRipple(0.5f, 0.62f)
                             onSearchActivate()
-                        },
-                    shape = ThemeCorners(28.dp),
-                    style = GlassStyle.Thick,
-                    color = scheme.surfaceContainerLowest,
-                    borderWidth = 0.dp,
+                        }
+                        .padding(start = 16.dp, end = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
+                    Icon(
+                        imageVector = Icons.Outlined.LineSearch,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = scheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.browser_search_or_url),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 18.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineSearch,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = scheme.onPrimaryContainer,
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = stringResource(R.string.browser_search_or_url),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = scheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        GlassIconButton(
-                            onClick = {
+                            .size(32.dp)
+                            .clip(ThemeCorners(50))
+                            .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onPlaySound(BrowserSoundCue.TAP)
                                 onOpenQrScanner()
                             },
-                            modifier = Modifier.size(34.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.LineQrScanner,
-                                contentDescription = stringResource(R.string.browser_scan_qr),
-                                modifier = Modifier.size(18.dp),
-                                tint = scheme.onSurfaceVariant,
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineScan,
+                            contentDescription = stringResource(R.string.browser_scan_qr),
+                            modifier = Modifier.size(18.dp),
+                            tint = scheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .glassBackground(
+                                style = GlassStyle.Medium,
+                                shape = enginePillShape,
+                                color = scheme.primaryContainer,
+                                borderWidth = 0.dp,
                             )
-                        }
-                        Spacer(modifier = Modifier.width(4.dp))
-                        GlassSurface(
-                            modifier = Modifier
-                                .clip(ThemeCorners(50))
-                                .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onPlaySound(BrowserSoundCue.TAP)
-                                    onCycleSearchEngine()
-                                },
-                            shape = ThemeCorners(50),
-                            style = GlassStyle.Medium,
-                            color = scheme.primaryContainer,
-                            borderWidth = 0.dp,
-                        ) {
-                            Text(
-                                text = state.settings.searchEngineName,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = scheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            )
-                        }
+                            .clip(enginePillShape)
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onPlaySound(BrowserSoundCue.TAP)
+                                onCycleSearchEngine()
+                            }
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = state.settings.searchEngineName,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = scheme.onPrimaryContainer,
+                            maxLines = 1,
+                        )
                     }
                 }
 
@@ -587,7 +594,8 @@ private fun RecentShortcutsStrip(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+                .horizontalScroll(rememberScrollState())
+                .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (showingBookmarks) {
@@ -622,13 +630,10 @@ private fun StripSegmentPill(
 ) {
     val scheme = MaterialTheme.colorScheme
     GlassSurface(
-        modifier = Modifier
-            .clip(ThemeCorners(50))
-            .clickable(onClick = onClick),
+        onClick = onClick,
         shape = ThemeCorners(50),
         style = if (selected) GlassStyle.Medium else GlassStyle.Thin,
         color = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
-        borderWidth = 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -658,19 +663,17 @@ private fun RecentPillCard(
     title: String,
     onClick: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
+    val hostKey = remember(url, title) { url.extractDisplayHost().ifBlank { title } }
+    val palette = TonalCardPaletteDefaults.forIndex(hostKey.hashCode())
     GlassSurface(
-        modifier = Modifier
-            .widthIn(min = 136.dp, max = 196.dp)
-            .clip(ThemeCorners(16.dp))
-            .clickable(onClick = onClick),
-        shape = ThemeCorners(16.dp),
-        style = GlassStyle.Regular,
-        color = scheme.surfaceContainer,
-        borderWidth = 0.dp,
+        onClick = onClick,
+        modifier = Modifier.widthIn(min = 136.dp, max = 196.dp),
+        shape = TonalCardPaletteDefaults.shape,
+        style = TonalCardPaletteDefaults.containerStyle,
+        color = palette.containerColor,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -688,14 +691,14 @@ private fun RecentPillCard(
                     text = title,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    color = scheme.onSurface,
+                    color = palette.titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = url.extractDisplayHost(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
+                    color = palette.descriptionColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -822,13 +825,10 @@ private fun CategoryFilterChip(
 ) {
     val scheme = MaterialTheme.colorScheme
     GlassSurface(
-        modifier = Modifier
-            .clip(ThemeCorners(50))
-            .clickable(onClick = onClick),
+        onClick = onClick,
         shape = ThemeCorners(50),
         style = if (selected) GlassStyle.Medium else GlassStyle.Thin,
         color = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
-        borderWidth = 0.dp,
     ) {
         Text(
             text = label,
@@ -846,21 +846,20 @@ private fun SiteDirectoryCompactCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = MaterialTheme.colorScheme
+    val hostKey = remember(entry.url, entry.title) { entry.url.extractDisplayHost().ifBlank { entry.title } }
+    val palette = TonalCardPaletteDefaults.forIndex(hostKey.hashCode())
     val subtitle = entry.url.extractDisplayHost().ifBlank { entry.categoryName }
     GlassSurface(
-        modifier = modifier
-            .clip(ThemeCorners(16.dp))
-            .clickable(onClick = onClick),
-        shape = ThemeCorners(16.dp),
-        style = GlassStyle.Regular,
-        color = scheme.surfaceContainer,
-        borderWidth = 0.dp,
+        onClick = onClick,
+        modifier = modifier,
+        shape = TonalCardPaletteDefaults.shape,
+        style = TonalCardPaletteDefaults.containerStyle,
+        color = palette.containerColor,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -879,7 +878,7 @@ private fun SiteDirectoryCompactCard(
                     text = entry.title,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    color = scheme.onSurface,
+                    color = palette.titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -887,7 +886,7 @@ private fun SiteDirectoryCompactCard(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.labelSmall,
-                        color = scheme.onSurfaceVariant,
+                        color = palette.descriptionColor,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(
                             minFontSize = 9.sp,

@@ -44,9 +44,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.robot.RobotController
 import com.shifenmiao.model.HomeTabKey
@@ -56,13 +53,10 @@ import com.shifenmiao.online.screen.HomeContent
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.wanbaohe.app.atelier.AtelierHeroHeader
 import com.wanbaohe.app.atelier.HorizontalAtelierHeader
-import com.wanbaohe.app.atelier.LocalTodayWhisperLine
 import com.wanbaohe.app.atelier.UnifiedCommandBar
 import com.wanbaohe.app.daily.component.DailyHubComponent
 import com.wanbaohe.app.daily.ui.DailyTabScreen
 import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
-import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
-import com.wanbaohe.core.ui.utils.navigation.Screen
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -81,27 +75,11 @@ fun NewAppScreen(
     val homeHeaderRevealToken by appComponent.homeHeaderRevealToken.collectAsState()
     val externalHomeTabRequest by appComponent.homeTabRequest.collectAsState()
     val coroutineScope = rememberCoroutineScope()
-    val onNavigate = LocalOnNavigate.current
     val density = LocalDensity.current
-    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // 每次回到前台刷新时钟/日期刻度，避免跨午夜或跨昼夜时段仍停留旧日期/旧问候
-    var clockRefreshTick by remember { mutableIntStateOf(0) }
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                clockRefreshTick += 1
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val todayWhisperLine = LocalTodayWhisperLine.current
-
-    // 竖屏门厅折叠比例（0f = 轻呼吸三行门厅，1f = 极简吸顶态）：
-    // 冷启动以轻盈编辑部风门厅开篇，赋予第一眼情绪氛围，首次上滑即平滑收敛为紧凑顶栏。
-    val collapsePxLimit = with(density) { 88.dp.toPx().coerceAtLeast(1f) }
+    // 竖屏门厅折叠比例（0f = 展开品牌名 + Slogan，1f = 紧凑吸顶品牌名）：
+    // 上滑即平滑收敛为紧凑顶栏，点击品牌名或下拉可重新展开。
+    val collapsePxLimit = with(density) { 64.dp.toPx().coerceAtLeast(1f) }
     var collapseProgress by rememberSaveable { mutableFloatStateOf(0f) }
     var collapseAnimateJob by remember { mutableStateOf<Job?>(null) }
 
@@ -176,11 +154,6 @@ fun NewAppScreen(
         appComponent.consumeHomeTabRequest(req.first)
     }
 
-    fun jumpToDailyTab() {
-        selectTabToken += 1
-        selectTabRequest = selectTabToken to HomeTabKey.TEXT
-    }
-
     val nestedScrollConnection = remember(collapsePxLimit, isPortrait) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -225,14 +198,10 @@ fun NewAppScreen(
         if (isPortrait) {
             AtelierHeroHeader(
                 collapsedFraction = collapseProgress,
-                whisperLine = todayWhisperLine,
-                clockRefreshTick = clockRefreshTick,
                 onDockSlotPositioned = onDockSlotPositioned,
-                onEyebrowClick = ::jumpToDailyTab,
                 onTitleClick = {
                     animateCollapseTo(if (collapseProgress > 0.5f) 0f else 1f)
                 },
-                onWhisperClick = { onNavigate(Screen.DailyWhisper) },
             )
 
             UnifiedCommandBar(
@@ -243,10 +212,8 @@ fun NewAppScreen(
         } else {
             HorizontalAtelierHeader(
                 appComponent = appComponent,
-                clockRefreshTick = clockRefreshTick,
                 showDensityToggle = activeTabSupportsDensity,
                 onDockSlotPositioned = onDockSlotPositioned,
-                onEyebrowClick = ::jumpToDailyTab,
             )
         }
 

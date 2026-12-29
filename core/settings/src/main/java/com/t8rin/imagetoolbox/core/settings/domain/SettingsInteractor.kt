@@ -25,7 +25,6 @@
 
 package com.t8rin.imagetoolbox.core.settings.domain
 
-import com.wanbaohe.settings.CardColorMode
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageScaleMode
@@ -86,10 +85,6 @@ interface SettingsInteractor : SimpleSettingsInteractor {
     suspend fun setScreenOrder(data: String)
 
     suspend fun toggleClearCacheOnLaunch()
-
-    suspend fun setCompactHomeShortcuts(enabled: Boolean)
-
-    suspend fun setCardColorMode(mode: CardColorMode)
 
     suspend fun setItemListStyle(style: ItemListStyle)
 

@@ -87,7 +87,6 @@ import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.SelectedChromeStyle
 import com.wanbaohe.core.ui.widget.glass.bottomBarBackground
-import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassSelectedChrome
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.coroutineScope
@@ -125,10 +124,6 @@ data class BottomNavigationBarStyle(
     val containerGlassStyle: GlassStyle = GlassStyle.Regular,
     val containerShape: Shape = ThemeCorners(topStart = 16.dp, topEnd = 16.dp),
     val outerHorizontalPadding: Dp = 0.dp,
-    /** 悬浮胶囊岛底栏与底部系统安全区之间的留白；非悬浮模式为 0dp。 */
-    val outerBottomPadding: Dp = 0.dp,
-    /** 启用后以微收边悬浮岛呈现，系统手势栏内边距移到胶囊外侧，底部通透轻盈。 */
-    val isFloatingDock: Boolean = false,
     /** 容器内容左右的内边距:胶囊贴合文字后,避免多 tab 时首尾胶囊顶到容器边缘 */
     val innerHorizontalPadding: Dp = 8.dp,
     val outerTopPadding: Dp = 0.dp,
@@ -173,21 +168,8 @@ fun BottomNavigationBar(
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .let {
-                    if (style.isFloatingDock) {
-                        it.let { m -> if (navigationBarsPadding) m.navigationBarsPadding() else m }
-                            .let { m -> if (imePadding) m.imePadding() else m }
-                            .padding(
-                                start = style.outerHorizontalPadding,
-                                end = style.outerHorizontalPadding,
-                                top = style.outerTopPadding,
-                                bottom = style.outerBottomPadding,
-                            )
-                    } else {
-                        it.padding(horizontal = style.outerHorizontalPadding)
-                            .padding(top = style.outerTopPadding)
-                    }
-                },
+                .padding(horizontal = style.outerHorizontalPadding)
+                .padding(top = style.outerTopPadding),
             contentAlignment = Alignment.BottomCenter,
         ) {
             var containerCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -224,28 +206,10 @@ fun BottomNavigationBar(
 
             Box(
                 modifier = Modifier
-                    .let {
-                        if (style.isFloatingDock) {
-                            it.widthIn(max = 520.dp).fillMaxWidth()
-                        } else {
-                            it.fillMaxWidth()
-                        }
-                    }
-                    .let {
-                        if (style.isFloatingDock) {
-                            // 悬浮胶囊自身承担玻璃分层，不依赖整页背景层，纯色/浅色背景上也清晰分界
-                            it.glassBackground(
-                                style = style.containerGlassStyle,
-                                shape = style.containerShape,
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                borderWidth = 0.dp,
-                            )
-                        } else {
-                            it.bottomBarBackground(shape = style.containerShape)
-                                .let { m -> if (navigationBarsPadding) m.navigationBarsPadding() else m }
-                                .let { m -> if (imePadding) m.imePadding() else m }
-                        }
-                    }
+                    .fillMaxWidth()
+                    .bottomBarBackground(shape = style.containerShape)
+                    .let { if (navigationBarsPadding) it.navigationBarsPadding() else it }
+                    .let { if (imePadding) it.imePadding() else it }
                     .padding(
                         top = style.innerTopPadding,
                         bottom = style.innerBottomPadding,
@@ -572,13 +536,10 @@ private fun CenterActionButton(
     )
     val interactionSource = remember { MutableInteractionSource() }
     val buttonShape = ThemeCorners(50)
-    val defaultSelectedBg = MaterialTheme.colorScheme.surfaceContainerHigh
+    val defaultSelectedBg = MaterialTheme.colorScheme.primaryContainer
     val selectedBgColor = action.selectedContainerColor ?: defaultSelectedBg
-    val selectedContentColor = if (action.expanded) {
-        action.selectedContentColor ?: MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        action.selectedContentColor ?: MaterialTheme.colorScheme.primary
-    }
+    val defaultSelectedContent = TonalCardPaletteDefaults.tonedContent(selectedBgColor)
+    val selectedContentColor = action.selectedContentColor ?: defaultSelectedContent
 
     Column(
         modifier = Modifier
@@ -588,11 +549,10 @@ private fun CenterActionButton(
         Box(
             modifier = Modifier
                 .size(style.centerButtonSize)
-                .glassBackground(
-                    style = GlassStyle.Regular,
+                .glassSelectedChrome(
+                    style = style.selectedItemGlassStyle,
                     shape = buttonShape,
-                    color = if (action.expanded) MaterialTheme.colorScheme.primaryContainer else selectedBgColor,
-                    borderWidth = 0.dp,
+                    color = selectedBgColor,
                 )
                 .clip(buttonShape)
                 .clickable(

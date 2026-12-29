@@ -124,8 +124,7 @@ private fun ScrollableTabRowWithSubcomposeImpl(
             remember(scrollState, coroutineScope) {
                 ScrollableTabData(scrollState = scrollState, coroutineScope = coroutineScope)
             }
-        val reserveShadowRoom = LocalSettingsState.current.drawContainerShadows &&
-            LocalSettingsState.current.isGlassAlphaEnabled
+        val reserveShadowRoom = LocalSettingsState.current.drawContainerShadows
         // 渐隐必须画在视口宽的盒子上。标签行自己的 layout 宽度是全部标签之和，
         // 遮罩若跟着那一层走，淡出落在屏幕外，视口边缘仍是一刀切。
         Box(

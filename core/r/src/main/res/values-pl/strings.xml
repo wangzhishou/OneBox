@@ -1383,11 +1383,7 @@
     <string name="gradient_style_warm_glow">Karmelowy blask</string>
     <string name="gradient_style_ethereal">Jedwabna mgła</string>
     <string name="gradient_style_morning_mist">Minimalistyczna mgła poranna</string>
-    <string name="compact_home_shortcuts">Zwarty widok ostatnich i przypiętych</string>
-    <string name="card_color_mode">Kolory kart</string>
-    <string name="card_color_cycle">Trzy na zmianę</string>
     <string name="gradient_style_dusk">Góry o zmierzchu</string>
-    <string name="home_catalog_all_pinned">Wszystko przypięte</string>
     <string name="home_assistant_title">W czym mogę pomóc?</string>
     <string name="ai_chat_mode_chat_title">Czat</string>
     <string name="ai_chat_mode_agent_title">Użyj narzędzi</string>
