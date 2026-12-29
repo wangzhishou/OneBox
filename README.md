@@ -7,25 +7,29 @@
 
   <p>
     Run AI models <b>100% on-device</b>, connect <b>your own API key or LAN Ollama</b> with zero middleman, or use the optional cloud —<br />
-    paired with <b>120+ continuously polished offline tools</b> and <b>124 file formats</b> that work even in <b>Airplane Mode</b>.
+    paired with <b>120+ continuously polished offline-first tools</b> and <b>124 file formats supported</b> in one native app.
   </p>
 
   <p>
     <b>English</b> · <a href="README.zh-CN.md">简体中文</a> ·
-    <a href="#ai-routing">Transparent AI Routing</a> ·
+    <a href="#download">Download</a> ·
+    <a href="#quickstart">5-Min Quickstart</a> ·
+    <a href="#ai-routing">AI Routing</a> ·
     <a href="#offline">Offline Stack</a> ·
-    <a href="#audit">Verify, Don't Trust</a> ·
-    <a href="#download">Download</a>
+    <a href="#audit">Verify, Don't Trust</a>
   </p>
 
   <p>
     <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=GitHub%20APK&logo=github&color=24292e" alt="GitHub Releases" /></a>
-    <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/badge/F--Droid-FOSS%20Build-1976D2?logo=f-droid&logoColor=white" alt="F-Droid" /></a>
+    <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/f-droid/v/com.shifenmiao.app?label=F-Droid&color=1976D2" alt="F-Droid" /></a>
     <a href="https://play.google.com/store/apps/details?id=com.shifenmiao.app"><img src="https://img.shields.io/badge/Google%20Play-OneBox-34A853?logo=google-play&logoColor=white" alt="Google Play" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0 License" /></a>
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-donate-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
+
+  <p><sub>Requires <b>Android 8.0+ (API 26)</b> · <b>arm64-v8a</b> only · <b>20 UI languages</b> in international builds (Simplified Chinese only in China-store builds)</sub></p>
+
   <a href=".github/readme/hero-en-light.webp?v=1"><picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-en-dark.webp?v=1" />
     <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-en-light.webp?v=1" />
@@ -41,27 +45,99 @@
       <td align="center"><a href=".github/readme/showcase-en-tools-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-tools.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-tools.webp?v=1" /><img src=".github/readme/showcase-en-light-tools.webp?v=1" width="185" alt="120+ offline tools in one native open-source app" /></picture></a><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
       <td align="center"><a href=".github/readme/showcase-en-ai-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-ai.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-ai.webp?v=1" /><img src=".github/readme/showcase-en-light-ai.webp?v=1" width="185" alt="Five on-device AI modalities that work in Airplane Mode" /></picture></a><br /><sub><b>5 On-Device AI Modalities</b></sub></td>
       <td align="center"><a href=".github/readme/showcase-en-oss-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-oss.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-oss.webp?v=1" /><img src=".github/readme/showcase-en-light-oss.webp?v=1" width="185" alt="Auditable Apache-2.0 FOSS build with adaptive light and dark themes" /></picture></a><br /><sub><b>Apache-2.0 · Yours to Verify</b></sub></td>
-      <td align="center"><a href=".github/readme/showcase-en-viewer-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-viewer.webp?v=1" /><img src=".github/readme/showcase-en-light-viewer.webp?v=1" width="185" alt="124 file formats in one native offline viewer" /></picture></a><br /><sub><b>124 Formats · One Viewer</b></sub></td>
+      <td align="center"><a href=".github/readme/showcase-en-viewer-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-viewer.webp?v=1" /><img src=".github/readme/showcase-en-light-viewer.webp?v=1" width="185" alt="124 file formats in one unified file entry" /></picture></a><br /><sub><b>124 Formats · One Entry</b></sub></td>
     </tr>
   </table>
 </div>
 
 ## Why OneBox?
 
-To merge a PDF, redact an ID photo, strip EXIF GPS tags, scan a document, translate offline, or track expenses, most people end up installing 15 ad-bloated apps that nag for subscriptions and phone home in the background. Meanwhile, almost every mobile AI client is a closed-source black box — you have no way to verify where your prompts, files, or API keys actually go.
+To merge a PDF, redact an ID photo, strip EXIF GPS tags, scan a document, translate offline, or track expenses, most people end up installing 15 ad-bloated apps that nag for subscriptions and phone home in the background. Meanwhile, most mobile AI clients are closed-source black boxes — you cannot verify where your prompts, files, or API keys actually go.
 
-**OneBox takes the opposite path: open-source, auditable, offline-first by default, and relentlessly polishing every built-in offline tool to standalone quality.**
+**OneBox takes the opposite path: source-available and auditable core code, offline-first by default, and relentlessly polishing every built-in utility to standalone quality.**
 
 | | OneBox | Typical Toolbox Apps | Closed-Source AI Wrappers |
 | --- | --- | --- | --- |
-| **Privacy & Transparency** | **100% Apache-2.0 open source** — inspect every route, header, and storage path | Closed source, splash ads, hidden trackers | Black-box servers; unknown key/prompt handling |
-| **On-Device Offline AI** | **5 on-device AI modalities** (Chat · 102-lang Translate · Whisper ASR · OCR · Cutout) | None or minimal | Useless without internet |
-| **Remote LLMs (BYOK)** | **Direct multi-protocol** (OpenAI Chat · Responses API · Anthropic · **LAN Ollama**) or self-hosted proxy | None | Locked to vendor plans or marked-up proxies |
-| **Tool Craftsmanship** | **120+ offline tools continuously refined** + 124 file formats opened natively | Rushed feature bloat, abandoned UI | Chat box only — can't execute local tools |
-| **Agent Safety** | Android sandbox boundary + **human approval for sensitive calls** + **full local audit log** | None | Either read-only or opaque execution |
-| **Zero-Tracker Build** | Dedicated **FOSS build** (zero GMS, zero Firebase, zero ad SDKs) | Almost never | Almost never |
+| **Transparency** | **Apache-2.0 source code** — inspect network routes, headers, storage, and permissions yourself | Closed source, splash ads, hidden trackers | Black-box servers; unknown key/prompt handling |
+| **On-Device Offline AI** | **5 on-device AI modalities** (Chat · 102-lang Translate · Whisper ASR · OCR · Cutout) in `google` &amp; `foss` | None or minimal | Useless without internet |
+| **Remote LLMs (BYOK)** | **Direct multi-protocol** (OpenAI Chat · Responses API · Anthropic · **LAN Ollama** with footnote below) or self-hosted proxy | None or locked | Locked to vendor plans or marked-up proxies |
+| **Tool Craftsmanship** | **120+ offline-first tools continuously refined** + **124 file formats** handled from one entry | Rushed feature bloat, abandoned UI | Chat box only — can't execute local tools |
+| **Agent Control** | In-app sandbox &amp; window-scoped UI automation + **risk-tiered human approval** + **local audit log** | None | Either read-only or opaque execution |
+| **Zero-Tracker Option** | Dedicated **FOSS build** (`foss`): zero GMS, zero Firebase, zero ad SDKs | Almost never | Almost never |
 
-> **✈️ Take the Airplane Mode Test**: install the FOSS build and switch your phone to **Airplane Mode** right away. You can still chat with on-device Gemma/Qwen, translate 102 languages (even from camera photos), transcribe speech with Whisper, extract text with PP-OCR, cut out image subjects, open Word/Excel/PDF/code files, use the encrypted password vault, redact sensitive images, edit photos, log expenses, and play board games — **zero bytes leave your phone**.
+> **✈️ Take the Airplane Mode Test**: on `google` or `foss` builds, download your preferred on-device models over Wi-Fi once, then switch your phone to **Airplane Mode**. You can still chat with on-device Gemma/Qwen, translate 102 languages (including camera photos via local OCR), transcribe speech with Whisper, extract text with PP-OCR, cut out image subjects, open Office/PDF/code files, use the password vault, redact sensitive images, edit photos, log expenses manually, and play board games — **0 bytes leave your phone during local processing**.
+>
+> Scope notes: local models need network **once** to download (or you can import `.litertlm` locally). China-store builds keep **OCR and Cutout** offline, while on-device chat, translation, and Whisper ASR are disabled by compliance policy (`OnDeviceAiCapabilities.kt`). Local network tools (LAN file transfer, Wi-Fi QR transfer) work in Airplane Mode only for LAN peer-to-peer transfer if Wi-Fi is kept on, not over the internet.
+
+---
+
+<a id="download"></a>
+
+## 📥 Download & Pick Your Build
+
+All channels use the package name `com.shifenmiao.app`, so **read the build differences and signature groups below before switching channels**.
+
+### Which build should you install?
+
+| Build | Where to get it | On-device AI | Telemetry / Ads / Billing | BYOK &amp; Ollama | Best for |
+| --- | --- | --- | --- | --- | --- |
+| **`foss` (FOSS)** — zero trackers | [F-Droid](https://f-droid.org/packages/com.shifenmiao.app) (1.6.3) · [GitHub FOSS APK](https://github.com/wangzhishou/OneBox/releases/download/1.6.3/OneBox-1.6.3-foss-arm64-release.apk) · build from source | All 5 modalities (Chat, Translate, Whisper ASR, OCR, Cutout) | **No GMS, no Firebase, no ad SDKs.** No Play Billing; optional hosted cloud proxy works with account + points. | ✅ Fully open &amp; free from OneBox; direct LAN HTTP Ollama works. | Privacy-first users who want zero ads/trackers and full offline AI. |
+| **`google` (International)** — auto-updates &amp; Play Billing | [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [Google-signed GitHub APK](https://github.com/wangzhishou/OneBox/releases/download/1.6.3/OneBox-1.6.3-google-arm64-release.apk) | All 5 modalities | Includes **Firebase Crashlytics, Analytics, FCM** and **AdMob** (inline ads on online feeds when enabled by remote config + optional rewarded ads for cloud points). Cloud points use Google Play Billing. | ✅ Fully open &amp; free from OneBox. **LAN Ollama over plain HTTP is blocked by cleartext policy** — use an HTTPS reverse proxy (see FAQ). | Users who want Play auto-updates and built-in cloud point top-ups. |
+| **China builds** — 6 build flavors / store channels | [Official site (万宝盒)](https://www.wanbaohe.com) · [Yingyongbao](https://sj.qq.com/appdetail/com.shifenmiao.app) · [Xiaomi Store](https://app.mi.com/details?id=com.shifenmiao.app) · search「万宝盒」on OPPO / vivo / Huawei / Honor | **OCR &amp; Cutout only** (local chat, translation &amp; Whisper ASR disabled) | No Firebase; WeChat/Alipay SDKs enabled; GroMore mediation inline ads (remote-config &amp; consent gated, ad-free membership supported) + optional rewarded ads. | Custom engine / token / URL editing gated by VIP or remote switch; once a direct route passes connection test, chat itself consumes no OneBox points. | Users in mainland China who prefer Chinese-only store packages. |
+
+Channel details worth knowing:
+
+- **Domestic flavors vs. store names**: `onebox` is the official website/direct APK flavor; the five store-specific flavors are `xiaomi`, `yyb`, `oppo`, `vivo`, `huawei`, and **Honor stores use the `huawei` package**. Domestic builds package **Simplified Chinese only**; international `google`/`foss` builds include **20 UI languages** (English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (BR), Русский, Українська, Polski, Türkçe, العربية, हिन्दी, ไทย, Tiếng Việt, Bahasa Indonesia, Filipino).
+- **Latest version is 1.6.3** on GitHub Releases and merged into F-Droid. APK asset filenames carry the version number; always grab the newest filenames from [Releases](https://github.com/wangzhishou/OneBox/releases/latest). F-Droid builds from source and publishes a PGP `.apk.asc` signature alongside each APK on its package page.
+
+<a id="switching"></a>
+
+### Switching channels & data migration (important)
+
+We checked the actual APK certificates — not all channels share one signing key:
+
+| Signing group | Packages signed with it | Can install directly over the other? |
+| --- | --- | --- |
+| **Maintainer release certificate** | GitHub `foss` APK **and** F-Droid APK (both verified with the same certificate SHA-256 fingerprint) | **Yes** within the group, as long as the new `versionCode` is not lower than the installed one. |
+| **Google Play App Signing certificate** | Google Play `google` app **and** the `OneBox-1.6.3-google-arm64-release.apk` published on GitHub (verified identical to [`assetlinks.json`](https://www.oneboxable.com/.well-known/assetlinks.json)) | **Yes** between Play and the GitHub `google` APK, subject to Android version-downgrade rules. |
+| **Other / China store signatures** | Your custom source build (debug key), domestic store packages | Only within the exact same signature. |
+
+**Cross-group installs (e.g. Google Play ↔ GitHub FOSS/F-Droid) will fail with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.** Android blocks mixed-signature overwrites, so you must uninstall first — and uninstalling **deletes local databases, password vault data, and downloaded models** unless you back them up first:
+
+1. In OneBox, open **Backup Center** (*Profile / Settings → Backup / 备份*) and export a backup ZIP to a safe external location (Downloads folder, SD card, or PC). **Do not leave the only copy inside OneBox's private storage.**
+2. Keep a second copy of the ZIP on your PC or cloud drive. Note that the backup is a **standard unencrypted ZIP** containing SQLite databases and settings — treat it as a sensitive file. Downloaded AI models are **not** inside the ZIP and must be re-downloaded after reinstalling.
+3. Uninstall the old app, install the new APK, then restore the ZIP from Backup Center before deleting your backup copies. Backups restore databases by role; verify your records and password vault unlock correctly first.
+
+---
+
+<a id="quickstart"></a>
+
+## 🚀 5-Minute Quickstart: Three High-Value First Runs
+
+### 1. Run a private AI model completely offline (international `google` / `foss` builds)
+
+1. Open **Profile → On-Device Models (本地模型)** and download **Gemma 3 1B** (~585 MB) or **Qwen3 0.6B** (~615 MB) over Wi-Fi. Models download over HTTPS from the public model CDN (`images.oneboxable.com`).
+2. Switch the active chat engine to the downloaded on-device model — or open **AI Assistant** and pick the local engine.
+3. Turn on **Airplane Mode** and ask a question. Inference runs on LiteRT-LM with GPU acceleration first and CPU fallback; no login and no points are involved.
+
+*Practical hardware advice*: ~585 MB / ~615 MB is only the download size. For comfortable runtime of 1B–1.8B models alongside Android and the app, we recommend devices with **6 GB+ RAM** and a few GB of free storage; the 102-language translation model (~1.83 GB) is heavier. Memory pressure automatically releases the engine.
+
+### 2. Connect your own API key or home Ollama (BYOK — no OneBox middleman)
+
+1. Go to **AI Engine Settings / Add Engine** and choose the matching protocol: **OpenAI Chat (`OPENAI_COMPATIBLE`)**, **OpenAI Responses**, or **Anthropic Messages**.
+2. For a cloud provider, enter your Base URL and API Key. For **Ollama on your PC**, enter:
+   - **Base URL (`requestUrl`)**: `http://<PC-LAN-IP>:11434` (root address — **do not** append `/v1` here)
+   - **Request Path**: `v1/chat/completions` (so the final URL is `http://<PC-LAN-IP>:11434/v1/chat/completions`)
+   - **API Key / Token**: any non-empty placeholder if your local Ollama does not check keys (OneBox treats a non-blank token on international builds as ready for direct chat), and set **Model** to a model you have already pulled (e.g. `qwen3:0.6b`).
+3. Run the connection test if prompted (domestic builds require passing `isDetestPassed` for direct routing) and start chatting. Requests go **straight from your phone to your endpoint**.
+
+Ollama checklist: start Ollama listening on the LAN (`OLLAMA_HOST=0.0.0.0`), open firewall port `11434`, and keep phone and PC on the same Wi-Fi. On **`google` builds**, plain HTTP to a LAN IP is blocked by Android cleartext policy — either put an **HTTPS reverse proxy** (Caddy/Nginx) in front of Ollama, or use the **FOSS** build for direct `http://192.168.x.x:11434` connections.
+
+### 3. Replace a dozen single-purpose apps in 2 minutes
+
+- **Share or Open With**: in WeChat, a file manager, or your gallery, tap **Share / Open With → OneBox** on a PDF, Office document, archive, image, audio, or code file. Everything lands in the unified `ContentRouter`.
+- **Put your top 5 tools one tap away**: pin favorite tools to the OneBox home screen (customizable tool shortcuts), add Quick Settings tiles (`feature/quick-tiles` such as QR scan, color picker, or screenshot tools — tile availability depends on system support), or use home-screen shortcuts.
+- **Try one cross-tool task in Agent**: open AI Assistant and ask it to compress a photo to a target size, extract PDF text, or convert a batch of images. Tool definitions work with models that support **Function Calling** (`model.supportToolCalls`).
 
 ---
 
@@ -69,34 +145,46 @@ To merge a PDF, redact an ID photo, strip EXIF GPS tags, scan a document, transl
 
 ## 🔀 Transparent AI Routing: Your Models, Your Rules
 
-OneBox never locks you into one model or hides where a request goes. Pick any of the four routes per engine — **zero middlemen, zero guesswork**:
+OneBox never locks you into one model or hides where a request goes. Four routes per engine — **explicit paths, inspectable in source**:
 
 ```mermaid
 flowchart LR
-    Phone["📱 Your Phone · OneBox\n120+ Offline Tools · 124 File Formats · Local SQLite"]
+    Phone["📱 Your Phone · OneBox\n120+ Offline-First Tools · Local SQLite"]
 
     Phone -->|"Mode 1 · LOCAL_ON_DEVICE\n0 bytes leave device"| Local["🧠 On-Device Runtime\nLiteRT-LM / ONNX / TFLite\nChat · Translate · Whisper · OCR · Cutout"]
-    Phone -->|"Mode 2 · DIRECT (BYOK)\nPhone → Endpoint · No login, no fee"| Direct["🔑 Your API / Self-Hosted LLM\nOpenAI · Responses · Anthropic\nGemini · OpenRouter · LAN Ollama"]
+    Phone -->|"Mode 2 · DIRECT (BYOK)\nPhone → Endpoint · No OneBox fee"| Direct["🔑 Your API / Self-Hosted LLM\nOpenAI · Responses · Anthropic\nGemini · OpenRouter · LAN Ollama"]
     Phone -->|"Mode 3 · OWN_PROXY\nYour own gateway"| SelfHost["🏠 Self-Hosted Proxy"]
-    Phone -.->|"Mode 4 · PROXY (Optional)\nZero-setup fallback"| Cloud["☁️ Hosted Proxy"]
+    Phone -.->|"Mode 4 · PROXY (Optional)\nZero-setup convenience"| Cloud["☁️ Official Hosted Proxy\nAccount + Points"]
 ```
 
-| AI Route | Network Path | Passes Through OneBox Servers? | Account / Cost | Best For | Code Proof |
-| --- | --- | --- | --- | --- | --- |
-| **1. Pure On-Device (`LOCAL_ON_DEVICE`)** | **Zero HTTP traffic** (URL resolution explicitly throws) | Never | No login · Free forever | Airplane mode, sensitive notes, pocket offline LLM | [`AiRequestProtocol.kt`](core/model/src/main/java/com/shifenmiao/model/ai/AiRequestProtocol.kt) |
-| **2. Direct BYOK / Local Server (`DIRECT`)** | Phone ➔ Your endpoint (native OpenAI Chat, OpenAI Responses API, Anthropic Messages) | Never | No login · Zero markup | Free tiers (Gemini / OpenRouter) or your home **Ollama / LM Studio / vLLM** | [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) |
-| **3. Self-Hosted Proxy (`OWN_PROXY`)** | Phone ➔ Your own server | Never | Fully yours | Personal/team centralized auth & logging | [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) |
-| **4. Hosted Cloud Proxy (`PROXY`, Optional)** | Phone ➔ Official proxy | Only the chosen chat | Login + points | Zero-config convenience (completely optional; absent in source builds) | Isolated; never required |
+| AI Route | Network Path | Passes Through OneBox Servers? | Login / Cost | Code Proof |
+| --- | --- | --- | --- | --- |
+| **1. Pure On-Device (`LOCAL_ON_DEVICE`)** | **Zero HTTP traffic** (URL resolution throws by design) | Never | No login · No points · Free (`google`/`foss` for chat/translate/ASR; all builds for OCR/cutout) | [`AiRequestProtocol.kt`](core/model/src/main/java/com/shifenmiao/model/ai/AiRequestProtocol.kt) |
+| **2. Direct BYOK / Local Server (`DIRECT`)** | Phone ➔ Your configured endpoint (native OpenAI Chat, OpenAI Responses, Anthropic Messages; full URL or base URL + request path) | Never | **No OneBox login or points** once direct route is ready. You pay your own API provider, if they charge. | [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt), [`ActionUtils.kt`](core/base/src/main/java/com/shifenmiao/base/utils/ActionUtils.kt) |
+| **3. Own Gateway (`OWN_PROXY`)** | Phone ➔ Proxy URL you explicitly configure | Never by official default (goes to *your* server) | Governed entirely by your server | [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) |
+| **4. Official Hosted Proxy (`PROXY`, Optional)** | Phone ➔ Official API gateway ➔ upstream model provider | Yes, for the requests you route here | Account login + contact verification + cloud points (deducted after successful response; failed calls are not billed) | Isolated routing; never forced for local/BYOK |
+
+### When does data leave your phone? (Complete picture)
+
+Airplane mode is absolute — with the radio off, local processing sends **0 bytes**. Outside airplane mode, here is the honest traffic inventory:
+
+- **Local tools & on-device AI inference**: computations run locally. Downloading models fetches files from `images.oneboxable.com` over HTTPS (first download or model update only).
+- **BYOK (`DIRECT`)**: prompts, images, and documents you attach go **directly to the provider you configured**, under that provider's own privacy policy. Your API key is stored on device and sent as the auth header to that endpoint.
+- **Official hosted proxy (`PROXY`)**: request content and account credentials pass through OneBox's official API gateway (and upstream model vendors for generation) solely to serve the cloud requests you initiate.
+- **Content, remote config & update checks**: outside pure local usage, OneBox pulls content catalogs, remote configuration, and update metadata. `google`/`foss` update checks query GitHub Releases; domestic builds query their update/config endpoints. **Important for self-builders**: `foss` source code intentionally hardcodes the public `api.oneboxable.com` domain and low-privilege guest tokens so content, config, guest, and optional cloud services work out of the box. `google` and domestic source builds read their API domain from `keystore.properties` — when you build without that file, the API base URL is injected as an **empty string** (so official API calls are not reachable without configuring your own backend), while GitHub Release update checks and web pages can still use public network URLs.
+- **`google` flavor SDKs**: Firebase Crashlytics (crash reports), Firebase Analytics (analytics events), Firebase Cloud Messaging (push), and AdMob/UMP (ads and consent management) are initialized from the bundled `google-services.json` (see [`core/crash/build.gradle.kts`](core/crash/build.gradle.kts) and [`feature/ads/build.gradle.kts`](feature/ads/build.gradle.kts)). **`foss` does not bundle any of these SDKs.**
+
+Privacy policy & terms (official pages): [International Privacy Policy](https://www.oneboxable.com/privacy/global.html) · [User Agreement](https://www.oneboxable.com/agreement/global.html) · [国内隐私政策](https://www.shifenmiao.com/privacy/index.html) · [用户协议](https://www.shifenmiao.com/privacy/agreement.html)
 
 ---
 
 <a id="offline"></a>
 
-## ✈️ The Airplane-Mode Stack: Everything That Runs Offline
+## ✈️ The Airplane-Mode Stack: What Actually Works Offline
 
-### 1. Five On-Device AI Modalities (Download Once, Run Forever Offline)
+### 1. Five On-Device AI Modalities (Download Once, Run Offline)
 
-Once downloaded to local storage, these models work with **no network, no account, and no points** — your photos, voice, and text stay strictly on your phone:
+Once downloaded to local storage (or imported locally for `.litertlm`), these models work with **no network, no account, and no points**:
 
 | On-Device Task | Runtime | Model | Download Size | Highlights |
 | --- | --- | --- | --- | --- |
@@ -106,45 +194,47 @@ Once downloaded to local storage, these models work with **no network, no accoun
 | **Offline Photo OCR** | LiteRT / ONNX Runtime + OpenCV | **PP-OCRv6 Small** | ~26 MB | **SHA-256 verified** on download; CJK + Latin text, line copy, Markdown export |
 | **Offline Subject Cutout** | TFLite | On-device segmentation model | ~84 MB | Available in every build; instant offline background removal & ID photos |
 
-> **Honest limits**: long multi-page document reasoning and complex multimodal vision still work best on cloud models. LiteRT-LM (local chat, translation, Whisper ASR) ships in the **Google Play and FOSS builds** ([`OnDeviceAiCapabilities.kt`](core/model/src/main/java/com/shifenmiao/model/channel/OnDeviceAiCapabilities.kt)); domestic China store builds disable local chat/translation due to local compliance while keeping on-device OCR and cutout in every build. Board games (Xiangqi, Chess, Gomoku, Go) also support local AI play.
+> **Honest limits**: long multi-page document reasoning, complex multimodal vision, and heavy code reasoning still work best on capable cloud models. Chat, translation, and Whisper ASR on-device runtimes ship in **`google` and `foss`** builds only; China-store builds disable all three while keeping **OCR and Cutout** in every build (`OnDeviceAiCapabilities.kt`). Board games (Xiangqi, Chess, Gomoku, Go) use local native engines and support offline AI play.
 
 ---
 
-### 2. 120+ Offline Tools — Continuously Polished Like Standalone Apps
+### 2. 120+ Offline-First Tools — Continuously Polished Like Standalone Apps
 
-Most all-in-one toolboxes ship dozens of throwaway screens and never touch them again. **OneBox treats offline utilities as first-class craft**:
+Most all-in-one toolboxes ship dozens of throwaway screens and never touch them again. **OneBox treats utilities as first-class craft**:
 
-- **Cohesive, modern native UI**: built end-to-end in Jetpack Compose + Material 3 with adaptive Liquid Glass styling, crisp light/dark themes, and phone/tablet responsive layouts — never a stitched-together WebView grab bag.
-- **Built to keep working without a server**: all non-network utilities compute 100% locally; your personal records live in an on-device SQLite database with full local backup & restore.
-- **Details that earn a spot on your home screen**: non-destructive image editing with zoom & before/after comparison, 1440p replay GIF export for board games, a native syntax-highlighted code editor with undo stack, and even an optional offline SQLite classical poetry corpus.
+- **Cohesive native UI**: built end-to-end in Jetpack Compose + Material 3 with adaptive Liquid Glass styling, light/dark themes, and phone/tablet responsive layouts — not a stitched-together WebView grab bag.
+- **Local data ownership**: non-network utilities compute locally and store personal records in on-device SQLite databases. Backup Center exports and restores databases, MMKV settings, and user files to a local ZIP.
+- **Details that earn home-screen space**: non-destructive image editing with before/after comparison, 480p/1440p board-game replay GIF export, a native syntax-highlighted code editor with undo history, and an optional offline SQLite classical poetry corpus.
 
-#### Highlighted Offline Suites
+*Scope note on the tables below*: "offline-first" means local computation by default. Network-dependent entries — **LAN file transfer** (needs local Wi-Fi/LAN), **Speed Test** (needs internet), **web image fetch / WebView** — need a network connection. AI entries (such as AI bookkeeping or cloud OCR) follow whichever AI route you configured (on-device model = offline; cloud model = online).
 
-| Category | Flagship Offline Tools |
+#### Highlighted Tool Suites
+
+| Category | Representative Tools |
 | --- | --- |
-| **🔐 Privacy & Security** | **Privacy Redaction** (blur/mask faces & sensitive info), **Batch EXIF Stripper**, **Encrypted Local Password Vault**, **Image Cipher**, **Encrypted LAN QR File Transfer**, File Checksum |
+| **🔐 Privacy & Security** | **Privacy Redaction** (blur/mask faces & sensitive info), **Batch EXIF Stripper**, **Password Vault** (local vault), **Image Cipher**, **LAN QR File Transfer** (LAN-only, no internet), File Checksum |
 | **🎨 Photo, Video & Audio** | Single-Image Studio, Multi-Layer Canvas, 100+ Filters & Masking, Draw & Spot Healing, Crop / Stitch / Split / Compare, ID Photo Maker, Text/Stego/Camera Watermarks, Text Cards (Markdown + LaTeX + Mermaid), **Video Tools**, **Voice Studio**, GIF/SVG & Target-Size Compression |
-| **📄 Documents & Writing** | **Full PDF Toolbox** (preview, merge, split, compress, rotate, PDF ↔ image), **124-Format Offline Viewer**, Document Scanner, WYSIWYG Markdown Editor (PDF export), Native Code Editor, **Text Studio**, Offline OCR & Translate |
-| **📋 Productivity & Life** | Bookkeeping (with AI voice/receipt entry), Household Item & Expiry Tracker, To-Do, Habit Tracker, 12-Metric Health Records, Period Tracker, Schedule & Reminders, Teleprompter, Loan Calculator, Lifetime Timeline, Calendar & Almanac |
-| **🛠️ Dev, Sensors & Learning** | QR & Barcode Scanner/Generator, On-Screen Ruler & Protractor, Compass, GPS Altitude, **Noise Meter**, **Selfie Fill Light**, Dead-Pixel Test, LED Marquee, Unit Converter, Device & Network Info, **App Manager**, **Math Visualizer**, **Periodic Table**, **Piano** |
-| **♟️ Board Games & Classics** | **Chess / Chinese Chess (Xiangqi) / Gomoku / Go (Weiqi)** (offline AI, game library, review, HD GIF export), Sudoku, Minesweeper, 2048, Snake, Pinball, Survive 30s, Polyhedral Dice, Decision Wheel |
+| **📄 Documents & Writing** | **Full PDF Toolbox** (preview, merge, split, compress, rotate, PDF ↔ image — legacy renderer fallback on Android 8.x), **124-Format File Support**, Document Scanner, WYSIWYG Markdown Editor (PDF export), Native Code Editor, **Text Studio**, Offline OCR & Translate |
+| **📋 Productivity & Life** | Bookkeeping (manual offline bookkeeping + optional AI voice/receipt entry via your selected AI route), Household Item & Expiry Tracker, To-Do, Habit Tracker, Health Records, Period Tracker, Schedule & Reminders (calendar permission on demand), Teleprompter, Loan Calculator, Lifetime Timeline, Calendar & Almanac |
+| **🛠️ Dev, Sensors & Learning** | QR & Barcode Scanner/Generator, On-Screen Ruler & Protractor, Compass, GPS Altitude, **Noise Meter**, **Selfie Fill Light**, Dead-Pixel Test, LED Marquee, Unit Converter, Device & Network Info, **App Manager** (queries installed apps only when opened), **Math Visualizer**, **Periodic Table**, **Piano** |
+| **♟️ Board Games & Classics** | **Chess / Chinese Chess (Xiangqi) / Gomoku / Go (Weiqi)** (local native AI engines, game library, review, replay GIF export), Sudoku, Minesweeper, 2048, Snake, Pinball, Survive 30s, Polyhedral Dice, Decision Wheel |
 
-#### One Unified Viewer for 124 File Formats (Fully Offline)
+#### One Unified Entry for 124 File Formats
 
-Tap an attachment in a chat app, open a file from any file manager, or share from another app — every entry point flows through one unified `ContentRouter`, replacing separate Office, PDF, archive, and media viewer apps:
+Tap an attachment in a chat app, open a file from any file manager, or share from another app — all entry points flow through the unified `ContentRouter`. **124 file extensions** are recognized and routed: common categories open in built-in offline viewers/editors, while non-ZIP archives are handed off to compatible apps installed on your device.
 
 | Type | Count | Common Extensions | Built-in Experience |
 | --- | --- | --- | --- |
-| **Images** | 24 | `jpg / png / gif / webp / heic / tiff / svg / avif / jxl / qoi` … | Swipe gallery with up to 5× pinch/double-tap zoom |
-| **Documents & PDF** | 12 | `pdf / doc / docx / xls / xlsx / ppt / pptx / odt / ods / odp / rtf / epub` | Offline preview, page jump, text search, night mode |
-| **Text / Code / Markdown** | 49 | `md / html / txt / log / json / xml / yaml / csv / kt / py / go / rs / sql` … | Syntax-highlighted code editor / Markdown editor / built-in browser |
-| **Audio & Video** | 25 | `mp3 / flac / wav / opus / aac / mp4 / mkv / mov / webm` … | Background audio + notification controls; video with PiP |
-| **Archives** | 14 | `zip / rar / 7z / tar / gz / xz` … | Browse & extract ZIPs in-app; hand off others to system |
+| **Images** | 24 | `jpg / png / gif / webp / heic / tiff / svg / avif / jxl / qoi` … | In-app gallery viewer with pinch/double-tap zoom, or hand-off to the image editor |
+| **Documents & PDF** | 12 | `pdf / doc / docx / xls / xlsx / ppt / pptx / odt / ods / odp / rtf / epub` | Offline preview, page jump, text search (format features vary by document; legacy PDF fallback on API 26–27) |
+| **Text / Code / Markdown** | 49 | `md / html / txt / log / json / xml / yaml / csv / kt / py / go / rs / sql` … | Syntax-highlighted code editor / Markdown editor / built-in viewer |
+| **Audio & Video** | 25 | `mp3 / flac / wav / opus / aac / mp4 / mkv / mov / webm` … | Background audio + notification controls; video playback |
+| **Archives** | 14 | `zip / rar / 7z / tar / gz / xz` … | **ZIP browsed & extracted in-app**; other archive formats handed off to system/installed archive apps |
 
 <details>
-<summary><b>📂 Expand full feature module directory (128 active feature modules)</b></summary>
+<summary><b>📂 Expand feature module directory (109 user-facing modules listed)</b></summary>
 
-> User-facing `feature/*` modules are listed below; internal shell/infrastructure modules are documented in [`docs/modules.md`](docs/modules.md).
+> 109 user-facing feature modules are listed below (delivering the 120+ tools and utilities across multi-tool modules). `settings.gradle.kts` includes 129 `:feature:*` Gradle projects in total, which also count shared shell/infrastructure modules (`feature/app`, `feature/boardgame`, `feature/ads`, etc.) documented in [`docs/modules.md`](docs/modules.md).
 
 **AI & Agent**
 - `feature/ai` · `feature/ai-assistant` · `feature/a2ui` (dynamic native UI rendering) · `feature/ai-image` · `feature/ai-detect` · `feature/visual-automation`
@@ -170,26 +260,33 @@ Tap an attachment in a chat app, open a file from any file manager, or share fro
 - `feature/calendar` · `feature/poem` · `feature/math-visualizer` · `feature/periodic-table` · `feature/piano` · `feature/decision-wheel` · `feature/blessing-wall` · `feature/iching-divination` · `feature/constellation` · `feature/chinese-zodiac`
 
 **Offline Board Games & Classics**
-- `feature/chess` · `feature/xiangqi` · `feature/gomoku` · `feature/weiqi` · `feature/boardgame` (shared UI & 480p/1440p replay GIF export)
+- `feature/chess` · `feature/xiangqi` · `feature/gomoku` · `feature/weiqi` · `feature/boardgame` (shared board UI & replay GIF export)
 - `feature/sudoku` · `feature/minesweeper` · `feature/game2048` · `feature/game-snake` · `feature/game-pinball` · `feature/game-survive30s` · `feature/dice-roller`
 
 </details>
 
 ---
 
-## 🤖 An AI Agent That Gets Work Done — With Hard Guardrails
+## 🤖 An AI Agent That Gets Work Done — With Explicit Boundaries
 
-Having 120+ tools shouldn't mean hunting through menus. OneBox's built-in AI Agent connects directly to **120+ in-app local tools** and chains multi-step workflows from plain language:
+Hunting through 120+ tools manually takes time. OneBox's AI Agent uses **125 registered Hilt tool definitions** (120+ user-facing tools plus memory/skill helpers; specific availability depends on flavor and model Function Calling support) to chain multi-step workflows from plain language:
 
 > "Merge these 5 receipt photos into one PDF and log the total under Dining."
 > "Where did I store the spare AA batteries? Also build a weekend camping checklist."
 > "Strip GPS EXIF metadata from this photo and compress it under 500 KB."
 
-**Autonomy only works when you stay in control. OneBox enforces three hard safety rails:**
+**Autonomy only works when you know exactly what the Agent can touch:**
 
-1. **Sandbox-Bounded Permissions**: every tool runs strictly inside OneBox's Android sandbox — **never requests contacts, SMS, or call logs**, with per-tool timeouts and loop iteration caps.
-2. **Human-in-the-Loop Approval**: before sensitive writes or record updates run, the agent pauses and presents a risk-tagged confirmation card showing the exact parameters. **Nothing executes until you tap Approve.**
-3. **Full Audit Trail + Zero-Permission PiP Robot**: every write action is logged locally in `ActivityLog` so you can inspect it anytime. Running a longer task? Leave the app — native Android Picture-in-Picture (zero overlay permission needed) turns into a mini robot showing live progress; one tap brings you right back.
+1. **In-app sandbox & window-scoped UI automation**:
+   - All built-in tools run inside OneBox. OneBox **never requests contacts, SMS, or call logs** permissions (inspect the merged Manifest yourself).
+   - Visual UI tools (`ScreenshotUiTool` / `ActOnUiTool` / `AutomateUiTaskTool`) capture screenshots via `PixelCopy` on OneBox's **own Activity window** and dispatch touch events to OneBox's **own view hierarchy** (plus DOM automation inside the built-in browser). They do not require an AccessibilityService to read other apps' screens.
+   - Standalone system-facing tools ask Android for specific permissions **only when you use them**: storage/files access for file browsing, calendar read/write for schedule sync, package-install permission for App Manager / APK updates, camera/mic for scanning and Voice Studio. Denying one permission only affects that tool.
+2. **Risk-tiered human approval — you stay in control**:
+   - Sensitive write or record-modifying tools pause on a **confirmation card showing parameters and risk level** before executing protected actions.
+   - UI automation uses **risk-tiered session authorization** (e.g. scroll/wait actions need no per-step prompt; normal actions use a bounded session approval window; high-risk keywords force a second confirmation), with a top HUD and one-tap stop at all times.
+3. **Full local audit trail + Picture-in-Picture progress**:
+   - Write actions are logged locally in `ActivityLog` with actor type (USER/AGENT) so you can review what happened and jump back to the affected item.
+   - For longer tasks, Android native **Picture-in-Picture** shows a mini robot with live progress — **no overlay permission required**. (China/non-Google builds additionally ship an optional `FloatingRobotService` overlay mode; it is removed from the `google` manifest.)
 
 <div align="center">
   <table>
@@ -203,96 +300,140 @@ Having 120+ tools shouldn't mean hunting through menus. OneBox's built-in AI Age
 
 ---
 
-<a id="audit"></a>
+<a id="pricing"></a>
 
-## 🔍 Verify, Don't Trust
+## 💳 What Is Free, What Costs Points, and Where Ads Appear
 
-Don't take privacy claims on faith — inspect the exact code paths yourself:
+We would rather state monetization boundaries plainly here than surprise you after install.
 
-- **Audit offline isolation & BYOK routing**: [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) & [`AiRequestProtocol.kt`](core/model/src/main/java/com/shifenmiao/model/ai/AiRequestProtocol.kt) — `LOCAL_ON_DEVICE` explicitly throws if an HTTP URL is ever requested; `DIRECT` sends traffic straight to your configured endpoint and key.
-- **Audit the Agent tool registry & loop**: [`AgentToolRegistry.kt`](feature/ai/src/main/java/com/shifenmiao/ai/agent/tool/AgentToolRegistry.kt) & `feature/ai/.../agent/`.
-- **Audit local storage isolation**: `AppStorageRegistry` enforces four strict tiers (`USER_DATA` / `MODELS` / `CACHE` / `WORKSPACE`) so user databases are never touched by cache cleanup.
-- **Audit zero-backend source builds**: this repository ships **no production API keys, no backend domains, and no private tokens**. Builds straight from source never call official servers and remain 100% yours.
-
-### Build Variants & Distribution Transparency
-
-We believe open-source users deserve full honesty about every distribution channel so you can pick the exact build that fits your threat model:
-
-| Flavor / Channel | Where to Get It | GMS / Firebase | Ads / Commercial SDKs | On-Device LLM · Translate · ASR | Direct BYOK / Ollama |
-| --- | --- | --- | --- | --- | --- |
-| **`foss` (Recommended)** | [GitHub Releases](https://github.com/wangzhishou/OneBox/releases/latest) · [F-Droid](https://f-droid.org/packages/com.shifenmiao.app) · Build from source | ❌ Zero | ❌ Zero | ✅ Full support | ✅ Free & open |
-| **`google` (International)** | [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [oneboxable.com](https://www.oneboxable.com) | Play basics only | Optional rewarded ads (for cloud points) | ✅ Full support | ✅ Free & open |
-| **Domestic China (6 stores)** | [wanbaohe.com](https://www.wanbaohe.com) · Xiaomi / OPPO / vivo / Huawei / YYB | ❌ None | Store compliance / optional rewarded ads | OCR & Cutout only (chat/translate disabled per local rules) | VIP (unlocked in source builds) |
-
-> Localized in **20 languages**: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (BR), Русский, Українська, Polski, Türkçe, العربية, हिन्दी, ไทย, Tiếng Việt, Bahasa Indonesia, Filipino.
+| Capability | `foss` | `google` | China builds |
+| --- | --- | --- | --- |
+| **Core local tools (image/PDF/EXIF/viewer/vault/manual bookkeeping…)** | Free, no login | Free, no login | Free for core use; ad-free membership / VIP perks may apply |
+| **On-device AI (local models)** | Free, no login, no points (all 5) | Free, no login, no points (all 5) | Free for local OCR &amp; Cutout (local chat/translate/ASR disabled) |
+| **BYOK / Ollama direct connection** | Free from OneBox, full engine/URL/token editing | Free from OneBox, full engine/URL/token editing | Custom engine/URL/token editing gated by VIP or remote config; passed direct route consumes no points |
+| **Official hosted cloud AI (`PROXY`)** | Optional: login + points (no built-in Play Billing) | Optional: login + points, purchased via Google Play Billing or earned via optional rewarded ads | Optional: login + points, domestic payment/rewarded ad channels |
+| **Ads** | **None — zero ad SDKs bundled** | AdMob inline ads on online item feeds when remote config enables them + optional rewarded ads for points. Membership/any recharge disables inline ads. | GroMore mediation inline ads when remote config enables them (after privacy consent) + optional rewarded ads. Membership/recharge disables inline ads. |
+| **Cloud sync / account features** | Optional account features; local-only use needs no account | Optional account features; local-only use needs no account | Some cloud/community/account features tied to account system |
 
 ---
 
-<a id="download"></a>
+<a id="audit"></a>
 
-## 📥 Download
+## 🔍 Verify, Don't Trust — Code and APK Signatures
 
-- **FOSS / Zero-Tracker APK (Recommended)**: [GitHub Releases (Latest APK)](https://github.com/wangzhishou/OneBox/releases/latest) · [F-Droid (in review)](https://f-droid.org/packages/com.shifenmiao.app)
-- **International**: [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [Official Website](https://www.oneboxable.com)
-- **China**: [万宝盒官网](https://www.wanbaohe.com) · Search「万宝盒」on Xiaomi / Yingyongbao / OPPO / vivo / Huawei AppGallery
+Don't take privacy claims on faith. Inspect the code paths and verify the APK in your hand:
+
+### Audit the source
+
+- **Offline isolation & BYOK routing**: [`AiRequestUrlResolver.kt`](core/network/src/main/java/com/shifenmiao/network/AiRequestUrlResolver.kt) &amp; [`AiRequestProtocol.kt`](core/model/src/main/java/com/shifenmiao/model/ai/AiRequestProtocol.kt) — `LOCAL_ON_DEVICE` throws if HTTP URL resolution is attempted; `DIRECT` sends traffic straight to your configured endpoint.
+- **Direct chat bypasses login & points**: [`ActionUtils.userAIChatInputCheck`](core/base/src/main/java/com/shifenmiao/base/utils/ActionUtils.kt) returns early for `LOCAL_ON_DEVICE` and `canChatDirectly()` before any login or points check.
+- **Agent tool registry & loop**: [`AgentToolRegistry.kt`](feature/ai/src/main/java/com/shifenmiao/ai/agent/tool/AgentToolRegistry.kt) (Hilt `@StringKey` multibinding registry, 125 distinct keys in source) and `feature/ai/.../agent/`.
+- **Window-scoped UI automation implementation**: `feature/visual-automation/.../TouchInjector.kt` and `ScreenshotCapturer.kt` (operate on `activity.window` via `PixelCopy` and `dispatchTouchEvent`).
+- **Backup ZIP format**: [`BackupArchiveWriter.kt`](feature/common/src/main/java/com/shifenmiao/common/backup/BackupArchiveWriter.kt) — standard `ZipOutputStream` without archive-level password encryption; store exported ZIPs safely.
+- **Storage isolation**: `AppStorageRegistry` separates `USER_DATA` / `MODELS` / `CACHE` / `WORKSPACE`, so user databases are not cleaned as cache and models are excluded from cloud-backup auto-include rules.
+- **Source-build backend behavior (honest version)**: `google` and domestic flavors inject API domains from `keystore.properties` (empty string by default, so official API calls are not made). **`foss` flavor intentionally hardcodes `https://api.oneboxable.com` and public guest tokens** in [`UrlConstantsFlavor.kt`](core/r/src/foss/java/com/shifenmiao/core/constants/UrlConstantsFlavor.kt) (`app/build.gradle.kts` also sets `API_BASE_URL` for `foss`). If you build `foss` from source and never sign in or trigger cloud features, local tools and local AI still run offline, but background content/config requests may contact the public backend. Build `google` without `keystore.properties` if you want a source binary with an empty official API URL.
+
+### Verify APK signing certificates (SHA-256)
+
+We extracted and cross-checked these fingerprints directly from the released 1.6.3 APKs with Android SDK `apksigner`, and against the Play App Links configuration:
+
+| Package source | Signer | Certificate SHA-256 fingerprint |
+| --- | --- | --- |
+| **GitHub `foss` APK and F-Droid APK** | Maintainer release certificate (`CN=shi fenmiao, O=shifenmiao.com`) | `D9:FA:E0:6E:90:84:09:D7:9E:18:B6:61:E5:0F:BF:67:57:27:DD:1C:3C:38:4A:78:67:ED:81:AA:E8:24:C5:FF` |
+| **Google Play app and GitHub `google` APK** | **Google Play App Signing** (`CN=Android, O=Google Inc.`) — matches [`assetlinks.json`](https://www.oneboxable.com/.well-known/assetlinks.json) | `41:EF:0B:48:66:8C:BE:46:8A:AF:8D:4B:30:AA:56:43:FB:50:EB:8A:E7:9D:F3:5A:0B:89:2A:90:61:9A:2B:16` |
+
+Verify after downloading (use `apksigner` from Android SDK Build-Tools; path example uses `~/Library/Android/sdk/build-tools/` on macOS, or `%LOCALAPPDATA%\Android\Sdk\build-tools\` on Windows):
+
+```bash
+apksigner verify --print-certs OneBox-1.6.3-foss-arm64-release.apk
+# Compare the printed "certificate SHA-256 digest" (case-insensitive, colons optional)
+# against D9FAE06E908409D79E18B661E50FBF675727DD1C3C384A7867ED81AAE824C5FF above.
+shasum -a 256 OneBox-1.6.3-foss-arm64-release.apk   # Linux: sha256sum <file>
+```
+
+On F-Droid's package page you can also download the `.apk.asc` PGP signature for F-Droid's distributed file and verify it with `gpg --verify`.
+
+---
+
+<a id="faq"></a>
+
+## ❓ FAQ & Troubleshooting
+
+- **Android says "App not installed" / `INSTALL_FAILED_UPDATE_INCOMPATIBLE`?**
+  You are installing a different signing group over an existing install (e.g. Google Play over GitHub FOSS, or GitHub FOSS over China store build). Follow [Switching channels & data migration](#switching) — back up before uninstalling. If Android blocks an older `versionCode` over a newer one, install a version equal to or newer than the installed one, or back up and uninstall.
+- **Can I install Google Play's app and GitHub's `google` APK interchangeably?**
+  Yes — they share the Google Play App Signing certificate (verified above). Installing the `foss` APK or F-Droid APK over Play's `google` build is **not** interchangeable (different certificate), even though they share `com.shifenmiao.app`.
+- **LAN Ollama connects on FOSS but fails on Google Play?**
+  Expected behavior of the Google build's network security config (`app/src/google/res/xml/network_security_config.xml` sets `cleartextTrafficPermitted="false"`). Use an HTTPS reverse proxy for Ollama on `google`, or use `foss` which permits local HTTP.
+- **Why is local chat / translation / Whisper missing in my China-store build?**
+  Domestic store builds set `isLocalChatSupported = false`, `isLocalTranslationSupported = false`, and `isLocalAsrSupported = false` for regulatory compliance. On-device OCR and Cutout remain enabled in every build. Choose `google` or `foss` if you want full on-device models (subject to your local laws).
+- **I get a login, contact-verification, or points prompt during AI features — why?**
+  You are on the **official hosted proxy (`PROXY`)** route (or a proxy-routed capability), which requires account login, verified contact for abuse control, and sufficient points. Switch the engine to a **local on-device model** or **BYOK direct connection** to bypass OneBox login and points completely.
+- **Why does a file open in another app, or fail to preview?**
+  Non-ZIP archives (`rar/7z/...`) and some specialized document features hand off to installed system apps. Encrypted/password-protected Office/PDF files may require unlocking first. Text/code/Markdown/image/ZIP flows run in-app offline.
+- **How do I report a bug so it gets fixed fast?**
+  Include: APK source (`Google Play` / `GitHub foss` / `GitHub google` / store name), version (`1.6.3`), phone model, Android version, AI route used (local / BYOK / proxy), exact steps to reproduce, and expected vs. actual result. Open an issue in [GitHub Issues](https://github.com/wangzhishou/OneBox/issues) (bug/feature templates included).
 
 ---
 
 ## 🛠️ Build from Source & Contribute
 
-**No keystore, no API keys, and no backend setup required** — build a clean FOSS APK in two commands:
+**No keystore, no API keys, and no backend setup required** — two commands build a clean APK. JDK **21** is recommended to run Gradle (source bytecode target `jvmTarget = 17`; `compileSdk`/`targetSdk` are `37` — see `gradle/libs.versions.toml`):
 
 ```bash
 # 1. Shallow clone (saves bandwidth — the repo carries visual assets)
 git clone --depth=1 https://github.com/wangzhishou/OneBox.git && cd OneBox
 
-# 2. Build the 100% FOSS APK (or use :app:assembleGoogleArm64Debug)
+# 2. Build the FOSS debug APK (or use :app:assembleGoogleArm64Debug for international Google flavor)
 ./gradlew :app:assembleFossArm64Debug
 ```
 
-- **Tech Stack**: Jetpack Compose · Material 3 · Decompose · Hilt · KSP · Room / MMKV · Retrofit / OkHttp · Coil · LiteRT-LM · ONNX Runtime / OpenCV / TFLite
-- **Requirements**: JDK 21 + bundled Gradle Wrapper (see [`gradle/libs.versions.toml`](gradle/libs.versions.toml) and [`gradle-wrapper.properties`](gradle/wrapper/gradle-wrapper.properties) as the source of truth)
+- **Output directory**: `app/build/outputs/apk/fossArm64/debug/` — install on a connected arm64 device with `adb install -r app/build/outputs/apk/fossArm64/debug/<built-file>.apk`.
+- **What works in a self-built binary**:
+  - Local non-network tools work offline immediately. On-device models still download from the public model CDN on first use (network needed once).
+  - Without `keystore.properties`, `google` and domestic variants get an **empty API base URL** — official hosted cloud proxy calls cannot run until you point `core/r/**/UrlConstantsFlavor.kt` or your own properties to your own server. `foss` variants use the hardcoded public official domain in `UrlConstantsFlavor.kt` (see [Audit](#audit)).
+  - Custom release signing: copy `keystore.properties.template` → `keystore.properties` and `keystore-google.properties.template` → `keystore-google.properties` (both git-ignored).
+- **Tech stack**: Jetpack Compose · Material 3 · Decompose · Hilt · KSP · Room / MMKV · Retrofit / OkHttp · Coil · LiteRT-LM · ONNX Runtime / OpenCV / TFLite
 
 ### Contributors Wanted
 
 OneBox is built by a one-person company (OPC) and its surface area is now far bigger than one person can test alone. Genuine help is deeply appreciated:
 
-1. **Translations**: OneBox ships in 20 locales (`core/r/src/main/res/values*` & `fastlane/metadata/android/`). Native speakers spotting awkward phrasing make an immediate impact.
-2. **Device & OEM ROM testing**: test builds and on-device models on your device and report what breaks.
-3. **Open issues**: pick up a [`good first issue` or `help wanted`](https://github.com/wangzhishou/OneBox/contribute) task.
-4. **Agent tool selection feedback**: tell us which prompt picked the wrong tool and what it should have picked instead.
+1. **Translations (native proofreading)**: international builds ship in 20 locales (`core/r/src/main/res/values*` &amp; `fastlane/metadata/android/`). Native speakers fixing machine-translation tone make an immediate impact.
+2. **Device & OEM ROM testing**: test builds and on-device LiteRT-LM models on your phone/Pad and report compatibility, thermal, or memory issues.
+3. **Good first issues**: pick up a [`good first issue` or `help wanted`](https://github.com/wangzhishou/OneBox/contribute) task. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first — it documents conventions and what won't be merged.
+4. **Agent tool-selection feedback**: tell us which prompt picked the wrong tool and what it should have picked instead (include prompt + tool name).
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started, and [`SECURITY.md`](SECURITY.md) for private vulnerability disclosure.
+Community rules & security: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · private vulnerability reporting via [`SECURITY.md`](SECURITY.md) or [GitHub Security Advisories](https://github.com/wangzhishou/OneBox/security/advisories/new). **Please do not open public issues for unpatched vulnerabilities.**
 
 <details>
-<summary><b>⚙️ Expand Developer & Maintainer Docs (Architecture, Signing, Multi-Channel Releases & CI)</b></summary>
+<summary><b>⚙️ Expand Maintainer & Advanced Build Docs (repo map, signing, multi-channel release & CI)</b></summary>
 
 #### Repository Map & Entry Points
-- `app/`: application shell and packaging ([`AppActivity.kt`](app/src/main/java/com/shifenmiao/app/AppActivity.kt))
+- `app/`: application shell, flavors, and packaging ([`AppActivity.kt`](app/src/main/java/com/shifenmiao/app/AppActivity.kt))
 - `feature/app/`: root navigation, CompositionLocals, adaptive shell (`RootComponent.kt` / `ChildProvider.kt` / `NavigationChild.kt` / `ScreenSelector.kt` / `AdaptiveNavigationLayout.kt`)
 - `feature/ai/`: chat, agent loop (`AgentLoopExecutor` / `ToolCallTaskManager`), on-device runtime (`src/litertlm`)
-- `feature/*`, `core/*`, `libs/*`: 128 feature modules, foundation layers, and internal libraries (full Chinese catalog in [`docs/modules.md`](docs/modules.md); extra build commands in [`run.md`](run.md))
+- `feature/*`, `core/*`, `libs/*`: 129 `:feature:*` Gradle modules (109 user-facing modules listed above plus shared shell modules), foundation layers, and internal libraries (catalog in [`docs/modules.md`](docs/modules.md); extra build commands in [`run.md`](run.md))
 - `build-logic/convention/`: custom Gradle convention plugins; `web/`: esbuild frontend for LAN file transfer
 
-#### Variants, Signing & Self-Hosting
-- Two flavor dimensions: `app` (`foss` / `google` / `onebox` / `xiaomi` / `yyb` / `oppo` / `vivo` / `huawei`) × `abi` (`arm64`).
-- Builds succeed out of the box without key files. For custom release signing or your own backend, copy `keystore.properties.template` → `keystore.properties` and `keystore-google.properties.template` → `keystore-google.properties` (both git-ignored), and point `core/r/**/UrlConstantsFlavor.kt` to your own server.
-- **Forks & redistribution**: change `applicationId` (`com.shifenmiao.app` is taken), replace `app/src/google/assets/google-services.json`, and configure your own backend.
+#### Flavors, Forks & Redistribution
+- Two flavor dimensions: `app` (`foss` / `google` / `onebox` / `xiaomi` / `yyb` / `oppo` / `vivo` / `huawei`) × `abi` (`arm64`). Debug builds fall back to the default Android debug signature when no key file exists.
+- **Forks & redistribution**: change `applicationId` (`com.shifenmiao.app` is taken), replace `app/src/google/assets/google-services.json` with your own Firebase project (only relevant to `google` flavor), and configure your own backend URL and token. Comply with Apache-2.0 and bundled third-party licenses (including GPL obligations if redistributing GPL components, and model weight licenses).
 
-#### Multi-Channel Release Packaging & CI
-- Local 7-channel release build (requires real `keystore.properties`):
+#### Multi-Channel Release Packaging & CI (maintainer scripts)
+- `build_release.sh` builds **7 build flavors**: the 6 domestic flavors (`xiaomi yyb oppo vivo huawei onebox`) plus `google` — it does **not** build `foss`. Requires a real `keystore.properties`:
   ```bash
-  ./build_release.sh                                # all 7 channels (arm64)
-  ./build_release.sh --channel xiaomi huawei        # selected channels
+  ./build_release.sh                                # all 7 flavors in the script (arm64)
+  ./build_release.sh --channel xiaomi huawei        # selected flavors
   ./build_release.sh --no-offline --clean           # fetch online + clean first
   ```
-- CI (`.github/workflows/android.yml`) publishes overseas releases to GitHub Releases on tag pushes and mirrors domestic 6-channel builds to GitCode (requires `GITCODE_TOKEN` and the tag pushed to a public GitCode repo). Manual mirror publish:
+- CI (`.github/workflows/android.yml`) builds and signs `foss` release APKs for GitHub Releases on tag pushes, and mirrors domestic 6-flavor builds to GitCode. The GitHub `google` APK is uploaded from Play Console after Play review so it carries the Google Play App Signing certificate (same signer as Play). Manual maintainer mirror publish:
   ```bash
   export GITCODE_TOKEN=xxx
   git push gitcode --tags
   python3 .github/scripts/publish_gitcode_release.py --tag 1.6.3 --dir release --abi arm64
   ```
-- In-app update checks read GitHub Releases on `google`/`foss` and GitCode OpenAPI on domestic flavors, with optional `appUpdate` remote-config dialog thresholds.
+- In-app update checks read GitHub Releases on `google`/`foss` and GitCode OpenAPI on domestic flavors, with optional `appUpdate` remote-config dialog thresholds. Because GitHub `foss` and F-Droid APKs share the maintainer signing certificate, cross-updating within that pair is signature-safe.
 
 </details>
 
@@ -300,29 +441,50 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started, and [`SECURITY.md`](SEC
 
 <a id="community"></a>
 
-## 💬 Community, Support & License
+## 💬 Community, Roadmap & Support
 
-### Community & Feedback
+### Where to talk (and where each question belongs)
 
-The same links live in-app under **Profile → Join Community**:
+- **Bugs & concrete feature requests**: [GitHub Issues](https://github.com/wangzhishou/OneBox/issues) · **Open-ended ideas / show & tell / Q&A**: [GitHub Discussions](https://github.com/wangzhishou/OneBox/discussions)
+- **Discord**: [discord.gg/7j4hEBYGWv](https://discord.gg/7j4hEBYGWv) — chat, early builds, show & tell
+- **X / YouTube**: [@OneBoxAndroid](https://x.com/OneBoxAndroid) · [@OneBoxAndroid on YouTube](https://www.youtube.com/@OneBoxAndroid) — demos, releases, walkthroughs
+- **中文社区**:
+  - **QQ 群 `13110846`**：[点这里通过 QQ 加群链接申请加入](https://qm.qq.com/cgi-bin/qm/qr?k=1JOfn5KCue56UhXT1fRe6NgCLJB5sHFO)（与 App 内「加入官方群」同一入口；若浏览器未唤起 QQ，请直接在手机 QQ 搜索群号 **13110846**）
+  - **微信群（二维码 7 天有效）**：优先通过 [企业微信客服](https://work.weixin.qq.com/kfid/kfc3880f5e004ce5a8b) 联系获取最新入群方式（长期有效，无需提 Issue）。下方群码若已过期，以企微客服提供的新码为准：
 
-- **Discord**: [discord.gg/7j4hEBYGWv](https://discord.gg/7j4hEBYGWv) — chat, show & tell, early builds
-- **X (Twitter)**: [@OneBoxAndroid](https://x.com/OneBoxAndroid)
-- **YouTube**: [@OneBoxAndroid](https://www.youtube.com/@OneBoxAndroid) — demos & walkthroughs
-- **Issues & Ideas**: [GitHub Issues](https://github.com/wangzhishou/OneBox/issues) · [GitHub Discussions](https://github.com/wangzhishou/OneBox/discussions)
-- **中文社区**: QQ & WeChat groups are in [README.zh-CN.md](README.zh-CN.md#community)
+  <details>
+  <summary><b>展开微信群二维码（定期更新到图床固定地址）</b></summary>
+  <div align="center">
+    <img src="https://images.oneboxable.com/wechat-group.jpg" width="210" alt="万宝盒微信交流群二维码" />
+  </div>
+  </details>
+
+### Project Direction & Non-Goals
+
+We keep a public release history in [GitHub Releases](https://github.com/wangzhishou/OneBox/releases) (with per-version changelogs) rather than promising fixed dates. What you can count on — and what we deliberately won't do:
+
+- **Investing in**: offline tool craftsmanship, on-device model/runtime quality, safer and more accurate Agent tool selection, native UI consistency across phone & tablet, and native-speaker localization quality.
+- **Non-goals (won't build)**:
+  - Scraping or uploading contacts, SMS, or call logs.
+  - Locking BYOK or local tools behind forced cloud accounts or a mandatory middleman.
+  - Adding ad SDKs or Firebase trackers to the `foss` build.
+  - Silent, unaudited background writes to your personal records by the Agent.
 
 ### Support the Project
 
-OneBox is built and maintained independently by a one-person company (OPC). If it replaced a dozen bloated apps on your phone:
+OneBox is built and maintained independently by a one-person company (OPC):
 
 - **Drop a ⭐ Star** or share it with friends who care about privacy and offline-first software — it helps indie open source more than you think!
 - **Donate**: [Ko-fi](https://ko-fi.com/wangzhishou) or in-app under *Profile → Buy Me a Coffee*.
-- **Sponsorship & Partnerships**: AI providers or cloud partners open to sponsoring tokens/compute can reach us at `support@oneboxable.com`.
+- **Sponsorship & Partnerships**: AI providers or cloud partners open to sponsoring tokens/compute can reach us at `support@oneboxable.com` (international) or `admin@shifenmiao.com` (China).
 
-### License & Attribution
+<a id="license"></a>
 
-Licensed under **Apache-2.0** (see [`LICENSE`](LICENSE)). OneBox is a fork of [ImageToolbox](https://github.com/T8RIN/ImageToolbox) (T8RIN, Apache-2.0): the image-processing core intentionally stays close to upstream so diffs remain reviewable, and upstream copyright notices are preserved in their original files. Package paths under `com.t8rin.*` are kept for module-layout compatibility and do not alone indicate provenance — every file records its exact provenance via an explicit `Origin:` header (see [`NOTICE`](NOTICE)).
+### License, Third-Party Components & Model Licenses
+
+- **Application source code**: licensed under **Apache-2.0** (see [`LICENSE`](LICENSE)). Third-party copyright notices, provenance markers (`Origin:` headers), and the attribution file are preserved in source headers and [`NOTICE`](NOTICE).
+- **Third-party open-source components**: bundled libraries and native engines are **not all Apache-2.0** — for example, board-game native engines include **GPLv3** components (such as Fairy-Stockfish, whose full license text sits in its third-party directory and `Copying.txt`). Third-party license texts in their respective directories take precedence over the root Apache-2.0 license for those components. Please review their obligations if redistributing binaries.
+- **On-device model weights**: model files are distributed under their **own model licenses**, separate from the app code's Apache-2.0 license — for example, Gemma models are subject to Google's **Gemma Terms of Use** and Prohibited Use Policy, and other bundled/downloadable models follow their respective upstream model licenses. Downloading a model to run offline does not transfer copyright ownership of the weights.
 
 ---
 
