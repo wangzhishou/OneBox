@@ -3052,4 +3052,11 @@
     <string name="image_source_gallery_desc">Выбор через приложение галереи</string>
     <string name="image_source_files_desc">Выбор по папкам в файловом менеджерe (поддерживает перезапись оригинала)</string>
     <string name="image_source_camera_desc">Сделать снимок сразу на камеру</string>
+    <string name="review_prompt_store_title">OneBox оказался полезным?</string>
+    <string name="review_prompt_store_message">OneBox поддерживается независимо, а основные инструменты бесплатны. Если приложение помогло вам, найдётся пара секунд оставить отзыв в магазине? Каждый честный отзыв помогает другим найти его.</string>
+    <string name="review_prompt_store_confirm">Оставить отзыв</string>
+    <string name="review_prompt_foss_title">Нравится OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox — бесплатный проект с открытым исходным кодом, поддерживаемый независимо. Если он вам помогает, звезда на GitHub очень поддержит развитие проекта.</string>
+    <string name="review_prompt_foss_confirm">Звезда на GitHub</string>
+    <string name="review_prompt_later">Позже</string>
 </resources>

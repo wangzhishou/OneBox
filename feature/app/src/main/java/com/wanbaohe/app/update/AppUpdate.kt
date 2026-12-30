@@ -73,14 +73,13 @@ fun resolveUpdateUrl(release: OpenSourceRelease?, config: AppUpdateConfig?): Str
         ?: defaultRepoUrl()
 
 /** 用系统浏览器打开更新页；失败静默（例如国内没有可用浏览器）。 */
-fun openExternalUrl(context: Context, url: String) {
+fun openExternalUrl(context: Context, url: String): Boolean =
     runCatching {
         context.startActivity(
             Intent(Intent.ACTION_VIEW, url.toUri())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-    }
-}
+    }.isSuccess
 
 /** 取单例检查器（Hilt EntryPoint，与设置页用的是同一个实例，共享 6 小时缓存）。 */
 fun openSourceReleaseChecker(context: Context): OpenSourceReleaseChecker =

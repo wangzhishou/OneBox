@@ -2905,4 +2905,11 @@
     <string name="image_source_gallery_desc">Scegli dall\'app galleria del dispositivo</string>
     <string name="image_source_files_desc">Sfoglia cartelle nel gestore file (supporta la sovrascrittura del file originale)</string>
     <string name="image_source_camera_desc">Scatta una foto direttamente con la fotocamera</string>
+    <string name="review_prompt_store_title">OneBox ti è utile?</string>
+    <string name="review_prompt_store_message">OneBox è mantenuto in modo indipendente con strumenti essenziali gratuiti. Se ti ha dato una mano, avresti qualche secondo per lasciare una recensione sullo store? Ogni opinione sincera aiuta più persone a scoprirlo.</string>
+    <string name="review_prompt_store_confirm">Lascia una recensione</string>
+    <string name="review_prompt_foss_title">Ti piace OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox è gratuito, open source e mantenuto in modo indipendente. Se ti è stato utile, una stella su GitHub significa molto e aiuta il progetto a crescere.</string>
+    <string name="review_prompt_foss_confirm">Metti una stella su GitHub</string>
+    <string name="review_prompt_later">Più tardi</string>
 </resources>

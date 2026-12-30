@@ -661,9 +661,6 @@
     <string name="magnifier">Лупа</string>
     <string name="force_exif_widget_initial_value">Примусове початкове значення</string>
     <string name="allow_multiple_languages">Дозволити кілька мов</string>
-    <string name="rate_app">Оцінити програму</string>
-    <string name="rate">Оцінка</string>
-    <string name="rate_app_sub">Цей застосунок повністю безкоштовний. Якщо ви хочете, щоб він став ще кращим, поставте зірочку проєкту на Github😄.</string>
     <string name="segmentation_mode_single_line">Однорядковий текст</string>
     <string name="segmentation_mode_single_char">Один символ</string>
     <string name="segmentation_mode_circle_word">Кільце слів</string>

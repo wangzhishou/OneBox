@@ -2950,4 +2950,11 @@
     <string name="image_source_gallery_desc">Wybierz z aplikacji galerii urządzenia</string>
     <string name="image_source_files_desc">Przeglądaj foldery w menedżerze plików (obsługuje nadpisywanie oryginału)</string>
     <string name="image_source_camera_desc">Zrób zdjęcie bezpośrednio aparatem</string>
+    <string name="review_prompt_store_title">Czy OneBox Ci pomaga?</string>
+    <string name="review_prompt_store_message">OneBox jest rozwijany niezależnie, a podstawowe narzędzia są darmowe. Jeśli okazał się pomocny, znajdziesz kilka sekund na opinię w sklepie? Każda szczera recenzja pomaga innym go odkryć.</string>
+    <string name="review_prompt_store_confirm">Wystaw opinię</string>
+    <string name="review_prompt_foss_title">Podoba Ci się OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox to darmowy projekt open source rozwijany niezależnie. Jeśli jest dla Ciebie przydatny, gwiazdka na GitHubie znaczy bardzo wiele i pomaga dotrzeć do większej liczby osób.</string>
+    <string name="review_prompt_foss_confirm">Gwiazdka na GitHubie</string>
+    <string name="review_prompt_later">Może później</string>
 </resources>

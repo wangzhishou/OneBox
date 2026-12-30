@@ -644,9 +644,6 @@
     <string name="magnifier">Magnifier</string>
     <string name="force_exif_widget_initial_value">Pilitin ang paunang halaga</string>
     <string name="allow_multiple_languages">Pahintulutan ang maraming wika</string>
-    <string name="rate_app">I-rate ang app</string>
-    <string name="rate">I-rate</string>
-    <string name="rate_app_sub">Ang app na ito ay ganap na libre — kung gusto mong lumakas pa ito, mangyaring i-star ang proyekto sa Github 😄.</string>
     <string name="segmentation_mode_single_line">Isang linya ng teksto</string>
     <string name="segmentation_mode_single_char">Isang karakter</string>
     <string name="segmentation_mode_circle_word">Bilog na salita</string>

@@ -621,9 +621,6 @@
     <string name="speed">వేగం</string>
     <string name="dehaze">డీహేజ్</string>
     <string name="omega">ఒమేగా</string>
-    <string name="rate_app">యాప్‌ని రేట్ చేయండి</string>
-    <string name="rate">రేట్ చేయండి</string>
-    <string name="rate_app_sub">ఈ యాప్ పూర్తిగా ఉచితం, మీరు దీన్ని పెద్దదిగా చేయాలనుకుంటే, దయచేసి Github 😄లో ప్రాజెక్ట్‌కి నక్షత్రం వేయండి</string>
     <string name="simple_effects">సాధారణ ప్రభావాలు</string>
     <string name="gradient_type_linear">లీనియర్</string>
     <string name="gradient_type_radial">రేడియల్</string>

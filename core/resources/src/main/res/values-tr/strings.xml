@@ -643,9 +643,6 @@
     <string name="magnifier">Büyüteç</string>
     <string name="force_exif_widget_initial_value">Başlangıç değerini zorla</string>
     <string name="allow_multiple_languages">Birden fazla dile izin ver</string>
-    <string name="rate_app">Uygulamayı değerlendir</string>
-    <string name="rate">Değerlendir</string>
-    <string name="rate_app_sub">Bu uygulama tamamen ücretsiz — daha da güçlenmesini istiyorsanız, lütfen Github\'da projeye yıldız verin 😄.</string>
     <string name="segmentation_mode_single_line">Tek metin satırı</string>
     <string name="segmentation_mode_single_char">Tek karakter</string>
     <string name="segmentation_mode_circle_word">Kelimeyi daire içine al</string>
@@ -2264,7 +2261,6 @@
     <string name="scan_action_import_to_2fa">2FA Kasasına Aktar</string>
     <string name="scan_otp_secret_masked">2FA gizli anahtarı algılandı (güvenlik için gizlendi). Kasaya aktarmak için aşağıya dokunun.</string>
     <string name="filter_more">Diğer</string>
-    <string name="rate_app_store_sub">Bu uygulama tamamen ücretsiz — işinize yarıyorsa mağazada bir puan bırakın 😄</string>
     <string name="clear_recent_colors">Son renkleri temizle</string>
     <string name="color_transparent">Saydam</string>
     <string name="watermark_no_photo_time">Bu fotoğrafta çekim zamanı bulunamadı.</string>

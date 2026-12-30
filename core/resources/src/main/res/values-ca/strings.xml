@@ -616,9 +616,6 @@
     <string name="side_by_side">Al costat de l\'altre</string>
     <string name="toggle_tap">Canvia Toc</string>
     <string name="transparency">Transparència</string>
-    <string name="rate_app">Valora l\'aplicació</string>
-    <string name="rate">Taxa</string>
-    <string name="rate_app_sub">Aquesta aplicació és completament gratuïta, si voleu que sigui més gran, destaca el projecte a Github 😄</string>
     <string name="segmentation_mode_osd_only">Orientació &amp; Només detecció d\'scripts</string>
     <string name="segmentation_mode_auto_osd">Orientació automàtica &amp; Detecció de guió</string>
     <string name="segmentation_mode_auto_only">Només automàtic</string>

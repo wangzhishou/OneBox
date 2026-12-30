@@ -571,9 +571,6 @@
     <string name="dehaze">Dehaze</string>
     <string name="omega">Omega</string>
     <string name="pdf_tools">PDF nástroje</string>
-    <string name="rate_app">Ocenite aplikacijo</string>
-    <string name="rate">Oceniti</string>
-    <string name="rate_app_sub">Ta aplikacija je popolnoma brezplačna, če želite, da postane večja, označite projekt z zvezdico na Githubu 😄</string>
     <string name="color_matrix_4x4">Barvna matrica 4x4</string>
     <string name="color_matrix_3x3">Barvna matrica 3x3</string>
     <string name="simple_effects">Preprosti učinki</string>

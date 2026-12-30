@@ -642,9 +642,6 @@
     <string name="magnifier">돋보기</string>
     <string name="force_exif_widget_initial_value">초기 값 강제 설정</string>
     <string name="allow_multiple_languages">여러 언어 허용</string>
-    <string name="rate_app">앱 평가하기</string>
-    <string name="rate">평가</string>
-    <string name="rate_app_sub">이 앱은 완전 무료입니다. 더 강력하게 성장시키고 싶다면 Github에서 프로젝트에 별을 눌러주세요 😄.</string>
     <string name="segmentation_mode_single_line">한 줄 텍스트</string>
     <string name="segmentation_mode_single_char">단일 문자</string>
     <string name="segmentation_mode_circle_word">원형 단어</string>
@@ -2263,7 +2260,6 @@
     <string name="scan_action_import_to_2fa">비밀번호 금고 2FA로 가져오기</string>
     <string name="scan_otp_secret_masked">2FA 비밀 키가 감지되었습니다(보안을 위해 숨김 처리되며 기록에 저장되지 않습니다). 아래를 눌러 가져오세요.</string>
     <string name="filter_more">더보기</string>
-    <string name="rate_app_store_sub">이 앱은 완전히 무료입니다. 도움이 되셨다면 앱 스토어에 별점을 남겨 주세요 😄.</string>
     <string name="clear_recent_colors">최근 색상 지우기</string>
     <string name="color_transparent">투명</string>
     <string name="watermark_no_photo_time">이 사진에서 촬영 시간을 찾을 수 없습니다.</string>

@@ -501,7 +501,6 @@
     <string name="force_exif_widget_initial_value">Indartu hasierako balioa</string>
     <string name="force_exif_widget_initial_value_sub">Exif widget-a hasiera batean egiaztatzea behartzen du</string>
     <string name="toggle_tap">Aktibatu/Sakatu</string>
-    <string name="rate_app_sub">Aplikazio hau guztiz doakoa da, handiagoa izan nahi baduzu, izarra ezazu proiektua Github-en 😄</string>
     <string name="segmentation_mode_auto">Autoa</string>
     <string name="segmentation_mode_single_column">Zutabe bakarra</string>
     <string name="segmentation_mode_single_word">Hitz bakarra</string>
@@ -622,8 +621,6 @@
     <string name="speed">Abiadura</string>
     <string name="dehaze">Lainoa kendu</string>
     <string name="omega">Omega</string>
-    <string name="rate_app">Tarifa aplikazioa</string>
-    <string name="rate">Tarifa</string>
     <string name="deutaronotopia">Deutaronotopia</string>
     <string name="protanopia">Protanopia</string>
     <string name="achromatomaly">Akromatomalia</string>

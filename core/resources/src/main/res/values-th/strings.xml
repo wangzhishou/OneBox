@@ -661,9 +661,6 @@
     <string name="magnifier">แว่นขยาย</string>
     <string name="force_exif_widget_initial_value">บังคับค่าเริ่มต้น</string>
     <string name="allow_multiple_languages">อนุญาตหลายภาษา</string>
-    <string name="rate_app">ให้คะแนนแอป</string>
-    <string name="rate">คะแนน</string>
-    <string name="rate_app_sub">แอปนี้ฟรีทั้งหมด หากคุณต้องการให้มันทรงพลังยิ่งขึ้น โปรดให้ดาวโปรเจกต์บน Github 😄</string>
     <string name="segmentation_mode_single_line">ข้อความบรรทัดเดียว</string>
     <string name="segmentation_mode_single_char">อักขระเดี่ยว</string>
     <string name="segmentation_mode_circle_word">คำแบบวงกลม</string>
@@ -2258,5 +2255,4 @@
     <string name="scan_content_type_otp_auth">คีย์ยืนยันตัวตน 2FA</string>
     <string name="scan_action_import_to_2fa">นำเข้าสู่ตู้นิรภัย 2FA</string>
     <string name="scan_otp_secret_masked">ตรวจพบคีย์ลับ 2FA (ซ่อนไว้เพื่อความปลอดภัย) แตะด้านล่างเพื่อนำเข้าสู่ตู้นิรภัยรหัสผ่าน</string>
-    <string name="rate_app_store_sub">แอปนี้ฟรีทั้งหมด — ถ้าช่วยคุณได้ กรุณาให้คะแนนบนสโตร์ 😄</string>
 </resources>

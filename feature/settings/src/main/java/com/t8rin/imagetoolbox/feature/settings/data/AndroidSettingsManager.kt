@@ -86,6 +86,7 @@ import com.t8rin.imagetoolbox.feature.settings.data.keys.AMOLED_MODE
 import com.t8rin.imagetoolbox.feature.settings.data.keys.APP_COLOR_TUPLE
 import com.t8rin.imagetoolbox.feature.settings.data.keys.APP_OPEN_COUNT
 import com.t8rin.imagetoolbox.feature.settings.data.keys.IN_APP_REVIEW_AUTO_PROMPTED
+import com.t8rin.imagetoolbox.feature.settings.data.keys.IN_APP_REVIEW_COMPLETED
 import com.t8rin.imagetoolbox.feature.settings.data.keys.IN_APP_REVIEW_LAST_FAILED_AT
 import com.t8rin.imagetoolbox.feature.settings.data.keys.IN_APP_REVIEW_LAST_PROMPT_AT
 import com.t8rin.imagetoolbox.feature.settings.data.keys.IN_APP_REVIEW_PROMPT_COUNT
@@ -832,6 +833,13 @@ internal class AndroidSettingsManager @Inject constructor(
 
     override suspend fun registerInAppReviewFailedAttempt() = edit {
         it[IN_APP_REVIEW_LAST_FAILED_AT] = System.currentTimeMillis()
+    }
+
+    override suspend fun isInAppReviewCompleted(): Boolean =
+        dataStore.data.first()[IN_APP_REVIEW_COMPLETED] == true
+
+    override suspend fun markInAppReviewCompleted() = edit {
+        it[IN_APP_REVIEW_COMPLETED] = true
     }
 
     override suspend fun setColorBlindType(value: Int?) = edit {

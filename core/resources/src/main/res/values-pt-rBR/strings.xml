@@ -644,9 +644,6 @@
     <string name="magnifier">Lupa</string>
     <string name="force_exif_widget_initial_value">Forçar valor inicial</string>
     <string name="allow_multiple_languages">Permitir vários idiomas</string>
-    <string name="rate_app">Avalie o aplicativo</string>
-    <string name="rate">Avaliar</string>
-    <string name="rate_app_sub">Este aplicativo é totalmente gratuito — se você quiser que ele cresça, por favor, dê uma estrela no projeto no Github 😄.</string>
     <string name="segmentation_mode_single_line">Linha de texto única</string>
     <string name="segmentation_mode_single_char">Caractere único</string>
     <string name="segmentation_mode_circle_word">Palavra em círculo</string>
@@ -2265,7 +2262,6 @@
     <string name="scan_action_import_to_2fa">Importar para o Cofre 2FA</string>
     <string name="scan_otp_secret_masked">Chave 2FA detectada (oculta por segurança). Toque abaixo para importar no cofre.</string>
     <string name="filter_more">Mais</string>
-    <string name="rate_app_store_sub">Este app é totalmente gratuito — se achar útil, deixe uma avaliação na loja 😄.</string>
     <string name="clear_recent_colors">Limpar cores recentes</string>
     <string name="color_transparent">Transparente</string>
     <string name="watermark_no_photo_time">Nenhum horário de captura encontrado nesta foto.</string>

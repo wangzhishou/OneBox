@@ -26,18 +26,19 @@ import com.t8rin.imagetoolbox.core.settings.di.SettingsStateEntryPoint
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
 import com.t8rin.imagetoolbox.core.utils.makeLog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
  * 好评引导,foss(F-Droid)渠道专用实现。
  *
  * foss 包不带 GMS、也不上 Play,评分层无从谈起;这里弹的是 App 自己的 GitHub 点星引导
- * (标题/正文/按钮文案是 core:resources 里现成的 rate_app 一组,37 个语言全覆盖)。
+ * (标题/正文/按钮文案在 core:r 中按渠道分套维护,全量多语言覆盖)。
  *
  * 与 google 渠道共用 [InAppReviewPromptCore] 的门控和同一份计数:
  * - 5 次成功时刻才考虑,每安装最多 3 次,两次间隔 7 天;
- * - 达到上限后自然不再出现,所以没有"不再提示"按钮——多一个开关并不会让用户更满意,
- *   只会多一个要维护的状态。这与产品对高级用户的约定一致(能自动收敛的别弹确认)。
+ * - 用户一旦点击主按钮前往点星,即标记永久不再弹出;未点满 3 次后也会自然收敛。
  *
  * 弹层本身由 feature:app 的 GithubReviewDialogHost 渲染,这里只把"该弹了"发出去。
  */
@@ -57,7 +58,13 @@ object InAppReviewPrompt {
                     lifecycle = activity.lifecycle,
                     trigger = trigger,
                     showPrompt = {
-                        ReviewPromptUiHost.show()
+                        ReviewPromptUiHost.show(
+                            onConfirm = {
+                                CoroutineScope(Dispatchers.IO).launch {
+                                    runCatching { settings.markInAppReviewCompleted() }
+                                }
+                            }
+                        )
                         true
                     },
                 )

@@ -462,9 +462,6 @@
     <string name="speed">Жылдамдық</string>
     <string name="dehaze">Дехазе</string>
     <string name="omega">Омега</string>
-    <string name="rate_app">Қолданбаны бағалаңыз</string>
-    <string name="rate">Бағалау</string>
-    <string name="rate_app_sub">Бұл қолданба толығымен тегін, егер сіз оның үлкенірек болғанын қаласаңыз, жобаны Github-да жұлдызшамен белгілеңіз 😄</string>
     <string name="color_matrix_4x4">Түс матрицасы 4x4</string>
     <string name="color_matrix_3x3">Түс матрицасы 3x3</string>
     <string name="simple_effects">Қарапайым әсерлер</string>

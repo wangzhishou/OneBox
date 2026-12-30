@@ -38,7 +38,6 @@
     <string name="fidelity">وفاداری</string>
     <string name="recognize_text">OCR (تشخیص متن)</string>
     <string name="best">بهترین</string>
-    <string name="rate">امتیاز</string>
     <string name="color_stops">توقف‌های رنگ</string>
     <string name="add_color">افزودن رنگ</string>
     <string name="millis">میلی‌ثانیه</string>
@@ -598,8 +597,6 @@
     <string name="side_by_side">کنار هم</string>
     <string name="toggle_tap">ضربه برای تغییر</string>
     <string name="transparency">شفافیت</string>
-    <string name="rate_app">امتیاز دادن به برنامه</string>
-    <string name="rate_app_sub">این برنامه کاملا رایگان است، اگر می خواهید بزرگتر شود، لطفا پروژه را در Github ستاره دار کنید 😄</string>
     <string name="segmentation_mode_osd_only">جهت &amp; فقط تشخیص اسکریپت</string>
     <string name="segmentation_mode_auto_osd">جهت گیری خودکار &amp; تشخیص اسکریپت</string>
     <string name="segmentation_mode_auto_only">فقط خودکار</string>

@@ -586,9 +586,6 @@
     <string name="side_by_side">ਨਾਲ ਨਾਲ</string>
     <string name="toggle_tap">ਟੈਪ ਟੌਗਲ ਕਰੋ</string>
     <string name="transparency">ਪਾਰਦਰਸ਼ਤਾ</string>
-    <string name="rate_app">ਐਪ ਨੂੰ ਰੇਟ ਕਰੋ</string>
-    <string name="rate">ਦਰ</string>
-    <string name="rate_app_sub">ਇਹ ਐਪ ਪੂਰੀ ਤਰ੍ਹਾਂ ਮੁਫਤ ਹੈ, ਜੇਕਰ ਤੁਸੀਂ ਇਸ ਨੂੰ ਵੱਡਾ ਬਣਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ, ਤਾਂ ਕਿਰਪਾ ਕਰਕੇ Github \'ਤੇ ਪ੍ਰੋਜੈਕਟ ਨੂੰ ਸਟਾਰ ਕਰੋ 😄</string>
     <string name="segmentation_mode_osd_only">ਓਰੀਐਂਟੇਸ਼ਨ &amp; ਸਿਰਫ਼ ਸਕ੍ਰਿਪਟ ਖੋਜ</string>
     <string name="segmentation_mode_auto_osd">ਆਟੋ ਓਰੀਐਂਟੇਸ਼ਨ &amp; ਸਕ੍ਰਿਪਟ ਖੋਜ</string>
     <string name="segmentation_mode_auto_only">ਸਿਰਫ਼ ਆਟੋ</string>

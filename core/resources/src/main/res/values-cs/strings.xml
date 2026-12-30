@@ -452,7 +452,6 @@
     <string name="recognition_type">Typ rozpoznávání</string>
     <string name="fast">Rychle</string>
     <string name="available_languages">Dostupné jazyky</string>
-    <string name="rate_app_sub">Tato aplikace je zcela zdarma, pokud ji chcete zvětšit, označte prosím projekt hvězdičkou na Github 😄</string>
     <string name="segmentation_mode_single_column">Jeden sloupec</string>
     <string name="segmentation_mode_single_block_vert_text">Jednoblokový svislý text</string>
     <string name="segmentation_mode_single_block">Jediný blok</string>
@@ -567,8 +566,6 @@
     <string name="dehaze">Dehaze</string>
     <string name="omega">Omega</string>
     <string name="pdf_tools">Nástroje PDF</string>
-    <string name="rate_app">Ohodnoťte aplikaci</string>
-    <string name="rate">Hodnotit</string>
     <string name="color_matrix_4x4">Color Matrix 4x4</string>
     <string name="vintage">Vinobraní</string>
     <string name="night_vision">Noční vidění</string>

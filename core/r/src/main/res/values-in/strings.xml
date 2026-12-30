@@ -2995,4 +2995,11 @@
     <string name="image_source_gallery_desc">Pilih dari aplikasi galeri perangkat</string>
     <string name="image_source_files_desc">Telusuri folder di pengelola file sistem (mendukung timpa file asli)</string>
     <string name="image_source_camera_desc">Ambil foto baru langsung dengan kamera</string>
+    <string name="review_prompt_store_title">OneBox membantu Anda?</string>
+    <string name="review_prompt_store_message">OneBox dikelola secara independen dengan alat inti yang gratis. Jika aplikasi ini baru saja membantu Anda, berkenankah meluangkan beberapa detik untuk memberi ulasan di toko aplikasi? Setiap ulasan jujur membantu lebih banyak orang menemukannya.</string>
+    <string name="review_prompt_store_confirm">Tulis ulasan</string>
+    <string name="review_prompt_foss_title">Suka dengan OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox gratis, open-source, dan dikelola secara independen. Jika bermanfaat, memberi bintang di GitHub sangat berarti dan membantu lebih banyak orang mengenal proyek ini.</string>
+    <string name="review_prompt_foss_confirm">Bintangi di GitHub</string>
+    <string name="review_prompt_later">Nanti saja</string>
 </resources>

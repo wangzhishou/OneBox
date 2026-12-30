@@ -3005,4 +3005,11 @@
     <string name="image_source_gallery_desc">端末のギャラリーアプリから選択</string>
     <string name="image_source_files_desc">システムのファイルマネージャーから選択（元ファイルの上書きに対応）</string>
     <string name="image_source_camera_desc">カメラで直接撮影して取得</string>
+    <string name="review_prompt_store_title">OneBox はお役に立っていますか？</string>
+    <string name="review_prompt_store_message">OneBox は個人で継続的にメンテナンスしており、主要ツールは無料で提供しています。お役に立てていれば、アプリストアで簡単なレビューを残していただけませんか？率直なご感想が、より多くの人に届く力になります。</string>
+    <string name="review_prompt_store_confirm">レビューを書く</string>
+    <string name="review_prompt_foss_title">OneBox を気に入っていただけましたか？</string>
+    <string name="review_prompt_foss_message">OneBox は無料のオープンソースとして個人でメンテナンスしています。お役に立てていれば、GitHub でスターを付けていただけると今後の開発の大きな励みになります。</string>
+    <string name="review_prompt_foss_confirm">GitHub でスター</string>
+    <string name="review_prompt_later">また今度</string>
 </resources>

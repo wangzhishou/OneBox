@@ -3080,4 +3080,11 @@
     <string name="image_source_gallery_desc">الاختيار من تطبيق المعرض على الجهاز</string>
     <string name="image_source_files_desc">تصفح المجلدات عبر مدير الملفات (يدعم استبدال الملف الأصلي)</string>
     <string name="image_source_camera_desc">التقاط صورة جديدة مباشرة بالكاميرا</string>
+    <string name="review_prompt_store_title">هل يفيدك OneBox؟</string>
+    <string name="review_prompt_store_message">يُطوَّر OneBox بشكل مستقل مع أدوات أساسية مجانية. إذا ساعدك التطبيق مؤخراً، هل يمكنك تخصيص بضع ثوانٍ لترك تقييم في المتجر؟ كل تقييم صادق يساعد المزيد من الناس على اكتشافه.</string>
+    <string name="review_prompt_store_confirm">اكتب تقييماً</string>
+    <string name="review_prompt_foss_title">هل يعجبك OneBox؟</string>
+    <string name="review_prompt_foss_message">تطبيق OneBox مجاني ومفتوح المصدر ويُدار بشكل مستقل. إذا وجدته مفيداً، فإن إضافة نجمة على GitHub تعني الكثير وتساعد المشروع على الاستمرار والانتشار.</string>
+    <string name="review_prompt_foss_confirm">نجمة على GitHub</string>
+    <string name="review_prompt_later">ربما لاحقاً</string>
 </resources>

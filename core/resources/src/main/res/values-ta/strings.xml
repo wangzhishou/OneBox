@@ -454,9 +454,6 @@
     <string name="side_by_side">சைட் பை சைட்</string>
     <string name="toggle_tap">தட்டுவதை நிலைமாற்று</string>
     <string name="transparency">வெளிப்படைத்தன்மை</string>
-    <string name="rate_app">பயன்பாட்டை மதிப்பிடவும்</string>
-    <string name="rate">மதிப்பிடவும்</string>
-    <string name="rate_app_sub">இந்த ஆப்ஸ் முற்றிலும் இலவசம், இது பெரியதாக மாற விரும்பினால், தயவுசெய்து கிதுப்பில் ப்ராஜெக்ட்டை நட்சத்திரமிடுங்கள் 😄</string>
     <string name="segmentation_mode_osd_only">ஓரியண்டேஷன் &amp; ஸ்கிரிப்ட் கண்டறிதல் மட்டும்</string>
     <string name="segmentation_mode_auto_osd">தானியங்கு நோக்குநிலை &amp; ஸ்கிரிப்ட் கண்டறிதல்</string>
     <string name="segmentation_mode_auto_only">ஆட்டோ மட்டும்</string>

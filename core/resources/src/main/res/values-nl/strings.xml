@@ -608,9 +608,6 @@
     <string name="side_by_side">Zij aan zij</string>
     <string name="toggle_tap">Wisseltikken</string>
     <string name="transparency">Transparantie</string>
-    <string name="rate_app">Beoordeel app</string>
-    <string name="rate">Tarief</string>
-    <string name="rate_app_sub">Deze app is volledig gratis. Als je wilt dat hij groter wordt, geef dan een ster aan het project op Github 😄</string>
     <string name="segmentation_mode_osd_only">Oriëntatie &amp; Alleen scriptdetectie</string>
     <string name="segmentation_mode_auto_osd">Automatische oriëntatie &amp; Scriptdetectie</string>
     <string name="segmentation_mode_auto_only">Alleen automatisch</string>

@@ -644,9 +644,6 @@
     <string name="magnifier">Lupe</string>
     <string name="force_exif_widget_initial_value">Anfangswert erzwingen</string>
     <string name="allow_multiple_languages">Mehrere Sprachen zulassen</string>
-    <string name="rate_app">App bewerten</string>
-    <string name="rate">Bewerten</string>
-    <string name="rate_app_sub">Diese App ist völlig kostenlos – wenn Sie möchten, dass sie stärker wird, bitte markieren Sie das Projekt auf Github mit einem Stern 😄.</string>
     <string name="segmentation_mode_single_line">Einzelne Textzeile</string>
     <string name="segmentation_mode_single_char">Einzelnes Zeichen</string>
     <string name="segmentation_mode_circle_word">Wort einkreisen</string>

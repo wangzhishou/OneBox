@@ -658,9 +658,6 @@
     <string name="magnifier">المكبر</string>
     <string name="force_exif_widget_initial_value">قوة القيمة الأولية</string>
     <string name="allow_multiple_languages">السماح بعدة لغات</string>
-    <string name="rate_app">قيم التطبيق</string>
-    <string name="rate">معدل</string>
-    <string name="rate_app_sub">هذا التطبيق مجاني تمامًا، إذا كنت تريد أن يصبح أكبر، يرجى تمييز المشروع بنجمة على Github 😄</string>
     <string name="segmentation_mode_single_line">سطر واحد</string>
     <string name="segmentation_mode_single_char">حرف واحد</string>
     <string name="segmentation_mode_circle_word">كلمة الدائرة</string>
@@ -2276,7 +2273,6 @@
     <string name="scan_action_import_to_2fa">استيراد إلى خزنة 2FA</string>
     <string name="scan_otp_secret_masked">تم اكتشاف مفتاح 2FA (مخفي لحمايتك). اضغط أدناه للاستيراد إلى خزنة كلمات المرور.</string>
     <string name="filter_more">المزيد</string>
-    <string name="rate_app_store_sub">هذا التطبيق مجاني بالكامل — إن وجدته مفيدًا، يرجى تقييمه في المتجر 😄.</string>
     <string name="clear_recent_colors">مسح الألوان الأخيرة</string>
     <string name="color_transparent">شفاف</string>
     <string name="watermark_use_heading">نمط العلامة المائية</string>

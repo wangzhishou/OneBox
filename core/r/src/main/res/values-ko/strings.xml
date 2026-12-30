@@ -3007,4 +3007,11 @@
     <string name="image_source_gallery_desc">기기 갤러리 앱에서 선택</string>
     <string name="image_source_files_desc">시스템 파일 관리자에서 폴더별로 선택(원본 파일 덮어쓰기 지원)</string>
     <string name="image_source_camera_desc">카메라로 바로 촬영하여 가져오기</string>
+    <string name="review_prompt_store_title">OneBox가 유용하셨나요?</string>
+    <string name="review_prompt_store_message">OneBox는 개인 개발자가 꾸준히 관리하며 핵심 도구를 무료로 제공합니다. 최근 사용이 도움이 되셨다면 앱 스토어에 짧은 리뷰를 남겨 주시겠어요? 솔직한 후기가 더 많은 분께 전해지는 힘이 됩니다.</string>
+    <string name="review_prompt_store_confirm">리뷰 남기기</string>
+    <string name="review_prompt_foss_title">OneBox가 마음에 드셨나요?</string>
+    <string name="review_prompt_foss_message">OneBox는 무료 오픈소스로 개인 개발자가 유지 관리하고 있습니다. 도움이 되셨다면 GitHub에 스타를 눌러 주세요. 프로젝트가 계속 성장하는 데 큰 힘이 됩니다.</string>
+    <string name="review_prompt_foss_confirm">GitHub 스타 누르기</string>
+    <string name="review_prompt_later">나중에</string>
 </resources>

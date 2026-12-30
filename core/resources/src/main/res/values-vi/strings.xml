@@ -660,9 +660,6 @@
     <string name="magnifier">Kính lúp</string>
     <string name="force_exif_widget_initial_value">Buộc giá trị ban đầu</string>
     <string name="allow_multiple_languages">Cho phép nhiều ngôn ngữ</string>
-    <string name="rate_app">Đánh giá ứng dụng</string>
-    <string name="rate">Đánh giá</string>
-    <string name="rate_app_sub">Ứng dụng này hoàn toàn miễn phí, nếu bạn muốn nó mạnh mẽ hơn, hãy gắn sao cho dự án trên Github 😄.</string>
     <string name="segmentation_mode_single_line">Văn bản một dòng</string>
     <string name="segmentation_mode_single_char">Một ký tự</string>
     <string name="segmentation_mode_circle_word">Từ dạng vòng</string>

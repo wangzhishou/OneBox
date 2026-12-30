@@ -644,9 +644,6 @@
     <string name="magnifier">Lupa</string>
     <string name="force_exif_widget_initial_value">Forzar valor inicial</string>
     <string name="allow_multiple_languages">Permitir varios idiomas</string>
-    <string name="rate_app">Califica la aplicación</string>
-    <string name="rate">Calificar</string>
-    <string name="rate_app_sub">Esta aplicación es completamente gratuita — si quieres que crezca más, por favor apoya el proyecto en Github 😄.</string>
     <string name="segmentation_mode_single_line">Línea de texto única</string>
     <string name="segmentation_mode_single_char">Carácter único</string>
     <string name="segmentation_mode_circle_word">Palabra en círculo</string>

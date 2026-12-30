@@ -2942,4 +2942,11 @@
     <string name="image_source_gallery_desc">Вибір через галерею пристрою</string>
     <string name="image_source_files_desc">Вибір за теками у файловому менеджері (підтримує перезапис оригіналу)</string>
     <string name="image_source_camera_desc">Зробити фото безпосередньо камерою</string>
+    <string name="review_prompt_store_title">OneBox став у пригоді?</string>
+    <string name="review_prompt_store_message">OneBox підтримується незалежно, а основні інструменти безкоштовні. Якщо застосунок допоміг вам, чи знайдеться кілька секунд залишити відгук у магазині? Кожен щирий відгук допомагає іншим відкрити його для себе.</string>
+    <string name="review_prompt_store_confirm">Залишити відгук</string>
+    <string name="review_prompt_foss_title">Подобається OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox — безкоштовний проєкт із відкритим кодом, що підтримується незалежно. Якщо він вам допомагає, зірочка на GitHub дуже багато значить і допомагає проєкту розвиватися.</string>
+    <string name="review_prompt_foss_confirm">Зірка на GitHub</string>
+    <string name="review_prompt_later">Пізніше</string>
 </resources>

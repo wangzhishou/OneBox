@@ -214,6 +214,12 @@ interface SettingsInteractor : SimpleSettingsInteractor {
     /** 记录一次评分弹层发起失败:不消耗次数、不清零成功计数,仅进入短冷却退避 */
     suspend fun registerInAppReviewFailedAttempt()
 
+    /** 用户是否已主动点击前往评分/点星,置位后永久不再弹出引导 */
+    suspend fun isInAppReviewCompleted(): Boolean
+
+    /** 标记用户已前往评分/点星,后续不再弹出好评引导 */
+    suspend fun markInAppReviewCompleted()
+
     suspend fun setColorBlindType(value: Int?)
 
     suspend fun toggleFavoriteScreen(screenId: Int)

@@ -644,9 +644,6 @@
     <string name="magnifier">आवर्धक</string>
     <string name="force_exif_widget_initial_value">प्रारंभिक मान बलपूर्वक</string>
     <string name="allow_multiple_languages">कई भाषाओं की अनुमति दें</string>
-    <string name="rate_app">ऐप को रेट करें</string>
-    <string name="rate">रेट करें</string>
-    <string name="rate_app_sub">यह ऐप पूरी तरह से मुफ़्त है — यदि आप इसे और मजबूत बनाना चाहते हैं, तो कृपया Github पर प्रोजेक्ट को स्टार करें 😄।</string>
     <string name="segmentation_mode_single_line">एकल पाठ पंक्ति</string>
     <string name="segmentation_mode_single_char">एकल वर्ण</string>
     <string name="segmentation_mode_circle_word">शब्द को वृत्त करें</string>

@@ -3006,4 +3006,11 @@
     <string name="image_source_gallery_desc">Über die Geräte-Galerie auswählen</string>
     <string name="image_source_files_desc">Ordner im System-Dateimanager durchsuchen (unterstützt Überschreiben)</string>
     <string name="image_source_camera_desc">Direkt mit der Kamera aufnehmen</string>
+    <string name="review_prompt_store_title">Hilft dir OneBox weiter?</string>
+    <string name="review_prompt_store_message">OneBox wird unabhängig gepflegt und bietet die wichtigsten Tools kostenlos an. Wenn es dir geholfen hat, hast du ein paar Sekunden für eine Bewertung im App Store? Jede ehrliche Rückmeldung hilft anderen, die App zu entdecken.</string>
+    <string name="review_prompt_store_confirm">Bewertung schreiben</string>
+    <string name="review_prompt_foss_title">Gefällt dir OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox ist kostenlos, Open Source und wird unabhängig gepflegt. Wenn es dir weiterhilft, bedeutet ein kurzer Stern auf GitHub sehr viel und macht das Projekt sichtbarer.</string>
+    <string name="review_prompt_foss_confirm">GitHub-Star geben</string>
+    <string name="review_prompt_later">Vielleicht später</string>
 </resources>

@@ -3006,4 +3006,11 @@
     <string name="image_source_gallery_desc">Elegir desde la galería del dispositivo</string>
     <string name="image_source_files_desc">Explorar carpetas en el gestor de archivos (admite sobrescribir el original)</string>
     <string name="image_source_camera_desc">Tomar una foto directamente con la cámara</string>
+    <string name="review_prompt_store_title">¿Te resulta útil OneBox?</string>
+    <string name="review_prompt_store_message">OneBox se mantiene de forma independiente con herramientas esenciales gratuitas. Si te ha ayudado, ¿podrías dedicar unos segundos a dejar una reseña en la tienda? Cada opinión sincera ayuda a que más personas la descubran.</string>
+    <string name="review_prompt_store_confirm">Escribir reseña</string>
+    <string name="review_prompt_foss_title">¿Te gusta OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox es gratuito, de código abierto y se mantiene de forma independiente. Si te ha sido útil, una estrella en GitHub significa mucho y ayuda a que más gente conozca el proyecto.</string>
+    <string name="review_prompt_foss_confirm">Dar estrella en GitHub</string>
+    <string name="review_prompt_later">Quizás más tarde</string>
 </resources>

@@ -633,9 +633,6 @@
     <string name="speed">Viteză</string>
     <string name="dehaze">Dehaze</string>
     <string name="omega">Omega</string>
-    <string name="rate_app">Evaluați aplicația</string>
-    <string name="rate">Evaluați</string>
-    <string name="rate_app_sub">Această aplicație este complet gratuită, dacă doriți să devină mai mare, vă rugăm să vedeți proiectul pe Github 😄</string>
     <string name="gradient_type_linear">Liniar</string>
     <string name="gradient_type_radial">Radial</string>
     <string name="gradient_type_sweep">Mătura</string>

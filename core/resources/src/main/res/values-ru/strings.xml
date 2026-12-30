@@ -644,9 +644,6 @@
     <string name="magnifier">Лупа</string>
     <string name="force_exif_widget_initial_value">Принудительное начальное значение</string>
     <string name="allow_multiple_languages">Разрешить несколько языков</string>
-    <string name="rate_app">Оцените приложение</string>
-    <string name="rate">Оценить</string>
-    <string name="rate_app_sub">Это приложение полностью бесплатно — если вы хотите, чтобы оно развивалось, поставьте звезду проекту на Github 😄.</string>
     <string name="segmentation_mode_single_line">Одна строка текста</string>
     <string name="segmentation_mode_single_char">Один символ</string>
     <string name="segmentation_mode_circle_word">Обвести слово</string>
@@ -2265,7 +2262,6 @@
     <string name="scan_action_import_to_2fa">Импортировать в 2FA</string>
     <string name="scan_otp_secret_masked">Обнаружен ключ 2FA (скрыт ради безопасности и не сохраняется в истории). Нажмите ниже для импорта.</string>
     <string name="filter_more">Ещё</string>
-    <string name="rate_app_store_sub">Это приложение полностью бесплатно — если оно вам полезно, поставьте оценку в магазине 😄.</string>
     <string name="clear_recent_colors">Очистить недавние цвета</string>
     <string name="color_transparent">Прозрачный</string>
     <string name="watermark_no_photo_time">В этом фото не найдено время съёмки.</string>

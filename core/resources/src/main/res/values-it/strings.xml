@@ -661,9 +661,6 @@
     <string name="magnifier">Lente d\'ingrandimento</string>
     <string name="force_exif_widget_initial_value">Forza valore iniziale</string>
     <string name="allow_multiple_languages">Consenti più lingue</string>
-    <string name="rate_app">Valuta l\'app</string>
-    <string name="rate">Valutazione</string>
-    <string name="rate_app_sub">Questa app è completamente gratuita; se desideri che diventi ancora più potente, aggiungi una stella al progetto su Github 😄.</string>
     <string name="segmentation_mode_single_line">Testo su una riga</string>
     <string name="segmentation_mode_single_char">Carattere singolo</string>
     <string name="segmentation_mode_circle_word">Parola in anello</string>
@@ -2258,5 +2255,4 @@
     <string name="scan_content_type_otp_auth">Chiave 2FA</string>
     <string name="scan_action_import_to_2fa">Importa nella cassaforte 2FA</string>
     <string name="scan_otp_secret_masked">Chiave 2FA rilevata (nascosta per sicurezza). Tocca sotto per importare nella cassaforte.</string>
-    <string name="rate_app_store_sub">Questa app è completamente gratuita: se ti è utile, lascia una valutazione sullo store 😄.</string>
 </resources>

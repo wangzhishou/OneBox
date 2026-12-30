@@ -2993,4 +2993,11 @@
     <string name="image_source_gallery_desc">Chọn từ ứng dụng thư viện của thiết bị</string>
     <string name="image_source_files_desc">Duyệt thư mục trong trình quản lý tệp (hỗ trợ ghi đè tệp gốc)</string>
     <string name="image_source_camera_desc">Chụp ảnh mới trực tiếp bằng máy ảnh</string>
+    <string name="review_prompt_store_title">OneBox có hữu ích với bạn không?</string>
+    <string name="review_prompt_store_message">OneBox được duy trì độc lập với các công cụ cốt lõi miễn phí. Nếu ứng dụng vừa giúp ích cho bạn, bạn có thể dành vài giây để lại đánh giá trên cửa hàng ứng dụng không? Mỗi nhận xét chân thực đều giúp nhiều người hơn biết đến nó.</string>
+    <string name="review_prompt_store_confirm">Viết đánh giá</string>
+    <string name="review_prompt_foss_title">Bạn thích OneBox chứ?</string>
+    <string name="review_prompt_foss_message">OneBox miễn phí, mã nguồn mở và được duy trì độc lập. Nếu thấy hữu ích, một ngôi sao trên GitHub sẽ là động lực rất lớn giúp dự án tiếp tục phát triển.</string>
+    <string name="review_prompt_foss_confirm">Tặng sao trên GitHub</string>
+    <string name="review_prompt_later">Để sau</string>
 </resources>

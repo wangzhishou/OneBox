@@ -3006,4 +3006,11 @@
     <string name="image_source_gallery_desc">डिवाइस के गैलरी ऐप से चुनें</string>
     <string name="image_source_files_desc">सिस्टम फ़ाइल मैनेजर में फ़ोल्डर से चुनें (मूल फ़ाइल ओवरराइट करने का समर्थन)</string>
     <string name="image_source_camera_desc">कैमरे से सीधे नई फ़ोटो खींचें</string>
+    <string name="review_prompt_store_title">क्या OneBox आपके काम आ रहा है?</string>
+    <string name="review_prompt_store_message">OneBox स्वतंत्र रूप से विकसित किया जाता है और इसके मुख्य टूल मुफ़्त हैं। अगर इसने आपकी मदद की है, तो क्या आप ऐप स्टोर पर समीक्षा लिखने के लिए कुछ सेकंड निकाल सकते हैं? हर सच्ची समीक्षा और लोगों तक इसे पहुँचाने में मदद करती है।</string>
+    <string name="review_prompt_store_confirm">समीक्षा लिखें</string>
+    <string name="review_prompt_foss_title">क्या आपको OneBox पसंद आ रहा है?</string>
+    <string name="review_prompt_foss_message">OneBox मुफ़्त, ओपन-सोर्स और स्वतंत्र रूप से संचालित है। अगर यह आपके लिए उपयोगी रहा है, तो GitHub पर एक स्टार देना बहुत मायने रखता है और प्रोजेक्ट को आगे बढ़ाने में मदद करता है।</string>
+    <string name="review_prompt_foss_confirm">GitHub पर स्टार दें</string>
+    <string name="review_prompt_later">शायद बाद में</string>
 </resources>

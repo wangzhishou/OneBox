@@ -26,6 +26,8 @@ import com.t8rin.imagetoolbox.core.settings.di.SettingsStateEntryPoint
 import com.t8rin.imagetoolbox.core.settings.domain.SettingsManager
 import com.t8rin.imagetoolbox.core.utils.makeLog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -56,7 +58,13 @@ object InAppReviewPrompt {
                     lifecycle = activity.lifecycle,
                     trigger = trigger,
                     showPrompt = {
-                        ReviewPromptUiHost.show()
+                        ReviewPromptUiHost.show(
+                            onConfirm = {
+                                CoroutineScope(Dispatchers.IO).launch {
+                                    runCatching { settings.markInAppReviewCompleted() }
+                                }
+                            }
+                        )
                         true
                     },
                 )

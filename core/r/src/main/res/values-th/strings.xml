@@ -2905,4 +2905,11 @@
     <string name="image_source_gallery_desc">เลือกจากแอปแกลเลอรีของเครื่อง</string>
     <string name="image_source_files_desc">เลือกตามโฟลเดอร์ผ่านตัวจัดการไฟล์ (รองรับการเขียนทับไฟล์ต้นฉบับ)</string>
     <string name="image_source_camera_desc">ถ่ายภาพใหม่ด้วยกล้องโดยตรง</string>
+    <string name="review_prompt_store_title">OneBox ช่วยงานคุณได้ดีไหม?</string>
+    <string name="review_prompt_store_message">OneBox พัฒนาและดูแลโดยนักพัฒนาอิสระ พร้อมเครื่องมือหลักให้ใช้ฟรี หากแอปนี้ช่วยคุณได้จริง ขอเวลาสักไม่กี่วินาทีเขียนรีวิวในร้านค้าแอปได้ไหมครับ ทุกความเห็นจริงใจช่วยให้คนอื่นค้นพบแอปนี้มากขึ้น</string>
+    <string name="review_prompt_store_confirm">เขียนรีวิว</string>
+    <string name="review_prompt_foss_title">ชอบ OneBox ไหม?</string>
+    <string name="review_prompt_foss_message">OneBox เป็นโอเพนซอร์สฟรีที่ดูแลโดยนักพัฒนาอิสระ หากมีประโยชน์กับคุณ การกดดาวบน GitHub มีความหมายมากและช่วยให้โปรเจกต์นี้ไปต่อได้ไกลขึ้น</string>
+    <string name="review_prompt_foss_confirm">กดดาวบน GitHub</string>
+    <string name="review_prompt_later">ไว้คราวหน้า</string>
 </resources>

@@ -3006,4 +3006,11 @@
     <string name="image_source_gallery_desc">Pumili mula sa gallery app ng device</string>
     <string name="image_source_files_desc">Mag-browse sa system file manager (sinusuportahan ang pag-overwrite ng orihinal)</string>
     <string name="image_source_camera_desc">Direktang kumuha ng bagong larawan gamit ang camera</string>
+    <string name="review_prompt_store_title">Nakatutulong ba ang OneBox?</string>
+    <string name="review_prompt_store_message">Independyenteng pinapanatili ang OneBox na may mga libreng pangunahing tool. Kung nakatulong ito sa iyo, puwede ka bang maglaan ng ilang segundo para mag-iwan ng review sa app store? Bawat tapat na review ay tumutulong sa mas maraming tao na matuklasan ito.</string>
+    <string name="review_prompt_store_confirm">Mag-iwan ng review</string>
+    <string name="review_prompt_foss_title">Nagugustuhan mo ba ang OneBox?</string>
+    <string name="review_prompt_foss_message">Libre, open-source, at independyenteng pinapanatili ang OneBox. Kung nakakatulong ito, malaking bagay ang isang star sa GitHub at nakakatulong itong maipakilala ang proyekto sa mas marami.</string>
+    <string name="review_prompt_foss_confirm">I-star sa GitHub</string>
+    <string name="review_prompt_later">Mamaya na</string>
 </resources>

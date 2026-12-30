@@ -460,7 +460,6 @@
     <string name="no_connection">Ingen forbindelse, tjek det og prøv igen for at downloade togmodeller</string>
     <string name="downloaded_languages">Downloadede sprog</string>
     <string name="segmentation_mode">Segmenteringstilstand</string>
-    <string name="rate_app">Bedøm app</string>
     <string name="segmentation_mode_osd_only">Kun scriptregistrering &amp;</string>
     <string name="segmentation_mode_auto">Auto</string>
     <string name="segmentation_mode_auto_osd">Automatisk orientering &amp; Scriptgenkendelse</string>
@@ -613,8 +612,6 @@
     <string name="dehaze">Dehaze</string>
     <string name="omega">Omega</string>
     <string name="pdf_tools">PDF-værktøjer</string>
-    <string name="rate">Sats</string>
-    <string name="rate_app_sub">Denne app er helt gratis, hvis du vil have den til at blive større, så stjerne projektet på Github 😄</string>
     <string name="vintage">Årgang</string>
     <string name="browni">Browni</string>
     <string name="warm">Varm</string>

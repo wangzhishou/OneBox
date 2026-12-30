@@ -3006,4 +3006,11 @@
     <string name="image_source_gallery_desc">呼叫手機系統相簿應用選取</string>
     <string name="image_source_files_desc">透過系統檔案管理器按資料夾選取（支援覆蓋原檔案）</string>
     <string name="image_source_camera_desc">直接開啟相機拍攝取得圖片</string>
+    <string name="review_prompt_store_title">用得順手嗎？</string>
+    <string name="review_prompt_store_message">萬寶盒由獨立開發者持續維護，核心工具免費無套路。如果這幾次使用剛好幫到了你，方便花幾秒到應用程式商店留個評價嗎？每一則真實回饋，都能讓更多人發現它。</string>
+    <string name="review_prompt_store_confirm">去寫個評價</string>
+    <string name="review_prompt_foss_title">喜歡 OneBox 嗎？</string>
+    <string name="review_prompt_foss_message">OneBox 堅持免費開源維護。如果它幫到了你，歡迎到 GitHub 點一顆 Star——這是開源專案走得更遠最好的動力。</string>
+    <string name="review_prompt_foss_confirm">去點 Star</string>
+    <string name="review_prompt_later">下次再說</string>
 </resources>

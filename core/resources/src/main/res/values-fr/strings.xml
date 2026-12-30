@@ -660,9 +660,6 @@
     <string name="magnifier">Loupe</string>
     <string name="force_exif_widget_initial_value">Forcer la valeur initiale</string>
     <string name="allow_multiple_languages">Autoriser plusieurs langues</string>
-    <string name="rate_app">Noter l\'application</string>
-    <string name="rate">Noter</string>
-    <string name="rate_app_sub">Cette application est entièrement gratuite. Si vous souhaitez qu\'elle devienne plus puissante, ajoutez une étoile au projet sur Github 😄.</string>
     <string name="segmentation_mode_single_line">Texte sur une ligne</string>
     <string name="segmentation_mode_single_char">Caractère unique</string>
     <string name="segmentation_mode_circle_word">Mot en cercle</string>

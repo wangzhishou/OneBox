@@ -569,9 +569,6 @@
     <string name="side_by_side">Side by Side</string>
     <string name="toggle_tap">Toggle Tap</string>
     <string name="transparency">Transparency</string>
-    <string name="rate_app">Rate App</string>
-    <string name="rate">باھا</string>
-    <string name="rate_app_sub">بۇ دېتال پۈتۈنلەي ھەقسىز ، ئەگەر ئۇنىڭ تېخىمۇ چوڭ بولۇشىنى ئۈمىد قىلسىڭىز ، Github on تۈرىنى باشلاڭ</string>
     <string name="segmentation_mode_osd_only">يۆنىلىش &amp; قوليازما بايقاش</string>
     <string name="segmentation_mode_auto_osd">ئاپتوماتىك يۆنىلىش &amp; قوليازما بايقاش</string>
     <string name="segmentation_mode_auto_only">پەقەت ئاپتوماتىك</string>

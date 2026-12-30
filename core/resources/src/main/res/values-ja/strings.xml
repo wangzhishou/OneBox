@@ -643,9 +643,6 @@
     <string name="magnifier">拡大鏡</string>
     <string name="force_exif_widget_initial_value">初期値を強制</string>
     <string name="allow_multiple_languages">複数の言語を許可</string>
-    <string name="rate_app">アプリを評価</string>
-    <string name="rate">評価</string>
-    <string name="rate_app_sub">このアプリは完全無料です — より強力にしたい場合は、Github でプロジェクトにスターを付けてください 😄。</string>
     <string name="segmentation_mode_single_line">単一テキスト行</string>
     <string name="segmentation_mode_single_char">単一文字</string>
     <string name="segmentation_mode_circle_word">単語を丸で囲む</string>

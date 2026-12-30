@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 不放任何渠道 SDK。
  *
  * 门控规则(与 google 渠道原实现一一对应,改动需同步两处文档):
+ * - 用户已点击主按钮成功前往评分/点星(IN_APP_REVIEW_COMPLETED)后永久不再弹;
  * - 累计成功时刻达到 [PROMPT_AFTER_MOMENTS] 次才考虑弹;
  * - 每个安装最多发起 [MAX_PROMPTS] 次;
  * - 两次之间至少隔 [PROMPT_COOLDOWN_MS];
@@ -95,6 +96,7 @@ internal object InAppReviewPromptCore {
         try {
             // 门控判断全部落一行日志:Play 侧弹不弹永远无回调,能观测的只有"我们为什么没发起"
             // 和"发起时 API 是成功还是失败"这两件事(logcat tag: InAppReviewPrompt)
+            val completed = settings.isInAppReviewCompleted()
             val moments = settings.getSuccessfulMomentCount()
             val launchedCount = settings.getInAppReviewPromptCount()
             val now = System.currentTimeMillis()
@@ -103,6 +105,7 @@ internal object InAppReviewPromptCore {
             val cooldownLeftMs = (lastPromptAt + PROMPT_COOLDOWN_MS - now).coerceAtLeast(0L)
             val failBackoffLeftMs = (lastFailedAt + FAILED_COOLDOWN_MS - now).coerceAtLeast(0L)
             val blockedReason = when {
+                completed -> "already_completed"
                 moments < PROMPT_AFTER_MOMENTS -> "moments=$moments<${PROMPT_AFTER_MOMENTS}"
                 launchedCount >= MAX_PROMPTS -> "launched=$launchedCount>=${MAX_PROMPTS}"
                 cooldownLeftMs > 0L -> "cooldown=${cooldownLeftMs / 3_600_000L}h"

@@ -479,9 +479,6 @@
     <string name="dehaze">Абезгазаваць</string>
     <string name="omega">Амега</string>
     <string name="pdf_tools">Інструменты PDF</string>
-    <string name="rate_app">Ацаніць дадатак</string>
-    <string name="rate">Стаўка</string>
-    <string name="rate_app_sub">Гэта дадатак цалкам бясплатнае, калі вы хочаце, каб яно стала большым, пазначце праект зоркай на Github 😄</string>
     <string name="color_matrix_4x4">Каляровая матрыца 4х4</string>
     <string name="color_matrix_3x3">Каляровая матрыца 3х3</string>
     <string name="polaroid">Паляроід</string>

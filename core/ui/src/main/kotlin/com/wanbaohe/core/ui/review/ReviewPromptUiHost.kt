@@ -31,7 +31,7 @@ import androidx.compose.runtime.setValue
  * 从 [InAppReviewPromptCore] 传到根 Composable。
  *
  * 用法:渠道实现调 [show],根 Composable(feature:app 的 GithubReviewDialogHost)读
- * [visible] 决定是否渲染,用户选择后调 [dismiss]。
+ * [visible] 决定是否渲染;用户关闭时调 [dismiss],确认前往评分/点星时调 [confirm]。
  *
  * 线程约束:只在主线程读写——[show] 由 AppActivity 的 lifecycleScope 调用,
  * [dismiss] 来自 Compose 点击回调,都天然满足。
@@ -39,15 +39,26 @@ import androidx.compose.runtime.setValue
 object ReviewPromptUiHost {
 
     private var visibleState by mutableStateOf(false)
+    private var onConfirmed: (() -> Unit)? = null
 
     /** 当前是否应当显示好评引导层 */
     val visible: Boolean get() = visibleState
 
-    fun show() {
+    fun show(onConfirm: (() -> Unit)? = null) {
+        onConfirmed = onConfirm
         visibleState = true
+    }
+
+    /** 用户主动点击确认前往评价/点星后收起弹层并触发回调(如标记永久不再弹出) */
+    fun confirm() {
+        visibleState = false
+        val callback = onConfirmed
+        onConfirmed = null
+        callback?.invoke()
     }
 
     fun dismiss() {
         visibleState = false
+        onConfirmed = null
     }
 }

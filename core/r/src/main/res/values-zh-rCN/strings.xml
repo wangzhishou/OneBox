@@ -3162,4 +3162,11 @@
     <string name="image_source_gallery_desc">调用手机系统相册应用选取</string>
     <string name="image_source_files_desc">通过系统文件管理器按目录选取（支持覆盖原文件）</string>
     <string name="image_source_camera_desc">直接打开相机拍摄获取图片</string>
+    <string name="review_prompt_store_title">用得顺手吗？</string>
+    <string name="review_prompt_store_message">万宝盒由个人持续维护，核心工具免费无套路。如果这几次使用刚好帮到了你，方便花几秒去应用商店留个评价吗？每一条真实反馈，都能让它被更多人看见。</string>
+    <string name="review_prompt_store_confirm">去写个评价</string>
+    <string name="review_prompt_foss_title">喜欢 OneBox 吗？</string>
+    <string name="review_prompt_foss_message">OneBox 坚持免费开源维护。如果它帮到了你，欢迎到 GitHub 点一颗 Star——这是开源项目走得更远最好的燃料。</string>
+    <string name="review_prompt_foss_confirm">去点 Star</string>
+    <string name="review_prompt_later">下次再说</string>
 </resources>

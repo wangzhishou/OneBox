@@ -644,9 +644,6 @@
     <string name="magnifier">Pembesar</string>
     <string name="force_exif_widget_initial_value">Paksa nilai awal</string>
     <string name="allow_multiple_languages">Izinkan banyak bahasa</string>
-    <string name="rate_app">Beri peringkat aplikasi</string>
-    <string name="rate">Beri peringkat</string>
-    <string name="rate_app_sub">Aplikasi ini sepenuhnya gratis — jika Anda ingin aplikasi ini berkembang, silakan bintangi proyek di Github 😄.</string>
     <string name="segmentation_mode_single_line">Baris teks tunggal</string>
     <string name="segmentation_mode_single_char">Karakter tunggal</string>
     <string name="segmentation_mode_circle_word">Lingkari kata</string>

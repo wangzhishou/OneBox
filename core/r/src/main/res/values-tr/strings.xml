@@ -3018,4 +3018,11 @@
     <string name="image_source_gallery_desc">Cihaz galerisi uygulamasından seçin</string>
     <string name="image_source_files_desc">Sistem dosya yöneticisinden seçin (orijinal dosyanın üzerine yazmayı destekler)</string>
     <string name="image_source_camera_desc">Kamerayla doğrudan yeni fotoğraf çekin</string>
+    <string name="review_prompt_store_title">OneBox işine yarıyor mu?</string>
+    <string name="review_prompt_store_message">OneBox bağımsız olarak geliştiriliyor ve temel araçları ücretsiz sunuyor. İşini kolaylaştırdıysa mağazada birkaç saniyeni ayırıp değerlendirme bırakabilir misin? Her samimi yorum daha fazla kişiye ulaşmasına yardımcı olur.</string>
+    <string name="review_prompt_store_confirm">Değerlendirme yaz</string>
+    <string name="review_prompt_foss_title">OneBox\'ı sevdin mi?</string>
+    <string name="review_prompt_foss_message">OneBox ücretsiz, açık kaynaklı ve bağımsız olarak sürdürülen bir projedir. Faydalı buluyorsan GitHub\'da yıldız vermen çok değerli ve daha fazla kişinin projeyi keşfetmesine yardımcı olur.</string>
+    <string name="review_prompt_foss_confirm">GitHub\'da yıldızla</string>
+    <string name="review_prompt_later">Belki sonra</string>
 </resources>

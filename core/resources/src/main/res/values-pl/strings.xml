@@ -661,9 +661,6 @@
     <string name="magnifier">Lupa</string>
     <string name="force_exif_widget_initial_value">Wymuś wartość początkową</string>
     <string name="allow_multiple_languages">Zezwalaj na wiele języków</string>
-    <string name="rate_app">Oceń aplikację</string>
-    <string name="rate">Ocena</string>
-    <string name="rate_app_sub">Ta aplikacja jest całkowicie darmowa. Jeśli chcesz, aby była jeszcze lepsza, dodaj projektowi gwiazdkę na GitHubie 😄.</string>
     <string name="segmentation_mode_single_line">Tekst jednowierszowy</string>
     <string name="segmentation_mode_single_char">Pojedynczy znak</string>
     <string name="segmentation_mode_circle_word">Słowo w pierścieniu</string>
@@ -2258,5 +2255,4 @@
     <string name="scan_content_type_otp_auth">Klucz 2FA</string>
     <string name="scan_action_import_to_2fa">Importuj do sejfu 2FA</string>
     <string name="scan_otp_secret_masked">Wykryto klucz 2FA (ukryty ze względów bezpieczeństwa). Dotknij poniżej, aby zaimportować.</string>
-    <string name="rate_app_store_sub">Ta aplikacja jest całkowicie bezpłatna — jeśli jest Ci przydatna, zostaw ocenę w sklepie 😄.</string>
 </resources>

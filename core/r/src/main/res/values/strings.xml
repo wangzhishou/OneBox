@@ -3198,4 +3198,11 @@
     <string name="image_source_gallery_desc">Pick from your device gallery app</string>
     <string name="image_source_files_desc">Browse folders in system file manager (supports overwriting original files)</string>
     <string name="image_source_camera_desc">Capture a new photo directly with camera</string>
+    <string name="review_prompt_store_title">Finding OneBox useful?</string>
+    <string name="review_prompt_store_message">OneBox is independently maintained with free core tools. If it has helped you out, could you spare a few seconds to leave a review on the app store? Every honest review helps more people discover it.</string>
+    <string name="review_prompt_store_confirm">Leave a review</string>
+    <string name="review_prompt_foss_title">Enjoying OneBox?</string>
+    <string name="review_prompt_foss_message">OneBox is free, open-source, and independently maintained. If it has been helpful, a quick star on GitHub means a lot and helps more people discover it.</string>
+    <string name="review_prompt_foss_confirm">Star on GitHub</string>
+    <string name="review_prompt_later">Maybe later</string>
 </resources>

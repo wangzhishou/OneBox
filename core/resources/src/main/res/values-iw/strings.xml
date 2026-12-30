@@ -564,9 +564,6 @@
     <string name="dehaze">מעורפל</string>
     <string name="omega">אוֹמֶגָה</string>
     <string name="pdf_tools">כלי PDF</string>
-    <string name="rate_app">דרג אפליקציה</string>
-    <string name="rate">ציון</string>
-    <string name="rate_app_sub">האפליקציה הזו חינמית לחלוטין, אם אתה רוצה שהיא תהפוך לגדולה יותר, נא לככב את הפרויקט ב- Github 😄</string>
     <string name="color_matrix_4x4">צבע מטריקס 4x4</string>
     <string name="color_matrix_3x3">מטריצת צבע 3x3</string>
     <string name="simple_effects">אפקטים פשוטים</string>
