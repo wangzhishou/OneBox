@@ -19,6 +19,7 @@
 
 package com.wanbaohe.profile
 
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -27,9 +28,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,6 +55,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 import com.wanbaohe.profile.components.ProfileAssetSection
 import com.wanbaohe.profile.components.ProfileIdentityHeader
+import com.wanbaohe.profile.components.hasUnreadProfileMessages
 import com.wanbaohe.profile.model.ProfileSetting
 import com.wanbaohe.profile.settingItem.ProfileGroup
 import com.wanbaohe.profile.settingItem.ProfileSettingItem
@@ -67,6 +71,13 @@ fun ProfileScreen(
     val groups = rememberProfileGroups()
     val isPortrait by isShellPortraitOrientationAsState()
     val state = rememberLazyListState()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val barState = scrollBehavior.state
+    val showCompactTitle by remember(barState) {
+        computedStateOf { barState.heightOffset < 0f }
+    }
+    // Medium 顶栏会同时组合展开、折叠两份标题，未读数只在页面订阅一次。
+    val unread = LocalLoginState.current.isLogin && hasUnreadProfileMessages()
     val scope = rememberCoroutineScope()
     val cache = remember { LazyLayoutCacheWindow(aheadFraction = .5f, behindFraction = .3f) }
     val horizontal = AppTheme.dimens.pageHorizontal
@@ -90,16 +101,29 @@ fun ProfileScreen(
         Row(Modifier.widthIn(max = widthLimit).fillMaxSize()) {
             BaseScreen(
                 modifier = Modifier.weight(if (split) .46f else 1f),
-                title = { ProfileIdentityHeader(state, paneWidth, loginComponent) },
-                type = EnhancedTopAppBarType.Normal,
+                title = { ProfileIdentityHeader(false, paneWidth, loginComponent, unread) },
+                collapsedTitle = {
+                    // 完全展开时不挂载透明的交互控件，避免点击上方空白误进登录页。
+                    if (showCompactTitle) ProfileIdentityHeader(true, paneWidth, loginComponent, unread)
+                },
+                type = EnhancedTopAppBarType.Medium,
+                scrollBehavior = scrollBehavior,
                 onGoBack = { appComponent.onGoBack() },
-                onTitleClick = { scope.launch { state.animateScrollToItem(0) } },
+                onTitleClick = {
+                    scope.launch {
+                        state.animateScrollToItem(0)
+                        if (barState.heightOffset < 0f) {
+                            animate(barState.heightOffset, 0f) { offset, _ -> barState.heightOffset = offset }
+                        }
+                        barState.contentOffset = 0f
+                    }
+                },
                 isShowDefaultActions = false,
                 navigationIcon = {},
                 showNavigationBarsPadding = false,
             ) {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
                     state = state,
                     cacheWindow = cache,
                     contentPadding = PaddingValues(start = horizontal, end = horizontal, bottom = 24.dp),

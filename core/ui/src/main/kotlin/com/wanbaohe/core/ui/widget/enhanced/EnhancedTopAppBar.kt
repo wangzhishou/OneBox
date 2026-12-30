@@ -43,6 +43,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.TwoRowsTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,7 +64,8 @@ fun EnhancedTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     type: EnhancedTopAppBarType = EnhancedTopAppBarType.Normal,
     drawHorizontalStroke: Boolean = true,
-    isGlassActive: Boolean = false
+    isGlassActive: Boolean = false,
+    collapsedTitle: (@Composable () -> Unit)? = null,
 ) {
     // 解析 TopAppBar 的玻璃背景 Modifier
     val topBarGlassModifier = if (isGlassActive) {
@@ -120,17 +122,30 @@ fun EnhancedTopAppBar(
             }
 
             EnhancedTopAppBarType.Medium -> {
-                MediumTopAppBar(
-                    title = { TopAppBarTitle(title) },
-                    modifier = topBarGlassModifier.drawHorizontalStroke(
-                        enabled = resolvedDrawHorizontalStroke
-                    ),
-                    navigationIcon = navigationIcon,
-                    actions = actions,
-                    windowInsets = windowInsets,
-                    colors = resolvedColors,
-                    scrollBehavior = scrollBehavior
-                )
+                val barModifier = topBarGlassModifier.drawHorizontalStroke(enabled = resolvedDrawHorizontalStroke)
+                if (collapsedTitle == null) {
+                    MediumTopAppBar(
+                        title = { TopAppBarTitle(title) },
+                        modifier = barModifier,
+                        navigationIcon = navigationIcon,
+                        actions = actions,
+                        windowInsets = windowInsets,
+                        colors = resolvedColors,
+                        scrollBehavior = scrollBehavior,
+                    )
+                } else {
+                    TwoRowsTopAppBar(
+                        title = { expanded -> TopAppBarTitle(if (expanded) title else collapsedTitle) },
+                        modifier = barModifier,
+                        collapsedHeight = TopAppBarDefaults.MediumAppBarCollapsedHeight,
+                        expandedHeight = TopAppBarDefaults.MediumAppBarExpandedHeight,
+                        navigationIcon = navigationIcon,
+                        actions = actions,
+                        windowInsets = windowInsets,
+                        colors = resolvedColors,
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
             }
 
             EnhancedTopAppBarType.Large -> {

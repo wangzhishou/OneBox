@@ -22,7 +22,6 @@ package com.wanbaohe.profile.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -63,21 +62,18 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun ProfileIdentityHeader(
-    state: LazyListState,
+    collapsed: Boolean,
     paneWidth: Dp,
     loginComponent: LoginComponent,
+    unread: Boolean,
 ) {
     val login = LocalLoginState.current
     val navigate = LocalOnNavigate.current
     val horizontal = AppTheme.dimens.pageHorizontal
     val density = LocalDensity.current
-    val threshold = with(density) { 28.dp.toPx() }
-    val scrolled by remember(state, threshold) {
-        computedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset >= threshold }
-    }
     // 预留头像、间距和两个带标签的入口，账号名至少能容纳五个字。
     val minAccountWidth = 40.dp + 12.dp + with(density) { 16.sp.toDp() * 5 }
-    val compact = scrolled || paneWidth - horizontal * 2 < minAccountWidth + (76.dp + 8.dp) * 2
+    val compact = collapsed || paneWidth - horizontal * 2 < minAccountWidth + (76.dp + 8.dp) * 2
 
     Row(
         modifier = Modifier.fillMaxWidth().padding(
@@ -97,7 +93,13 @@ internal fun ProfileIdentityHeader(
             )
         }
         if (login.isLogin) {
-            MessageCenterAction(compact)
+            ProfileHeaderAction(
+                label = stringResource(R.string.notification_center),
+                icon = Icons.Outlined.LineNotifications,
+                compact = compact,
+                onClick = { navigate(Screen.Notification) },
+                unread = unread,
+            )
         } else {
             ProfileHeaderAction(
                 label = stringResource(R.string.local_profile_short),
@@ -213,9 +215,8 @@ private fun ProfileHeaderAction(
 }
 
 @Composable
-private fun MessageCenterAction(compact: Boolean) {
+internal fun hasUnreadProfileMessages(): Boolean {
     val context = LocalComponentActivity.current
-    val navigate = LocalOnNavigate.current
     val scope = rememberCoroutineScope()
     val repository = remember(context) {
         EntryPointAccessors.fromApplication(
@@ -227,11 +228,5 @@ private fun MessageCenterAction(compact: Boolean) {
         onPauseOrDispose { refresh.cancel() }
     }
     val unread by repository.unreadCount.collectAsState()
-    ProfileHeaderAction(
-        label = stringResource(R.string.notification_center),
-        icon = Icons.Outlined.LineNotifications,
-        compact = compact,
-        onClick = { navigate(Screen.Notification) },
-        unread = unread > 0,
-    )
+    return unread > 0
 }

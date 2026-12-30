@@ -171,6 +171,7 @@ fun BaseScreen(
     type: EnhancedTopAppBarType = EnhancedTopAppBarType.Center,
     containerColor: Color? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    collapsedTitle: (@Composable () -> Unit)? = null,
     // 传入后，点击标题栏会把内容滚动区一次性送回首条；不传则标题栏无任何点击行为
     onTitleClick: (() -> Unit)? = null,
     consumeImeInsets: Boolean = false,
@@ -226,6 +227,7 @@ fun BaseScreen(
                     modifier = titleBarTapModifier,
                     type = type,
                     title = title,
+                    collapsedTitle = collapsedTitle,
                     isGlassActive = isGlassActive,
                     navigationIcon = {
                         if (navigationIcon != null) {
