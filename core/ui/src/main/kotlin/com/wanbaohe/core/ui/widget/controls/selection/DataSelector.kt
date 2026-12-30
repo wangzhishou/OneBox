@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -342,9 +341,11 @@ private fun <T> ChipItem(
         selectedColor = selectedItemColor,
         contentPadding = PaddingValues(
             horizontal = 12.dp,
-            vertical = 8.dp
+            vertical = 6.dp
         ),
-        modifier = Modifier.height(36.dp)
+        // 不要用固定 height：系统/应用内字号放大后，固定 36dp 会扣掉上下 padding 只剩 20dp，
+        // 行高被截断。用最小高度，常规字号仍是 36dp，字号放大时随文本自然增高。
+        modifier = Modifier.heightIn(min = 36.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
