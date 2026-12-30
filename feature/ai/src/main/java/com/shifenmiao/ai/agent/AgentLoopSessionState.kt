@@ -20,6 +20,7 @@
 package com.shifenmiao.ai.agent
 
 import com.shifenmiao.ai.agent.tool.AgentToolResult
+import com.wanbaohe.ai.agent.guard.DriftSessionTracker
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -43,6 +44,8 @@ class AgentLoopSessionState {
 
     internal val accumulator = mutableMapOf<Int, AccumulatedToolCall>()
 
+    internal val driftTracker = DriftSessionTracker()
+
     var currentIteration: Int = 0
         private set
 
@@ -57,6 +60,7 @@ class AgentLoopSessionState {
     fun reset(maxIterations: Int) {
         submitted.clear()
         accumulator.clear()
+        driftTracker.reset()
         currentIteration = 0
         iterationLimit = maxIterations.coerceAtLeast(1)
     }

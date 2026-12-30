@@ -61,8 +61,6 @@
     <string name="agent_tool_ask_user_failed">Narzędzie zadawania pytań nie powiodło się: %1$s</string>
     <string name="agent_tool_discover_tools_title">Odkrywanie narzędzi</string>
     <string name="agent_tool_discover_tools_summary">Wyszukaj dostępne narzędzia Agent i zwróć pasujące kandydatury</string>
-    <string name="agent_tool_discover_tools_param_keywords">Tablica słów kluczowych wyszukiwania; każde słowo niezależnie dopasowuje rozmycie nazwę, tytuł i streszczenie narzędzia. Np. [\"skan\", \"kod QR\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Górny limit liczby zwracanych kandydatur, domyślnie 8, maksymalnie 20.</string>
     <string name="agent_tool_discover_tools_failed">Odkrywanie narzędzi nie powiodło się: %1$s</string>
     <string name="agent_tool_discover_apps_title">Odkrywanie stron</string>
     <string name="agent_tool_discover_apps_summary">Znajdź strony, do których można przejść, według słów kluczowych</string>
@@ -1086,4 +1084,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Opcjonalna własna nazwa pliku</string>
     <string name="agent_tool_browser_export_page_invalid_format">Nieobsługiwany format eksportu: %1$s (użyj png lub pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Nie udało się wyeksportować bieżącej strony</string>
+    <string name="agent_tool_get_capabilities_title">Przegląd możliwości</string>
+    <string name="agent_tool_get_capabilities_summary">Sprawdź dostępne narzędzia, ekrany i umiejętności</string>
+    <string name="agent_tool_update_task_plan_title">Plan zadania</string>
+    <string name="agent_tool_update_task_plan_summary">Śledź wieloetapowy cel i postęp</string>
 </resources>

@@ -35,6 +35,7 @@ import com.shifenmiao.ai.prompt.PromptManager
 import com.shifenmiao.ai.prompt.SystemPromptRepository
 import com.shifenmiao.ai.request.OnDeviceLlmService
 import com.wanbaohe.a2ui.catalog.A2uiRenderProvider
+import com.wanbaohe.ai.agent.di.AgentIntelligenceServices
 import com.shifenmiao.ai.repository.ConversationRepository
 import com.shifenmiao.ai.repository.MessageRepository
 import com.shifenmiao.ai.service.ConversationTitleSummaryService
@@ -102,6 +103,7 @@ open class AgentDetailComponent @AssistedInject internal constructor(
     conversationTitleSummaryService: ConversationTitleSummaryService,
     contextCompactor: ContextCompactor,
     onDeviceLlmService: OnDeviceLlmService,
+    agentIntelligenceServices: AgentIntelligenceServices,
     @ApplicationContext applicationContext: Context,
     messageListUseCase: MessageListUseCase,
     chatInputComponentFactory: ChatInputComponent.Factory,
@@ -144,6 +146,7 @@ open class AgentDetailComponent @AssistedInject internal constructor(
     conversationTitleSummaryService = conversationTitleSummaryService,
     contextCompactor = contextCompactor,
     onDeviceLlmService = onDeviceLlmService,
+    agentIntelligenceServices = agentIntelligenceServices,
     imageDao = imageDao,
     a2uiRenderProvider = a2uiRenderProvider
 ) {

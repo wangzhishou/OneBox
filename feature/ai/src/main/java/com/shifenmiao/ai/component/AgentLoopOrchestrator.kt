@@ -52,6 +52,7 @@ import com.shifenmiao.model.ai.unified.LlmStreamEvent
 import com.shifenmiao.model.ai.unified.LlmTurnRequest
 import com.shifenmiao.storage.AIChatStorage
 import com.t8rin.logger.makeLog
+import com.wanbaohe.ai.agent.plan.TaskPlanStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -104,6 +105,7 @@ class AgentLoopOrchestrator(
     private val ownsInteractiveRuntimeLifecycle: Boolean,
     private val promptAssemblyService: PromptAssemblyService,
     private val agentLoopRunner: AgentLoopRunner,
+    private val taskPlanStore: TaskPlanStore,
     /** Agent Loop 完成后的持久化回调（工具调用链落库），由 AIChatComponent 注入 */
     private val onAgentLoopCompletion: suspend (toolCallsChainJson: String, questionMessages: List<MessageEntity>) -> Unit,
 ) {
@@ -149,8 +151,8 @@ class AgentLoopOrchestrator(
         )
     }
 
-    suspend fun buildRequestTools(): List<ToolDefinition>? {
-        val tools = promptAssemblyService.buildRequestTools()
+    suspend fun buildRequestTools(userQuery: String = ""): List<ToolDefinition>? {
+        val tools = promptAssemblyService.buildRequestTools(userQuery)
         logToolTrace("request_tools names=${tools?.map { it.function.name }} count=${tools?.size}")
         return tools
     }
@@ -370,6 +372,7 @@ class AgentLoopOrchestrator(
         } catch (e: Exception) {
             pausedAgentLoopContext = null
             toolCallsChainJson = ""
+            taskPlanStore.clear(conversationId)
             toolUiCoordinator.showIdle()
             throw e
         }
@@ -476,6 +479,7 @@ class AgentLoopOrchestrator(
 
     fun reset() {
         agentLoopExecutor.reset(agentLoopSession)
+        taskPlanStore.clear(sharedState.conversation.value.id)
         interactiveToolBridge.clearPendingRequestOwnedBy(interactionOwnerId)
         pausedAgentLoopContext = null
         toolCallsChainJson = ""
@@ -485,6 +489,7 @@ class AgentLoopOrchestrator(
     }
 
     fun onDestroy() {
+        taskPlanStore.clear(sharedState.conversation.value.id)
         if (ownsInteractiveRuntimeLifecycle) {
             interactiveToolBridge.clearPendingRequestOwnedBy(interactionOwnerId)
         }

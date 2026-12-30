@@ -34,6 +34,8 @@ import com.shifenmiao.ai.agent.tool.InteractiveToolRuntime
 import com.shifenmiao.ai.agent.tool.RetryPolicy
 import com.shifenmiao.ai.component.AgentLoopInterceptor
 import com.shifenmiao.ai.component.forEachInterceptor
+import com.wanbaohe.ai.agent.guard.AgentDriftGuard
+import com.wanbaohe.ai.agent.guard.DriftEvaluationContext
 import com.shifenmiao.core.R
 import com.shifenmiao.database.ai.entity.ToolCallTaskEntity
 import com.shifenmiao.model.ModelProvider.AppJson
@@ -79,6 +81,7 @@ class AgentLoopExecutor @Inject constructor(
     private val permissionRequester: AgentToolPermissionRequester,
     private val loginChecker: AgentToolLoginChecker,
     private val interactiveToolBridge: InteractiveToolRuntime,
+    private val driftGuard: AgentDriftGuard,
     private val agentLoopInterceptors: Set<@JvmSuppressWildcards AgentLoopInterceptor>,
     @ApplicationContext private val context: Context
 ) {
@@ -342,24 +345,46 @@ class AgentLoopExecutor @Inject constructor(
 
             if (parallelBatch.isNotEmpty()) {
                 val batchResults = coroutineScope {
+                    val inflightBySignature = LinkedHashMap<String, kotlinx.coroutines.Deferred<Pair<ToolCall, AgentToolResult>>>()
                     parallelBatch.map { toolCall ->
-                        async {
-                            executeSingleToolCall(
-                                toolCall = toolCall,
-                                interactionOwnerId = interactionOwnerId,
-                                callbackRouter = callbackRouter,
-                                conversationId = conversationId,
-                                disabledToolNames = disabledToolNames,
-                                skipConfirmation = toolCall.id in skipConfirmationForTaskIds,
-                                onToolStarted = onToolStarted,
-                                onToolCompleted = onToolCompleted,
-                                onToolWaitingInput = onToolWaitingInput,
-                                onToolNeedConfirmation = onToolNeedConfirmation,
-                                isShuttingDown = isShuttingDown,
-                                onPersistExecuting = persistCallbacks.onExecuting,
-                                onPersistCompleted = persistCallbacks.onCompleted,
-                                onPersistFailed = persistCallbacks.onFailed
-                            )
+                        val signature = session?.driftTracker?.canonicalSignature(
+                            toolName = toolCall.function.name,
+                            rawArguments = toolCall.function.arguments,
+                        )
+                        val existingDeferred = signature?.let { inflightBySignature[it] }
+                        if (existingDeferred != null) {
+                            // Deduplicate identical calls emitted within the same parallel batch:
+                            // wait for the first execution and reuse its result for this toolCall.id.
+                            async {
+                                val (_, sharedResult) = existingDeferred.await()
+                                persistCallbacks.onCompleted(toolCall.id, sharedResult.content, sharedResult.isError)
+                                if (!isShuttingDown()) onToolCompleted(toolCall, sharedResult)
+                                toolCall to sharedResult
+                            }
+                        } else {
+                            val deferred = async {
+                                executeSingleToolCall(
+                                    session = session,
+                                    toolCall = toolCall,
+                                    interactionOwnerId = interactionOwnerId,
+                                    callbackRouter = callbackRouter,
+                                    conversationId = conversationId,
+                                    disabledToolNames = disabledToolNames,
+                                    skipConfirmation = toolCall.id in skipConfirmationForTaskIds,
+                                    onToolStarted = onToolStarted,
+                                    onToolCompleted = onToolCompleted,
+                                    onToolWaitingInput = onToolWaitingInput,
+                                    onToolNeedConfirmation = onToolNeedConfirmation,
+                                    isShuttingDown = isShuttingDown,
+                                    onPersistExecuting = persistCallbacks.onExecuting,
+                                    onPersistCompleted = persistCallbacks.onCompleted,
+                                    onPersistFailed = persistCallbacks.onFailed
+                                )
+                            }
+                            if (signature != null) {
+                                inflightBySignature[signature] = deferred
+                            }
+                            deferred
                         }
                     }.awaitAll()
                 }
@@ -378,6 +403,7 @@ class AgentLoopExecutor @Inject constructor(
                     results.add(call to prior)
                 } else {
                     val executed = executeSingleToolCall(
+                        session = session,
                         toolCall = call,
                         interactionOwnerId = interactionOwnerId,
                         callbackRouter = callbackRouter,
@@ -476,6 +502,7 @@ class AgentLoopExecutor @Inject constructor(
                     interactionOwnerId = interactionOwnerId,
                     conversationId = conversationId,
                     disabledToolNames = disabledToolNames,
+                    skipPreValidation = true,
                 )
             } else {
                 toolRegistry.executeTool(
@@ -485,6 +512,7 @@ class AgentLoopExecutor @Inject constructor(
                     interactionOwnerId = interactionOwnerId,
                     conversationId = conversationId,
                     disabledToolNames = disabledToolNames,
+                    skipPreValidation = true,
                 )
             }
         } catch (e: CancellationException) {
@@ -514,6 +542,7 @@ class AgentLoopExecutor @Inject constructor(
                 interactionOwnerId = interactionOwnerId,
                 conversationId = conversationId,
                 disabledToolNames = disabledToolNames,
+                skipPreValidation = true,
             )
         } else {
             toolRegistry.executeTool(
@@ -523,6 +552,7 @@ class AgentLoopExecutor @Inject constructor(
                 interactionOwnerId = interactionOwnerId,
                 conversationId = conversationId,
                 disabledToolNames = disabledToolNames,
+                skipPreValidation = true,
             )
         }
     }
@@ -617,6 +647,7 @@ class AgentLoopExecutor @Inject constructor(
      * _answerMessageEntity 会造成入库快照不一致.
      */
     private suspend fun executeSingleToolCall(
+        session: AgentLoopSessionState? = null,
         toolCall: ToolCall,
         interactionOwnerId: String?,
         callbackRouter: ToolCallbackRouter?,
@@ -634,6 +665,28 @@ class AgentLoopExecutor @Inject constructor(
     ): Pair<ToolCall, AgentToolResult> {
         onToolStarted(toolCall)
 
+        val catalogMeta = toolRegistry.getToolCatalogItem(toolCall.function.name)
+        val isDiscovery = catalogMeta?.isDiscoveryTool == true
+        val isInteractive = catalogMeta?.isInteractive == true
+
+        if (session != null) {
+            val driftBlocked = driftGuard.evaluateBefore(
+                DriftEvaluationContext(
+                    toolCall = toolCall,
+                    iteration = session.currentIteration,
+                    isDiscoveryTool = isDiscovery,
+                    isInteractiveTool = isInteractive,
+                    tracker = session.driftTracker,
+                )
+            )
+            if (driftBlocked != null) {
+                onPersistCompleted?.invoke(toolCall.id, driftBlocked.content, driftBlocked.isError)
+                agentLoopInterceptors.forEachInterceptor { it.afterToolExecute(toolCall, driftBlocked) }
+                if (!isShuttingDown()) onToolCompleted(toolCall, driftBlocked)
+                return toolCall to driftBlocked
+            }
+        }
+
         val guardResult = evaluateToolExecutionGuards(
             toolCall = toolCall,
             interactionOwnerId = interactionOwnerId,
@@ -642,6 +695,14 @@ class AgentLoopExecutor @Inject constructor(
             onToolNeedConfirmation = onToolNeedConfirmation
         )
         if (guardResult != null) {
+            if (session != null) {
+                driftGuard.recordAfter(
+                    toolCall = toolCall,
+                    result = guardResult,
+                    isDiscoveryTool = isDiscovery,
+                    tracker = session.driftTracker,
+                )
+            }
             onPersistCompleted?.invoke(toolCall.id, guardResult.content, guardResult.isError)
             // 拦截链语义:guard 拦截时工具未实际执行,不触发 beforeToolExecute;
             // 但拦截产生的失败结果仍视为"执行结果"的一种,走 afterToolExecute.
@@ -741,6 +802,14 @@ class AgentLoopExecutor @Inject constructor(
                 .makeLog("AgentLoopExecutor")
         } else {
             onPersistFailed?.invoke(toolCall.id, result.content)
+        }
+        if (session != null) {
+            driftGuard.recordAfter(
+                toolCall = toolCall,
+                result = result,
+                isDiscoveryTool = isDiscovery,
+                tracker = session.driftTracker,
+            )
         }
         // 拦截链:此时拿到的是重试循环结束后的最终结果,与落库内容一致;
         // Runner 回灌上下文时的截断发生在此之后,不影响这里的观测值.

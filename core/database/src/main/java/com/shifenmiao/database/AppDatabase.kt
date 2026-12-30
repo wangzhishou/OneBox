@@ -219,8 +219,10 @@ abstract class AppDatabase : RoomDatabase() {
          *     需重刷并一次性清理 system_working_mode_ask/plan 旧预置行。
          * v15 执行协议预置改名(单模式后去掉标题/描述里的"模式"字样), 需重刷覆盖旧文案。
          * v16 新增 3D 星座星语与 3D 十二生肖系统提示词预置，纳入「提示词与个性化」集中管理。
+         * v17 诗词赏析/译文预置更新。
+         * v18 系统默认与 Agent 执行协议收敛为单源精简英文（消除中间轮次播报冲突、显著降低 Token 消耗）。
          */
-        private const val SYSTEM_PRESET_VERSION = 17
+        private const val SYSTEM_PRESET_VERSION = 18
 
         /**
          * 预置技能版本号：递增会强制重新 upsert skill 表的 BUNDLED 行。
@@ -435,11 +437,17 @@ abstract class AppDatabase : RoomDatabase() {
                                         val dbVersion = SYSTEM_PRESET_VERSION.toString()
                                         val lastVersion = AppSharedStorage.loadSystemPresetVersion()
                                         if (lastVersion != dbVersion) {
-                                            ensureSystemPresets(db, context)
-                                            // v14 一次性清理已删除的 Ask/Plan 工作模式预置行（系统 key 存 placeholder 列）
-                                            db.execSQL(
-                                                "DELETE FROM item_prompt WHERE placeholder IN ('system_working_mode_ask','system_working_mode_plan')"
-                                            )
+                                            if (lastVersion == "17") {
+                                                // v17 -> v18 only updates default & agent execution prompts;
+                                                // preserve user edits on all other 19 system presets.
+                                                ensureV18SystemPromptPresets(db, context)
+                                            } else {
+                                                ensureSystemPresets(db, context)
+                                                // v14 一次性清理已删除的 Ask/Plan 工作模式预置行（系统 key 存 placeholder 列）
+                                                db.execSQL(
+                                                    "DELETE FROM item_prompt WHERE placeholder IN ('system_working_mode_ask','system_working_mode_plan')"
+                                                )
+                                            }
                                             AppSharedStorage.saveSystemPresetVersion(dbVersion)
                                         }
                                     } catch (e: Exception) {
@@ -576,6 +584,26 @@ abstract class AppDatabase : RoomDatabase() {
                                 FROM skill WHERE id = ?
                                 """.trimIndent(),
                                 arrayOf<Any>(copyId, copyId, SkillEntity.SOURCE_LOCAL, now, slug)
+                            )
+                        }
+
+                        private fun ensureV18SystemPromptPresets(db: SupportSQLiteDatabase, ctx: Context) {
+                            val now = System.currentTimeMillis()
+                            upsertSystemPreset(
+                                db = db,
+                                now = now,
+                                systemKey = PromptEntity.SYSTEM_PROMPT_KEY_DEFAULT_PROMPT,
+                                displayTitle = ctx.getString(R.string.sys_prompt_default_title),
+                                description = ctx.getString(R.string.sys_prompt_default_desc),
+                                promptText = loadRawPrompt(ctx, R.raw.prompt_system_default)
+                            )
+                            upsertSystemPreset(
+                                db = db,
+                                now = now,
+                                systemKey = PromptEntity.SYSTEM_PROMPT_KEY_WORKING_MODE_AGENT,
+                                displayTitle = ctx.getString(R.string.sys_prompt_mode_agent_title),
+                                description = ctx.getString(R.string.sys_prompt_mode_agent_desc),
+                                promptText = loadRawPrompt(ctx, R.raw.chat_working_mode_agent)
                             )
                         }
 

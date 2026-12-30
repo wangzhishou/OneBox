@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">Công cụ đặt câu hỏi thực thi thất bại: %1$s</string>
     <string name="agent_tool_discover_tools_title">Khám phá công cụ</string>
     <string name="agent_tool_discover_tools_summary">Tìm kiếm công cụ Agent khả dụng, trả về các ứng viên phù hợp</string>
-    <string name="agent_tool_discover_tools_param_keywords">Mảng từ khóa tìm kiếm, mỗi từ khớp mờ độc lập với tên công cụ, tiêu đề, tóm tắt. Ví dụ [\"quét\", \"mã QR\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Giới hạn số lượng ứng viên trả về, mặc định 8, tối đa 20.</string>
     <string name="agent_tool_discover_tools_failed">Khám phá công cụ thất bại: %1$s</string>
     <string name="agent_tool_discover_apps_title">Khám phá trang</string>
     <string name="agent_tool_discover_apps_summary">Tìm trang có thể chuyển đến theo từ khóa</string>
@@ -1095,4 +1093,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Tên tệp tùy chỉnh (tùy chọn)</string>
     <string name="agent_tool_browser_export_page_invalid_format">Định dạng xuất không được hỗ trợ: %1$s (dùng png hoặc pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Không thể xuất trang web hiện tại</string>
+    <string name="agent_tool_get_capabilities_title">Tổng quan khả năng</string>
+    <string name="agent_tool_get_capabilities_summary">Xem các công cụ, màn hình và kỹ năng hiện có</string>
+    <string name="agent_tool_update_task_plan_title">Kế hoạch tác vụ</string>
+    <string name="agent_tool_update_task_plan_summary">Theo dõi mục tiêu và tiến độ nhiều bước</string>
 </resources>

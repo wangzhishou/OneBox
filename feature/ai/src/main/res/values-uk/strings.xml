@@ -61,8 +61,6 @@
     <string name="agent_tool_ask_user_failed">Помилка виконання інструменту запитань: %1$s</string>
     <string name="agent_tool_discover_tools_title">Виявлення інструментів</string>
     <string name="agent_tool_discover_tools_summary">Пошук доступних інструментів Agent, повертає відповідні кандидати</string>
-    <string name="agent_tool_discover_tools_param_keywords">Масив пошукових ключових слів; кожне слово окремо нечітко зіставляється з назвою, заголовком і описом інструменту. Наприклад, [\"сканування\", \"QR-код\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Верхня межа кількості кандидатів, що повертаються; за замовчуванням 8, максимум 20.</string>
     <string name="agent_tool_discover_tools_failed">Помилка виявлення інструментів: %1$s</string>
     <string name="agent_tool_discover_apps_title">Виявлення сторінок</string>
     <string name="agent_tool_discover_apps_summary">Пошук сторінок для переходу за ключовими словами</string>
@@ -1086,4 +1084,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Необов\'язкова назва вихідного файлу</string>
     <string name="agent_tool_browser_export_page_invalid_format">Непідтримуваний формат експорту: %1$s (використовуйте png або pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Не вдалося експортувати поточну вебсторінку</string>
+    <string name="agent_tool_get_capabilities_title">Огляд можливостей</string>
+    <string name="agent_tool_get_capabilities_summary">Перегляд доступних інструментів, екранів і навичок</string>
+    <string name="agent_tool_update_task_plan_title">План завдання</string>
+    <string name="agent_tool_update_task_plan_summary">Відстеження мети та прогресу по кроках</string>
 </resources>

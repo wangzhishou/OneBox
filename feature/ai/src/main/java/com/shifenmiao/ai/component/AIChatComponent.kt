@@ -71,6 +71,7 @@ import com.shifenmiao.model.ai.ChatPrompt
 import com.shifenmiao.network.api.ApiService
 import com.shifenmiao.network.utils.NetworkUtils
 import com.wanbaohe.a2ui.catalog.A2uiRenderProvider
+import com.wanbaohe.ai.agent.di.AgentIntelligenceServices
 import com.shifenmiao.model.ai.AttachedMedia
 import com.shifenmiao.model.ai.AIChatMode
 import com.shifenmiao.model.ai.AiModel
@@ -149,6 +150,7 @@ open class AIChatComponent @AssistedInject internal constructor(
     private val conversationTitleSummaryService: ConversationTitleSummaryService,
     private val contextCompactor: ContextCompactor,
     private val onDeviceLlmService: OnDeviceLlmService,
+    private val agentIntelligenceServices: AgentIntelligenceServices,
     @ApplicationContext private val appContext: Context,
     messageListUseCase: MessageListUseCase,
     a2uiRenderProvider: A2uiRenderProvider,
@@ -245,6 +247,8 @@ open class AIChatComponent @AssistedInject internal constructor(
         agentToolRegistry = agentToolRegistry,
         memoryRepository = memoryRepository,
         skillRepository = skillRepository,
+        capabilityMapProvider = agentIntelligenceServices.capabilityMapProvider,
+        toolPreRouter = agentIntelligenceServices.toolPreRouter,
     )
 
     private val agentLoopRunner = AgentLoopRunner(
@@ -278,6 +282,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         },
         applicationContext = appContext,
         agentLoopInterceptors = agentLoopInterceptors,
+        taskPlanStore = agentIntelligenceServices.taskPlanStore,
     )
 
     private val agentLoopOrchestrator = AgentLoopOrchestrator(
@@ -297,6 +302,7 @@ open class AIChatComponent @AssistedInject internal constructor(
         ownsInteractiveRuntimeLifecycle = ownsInteractiveRuntimeLifecycle,
         promptAssemblyService = promptAssemblyService,
         agentLoopRunner = agentLoopRunner,
+        taskPlanStore = agentIntelligenceServices.taskPlanStore,
         onAgentLoopCompletion = { toolCallsChainJson, questionMessages ->
             messagePersistenceWorker.calculateUsageIfNull(null, questionMessages)
             messagePersistenceWorker.onChatCompletionEnd(
@@ -542,8 +548,8 @@ open class AIChatComponent @AssistedInject internal constructor(
         }
     }
 
-    private suspend fun buildRequestTools(): List<ToolDefinition>? =
-        agentLoopOrchestrator.buildRequestTools()
+    private suspend fun buildRequestTools(userQuery: String = ""): List<ToolDefinition>? =
+        agentLoopOrchestrator.buildRequestTools(userQuery)
 
     private fun logAgentTrace(message: String) {
         if (BuildConfig.DEBUG) {
@@ -920,7 +926,7 @@ open class AIChatComponent @AssistedInject internal constructor(
             // 有执行回执时仅重写回答。即使供应商仍返回工具调用，也不交给执行器。
             val tools = if (replay) null else if (isAgentRequest) {
                 agentLoopOrchestrator.prepareToolSelection()
-                buildRequestTools()
+                buildRequestTools(currentQuestion)
             } else {
                 agentLoopOrchestrator.buildChatRequestTools()
             }

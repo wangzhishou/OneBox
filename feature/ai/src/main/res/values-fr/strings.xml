@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">Échec de l\'exécution de l\'outil de question : %1$s</string>
     <string name="agent_tool_discover_tools_title">Découverte d\'outils</string>
     <string name="agent_tool_discover_tools_summary">Rechercher les outils Agent disponibles et renvoyer les candidats correspondants</string>
-    <string name="agent_tool_discover_tools_param_keywords">Tableau de mots-clés de recherche, chaque mot correspond indépendamment par correspondance floue au nom, titre et résumé de l\'outil. Par exemple [\"扫描\", \"二维码\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Nombre maximal de candidats renvoyés, 8 par défaut, 20 maximum.</string>
     <string name="agent_tool_discover_tools_failed">Échec de la découverte d\'outils : %1$s</string>
     <string name="agent_tool_discover_apps_title">Découverte de pages</string>
     <string name="agent_tool_discover_apps_summary">Trouver les pages navigables par mots-clés</string>
@@ -1095,4 +1093,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Nom de fichier personnalisé facultatif</string>
     <string name="agent_tool_browser_export_page_invalid_format">Format d\'export non pris en charge : %1$s (utilisez png ou pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Échec de l\'export de la page web actuelle</string>
+    <string name="agent_tool_get_capabilities_title">Aperçu des capacités</string>
+    <string name="agent_tool_get_capabilities_summary">Consulter les outils, écrans et compétences disponibles</string>
+    <string name="agent_tool_update_task_plan_title">Plan de tâche</string>
+    <string name="agent_tool_update_task_plan_summary">Suivre l\'objectif et la progression par étapes</string>
 </resources>

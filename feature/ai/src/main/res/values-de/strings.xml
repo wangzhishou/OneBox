@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">ask_user-Tool fehlgeschlagen: %1$s</string>
     <string name="agent_tool_discover_tools_title">Tool-Entdeckung</string>
     <string name="agent_tool_discover_tools_summary">Suche nach verfügbaren Agent-Tools, gibt passende Kandidaten zurück</string>
-    <string name="agent_tool_discover_tools_param_keywords">Suchschlüsselwort-Array. Jedes Wort stimmt unabhängig unscharf mit Tool-Name, Titel und Zusammenfassung überein. z.B. [\"scan\", \"qr code\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Maximale Anzahl zurückzugebender Kandidaten. Standard 8, max. 20.</string>
     <string name="agent_tool_discover_tools_failed">Tool-Entdeckung fehlgeschlagen: %1$s</string>
     <string name="agent_tool_discover_apps_title">Seiten-Entdeckung</string>
     <string name="agent_tool_discover_apps_summary">Finde navigierbare Seiten nach Schlüsselwort</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Optionaler benutzerdefinierter Dateiname</string>
     <string name="agent_tool_browser_export_page_invalid_format">Nicht unterstütztes Exportformat: %1$s (png oder pdf verwenden)</string>
     <string name="agent_tool_browser_export_page_failed">Export der aktuellen Webseite fehlgeschlagen</string>
+    <string name="agent_tool_get_capabilities_title">Funktionsübersicht</string>
+    <string name="agent_tool_get_capabilities_summary">Verfügbare Tools, Seiten und Skills prüfen</string>
+    <string name="agent_tool_update_task_plan_title">Aufgabenplan</string>
+    <string name="agent_tool_update_task_plan_summary">Mehrstufiges Ziel und Fortschritt verfolgen</string>
 </resources>

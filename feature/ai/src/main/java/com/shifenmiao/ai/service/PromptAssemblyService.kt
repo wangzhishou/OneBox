@@ -40,6 +40,10 @@ import com.shifenmiao.model.ai.tool.ToolSelectionResult
 import com.shifenmiao.ai.agent.tool.AgentToolResult
 import com.shifenmiao.model.ai.ToolCall
 import com.t8rin.logger.makeLog
+import com.wanbaohe.ai.agent.capability.CapabilityMapProvider
+import com.wanbaohe.ai.agent.routing.ToolPreRouter
+import com.wanbaohe.ai.agent.tool.GetCapabilitiesTool
+import com.wanbaohe.ai.agent.tool.UpdateTaskPlanTool
 
 /**
  * 提示词组装服务 —— 从 AgentLoopOrchestrator 中抽离，专职负责：
@@ -62,6 +66,8 @@ class PromptAssemblyService(
     private val agentToolRegistry: AgentToolRegistry,
     private val memoryRepository: MemoryRepository,
     private val skillRepository: SkillRepository,
+    private val capabilityMapProvider: CapabilityMapProvider,
+    private val toolPreRouter: ToolPreRouter,
 ) {
     fun prepareToolSelection(
         engine: com.shifenmiao.model.ai.AiEngine,
@@ -69,7 +75,7 @@ class PromptAssemblyService(
         return ToolSelectionResult
     }
 
-    suspend fun buildRequestTools(): List<ToolDefinition>? {
+    suspend fun buildRequestTools(userQuery: String = ""): List<ToolDefinition>? {
         val effectiveConfig = toolConfigResolver.resolve()
         val allVisibleTools = agentToolRegistry.getVisibleTools()
         if (allVisibleTools.isEmpty()) return null
@@ -86,6 +92,8 @@ class PromptAssemblyService(
         // 模型不支持 Function Calling 时不并集（正文无法加载，发了也用不上）。
         val implicitToolNames = buildList {
             if (!effectiveConfig.toolsSupported) return@buildList
+            add(GetCapabilitiesTool.TOOL_NAME)
+            add(UpdateTaskPlanTool.TOOL_NAME)
             if (effectiveConfig.memoryEnabled) {
                 add(MemoryWriteTool.TOOL_NAME)
                 add(MemoryGetTool.TOOL_NAME)
@@ -95,7 +103,17 @@ class PromptAssemblyService(
             }
         }
         val disabledNames = effectiveConfig.disabledToolNames
-        val toolNames = (effectiveConfig.boundToolNames.orEmpty() + selectedNames + implicitToolNames)
+        // Turn-0 确定性预路由：仅在未显式绑定窄工具集且支持 Function Calling 时生效，
+        // 为高置信用户意图直接预注入 Top-K 工具，消除额外的 discover_tools 往返。
+        val preRoutedNames = if (effectiveConfig.toolsSupported && effectiveConfig.boundToolNames == null) {
+            toolPreRouter.selectInitialTools(
+                userQuery = userQuery,
+                disabledToolNames = disabledNames,
+            )
+        } else {
+            emptyList()
+        }
+        val toolNames = (effectiveConfig.boundToolNames.orEmpty() + selectedNames + preRoutedNames + implicitToolNames)
             .filterNot { it in disabledNames }
             .distinct()
 
@@ -142,10 +160,16 @@ class PromptAssemblyService(
         } else {
             null
         }
+        val capabilityMap = if (effectiveToolConfig?.toolsSupported == true) {
+            capabilityMapProvider.buildCompactMap(effectiveToolConfig.disabledToolNames)
+        } else {
+            null
+        }
 
         val composition = systemPromptRepository.composeConversationPrompt(
             conversation = baseConversation,
             chatMode = chatMode,
+            capabilityMap = capabilityMap,
             memoryFragment = memoryFragment,
             skillsFragment = skillsFragment,
             tokenBudget = promptBudget
@@ -259,13 +283,16 @@ class PromptAssemblyService(
                     (elem as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
                 }
             } else {
-                // 兼容旧格式：{"matchedTools": [{"name": "xxx", ...}]}
-                val matchedTools = (root as? JsonObject)?.get("matchedTools") as? JsonArray
-                    ?: run {
-                        "discover_tools result has no 'matchedTools' array"
-                            .makeLog("PromptAssembly")
-                        return@runCatching emptyList()
+                val obj = root as? JsonObject ?: return@runCatching emptyList()
+                // 新零命中兜底格式：{"matched": [...], "availableCategories": "...", "hint": "..."}
+                val matchedArray = obj["matched"] as? JsonArray
+                if (matchedArray != null) {
+                    return@runCatching matchedArray.mapNotNull { elem ->
+                        (elem as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
                     }
+                }
+                // 兼容旧格式：{"matchedTools": [{"name": "xxx", ...}]}
+                val matchedTools = obj["matchedTools"] as? JsonArray ?: return@runCatching emptyList()
                 matchedTools.mapNotNull { element ->
                     ((element as? JsonObject)?.get("name") as? JsonPrimitive)
                         ?.contentOrNull?.takeIf { it.isNotBlank() }

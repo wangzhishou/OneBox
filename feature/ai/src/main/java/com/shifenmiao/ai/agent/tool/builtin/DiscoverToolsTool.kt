@@ -29,29 +29,33 @@ import com.shifenmiao.ai.agent.tool.ContextAwareAgentTool
 import com.shifenmiao.model.ModelProvider.AppJson
 import com.shifenmiao.model.ai.ToolParameterProperty
 import com.shifenmiao.model.ai.ToolParameters
-import com.shifenmiao.model.ai.tool.ToolCatalogItem
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
+import com.wanbaohe.ai.agent.capability.CapabilityMapProvider
+import com.wanbaohe.ai.agent.routing.ToolQueryMatcher
 import javax.inject.Inject
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
 /**
- * 工具发现：检索可用 Agent 工具列表。
+ * Tool discovery: searches executable AgentTools by bilingual keywords and/or category.
  *
- * 输入 keywords 关键词数组，每个关键词独立模糊匹配工具的名称、标题、摘要、描述和关键词。
- * 返回 matchedTools（工具列表，用 name 调用）。
+ * Shares [ToolQueryMatcher] with Turn-0 pre-routing so colloquial terms and synonyms
+ * resolve consistently, and returns nearby categories instead of an empty dead-end on zero hits.
  */
 class DiscoverToolsTool @Inject constructor(
     private val agentToolRegistry: AgentToolRegistry,
+    private val queryMatcher: ToolQueryMatcher,
+    private val capabilityMapProvider: CapabilityMapProvider,
     private val textProvider: AgentToolTextProvider
 ) : AgentTool, ContextAwareAgentTool {
 
     override val name: String = "discover_tools"
 
     override val description: String =
-        textProvider.raw(R.raw.agent_tool_description_discover_tools)
+        "Search available executable tools by keywords and/or category to load their schemas into the next turn. " +
+            "Use discover_apps for navigable UI screens."
 
     override val title: String =
         textProvider.string(R.string.agent_tool_discover_tools_title)
@@ -73,7 +77,6 @@ class DiscoverToolsTool @Inject constructor(
 
     override val isDiscoveryTool: Boolean = true
 
-    /** 发现类工具返回大量候选数据，截断阈值放宽（原注册表硬编码值，现改为自声明） */
     override val maxResultLength: Int = 8192
 
     override val requiresConfirmation: Boolean = false
@@ -87,14 +90,20 @@ class DiscoverToolsTool @Inject constructor(
         properties = mapOf(
             "keywords" to ToolParameterProperty(
                 type = "array",
-                description = textProvider.string(R.string.agent_tool_discover_tools_param_keywords)
+                items = ToolParameterProperty(type = "string"),
+                description = "Keywords describing desired actions or intents (e.g. [\"compress\", \"image\", \"压缩\"]). Optional if category is set."
+            ),
+            "category" to ToolParameterProperty(
+                type = "string",
+                enum = ToolCategory.entries.map { it.name.lowercase() },
+                description = "Optional tool category to browse or narrow search."
             ),
             "limit" to ToolParameterProperty(
                 type = "integer",
-                description = textProvider.string(R.string.agent_tool_discover_tools_param_limit)
+                description = "Maximum number of tools to return (1-20, default 8)."
             )
         ),
-        required = listOf("keywords")
+        required = emptyList()
     )
 
     override suspend fun execute(arguments: String): AgentToolResult {
@@ -110,20 +119,48 @@ class DiscoverToolsTool @Inject constructor(
             val keywords = params.keywords.orEmpty()
                 .mapNotNull { it?.trim() }
                 .filter { it.isNotEmpty() }
+            val filterCategory = params.category?.trim()?.lowercase()?.let { raw ->
+                ToolCategory.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+            }
             val limit = (params.limit ?: DEFAULT_LIMIT).coerceIn(1, MAX_LIMIT)
-            val toolCandidates = buildToolCandidates(
+
+            val allTools = agentToolRegistry.getTools(includeHidden = false)
+                .asSequence()
+                .filterNot { it.isDiscoveryTool }
+                .filterNot { it.name in context.disabledToolNames }
+                .toList()
+
+            val matched = queryMatcher.rankByKeywords(
+                tools = allTools,
                 keywords = keywords,
+                category = filterCategory,
                 limit = limit,
-                disabledToolNames = context.disabledToolNames,
+                minScore = if (keywords.isEmpty()) 0.0 else 0.01,
             )
 
-            // 只返回工具名列表（JSON 数组），完整定义通过 tools 参数自动下发，避免重复消耗 token
-            val toolNames = toolCandidates.map { it.item.name }
-
-            AgentToolResult(
-                content = AppJson.encodeToString(toolNames),
-                isError = false
-            )
+            val toolNames = matched.map { it.tool.name }
+            if (toolNames.isNotEmpty()) {
+                // Return compact JSON array of tool names; full schemas are auto-attached next turn.
+                AgentToolResult(
+                    content = AppJson.encodeToString(toolNames),
+                    isError = false
+                )
+            } else {
+                val categoriesSummary = capabilityMapProvider
+                    .buildCategoryIndex(context.disabledToolNames)
+                    .entries
+                    .filter { it.value.isNotEmpty() }
+                    .joinToString(", ") { (cat, list) -> "${cat.name.lowercase()}(${list.size})" }
+                val fallback = EmptyDiscoveryFallback(
+                    matched = emptyList(),
+                    availableCategories = categoriesSummary,
+                    hint = "No exact tool matched. Browse a category above, try discover_apps for UI screens, or state clearly if unsupported.",
+                )
+                AgentToolResult(
+                    content = AppJson.encodeToString(fallback),
+                    isError = false
+                )
+            }
         }.getOrElse { error ->
             AgentToolResult(
                 content = textProvider.string(
@@ -135,81 +172,23 @@ class DiscoverToolsTool @Inject constructor(
         }
     }
 
-    // ==================== Tool Discovery ====================
-
-    private suspend fun buildToolCandidates(
-        keywords: List<String>,
-        limit: Int,
-        disabledToolNames: Set<String> = emptySet(),
-    ): List<ScoredToolCandidate> {
-        // 搜索全部可见工具目录，排除发现工具自身与当前会话明确禁用的工具。
-        val allTools = agentToolRegistry.getTools(includeHidden = false)
-            .asSequence()
-            .filter { it.name != name && it.name != "discover_apps" && it.name !in disabledToolNames }
-            .toList()
-
-        if (allTools.isEmpty()) return emptyList()
-
-        val scored = allTools.map { tool -> scoreTool(tool, keywords) }
-        val sorted = scored.sortedWith(
-            compareByDescending<ScoredToolCandidate> { it.score }
-                .thenBy { it.item.sortOrder }
-                .thenBy { it.item.title }
-        )
-
-        return if (keywords.isEmpty()) {
-            sorted.take(limit)
-        } else {
-            // 零命中时返回空集，不再把无关工具静默塞进下一轮 tools 污染上下文
-            sorted.filter { it.score > 0.0 }.take(limit)
-        }
-    }
-
-    private fun scoreTool(
-        tool: ToolCatalogItem,
-        keywords: List<String>
-    ): ScoredToolCandidate {
-        var score = 0.0
-
-        for (keyword in keywords) {
-            if (keyword.length < 2) continue
-            if (tool.name.equals(keyword, ignoreCase = true)) {
-                score += 4.0
-            } else if (tool.name.contains(keyword, ignoreCase = true)) {
-                score += 2.5
-            }
-            if (tool.title.contains(keyword, ignoreCase = true)) score += 2.5
-            if (tool.summary.contains(keyword, ignoreCase = true)) score += 2.0
-            if (tool.description.contains(keyword, ignoreCase = true)) score += 1.5
-
-            val keywordHits = tool.keywords.count { it.contains(keyword, ignoreCase = true) }
-            if (keywordHits > 0) score += keywordHits * 1.2
-
-            val exampleHits = tool.examples.count { it.contains(keyword, ignoreCase = true) }
-            if (exampleHits > 0) score += exampleHits
-        }
-
-        return ScoredToolCandidate(item = tool, score = score)
-    }
-
-    // ==================== Parsing ====================
-
     private fun parseArguments(arguments: String): DiscoverToolsParams {
         if (arguments.isBlank()) return DiscoverToolsParams()
         return AppJson.decodeFromString<DiscoverToolsParams>(arguments)
     }
 
-    // ==================== Data Classes ====================
-
     @Serializable
     private data class DiscoverToolsParams(
         val keywords: List<String?>? = null,
+        val category: String? = null,
         val limit: Int? = null
     )
 
-    private data class ScoredToolCandidate(
-        val item: ToolCatalogItem,
-        val score: Double
+    @Serializable
+    private data class EmptyDiscoveryFallback(
+        val matched: List<String>,
+        val availableCategories: String,
+        val hint: String,
     )
 
     private companion object {

@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">Ошибка инструмента ask_user: %1$s</string>
     <string name="agent_tool_discover_tools_title">Поиск инструментов</string>
     <string name="agent_tool_discover_tools_summary">Поиск доступных инструментов агента, возврат подходящих кандидатов</string>
-    <string name="agent_tool_discover_tools_param_keywords">Массив ключевых слов для поиска. Каждое слово независимо нечетко сопоставляется с именем инструмента, названием и описанием. Например, [\"сканировать\", \"qr код\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Максимальное количество кандидатов для возврата. По умолчанию 8, максимум 20.</string>
     <string name="agent_tool_discover_tools_failed">Ошибка поиска инструментов: %1$s</string>
     <string name="agent_tool_discover_apps_title">Поиск страниц</string>
     <string name="agent_tool_discover_apps_summary">Поиск навигируемых страниц по ключевым словам</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Необязательное имя выходного файла</string>
     <string name="agent_tool_browser_export_page_invalid_format">Неподдерживаемый формат экспорта: %1$s (используйте png или pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Не удалось экспортировать текущую веб-страницу</string>
+    <string name="agent_tool_get_capabilities_title">Обзор возможностей</string>
+    <string name="agent_tool_get_capabilities_summary">Просмотр доступных инструментов, экранов и навыков</string>
+    <string name="agent_tool_update_task_plan_title">План задачи</string>
+    <string name="agent_tool_update_task_plan_summary">Отслеживание цели и прогресса по шагам</string>
 </resources>

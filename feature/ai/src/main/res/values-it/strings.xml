@@ -61,8 +61,6 @@
     <string name="agent_tool_ask_user_failed">Esecuzione dello strumento di domanda non riuscita: %1$s</string>
     <string name="agent_tool_discover_tools_title">Scoperta strumenti</string>
     <string name="agent_tool_discover_tools_summary">Cerca gli strumenti Agent disponibili e restituisce i candidati corrispondenti</string>
-    <string name="agent_tool_discover_tools_param_keywords">Array di parole chiave di ricerca; ogni parola corrisponde in modo fuzzy a nome, titolo e riepilogo dello strumento. Esempio: [\"scansione\", \"codice QR\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Numero massimo di candidati restituiti, predefinito 8, massimo 20.</string>
     <string name="agent_tool_discover_tools_failed">Scoperta strumenti non riuscita: %1$s</string>
     <string name="agent_tool_discover_apps_title">Scoperta pagine</string>
     <string name="agent_tool_discover_apps_summary">Trova pagine navigabili per parola chiave</string>
@@ -1086,4 +1084,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Nome file personalizzato facoltativo</string>
     <string name="agent_tool_browser_export_page_invalid_format">Formato di esportazione non supportato: %1$s (usa png o pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Impossibile esportare la pagina web corrente</string>
+    <string name="agent_tool_get_capabilities_title">Panoramica delle capacità</string>
+    <string name="agent_tool_get_capabilities_summary">Visualizza strumenti, schermate e skill disponibili</string>
+    <string name="agent_tool_update_task_plan_title">Piano attività</string>
+    <string name="agent_tool_update_task_plan_summary">Monitora obiettivo e avanzamento per fasi</string>
 </resources>

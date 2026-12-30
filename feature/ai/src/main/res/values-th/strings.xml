@@ -61,8 +61,6 @@
     <string name="agent_tool_ask_user_failed">เครื่องมือถามคำถามทำงานล้มเหลว: %1$s</string>
     <string name="agent_tool_discover_tools_title">การค้นหาเครื่องมือ</string>
     <string name="agent_tool_discover_tools_summary">ค้นหาเครื่องมือ Agent ที่ใช้งานได้ คืนค่าตัวเลือกที่ตรงกัน</string>
-    <string name="agent_tool_discover_tools_param_keywords">อาร์เรย์คำค้น แต่ละคำจับคู่แบบคลุมเครือกับชื่อเครื่องมือ หัวข้อ และคำอธิบายอย่างอิสระ ตัวอย่าง [\"สแกน\", \"คิวอาร์โค้ด\"]</string>
-    <string name="agent_tool_discover_tools_param_limit">จำนวนตัวเลือกสูงสุดที่คืนค่า ค่าเริ่มต้น 8 สูงสุด 20</string>
     <string name="agent_tool_discover_tools_failed">การค้นหาเครื่องมือล้มเหลว: %1$s</string>
     <string name="agent_tool_discover_apps_title">การค้นหาหน้า</string>
     <string name="agent_tool_discover_apps_summary">ค้นหาหน้าที่สามารถนำทางไปได้ตามคำค้น</string>
@@ -1086,4 +1084,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">ชื่อไฟล์ที่กำหนดเอง (ไม่บังคับ)</string>
     <string name="agent_tool_browser_export_page_invalid_format">ไม่รองรับรูปแบบการส่งออก: %1$s (ใช้ png หรือ pdf)</string>
     <string name="agent_tool_browser_export_page_failed">ส่งออกหน้าเว็บปัจจุบันไม่สำเร็จ</string>
+    <string name="agent_tool_get_capabilities_title">ภาพรวมความสามารถ</string>
+    <string name="agent_tool_get_capabilities_summary">ดูเครื่องมือ หน้าจอ และทักษะที่ใช้งานได้</string>
+    <string name="agent_tool_update_task_plan_title">แผนงาน</string>
+    <string name="agent_tool_update_task_plan_summary">ติดตามเป้าหมายและความคืบหน้าแบบหลายขั้นตอน</string>
 </resources>

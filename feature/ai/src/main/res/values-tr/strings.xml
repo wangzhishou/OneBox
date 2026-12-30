@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">kullanıcıya_sor aracı başarısız oldu: %1$s</string>
     <string name="agent_tool_discover_tools_title">Araç Keşfi</string>
     <string name="agent_tool_discover_tools_summary">Mevcut Ajan araçlarını arayın, eşleşen adayları döndürün</string>
-    <string name="agent_tool_discover_tools_param_keywords">Arama anahtar kelime dizisi. Her kelime bağımsız olarak araç adı, başlık ve özetle bulanık eşleşir. örn. [\"tara\", \"qr kod\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Döndürülecek maksimum aday. Varsayılan 8, maksimum 20.</string>
     <string name="agent_tool_discover_tools_failed">Araç keşfi başarısız oldu: %1$s</string>
     <string name="agent_tool_discover_apps_title">Sayfa Keşfi</string>
     <string name="agent_tool_discover_apps_summary">Anahtar kelimeyle gezinilebilir sayfaları bulun</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">İsteğe bağlı özel dosya adı</string>
     <string name="agent_tool_browser_export_page_invalid_format">Desteklenmeyen dışa aktarma biçimi: %1$s (png veya pdf kullanın)</string>
     <string name="agent_tool_browser_export_page_failed">Mevcut web sayfası dışa aktarılamadı</string>
+    <string name="agent_tool_get_capabilities_title">Yetenek Özeti</string>
+    <string name="agent_tool_get_capabilities_summary">Kullanılabilir araçları, ekranları ve becerileri görüntüle</string>
+    <string name="agent_tool_update_task_plan_title">Görev Planı</string>
+    <string name="agent_tool_update_task_plan_summary">Çok adımlı hedef ve ilerlemeyi takip et</string>
 </resources>

@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">Falha na ferramenta ask_user: %1$s</string>
     <string name="agent_tool_discover_tools_title">Descoberta de Ferramentas</string>
     <string name="agent_tool_discover_tools_summary">Pesquisar ferramentas disponíveis do Agente, retornar candidatos correspondentes</string>
-    <string name="agent_tool_discover_tools_param_keywords">Matriz de palavras-chave de pesquisa. Cada palavra corresponde de forma difusa e independente ao nome, título e resumo da ferramenta. Ex.: [\"scan\", \"qr code\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Máximo de candidatos a retornar. Padrão 8, máximo 20.</string>
     <string name="agent_tool_discover_tools_failed">Falha na descoberta de ferramentas: %1$s</string>
     <string name="agent_tool_discover_apps_title">Descoberta de Páginas</string>
     <string name="agent_tool_discover_apps_summary">Encontrar páginas navegáveis por palavra-chave</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Nome de arquivo personalizado opcional</string>
     <string name="agent_tool_browser_export_page_invalid_format">Formato de exportação não suportado: %1$s (use png ou pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Falha ao exportar a página web atual</string>
+    <string name="agent_tool_get_capabilities_title">Visão geral de recursos</string>
+    <string name="agent_tool_get_capabilities_summary">Ver ferramentas, telas e habilidades disponíveis</string>
+    <string name="agent_tool_update_task_plan_title">Plano de tarefas</string>
+    <string name="agent_tool_update_task_plan_summary">Acompanhar objetivo e progresso por etapas</string>
 </resources>

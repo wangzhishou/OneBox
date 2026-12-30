@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">فشلت أداة ask_user: %1$s</string>
     <string name="agent_tool_discover_tools_title">اكتشاف الأدوات</string>
     <string name="agent_tool_discover_tools_summary">البحث في أدوات الوكيل المتاحة وإرجاع المرشّحات المطابقة</string>
-    <string name="agent_tool_discover_tools_param_keywords">مصفوفة كلمات البحث. تُطابَق كل كلمة بشكل ضبابي ومستقل مع اسم الأداة وعنوانها وملخّصها. مثال: [\"مسح\", \"رمز QR\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">الحد الأقصى للمرشّحات المُعادة. الافتراضي 8، والحد الأقصى 20.</string>
     <string name="agent_tool_discover_tools_failed">فشل اكتشاف الأدوات: %1$s</string>
     <string name="agent_tool_discover_apps_title">اكتشاف الصفحات</string>
     <string name="agent_tool_discover_apps_summary">العثور على الصفحات القابلة للتنقّل حسب الكلمات المفتاحية</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">اسم ملف مخصص اختياري</string>
     <string name="agent_tool_browser_export_page_invalid_format">تنسيق تصدير غير مدعوم: %1$s (استخدم png أو pdf)</string>
     <string name="agent_tool_browser_export_page_failed">فشل تصدير صفحة الويب الحالية</string>
+    <string name="agent_tool_get_capabilities_title">نظرة عامة على القدرات</string>
+    <string name="agent_tool_get_capabilities_summary">استعراض الأدوات والشاشات والمهارات المتاحة</string>
+    <string name="agent_tool_update_task_plan_title">خطة المهمة</string>
+    <string name="agent_tool_update_task_plan_summary">تتبع الهدف والتقدم متعدد الخطوات</string>
 </resources>

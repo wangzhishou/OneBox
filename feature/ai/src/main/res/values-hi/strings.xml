@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">ask_user टूल विफल: %1$s</string>
     <string name="agent_tool_discover_tools_title">टूल खोज</string>
     <string name="agent_tool_discover_tools_summary">उपलब्ध एजेंट टूल खोजें, मिलान उम्मीदवार लौटाएं</string>
-    <string name="agent_tool_discover_tools_param_keywords">खोज कीवर्ड सरणी। प्रत्येक शब्द स्वतंत्र रूप से टूल नाम, शीर्षक और सारांश से फ़ज़ी-मिलान करता है। जैसे [\"scan\", \"qr code\"]।</string>
-    <string name="agent_tool_discover_tools_param_limit">लौटाने के लिए अधिकतम उम्मीदवार। डिफ़ॉल्ट 8, अधिकतम 20।</string>
     <string name="agent_tool_discover_tools_failed">टूल खोज विफल: %1$s</string>
     <string name="agent_tool_discover_apps_title">पेज खोज</string>
     <string name="agent_tool_discover_apps_summary">कीवर्ड द्वारा नेविगेट करने योग्य पेज खोजें</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">वैकल्पिक कस्टम फ़ाइल नाम</string>
     <string name="agent_tool_browser_export_page_invalid_format">असमर्थित निर्यात प्रारूप: %1$s (png या pdf का उपयोग करें)</string>
     <string name="agent_tool_browser_export_page_failed">वर्तमान वेबपेज निर्यात करने में विफल</string>
+    <string name="agent_tool_get_capabilities_title">क्षमता सारांश</string>
+    <string name="agent_tool_get_capabilities_summary">उपलब्ध टूल, स्क्रीन और स्किल देखें</string>
+    <string name="agent_tool_update_task_plan_title">कार्य योजना</string>
+    <string name="agent_tool_update_task_plan_summary">बहु-चरणीय लक्ष्य और प्रगति ट्रैक करें</string>
 </resources>

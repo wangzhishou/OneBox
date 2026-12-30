@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">사용자 질문 도구 실패: %1$s</string>
     <string name="agent_tool_discover_tools_title">도구 검색</string>
     <string name="agent_tool_discover_tools_summary">사용 가능한 에이전트 도구를 검색하고 일치하는 후보를 반환합니다.</string>
-    <string name="agent_tool_discover_tools_param_keywords">검색 키워드 배열. 각 단어는 도구 이름, 제목 및 요약을 독립적으로 퍼지 매칭합니다. 예: [\"scan\", \"qr code\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">반환할 최대 후보 수. 기본값 8, 최대 20.</string>
     <string name="agent_tool_discover_tools_failed">도구 검색 실패: %1$s</string>
     <string name="agent_tool_discover_apps_title">페이지 검색</string>
     <string name="agent_tool_discover_apps_summary">키워드로 탐색 가능한 페이지를 찾습니다.</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">선택적 사용자 지정 파일 이름</string>
     <string name="agent_tool_browser_export_page_invalid_format">지원하지 않는 형식입니다: %1$s (png 또는 pdf 사용)</string>
     <string name="agent_tool_browser_export_page_failed">현재 웹페이지 내보내기에 실패했습니다</string>
+    <string name="agent_tool_get_capabilities_title">기능 개요</string>
+    <string name="agent_tool_get_capabilities_summary">사용 가능한 도구, 화면 및 스킬 확인</string>
+    <string name="agent_tool_update_task_plan_title">작업 계획</string>
+    <string name="agent_tool_update_task_plan_summary">다단계 목표와 진행 상황 추적</string>
 </resources>

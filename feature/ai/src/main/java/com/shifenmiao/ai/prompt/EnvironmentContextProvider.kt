@@ -35,6 +35,7 @@ import javax.inject.Inject
  */
 interface EnvironmentContextProvider {
     fun buildContextText(): String
+    fun buildLanguageContextText(): String = ""
 }
 
 /**
@@ -99,6 +100,10 @@ class AndroidEnvironmentContextProvider @Inject constructor(
         )
         appendLine("- Link local paths with file://, e.g. [${workspace.file.name}](file://${workspace.file.absolutePath})")
     }.trimEnd()
+
+    override fun buildLanguageContextText(): String {
+        return getString(R.string.ai_environment_context_language, currentLanguageText()).trim()
+    }
 
     /** 例: 2026-08-11T08:18:16.717+08:00 星期二 (Asia/Shanghai) — 含时区与星期,便于 LLM 推算"今天/明天/上周五" */
     private fun currentTimeText(): String {

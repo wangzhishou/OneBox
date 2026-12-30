@@ -47,11 +47,14 @@ import com.shifenmiao.model.ai.ToolCall
 import com.shifenmiao.model.ai.ToolDefinition
 import com.shifenmiao.model.ai.Usage
 import com.shifenmiao.model.ai.unified.LlmBuiltinTool
+import com.shifenmiao.model.ai.unified.LlmContentPart
 import com.shifenmiao.model.ai.unified.LlmMessage
 import com.shifenmiao.model.ai.unified.LlmStreamEvent
 import com.shifenmiao.model.ai.unified.LlmTurnRequest
 import com.shifenmiao.storage.AIChatStorage
 import com.t8rin.logger.makeLog
+import com.wanbaohe.ai.agent.plan.TaskPlanStore
+import com.wanbaohe.ai.agent.tool.UpdateTaskPlanTool
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.onEach
@@ -83,6 +86,7 @@ class AgentLoopRunner(
     private val remoteRequestProvider: RemoteRequestProvider,
     private val applicationContext: Context,
     private val agentLoopInterceptors: Set<AgentLoopInterceptor>,
+    private val taskPlanStore: TaskPlanStore,
 ) {
 
     /**
@@ -583,11 +587,16 @@ class AgentLoopRunner(
         val reasoningSnapshot = reasoningContentProvider()
 
         var attempt = 0
+        val planAnchor = taskPlanStore.formatAnchor(conversation.id)
+        val outgoingMessages = attachPlanAnchor(
+            messages = if (previousResponseId != null) toolResultMessages else contextMessages,
+            planAnchor = planAnchor,
+        )
         while (true) {
             val followUpRequest = LlmTurnRequest(
                 stream = conversation.engine.stream,
                 model = conversation.engine.model.name,
-                messages = if (previousResponseId != null) toolResultMessages else contextMessages,
+                messages = outgoingMessages,
                 tools = activeTools,
                 builtinTools = buildSet {
                     if (enableWebSearch) add(LlmBuiltinTool.WEB_SEARCH)
@@ -765,11 +774,39 @@ class AgentLoopRunner(
         try {
             agentLoopExecutor.taskManager.deleteByConversation(conversationId)
         } catch (_: Exception) {}
+        taskPlanStore.clear(conversationId)
 
         return RunResult(
             toolCallsChainJson = chainJson,
             maxIterationsReached = false,
         )
+    }
+
+    /**
+     * Attaches the active multi-step plan ephemerally to the last tool result message
+     * (recency position) so all providers (OpenAI / Responses / Anthropic / Local) preserve it
+     * without role violations or history duplication.
+     */
+    private fun attachPlanAnchor(
+        messages: List<LlmMessage>,
+        planAnchor: String?,
+    ): List<LlmMessage> {
+        if (planAnchor.isNullOrBlank() || messages.isEmpty()) return messages
+        val lastToolIdx = messages.indexOfLast { it.role == "tool" }
+        if (lastToolIdx < 0) return messages
+        val target = messages[lastToolIdx]
+
+        val updatedParts = target.parts.toMutableList()
+        val lastTextIdx = updatedParts.indexOfLast { it is LlmContentPart.Text }
+        if (lastTextIdx >= 0) {
+            val existing = (updatedParts[lastTextIdx] as LlmContentPart.Text).text
+            updatedParts[lastTextIdx] = LlmContentPart.Text("$existing\n\n$planAnchor")
+        } else {
+            updatedParts.add(LlmContentPart.Text(planAnchor))
+        }
+        return messages.toMutableList().apply {
+            set(lastToolIdx, target.copy(parts = updatedParts))
+        }
     }
 
     private suspend fun persistToolCallChain(
@@ -828,7 +865,11 @@ class AgentLoopRunner(
                     isSystemStep = true,
                 )
             )
-            stepDescriptors.forEach { descriptor ->
+            val lastPlanIdx = stepDescriptors.indexOfLast { it.toolName == UpdateTaskPlanTool.TOOL_NAME }
+            stepDescriptors.forEachIndexed { idx, descriptor ->
+                if (descriptor.toolName == UpdateTaskPlanTool.TOOL_NAME && idx != lastPlanIdx) {
+                    return@forEachIndexed
+                }
                 val result = stepResults[descriptor.id]
                 add(
                     com.shifenmiao.ai.execution.model.ExecutionStepUiModel(

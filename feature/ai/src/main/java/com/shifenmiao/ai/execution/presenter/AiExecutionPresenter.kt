@@ -26,6 +26,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import com.shifenmiao.ai.BuildConfig
 import com.shifenmiao.ai.agent.ToolCallRecord
 import com.shifenmiao.ai.component.AgentToolCallUIState
 import com.shifenmiao.ai.execution.model.AiExecutionPhase
@@ -35,6 +36,8 @@ import com.shifenmiao.ai.execution.model.ExecutionStepStatus
 import com.shifenmiao.ai.execution.model.ExecutionStepUiModel
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.utils.appContext
+import com.wanbaohe.ai.agent.guard.DriftSessionTracker
+import com.wanbaohe.ai.agent.tool.UpdateTaskPlanTool
 import java.util.Collections
 
 object AiExecutionPresenter {
@@ -141,9 +144,44 @@ object AiExecutionPresenter {
         val records = parseRecords(toolCallsJson)
         if (records.isEmpty()) return AiExecutionUiModel()
 
-        val hasFailure = records.any { it.isError }
+        // Keep only the latest successful update_task_plan snapshot (hide failed scratchpad drafts)
+        // so inner step statuses remain consistent with hasFailure ignoring scratchpad failures.
+        val lastPlanSuccessIndex = records.indexOfLast {
+            it.name == UpdateTaskPlanTool.TOOL_NAME && !it.isError
+        }
+        val visibleRecords = records.filterIndexed { index, record ->
+            record.name != UpdateTaskPlanTool.TOOL_NAME || (!record.isError && index == lastPlanSuccessIndex)
+        }
+
+        // A failed record counts as recovered only when:
+        // 1) it was a schema validation error (invalid_arguments / invalid_json) and a later call
+        //    to the same tool succeeded after fixing args, OR
+        // 2) a later call to the exact same tool with canonicalized identical arguments succeeded.
+        // Distinct failed targets (e.g. read_file("A") failed, read_file("B") succeeded) stay FAILED.
+        val canonicalKeys = records.map { rec ->
+            DriftSessionTracker.canonicalSignatureOf(rec.name, rec.arguments)
+        }
+        val recoveredIds = records.indices
+            .filter { idx ->
+                val current = records[idx]
+                if (!current.isError) return@filter false
+                val isSchemaValidationError = isSchemaErrorResult(current.result)
+                val currentKey = canonicalKeys[idx]
+                records.indices.drop(idx + 1).any { laterIdx ->
+                    val later = records[laterIdx]
+                    !later.isError && later.name == current.name &&
+                        (isSchemaValidationError || canonicalKeys[laterIdx] == currentKey)
+                }
+            }
+            .mapTo(HashSet()) { records[it].id }
+
+        // Internal scratchpad failures should not mark the entire user task card as FAILED.
+        val hasFailure = records.any {
+            it.isError && it.id !in recoveredIds && it.name != UpdateTaskPlanTool.TOOL_NAME
+        }
         val steps = buildList {
-            addAll(records.map { record ->
+            addAll(visibleRecords.map { record ->
+                val isRecovered = record.isError && record.id in recoveredIds
                 val arguments = record.arguments
                     .takeIf { it.isNotBlank() && it != "{}" }
                 val result = record.result.takeIf { it.isNotBlank() }
@@ -160,12 +198,16 @@ object AiExecutionPresenter {
                     id = record.id,
                     title = ToolExecutionTextResolver.resolveTitle(record.name, record.displayTitle),
                     subtitle = record.displaySummary?.takeIf { it.isNotBlank() },
-                    status = if (record.isError) {
-                        ExecutionStepStatus.FAILED
-                    } else {
-                        ExecutionStepStatus.DONE
+                    status = when {
+                        !record.isError -> ExecutionStepStatus.DONE
+                        isRecovered -> ExecutionStepStatus.DONE
+                        else -> ExecutionStepStatus.FAILED
                     },
-                    detail = if (record.isError) record.result.takeIf { it.isNotBlank() } else null,
+                    detail = when {
+                        !record.isError -> null
+                        isRecovered && !BuildConfig.DEBUG -> null
+                        else -> record.result.takeIf { it.isNotBlank() }
+                    },
                     debugInfo = debugInfo,
                     arguments = arguments,
                     result = result,
@@ -232,6 +274,16 @@ object AiExecutionPresenter {
                 )
             }
         }.getOrElse { emptyList() }
+    }
+
+    private fun isSchemaErrorResult(content: String?): Boolean {
+        val trimmed = content?.trimStart() ?: return false
+        if (!trimmed.startsWith("{")) return false
+        val code = runCatching {
+            val obj = AppJson.parseToJsonElement(trimmed) as? JsonObject ?: return@runCatching null
+            (obj["error_code"] as? JsonPrimitive)?.contentOrNull
+        }.getOrNull()
+        return code == "invalid_arguments" || code == "invalid_json"
     }
 
     private fun parseRecords(toolCallsJson: String): List<ToolCallRecord> {

@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">ask_userツールが失敗しました: %1$s</string>
     <string name="agent_tool_discover_tools_title">ツール検索</string>
     <string name="agent_tool_discover_tools_summary">利用可能なAgentツールを検索し、一致する候補を返します</string>
-    <string name="agent_tool_discover_tools_param_keywords">検索キーワード配列。各単語はツール名、タイトル、概要に対して独立してあいまい一致します。例: [\"scan\", \"qr code\"]。</string>
-    <string name="agent_tool_discover_tools_param_limit">返す最大候補数。デフォルト8、最大20。</string>
     <string name="agent_tool_discover_tools_failed">ツール検索に失敗しました: %1$s</string>
     <string name="agent_tool_discover_apps_title">ページ検索</string>
     <string name="agent_tool_discover_apps_summary">キーワードで移動可能なページを検索します</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">任意の出力ファイル名</string>
     <string name="agent_tool_browser_export_page_invalid_format">未対応の形式です: %1$s（png または pdf を指定してください）</string>
     <string name="agent_tool_browser_export_page_failed">現在のWebページの書き出しに失敗しました</string>
+    <string name="agent_tool_get_capabilities_title">機能一覧</string>
+    <string name="agent_tool_get_capabilities_summary">利用可能なツール・画面・スキルを確認</string>
+    <string name="agent_tool_update_task_plan_title">タスク計画</string>
+    <string name="agent_tool_update_task_plan_summary">複数ステップの目標と進捗を管理</string>
 </resources>

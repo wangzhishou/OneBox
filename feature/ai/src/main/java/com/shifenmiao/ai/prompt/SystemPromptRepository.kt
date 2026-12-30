@@ -48,6 +48,7 @@ class SystemPromptRepository @Inject constructor(
         systemRules: String,
         interactionProtocol: String = "",
         agentExecutionProtocol: String = "",
+        capabilityMap: String = "",
         agentRole: String = "",
         userOverride: String = "",
         environmentContext: String = "",
@@ -75,6 +76,11 @@ class SystemPromptRepository @Inject constructor(
                 PromptLayer(
                     type = PromptLayerType.AGENT_EXECUTION_PROTOCOL,
                     content = agentExecutionProtocol,
+                    required = false
+                ),
+                PromptLayer(
+                    type = PromptLayerType.CAPABILITY_MAP,
+                    content = capabilityMap,
                     required = false
                 ),
                 PromptLayer(
@@ -106,6 +112,7 @@ class SystemPromptRepository @Inject constructor(
         conversation: Conversation,
         chatMode: AIChatMode = AIChatMode.AGENT,
         userOverride: String? = null,
+        capabilityMap: String? = null,
         memoryFragment: String? = null,
         skillsFragment: String? = null,
         tokenBudget: Int = 0
@@ -131,12 +138,13 @@ class SystemPromptRepository @Inject constructor(
             systemRules = systemRules,
             interactionProtocol = interactionProtocol,
             agentExecutionProtocol = agentExecutionProtocol,
+            capabilityMap = capabilityMap.orEmpty(),
             agentRole = conversation.prompt,
             userOverride = userOverride.orEmpty(),
             environmentContext = if (chatMode == AIChatMode.AGENT) {
                 environmentContextProvider.buildContextText()
             } else {
-                ""
+                environmentContextProvider.buildLanguageContextText()
             },
             memoryFragment = memoryFragment.orEmpty(),
             skillsFragment = skillsFragment.orEmpty(),

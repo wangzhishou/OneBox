@@ -36,6 +36,8 @@ import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.ai.agent.callback.ToolCallback
 import com.shifenmiao.ai.agent.tool.expression.AgentToolExpressionValidationResult
 import com.shifenmiao.ai.agent.tool.expression.AgentToolExpressionValidator
+import com.wanbaohe.ai.agent.validation.ToolArgumentsValidator
+import com.wanbaohe.ai.agent.validation.ValidationOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -68,6 +70,7 @@ import javax.inject.Singleton
 class AgentToolRegistry @Inject constructor(
     private val toolProviders: Map<String, @JvmSuppressWildcards Provider<AgentTool>>,
     private val expressionValidator: AgentToolExpressionValidator,
+    private val argumentsValidator: ToolArgumentsValidator,
     private val conversationMemoryPolicyRepository: ConversationMemoryPolicyRepository,
     private val textProvider: AgentToolTextProvider,
 ) : PromptToolCatalog {
@@ -383,6 +386,7 @@ class AgentToolRegistry @Inject constructor(
         interactionOwnerId: String? = null,
         conversationId: String? = null,
         disabledToolNames: Set<String> = emptySet(),
+        skipPreValidation: Boolean = false,
     ): AgentToolResult {
         if (toolName in disabledToolNames) {
             return AgentToolResult(
@@ -399,7 +403,9 @@ class AgentToolRegistry @Inject constructor(
         return try {
             val tool = provider.get()
             checkImplicitToolGate(toolName, conversationId)?.let { return it }
-            validateBeforeExecution(tool, arguments)?.let { return it }
+            if (!skipPreValidation) {
+                validateBeforeExecution(tool, arguments)?.let { return it }
+            }
             val executionContext = buildExecutionContext(
                 toolCallId = toolCallId,
                 interactionOwnerId = interactionOwnerId,
@@ -436,6 +442,7 @@ class AgentToolRegistry @Inject constructor(
         interactionOwnerId: String? = null,
         conversationId: String? = null,
         disabledToolNames: Set<String> = emptySet(),
+        skipPreValidation: Boolean = false,
     ): AgentToolResult {
         if (toolName in disabledToolNames) {
             return AgentToolResult(
@@ -452,7 +459,9 @@ class AgentToolRegistry @Inject constructor(
         return try {
             val tool = provider.get()
             checkImplicitToolGate(toolName, conversationId)?.let { return it }
-            validateBeforeExecution(tool, arguments)?.let { return it }
+            if (!skipPreValidation) {
+                validateBeforeExecution(tool, arguments)?.let { return it }
+            }
             val executionContext = buildExecutionContext(
                 toolCallId = toolCallId,
                 interactionOwnerId = interactionOwnerId,
@@ -558,6 +567,16 @@ class AgentToolRegistry @Inject constructor(
         tool: AgentTool,
         arguments: String
     ): AgentToolResult? {
+        when (val schemaResult = argumentsValidator.validate(tool.name, tool.parametersSchema, arguments)) {
+            ValidationOutcome.Valid -> Unit
+            is ValidationOutcome.Invalid -> {
+                return AgentToolResult(
+                    content = schemaResult.errorJson,
+                    isError = true
+                )
+            }
+        }
+
         val expression = tool.preExecutionExpression
         if (expression.isBlank()) return null
 

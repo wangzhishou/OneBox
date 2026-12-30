@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">提問工具執行失敗: %1$s</string>
     <string name="agent_tool_discover_tools_title">工具探索</string>
     <string name="agent_tool_discover_tools_summary">檢索可用 Agent 工具，回傳符合的候選項</string>
-    <string name="agent_tool_discover_tools_param_keywords">搜尋關鍵字陣列，每個詞獨立模糊比對工具名稱、標題、摘要。例如 [\"掃描\", \"QR Code\"]。</string>
-    <string name="agent_tool_discover_tools_param_limit">回傳候選數量上限，預設 8，最大 20。</string>
     <string name="agent_tool_discover_tools_failed">工具探索失敗: %1$s</string>
     <string name="agent_tool_discover_apps_title">頁面探索</string>
     <string name="agent_tool_discover_apps_summary">依關鍵字尋找可跳轉頁面</string>
@@ -1100,4 +1098,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">選填的自訂輸出檔案名稱</string>
     <string name="agent_tool_browser_export_page_invalid_format">不支援的匯出格式：%1$s（僅支援 png 或 pdf）</string>
     <string name="agent_tool_browser_export_page_failed">匯出目前網頁失敗</string>
+    <string name="agent_tool_get_capabilities_title">能力總覽</string>
+    <string name="agent_tool_get_capabilities_summary">查看可用工具、頁面與技能</string>
+    <string name="agent_tool_update_task_plan_title">任務計畫</string>
+    <string name="agent_tool_update_task_plan_summary">追蹤多步目標與進度</string>
 </resources>

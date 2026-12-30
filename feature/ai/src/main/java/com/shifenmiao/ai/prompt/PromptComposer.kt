@@ -47,6 +47,11 @@ enum class PromptLayerType(
         title = "Agent Execution Protocol",
         priority = 10
     ),
+    CAPABILITY_MAP(
+        key = "capability_map",
+        title = "Capability Map",
+        priority = 15
+    ),
     AGENT_ROLE(
         key = "agent_role",
         title = "Agent Role",

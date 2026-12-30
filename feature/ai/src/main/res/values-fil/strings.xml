@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">Nabigo ang ask_user tool: %1$s</string>
     <string name="agent_tool_discover_tools_title">Pagtuklas ng Tool</string>
     <string name="agent_tool_discover_tools_summary">Maghanap ng mga available na Agent tool, ibalik ang mga tumutugmang kandidato</string>
-    <string name="agent_tool_discover_tools_param_keywords">Array ng mga keyword sa paghahanap. Bawat salita ay independiyenteng fuzzy-matches sa pangalan ng tool, titulo, at buod. Hal. [\"scan\", \"qr code\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Max na mga kandidato na ibabalik. Default 8, max 20.</string>
     <string name="agent_tool_discover_tools_failed">Nabigo ang pagtuklas ng tool: %1$s</string>
     <string name="agent_tool_discover_apps_title">Pagtuklas ng Pahina</string>
     <string name="agent_tool_discover_apps_summary">Hanapin ang mga navigable na pahina sa pamamagitan ng keyword</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Opsyonal na custom na pangalan ng file</string>
     <string name="agent_tool_browser_export_page_invalid_format">Hindi suportadong format ng export: %1$s (gamitin ang png o pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Nabigo ang pag-export ng kasalukuyang webpage</string>
+    <string name="agent_tool_get_capabilities_title">Buod ng Kakayahan</string>
+    <string name="agent_tool_get_capabilities_summary">Tingnan ang mga available na tool, screen, at skill</string>
+    <string name="agent_tool_update_task_plan_title">Plano ng Gawain</string>
+    <string name="agent_tool_update_task_plan_summary">Subaybayan ang layunin at progreso ng mga hakbang</string>
 </resources>

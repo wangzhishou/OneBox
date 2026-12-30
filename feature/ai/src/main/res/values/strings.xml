@@ -88,8 +88,6 @@
     <!-- discover_tools tool -->
     <string name="agent_tool_discover_tools_title">Tool Discovery</string>
     <string name="agent_tool_discover_tools_summary">Search available Agent tools, return matching candidates</string>
-    <string name="agent_tool_discover_tools_param_keywords">Search keyword array. Each word independently fuzzy-matches tool name, title, and summary. e.g. ["scan", "qr code"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Max candidates to return. Default 8, max 20.</string>
     <string name="agent_tool_discover_tools_failed">Tool discovery failed: %1$s</string>
 
     <!-- discover_apps tool -->
@@ -1275,4 +1273,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Optional custom output file name</string>
     <string name="agent_tool_browser_export_page_invalid_format">Unsupported export format: %1$s (use png or pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Failed to export the current webpage</string>
+    <string name="agent_tool_get_capabilities_title">Capability Overview</string>
+    <string name="agent_tool_get_capabilities_summary">Inspect available tools, screens, and skills</string>
+    <string name="agent_tool_update_task_plan_title">Task Plan</string>
+    <string name="agent_tool_update_task_plan_summary">Track multi-step goal and progress</string>
 </resources>

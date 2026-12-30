@@ -88,8 +88,6 @@
     <!-- discover_tools 工具 -->
     <string name="agent_tool_discover_tools_title">工具发现</string>
     <string name="agent_tool_discover_tools_summary">检索可用 Agent 工具，返回匹配候选项</string>
-    <string name="agent_tool_discover_tools_param_keywords">搜索关键词数组，每个词独立模糊匹配工具名称、标题、摘要。例如 [\"扫描\", \"二维码\"]。</string>
-    <string name="agent_tool_discover_tools_param_limit">返回候选数量上限，默认 8，最大 20。</string>
     <string name="agent_tool_discover_tools_failed">工具发现失败: %1$s</string>
 
     <!-- discover_apps 工具 -->
@@ -1275,4 +1273,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">可选的自定义输出文件名</string>
     <string name="agent_tool_browser_export_page_invalid_format">不支持的导出格式：%1$s（仅支持 png 或 pdf）</string>
     <string name="agent_tool_browser_export_page_failed">导出当前网页失败</string>
+    <string name="agent_tool_get_capabilities_title">能力总览</string>
+    <string name="agent_tool_get_capabilities_summary">查看可用工具、页面与技能</string>
+    <string name="agent_tool_update_task_plan_title">任务计划</string>
+    <string name="agent_tool_update_task_plan_summary">跟踪多步目标与进度</string>
 </resources>

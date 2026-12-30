@@ -80,8 +80,6 @@
     <string name="agent_tool_ask_user_failed">Alat ask_user gagal: %1$s</string>
     <string name="agent_tool_discover_tools_title">Penemuan Alat</string>
     <string name="agent_tool_discover_tools_summary">Cari alat Agen yang tersedia, kembalikan kandidat yang cocok</string>
-    <string name="agent_tool_discover_tools_param_keywords">Array kata kunci pencarian. Setiap kata secara independen cocok secara fuzzy dengan nama alat, judul, dan ringkasan. Misalnya [\"scan\", \"kode qr\"].</string>
-    <string name="agent_tool_discover_tools_param_limit">Maksimum kandidat yang dikembalikan. Default 8, maksimum 20.</string>
     <string name="agent_tool_discover_tools_failed">Penemuan alat gagal: %1$s</string>
     <string name="agent_tool_discover_apps_title">Penemuan Halaman</string>
     <string name="agent_tool_discover_apps_summary">Temukan halaman yang dapat dinavigasi berdasarkan kata kunci</string>
@@ -1098,4 +1096,8 @@
     <string name="agent_tool_browser_export_page_param_file_name">Nama file kustom opsional</string>
     <string name="agent_tool_browser_export_page_invalid_format">Format ekspor tidak didukung: %1$s (gunakan png atau pdf)</string>
     <string name="agent_tool_browser_export_page_failed">Gagal mengekspor halaman web saat ini</string>
+    <string name="agent_tool_get_capabilities_title">Ringkasan Kemampuan</string>
+    <string name="agent_tool_get_capabilities_summary">Lihat alat, layar, dan keahlian yang tersedia</string>
+    <string name="agent_tool_update_task_plan_title">Rencana Tugas</string>
+    <string name="agent_tool_update_task_plan_summary">Lacak tujuan dan progres bertahap</string>
 </resources>
