@@ -73,6 +73,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class SettingsComponent @AssistedInject internal constructor(
@@ -177,7 +178,9 @@ class SettingsComponent @AssistedInject internal constructor(
         }
     }
 
-    fun getReadableCacheSize(): String = fileController.getReadableCacheSize()
+    suspend fun getReadableCacheSize(): String = withContext(ioDispatcher) {
+        fileController.getReadableCacheSize()
+    }
 
     fun clearCache(onComplete: (String) -> Unit = {}) = fileController.clearCache(onComplete)
 

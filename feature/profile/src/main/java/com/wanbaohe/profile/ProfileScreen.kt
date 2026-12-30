@@ -19,719 +19,189 @@
 
 package com.wanbaohe.profile
 
-import androidx.compose.ui.platform.LocalDensity
-import com.shifenmiao.common.components.CompactItemGroup
-import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
-import android.net.Uri
-import android.os.Environment
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shifenmiao.base.entrypoint.ChannelConfigEntryPoint
-import com.wanbaohe.base.ui.ConfirmDialog
-import com.shifenmiao.base.utils.StringUtils
-import com.shifenmiao.common.components.Avatar
 import com.shifenmiao.common.logic.AppComponent
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineFolder
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMedal
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineNotifications
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.core.BuildConfig
 import com.shifenmiao.core.R
 import com.shifenmiao.login.viewModel.LoginComponent
 import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.theme.AppTheme
-import com.t8rin.imagetoolbox.core.data.utils.SafUriUtils
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
-import com.wanbaohe.core.ui.utils.navigation.Screen
-import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogout
+import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
+import com.wanbaohe.base.ui.ConfirmDialog
+import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
-import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
-import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.glassBackground
-import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
-import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
-import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
-import com.wanbaohe.notification.di.NotificationEntryPoint
-import com.wanbaohe.profile.components.InvitationCodeAction
+import com.wanbaohe.profile.components.ProfileActions
+import com.wanbaohe.profile.components.ProfileAssetSection
+import com.wanbaohe.profile.components.ProfileIdentityHeader
+import com.wanbaohe.profile.components.canInlineGuestActions
 import com.wanbaohe.profile.model.ProfileSetting
-import com.wanbaohe.profile.screen.vipLevelList
-import com.wanbaohe.profile.service.ProfileAssetStatsService
 import com.wanbaohe.profile.settingItem.ProfileGroup
 import com.wanbaohe.profile.settingItem.ProfileSettingItem
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogout
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineProfile
-
-@EntryPoint
-@InstallIn(SingletonComponent::class)
-internal interface ProfileAssetStatsEntryPoint {
-    fun assetStatsService(): ProfileAssetStatsService
-}
 
 @Composable
 fun ProfileScreen(
     settingsComponent: SettingsComponent,
     appComponent: AppComponent,
-    loginComponent: LoginComponent
+    loginComponent: LoginComponent,
 ) {
-    val loginState = LocalLoginState.current
-    val onNavigate = LocalOnNavigate.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    BaseScreen(
-        title = {
-            ProfileUserSection(
-                loginComponent = loginComponent,
-                onEditProfile = {
-                    if (loginState.isLogin) {
-                        onNavigate(Screen.UserInfo())
-                    } else {
-                        onNavigate(Screen.Login())
-                    }
-                },
-                onNavigateToVipLevel = {
-                    onNavigate(Screen.VipLevel())
-                }
-            )
-        },
-        type = EnhancedTopAppBarType.Normal,
-        scrollBehavior = scrollBehavior,
-        onGoBack = { appComponent.onGoBack() },
-        isShowDefaultActions = false,
-        supportGlassEffect = true,
-        navigationIcon = {}
-    ) {
-        ProfileContent(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    val groups = rememberProfileGroups()
+    val isPortrait by isShellPortraitOrientationAsState()
+    val state = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val cache = remember { LazyLayoutCacheWindow(aheadFraction = .5f, behindFraction = .3f) }
+    val horizontal = AppTheme.dimens.pageHorizontal
+    val render: @Composable (ProfileSetting, Modifier) -> Unit = { item, cell ->
+        ProfileSettingItem(
+            modifier = cell,
             settingsComponent = settingsComponent,
+            setting = item,
             appComponent = appComponent,
-            loginComponent = loginComponent
+            themeIndex = item.id,
         )
+    }
+    // 竖屏导航壳已为底栏与手势区留白；横屏导航轨不消费主窗格的底部 inset。
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().then(if (isPortrait) Modifier else Modifier.navigationBarsPadding()),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        val split = !isPortrait && maxWidth >= 840.dp
+        val widthLimit = if (split) 1240.dp else AppTheme.dimens.contentMaxWidth
+        val paneWidth = minOf(maxWidth, widthLimit) * if (split) .46f else 1f
+        val inline = canInlineGuestActions(paneWidth)
+        Row(Modifier.widthIn(max = widthLimit).fillMaxSize()) {
+            BaseScreen(
+                modifier = Modifier.weight(if (split) .46f else 1f),
+                title = { ProfileIdentityHeader(state, inline) },
+                type = EnhancedTopAppBarType.Normal,
+                onGoBack = { appComponent.onGoBack() },
+                onTitleClick = { scope.launch { state.animateScrollToItem(0) } },
+                isShowDefaultActions = false,
+                navigationIcon = {},
+                showNavigationBarsPadding = false,
+            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    state = state,
+                    cacheWindow = cache,
+                    contentPadding = PaddingValues(start = horizontal, end = horizontal, bottom = 24.dp),
+                ) {
+                    if (!inline) {
+                        item(key = "identity", contentType = "actions") { ProfileActions(loginComponent) }
+                    }
+                    item(key = "assets", contentType = "assets") {
+                        Spacer(Modifier.height(if (inline) 12.dp else 4.dp))
+                        ProfileAssetSection()
+                    }
+                    profileGroups(groups, render) { !split || it == ProfileSetting.AIGroup }
+                    if (!split) profileFooter(loginComponent)
+                }
+            }
+            if (split) {
+                LazyColumn(
+                    modifier = Modifier.weight(.54f).fillMaxHeight().statusBarsPadding(),
+                    cacheWindow = cache,
+                    contentPadding = PaddingValues(end = horizontal, bottom = 24.dp),
+                ) {
+                    profileGroups(groups, render) { it != ProfileSetting.AIGroup }
+                    profileFooter(loginComponent)
+                }
+            }
+        }
     }
 }
 
-
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ProfileContent(
-    modifier: Modifier = Modifier,
-    settingsComponent: SettingsComponent,
-    appComponent: AppComponent,
-    loginComponent: LoginComponent
+private fun rememberProfileGroups(): Map<ProfileSetting, List<ProfileSetting>> {
+    val app = LocalContext.current.applicationContext
+    return remember(app) {
+        val channel = EntryPointAccessors.fromApplication(app, ChannelConfigEntryPoint::class.java)
+            .getChannelConfig()
+        val flavor = FlavorType.fromName()
+        ProfileSetting.entries.filterNot { it.isDebug }.associateWith { group ->
+            group.settingsList.orEmpty().filter {
+                when (it) {
+                    ProfileSetting.LanguageSetting -> channel.showLanguageSetting
+                    ProfileSetting.Donate -> channel.enablePayment || flavor == FlavorType.FOSS
+                    ProfileSetting.SupportDeveloper -> flavor.isOverseas
+                    else -> true
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.profileGroups(
+    groups: Map<ProfileSetting, List<ProfileSetting>>,
+    render: @Composable (ProfileSetting, Modifier) -> Unit,
+    include: (ProfileSetting) -> Boolean,
 ) {
-    val initialSettingGroups = remember {
-        ProfileSetting.entries.filter {
-            !(it.isDebug)
-        }
-    }
-    val context = LocalComponentActivity.current
-    val channelConfig = remember(context) {
-        EntryPointAccessors.fromApplication(
-            context.applicationContext,
-            ChannelConfigEntryPoint::class.java
-        ).getChannelConfig()
-    }
-    // 仅打包了多语言资源的渠道(如 google)展示语言切换入口, 由渠道 buildConfigField 控制
-    val showLanguageSetting = channelConfig.showLanguageSetting
-    // FOSS 渠道页内走外部浏览器打赏 + 免费路径, 同样放开入口; 社区入口全渠道展示
-    val showDonateSetting = channelConfig.enablePayment || FlavorType.fromName() == FlavorType.FOSS
-    val showCommunitySetting = true
-    // Ko-fi 打赏入口仅海外渠道(google / foss)展示; 国内渠道走 Donate 积分/支付体系
-    val showSupportDevSetting = FlavorType.fromName().isOverseas
-    val listStyle = LocalSettingsState.current.itemListStyle
-    val loginState = LocalLoginState.current
-    val onNavigate = LocalOnNavigate.current
-    val showExitDialog = remember { mutableStateOf(false) }
-
-    // Logout confirm dialog
-    if (showExitDialog.value) {
-        ConfirmDialog(
-            showDialog = showExitDialog,
-            title = stringResource(R.string.login_closing),
-            onConfirm = {
-                loginComponent.loginExit()
-                showExitDialog.value = false
-            },
-            confirmButtonText = stringResource(R.string.button_confirm),
-            dismissButtonText = stringResource(R.string.button_cancel),
-            onDismiss = {
-                showExitDialog.value = false
-            },
-            icon = {
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineLogout,
-                    contentDescription = null
-                )
-            },
-            message = stringResource(R.string.login_closing_sub)
-        )
-    }
-
-    val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize(),
-        cacheWindow = cacheWindow,
-        contentPadding = PaddingValues(
-            horizontal = AppTheme.dimens.pageHorizontal
-        )
-    ) {
-        item(key = "top_spacer", contentType = "spacer") {
-            Spacer(modifier = Modifier.height(OneBoxDesignSystem.screenTopSpacing))
-        }
-
-        // 2. Stats & Personal Assets Bento (adapts to Columns / Grid / Capsule)
-        item(key = "stats_row", contentType = "stats") {
-            ProfileStatsRow(
-                listStyle = listStyle,
-                onNavigate = onNavigate,
-            )
-        }
-
-        // 3. Setting groups with section headers
-        var globalThemeIndex = 0
-        initialSettingGroups.forEach { group ->
-            val groupStartIndex = globalThemeIndex
-            val groupItems = if (group.settingsList != null) {
-                group.settingsList.filter {
-                    (showLanguageSetting || it != ProfileSetting.LanguageSetting) &&
-                        (showDonateSetting || it != ProfileSetting.Donate) &&
-                        (showCommunitySetting || it != ProfileSetting.Community) &&
-                        (showSupportDevSetting || it != ProfileSetting.SupportDeveloper)
-                }
-            } else {
-                listOf(group)
-            }
-            globalThemeIndex += groupItems.size
-            item(key = "group_${group::class.simpleName}_${group.title}", contentType = "setting_group") {
-                Spacer(modifier = Modifier.height(OneBoxDesignSystem.sectionSpacing))
-                // Section header
-                val groupTitleRes = group.groupTitle
-                if (groupTitleRes != R.string.empty_string) {
-                    OneBoxSectionHeader(
-                        title = stringResource(groupTitleRes),
-                        modifier = Modifier.padding(
-                            start = OneBoxDesignSystem.microSpacing,
-                            bottom = OneBoxDesignSystem.compactSpacing
-                        )
-                    )
-                }
-                val renderSetting = @Composable { index: Int, cell: Modifier ->
-                    ProfileSettingItem(
-                        modifier = cell,
-                        settingsComponent = settingsComponent,
-                        setting = groupItems[index],
-                        appComponent = appComponent,
-                        themeIndex = groupStartIndex + index,
-                    )
-                }
-                if (listStyle == ItemListStyle.Columns) {
-                    ProfileGroup {
-                        Column {
-                            groupItems.indices.forEach { renderSetting(it, Modifier) }
-                        }
-                    }
-                } else {
-                    CompactItemGroup(groupItems.size, renderSetting)
-                }
+    groups.forEach { (group, items) ->
+        if (items.isNotEmpty() && include(group)) {
+            item(key = group.groupTitle, contentType = "setting_group") {
+                ProfileGroup(group, items, render)
             }
         }
+    }
+}
 
-        if (loginState.isLogin) {
-            // 4. Logout button
-            item(key = "logout_btn", contentType = "logout") {
-                Spacer(modifier = Modifier.height(24.dp))
-                OneSecondaryButton(
-                    text = stringResource(R.string.profile_user_info_exit),
-                    onClick = {
-                        showExitDialog.value = true
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+private fun LazyListScope.profileFooter(loginComponent: LoginComponent) {
+    item(key = "footer", contentType = "footer") {
+        Column(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (LocalLoginState.current.isLogin) {
+                ProfileLogout(loginComponent)
+                Spacer(Modifier.height(16.dp))
             }
-        }
-
-
-        // 5. Version text
-        item(key = "version_text", contentType = "version") {
-            Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "${stringResource(R.string.app_name)} V${BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                letterSpacing = 1.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 24.dp)
             )
         }
     }
 }
 
 @Composable
-private fun ProfileUserSection(
-    onEditProfile: () -> Unit,
-    onNavigateToVipLevel: () -> Unit,
-    loginComponent: LoginComponent,
-) {
-    val loginState = LocalLoginState.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onEditProfile() }
-            .padding(end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Avatar(
-            username = loginState.username,
-            nickname = loginState.nickname,
-            avatar = loginState.avatar,
-            size = 40.dp,
-            isLogin = loginState.isLogin
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = BaseUtils.getDisplayName(loginState.nickname, loginState.username),
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (loginState.isLogin) {
-                Spacer(modifier = Modifier.height(2.dp))
-                val levelInfo = vipLevelList.getOrNull(loginState.vipLevel) ?: vipLevelList[0]
-                Text(
-                    text = "VIP ${loginState.vipLevel} · ${stringResource(levelInfo.nameRes)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .clip(ThemeCorners(8.dp))
-                        .clickable { onNavigateToVipLevel() }
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                )
-            }
-        }
-        // 未登录时，消息中心位置替换为「个人档案」入口，统一玻璃圆钮避免与底部 Tab 文案撞车
-        InvitationCodeAction(loginComponent = loginComponent)
-        Spacer(modifier = Modifier.width(8.dp))
-        if (loginState.isLogin) {
-            MessageCenterAction()
-        } else {
-            LocalProfileAction()
-        }
-    }
-}
-
-/** 未登录时顶栏右侧的「个人档案」入口 */
-@Composable
-private fun LocalProfileAction() {
-    val onNavigate = LocalOnNavigate.current
-    GlassIconButton(onClick = { onNavigate(Screen.LocalPersonalProfile) }) {
-        Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineProfile,
-            contentDescription = stringResource(R.string.local_profile_short),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** 消息中心入口:未读数 >0 时图标右上角红点,进入个人中心/返回时(ON_RESUME)刷新未读数;
- *  展开态图标+文字标签,折叠态纯图标 */
-@Composable
-private fun MessageCenterAction() {
-    val context = LocalComponentActivity.current
-    val onNavigate = LocalOnNavigate.current
-    val scope = rememberCoroutineScope()
-    val notificationRepository = remember {
-        EntryPointAccessors.fromApplication(
-            context.applicationContext,
-            NotificationEntryPoint::class.java
-        ).notificationRepository()
-    }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    // 首次组合立即刷一次(进程冷启动后 ON_RESUME 先于组合触发, 仅靠观察者会漏刷)
-    LaunchedEffect(Unit) {
-        notificationRepository.refreshUnreadCount()
-    }
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                scope.launch { notificationRepository.refreshUnreadCount() }
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-    val unreadCount by notificationRepository.unreadCount.collectAsState()
-    val bellWithBadge: @Composable () -> Unit = {
-        Box {
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineNotifications,
-                contentDescription = stringResource(R.string.notification_center),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (unreadCount > 0) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 3.dp, y = (-3).dp)
-                        .size(8.dp)
-                        .background(MaterialTheme.colorScheme.error, CircleShape)
-                )
-            }
-        }
-    }
-    GlassIconButton(onClick = { onNavigate(Screen.Notification) }) {
-        bellWithBadge()
-    }
-}
-
-private data class ProfileAssetEntry(
-    val value: String,
-    val label: String,
-    val icon: ImageVector,
-    val themeIndex: Int,
-    val hint: String? = null,
-    val onClick: () -> Unit,
-)
-
-@Composable
-private fun ProfileStatsRow(
-    listStyle: ItemListStyle,
-    onNavigate: (Screen) -> Unit,
-) {
-    val context = LocalComponentActivity.current
-    val loginState = LocalLoginState.current
-    val settingsState = LocalSettingsState.current
-
-    val assetStatsService = remember(context) {
-        EntryPointAccessors.fromApplication(
-            context.applicationContext,
-            ProfileAssetStatsEntryPoint::class.java,
-        ).assetStatsService()
-    }
-    val favoritedCount by remember(assetStatsService) {
-        assetStatsService.observeVisibleFavoritedCount()
-    }.collectAsState(initial = 0)
-    val recentCount by remember(assetStatsService) {
-        assetStatsService.observeRecentActivityCount()
-    }.collectAsState(initial = 0)
-
-    // Resolve the folder URI for navigation — 转为 file:// URI 避免 SAF 权限过期
-    val folderUri: Uri? = remember(settingsState.saveFolderUri) {
-        settingsState.saveFolderUri?.let { SafUriUtils.treeUriToFileUri(it) }
-    }
-
-    // Count files in the save folder directory
-    val fileCount by produceState(initialValue = 0, folderUri) {
-        value = withContext(Dispatchers.IO) { countFilesInSaveFolder(folderUri) }
-    }
-
-    val assets = listOf(
-        ProfileAssetEntry(
-            value = StringUtils.formatNumber(loginState.points),
-            label = stringResource(R.string.profile_stats_points),
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMedal,
-            themeIndex = 0,
-            hint = stringResource(R.string.profile_stats_points_earn_hint),
-            onClick = { onNavigate(Screen.BuyCoffee()) },
-        ),
-        ProfileAssetEntry(
-            value = StringUtils.formatNumber(fileCount),
-            label = stringResource(R.string.profile_stats_files),
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFolder,
-            themeIndex = 1,
-            onClick = { onNavigate(Screen.FileBrowser(folderUri)) },
-        ),
-        ProfileAssetEntry(
-            value = StringUtils.formatNumber(favoritedCount),
-            label = stringResource(R.string.my_favorites_title),
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite,
-            themeIndex = 2,
-            onClick = { onNavigate(Screen.Favorites()) },
-        ),
-        ProfileAssetEntry(
-            value = StringUtils.formatNumber(recentCount),
-            label = stringResource(R.string.recent_activity_title),
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHistory,
-            themeIndex = 3,
-            onClick = { onNavigate(Screen.RecentActivity()) },
-        ),
+private fun ProfileLogout(loginComponent: LoginComponent) {
+    val showDialog = remember { mutableStateOf(false) }
+    OneSecondaryButton(
+        text = stringResource(R.string.profile_user_info_exit),
+        leadingIcon = Icons.Outlined.LineLogout,
+        onClick = { showDialog.value = true },
     )
-
-    // 随全局展示风格（多列 / 网格 / 胶囊）丝滑变形，与下方设置分组保持完全一致的排版秩序
-    when (listStyle) {
-        ItemListStyle.Columns -> ProfileAssetSummary(assets)
-
-        ItemListStyle.Grid -> {
-            CompactItemGroup(count = assets.size) { index, cell ->
-                val asset = assets[index]
-                val palette = TonalCardPaletteDefaults.forIndex(asset.themeIndex)
-                Column(
-                    modifier = cell
-                        .glassBackground(
-                            shape = MaterialTheme.shapes.large,
-                            style = TonalCardPaletteDefaults.containerStyle,
-                            color = palette.containerColor,
-                            borderWidth = 0.8.dp,
-                        )
-                        .clip(MaterialTheme.shapes.large)
-                        .clickable(onClick = asset.onClick)
-                        .padding(horizontal = 8.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) {
-                        OneBoxThemedIconBadge(
-                            icon = asset.icon,
-                            themeIndex = asset.themeIndex,
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = asset.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = palette.titleColor,
-                        textAlign = TextAlign.Center,
-                        minLines = 2,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = asset.value,
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                        color = palette.supportingContentColor,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-
-        ItemListStyle.Capsule -> {
-            CompactItemGroup(count = assets.size) { index, cell ->
-                val asset = assets[index]
-                val palette = TonalCardPaletteDefaults.forIndex(asset.themeIndex)
-                Row(
-                    modifier = cell
-                        .heightIn(min = 48.dp)
-                        .glassBackground(
-                            shape = OneBoxDesignSystem.pillShape,
-                            style = GlassStyle.Regular,
-                            color = palette.containerColor,
-                        )
-                        .clip(OneBoxDesignSystem.pillShape)
-                        .clickable(onClick = asset.onClick)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = asset.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = palette.iconContentColor,
-                    )
-                    Text(
-                        text = asset.label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.titleColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = asset.value,
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                        color = palette.iconContentColor,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .glassBackground(
-                                shape = ThemeCorners(50),
-                                style = GlassStyle.Medium,
-                                color = palette.iconContainerColor,
-                                borderWidth = 0.dp,
-                            )
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun countFilesInSaveFolder(folderUri: Uri?): Int = try {
-    val dir = if (folderUri != null) {
-        File(folderUri.path.orEmpty())
-    } else {
-        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "OneBox")
-    }
-    if (dir.exists() && dir.isDirectory) dir.listFiles()?.size ?: 0 else 0
-} catch (_: Exception) {
-    0
-}
-
-@Composable
-private fun ProfileAssetSummary(assets: List<ProfileAssetEntry>) {
-    val gap = AppTheme.dimens.contentGap
-    val summaryPalette = TonalCardPaletteDefaults.forIndex(0)
-    val summaryShape = TonalCardPaletteDefaults.shape
-    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-        BoxWithConstraints(
-            Modifier
-                .fillMaxWidth()
-                .glassBackground(
-                    shape = summaryShape,
-                    style = GlassStyle.Regular,
-                    color = summaryPalette.containerColor,
-                    borderWidth = 0.8.dp,
-                )
-                .clip(summaryShape)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-        ) {
-            val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val minCellWidth = maxOf(80.dp, 16.dp + 13.dp * assets.maxOf { it.value.length }) * scale
-            val columns = when {
-                maxWidth >= minCellWidth * assets.size -> assets.size
-                maxWidth >= minCellWidth * 2 -> 2
-                else -> 1
-            }
-            Column {
-                for (start in assets.indices step columns) {
-                    Row(Modifier.fillMaxWidth()) {
-                        for (i in start until minOf(start + columns, assets.size)) {
-                            ProfileAssetCell(assets[i], Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-        }
-        assets.forEach { entry ->
-            entry.hint?.let { ProfileAssetAction(entry, it) }
-        }
-    }
-}
-
-@Composable
-private fun ProfileAssetCell(entry: ProfileAssetEntry, modifier: Modifier) {
-    Column(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = entry.onClick)
-            .padding(horizontal = 6.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            text = entry.value,
-            style = MaterialTheme.typography.titleLargeEmphasized.copy(fontFeatureSettings = "tnum"),
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
+    if (showDialog.value) {
+        ConfirmDialog(
+            showDialog = showDialog,
+            title = stringResource(R.string.login_closing),
+            message = stringResource(R.string.login_closing_sub),
+            confirmButtonText = stringResource(R.string.button_confirm),
+            dismissButtonText = stringResource(R.string.button_cancel),
+            icon = { Icon(Icons.Outlined.LineLogout, contentDescription = null) },
+            onConfirm = {
+                loginComponent.loginExit()
+                showDialog.value = false
+            },
+            onDismiss = { showDialog.value = false },
         )
-        Text(
-            text = entry.label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun ProfileAssetAction(entry: ProfileAssetEntry, hint: String) {
-    val palette = TonalCardPaletteDefaults.forIndex(entry.themeIndex)
-    GlassCard(
-        onClick = entry.onClick,
-        modifier = Modifier.fillMaxWidth(),
-        style = GlassStyle.Regular,
-        colors = tintedGlassCardColors(palette.containerColor),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .padding(horizontal = AppTheme.dimens.cardContentPadding, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(entry.icon, contentDescription = null, tint = palette.iconContentColor, modifier = Modifier.size(20.dp))
-            Text(
-                text = hint,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.labelLarge,
-                color = palette.titleColor,
-            )
-            Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
-                contentDescription = null,
-                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
-                tint = palette.supportingContentColor,
-            )
-        }
     }
 }

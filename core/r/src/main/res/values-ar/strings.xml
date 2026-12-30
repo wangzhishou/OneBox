@@ -268,11 +268,14 @@
     <string name="profile_group_about">حول</string>
     <string name="profile_edit_profile">تعديل الملف الشخصي</string>
     <string name="profile_stats_functions">الوظائف</string>
+    <string name="profile_sign_in">تسجيل الدخول أو إنشاء حساب</string>
+    <string name="profile_level_label">VIP %1$d · %2$s</string>
+    <string name="profile_asset_unavailable">—</string>
     <string name="profile_stats_points">النقاط</string>
     <string name="profile_stats_points_play_hint">العب واربح نقاطًا</string>
     <string name="profile_stats_files">الملفات</string>
     <string name="profile_boot_button">اقتراح ميزات / الإبلاغ عن مشكلات</string>
-    <string name="profile_setting_help">هل تحتاج إلى مساعدة؟ انقر هنا</string>
+    <string name="profile_setting_help">إرسال ملاحظات</string>
     <string name="profile_setting_join_wechat_group">الانضمام إلى مجموعة مستخدمي WeChat</string>
     <string name="profile_setting_join_wechat_public_account">حساب WeChat الرسمي</string>
     <string name="profile_setting_version_upgrade">التحقق من التحديثات</string>
@@ -299,9 +302,9 @@
     <string name="community_x_subtitle">@OneBoxAndroid</string>
     <string name="community_youtube">YouTube</string>
     <string name="community_youtube_subtitle">@OneBoxAndroid</string>
-    <string name="profile_item_donate">دعم المطوّر / التبرّع بالنقاط</string>
+    <string name="profile_item_donate">الدعم والنقاط</string>
     <string name="profile_item_auth_code">حماية كلمة المرور</string>
-    <string name="profile_item_clear">مسح ذاكرة التخزين المؤقت</string>
+    <string name="profile_item_clear">تنظيف التخزين</string>
     <string name="profile_item_analytics">تقارير الاستخدام والأعطال</string>
     <string name="profile_item_analytics_sub">شارك إحصاءات الاستخدام المجهولة وتقارير الأعطال للمساعدة في تحسين التطبيق</string>
     <string name="profile_item_found_cache">تم مسح ذاكرة التخزين المؤقت %1$s بنجاح</string>
@@ -309,7 +312,7 @@
     <string name="profile_item_font_size">حجم الخط</string>
     <string name="profile_item_font_family">الخط</string>
     <string name="profile_item_language">اللغة</string>
-    <string name="profile_item_about">من نحن</string>
+    <string name="profile_item_about">حول OneBox</string>
     <string name="profile_item_check_update">التحقق من التحديثات</string>
     <string name="profile_item_share_app">مشاركة التطبيق</string>
     <string name="ai_chat_settings">اختيار النموذج</string>
@@ -1756,7 +1759,7 @@
     <string name="playground_description">أفكار ومقالات</string>
     <string name="playground_empty">لا توجد مقالات في ساحة الإبداع بعد</string>
     <string name="profile_item_ai_feature_settings">مفاتيح الميزات</string>
-    <string name="profile_item_rate_app">قيّمنا</string>
+    <string name="profile_item_rate_app">تقييم التطبيق</string>
     <string name="prompt_push_failed">فشلت مزامنة المُوجِّه</string>
     <string name="prompt_push_success">تمت مزامنة المُوجِّه</string>
     <string name="prompt_push_to_remote">مزامنة إلى البعيد</string>
@@ -2360,7 +2363,8 @@
     <string name="boardgame_earn_subtitle">اهزم محرك الذكاء الاصطناعي في مباراة قياسية لربح النقاط</string>
     <string name="points_reward_boardgame_tag">+%d نقطة</string>
     <string name="profile_item_daily_whisper">مركز المساعد</string>
-    <string name="profile_item_daily_whisper_sub">المظاهر وحكايات الذكاء ومفاتيح المساعد</string>
+    <string name="profile_assistant">مركز المساعد</string>
+    <string name="profile_prompts_short">الموجّهات والتفضيلات</string>
     <string name="deeplink_not_found">هذه الصفحة غير موجودة</string>
     <string name="captcha_code_label">رمز التحقق من الصورة</string>
     <string name="captcha_code_required">أدخل الأرقام الستة الظاهرة في الصورة</string>
@@ -2882,7 +2886,7 @@
     <string name="local_profile_saved">تم حفظ الملف المحلي</string>
     <string name="local_profile_clear">مسح</string>
     <string name="local_profile_sync_birth_toggle">حفظ في ملفي المحلي</string>
-    <string name="local_profile_short">الملف الشخصي</string>
+    <string name="local_profile_short">الملف المحلي</string>
     <string name="local_profile_only_local_badge">على الجهاز فقط</string>
     <string name="local_profile_section_birth">بيانات الميلاد</string>
     <string name="local_profile_section_health">الجسم والصحة</string>

@@ -21,38 +21,37 @@ package com.wanbaohe.profile.model
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.shifenmiao.core.R
+import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
+import com.t8rin.imagetoolbox.core.resources.icons.Github
 import com.t8rin.imagetoolbox.core.resources.icons.Language
 import com.t8rin.imagetoolbox.core.resources.icons.MiniEdit
-import com.t8rin.imagetoolbox.core.resources.icons.Github
+import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAnalytics
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClearCache
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCoffee
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDonate
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFeatures
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFont
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroup
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineHelp
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOutputDir
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQq
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineWechat
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkModels
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineBarChart
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroup
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineHelp
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineNote
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCloudUpload
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineToggle
-import kotlinx.parcelize.RawValue
-import com.t8rin.imagetoolbox.core.resources.icons.OpenInNew
-import com.t8rin.imagetoolbox.core.resources.icons.ContentCopy
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineText
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWechat
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineWorkModels
+import kotlinx.parcelize.RawValue
 
 sealed class ProfileSetting(
     val id: Int = 0,
@@ -64,7 +63,6 @@ sealed class ProfileSetting(
     val trailingIcon: @RawValue ImageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight,
     val settingsList: List<ProfileSetting>? = null,
     val isDebug: Boolean = false,
-    var expanded: Boolean = false
 ) {
     data object SettingGroup : ProfileSetting(
         groupTitle = R.string.profile_group_support,
@@ -98,8 +96,8 @@ sealed class ProfileSetting(
     data object AIGroup : ProfileSetting(
         groupTitle = R.string.profile_group_ai_settings,
         settingsList = listOf(
-            AIModelSettings,
             AIModelWorkSettings,
+            AIModelSettings,
             AITokenUsage,
             DailyWhisper,
             AIPersonalization
@@ -219,8 +217,7 @@ sealed class ProfileSetting(
     data object LanguageSetting : ProfileSetting(
         id = 23,
         title = com.t8rin.imagetoolbox.core.resources.R.string.language,
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language,
-        trailingIcon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.MiniEdit
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language
     )
 
     data object AIModelSettings : ProfileSetting(
@@ -262,8 +259,7 @@ sealed class ProfileSetting(
 
     data object DailyWhisper : ProfileSetting(
         id = 34,
-        title = R.string.profile_item_daily_whisper,
-        subtitle = R.string.profile_item_daily_whisper_sub,
+        title = R.string.profile_assistant,
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineMagic
     )
 
@@ -281,14 +277,14 @@ sealed class ProfileSetting(
 
     data object AutoBackupEntry : ProfileSetting(
         id = 33,
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSync
     )
 
     data object AnalyticsSetting : ProfileSetting(
         id = 24,
         title = R.string.profile_item_analytics,
         subtitle = R.string.profile_item_analytics_sub,
-        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineAnalytics
     )
 
     companion object {

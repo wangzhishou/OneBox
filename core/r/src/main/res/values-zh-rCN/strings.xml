@@ -356,11 +356,14 @@
     <string name="profile_group_about">关于</string>
     <string name="profile_edit_profile">编辑资料</string>
     <string name="profile_stats_functions">功能</string>
+    <string name="profile_sign_in">登录或注册</string>
+    <string name="profile_level_label">VIP %1$d · %2$s</string>
+    <string name="profile_asset_unavailable">—</string>
     <string name="profile_stats_points">积分</string>
     <string name="profile_stats_points_play_hint">玩游戏赚积分</string>
     <string name="profile_stats_files">文件</string>
     <string name="profile_boot_button">免费提需求，反馈问题</string>
-    <string name="profile_setting_help">使用有问题？点我看看</string>
+    <string name="profile_setting_help">问题反馈</string>
     <string name="profile_setting_join_wechat_group">加入微信官方用户群</string>
     <string name="profile_setting_join_wechat_public_account">微信公众号</string>
     <string name="profile_setting_version_upgrade">版本升级</string>
@@ -392,9 +395,9 @@
     <string name="community_x_subtitle">@OneBoxAndroid</string>
     <string name="community_youtube">YouTube</string>
     <string name="community_youtube_subtitle">@OneBoxAndroid</string>
-    <string name="profile_item_donate">支持作者/打赏积分</string>
+    <string name="profile_item_donate">支持与积分</string>
     <string name="profile_item_auth_code">密码保护</string>
-    <string name="profile_item_clear">清理本地数据与缓存</string>
+    <string name="profile_item_clear">存储清理</string>
     <string name="profile_item_analytics">统计与崩溃上报</string>
     <string name="profile_item_analytics_sub">匿名分享使用统计与崩溃信息,帮助改进产品</string>
     <string name="profile_item_found_cache">本地数据与 %1$s 缓存已清理</string>
@@ -404,10 +407,10 @@
     <string name="profile_item_font_family">显示字体</string>
     <string name="profile_item_language">语言设置</string>
 
-    <string name="profile_item_about">关于我们</string>
+    <string name="profile_item_about">关于万宝盒</string>
     <string name="profile_item_check_update">检查更新</string>
-    <string name="profile_item_share_app">分享app给好友</string>
-    <string name="profile_item_rate_app">给我们好评</string>
+    <string name="profile_item_share_app">分享应用</string>
+    <string name="profile_item_rate_app">评价应用</string>
     <!--    AIChat-->
     <string name="ai_chat_settings">模型选择</string>
     <string name="baidu_ai">百度文心</string>
@@ -467,7 +470,7 @@
     <string name="unit">元</string>
     <string name="profile_user_info_title">个人信息</string>
     <string name="profile_user_info_avatar">头像</string>
-    <string name="profile_user_info_exit">退出当前用户</string>
+    <string name="profile_user_info_exit">退出登录</string>
     <string name="profile_user_info_username">用户名</string>
     <string name="profile_user_info_email">电子邮件</string>
     <string name="profile_user_info_points">积分</string>
@@ -2283,7 +2286,8 @@
     <string name="ai_chat_loading_byok_action">配置</string>
 
     <string name="profile_item_daily_whisper">AI 助手中心</string>
-    <string name="profile_item_daily_whisper_sub">角色换肤、AI 物语与助手功能开关</string>
+    <string name="profile_assistant">助手中心</string>
+    <string name="profile_prompts_short">提示与偏好</string>
     <!-- Floating Robot & AI Assistant Hub -->
     <string name="robot_quick_switch_skin">换肤</string>
     <string name="robot_quick_daily_whisper">AI 物语</string>
@@ -2969,7 +2973,7 @@
     <string name="local_profile_saved">本地档案已保存</string>
     <string name="local_profile_clear">清除</string>
     <string name="local_profile_sync_birth_toggle">同步保存到我的个人档案</string>
-    <string name="local_profile_short">个人档案</string>
+    <string name="local_profile_short">本地档案</string>
     <string name="local_profile_only_local_badge">仅存本机</string>
     <string name="local_profile_section_birth">生辰档案</string>
     <string name="local_profile_section_health">身体与健康档案</string>

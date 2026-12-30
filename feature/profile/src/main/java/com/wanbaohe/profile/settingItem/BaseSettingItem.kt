@@ -19,40 +19,33 @@
 
 package com.wanbaohe.profile.settingItem
 
-import com.shifenmiao.common.components.CompactSetting
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
-import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import com.shifenmiao.common.components.CompactSetting
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.network.update.OpenSourceReleaseEntryPoint
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.t8rin.imagetoolbox.feature.settings.presentation.screenLogic.SettingsComponent
-import com.wanbaohe.core.ui.utils.helper.ContextUtils.getCurrentLocaleString
-import com.wanbaohe.core.ui.utils.helper.toUiPath
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.core.ui.widget.system.OneBoxListItem
-import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
+import com.wanbaohe.core.ui.widget.system.OneBoxSettingRow
+import com.wanbaohe.profile.components.ProfileGridCell
 import com.wanbaohe.profile.model.ProfileSetting
 import dagger.hilt.android.EntryPointAccessors
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BaseSettingItem(
     modifier: Modifier,
@@ -65,9 +58,24 @@ fun BaseSettingItem(
 ) {
     val settingsState = LocalSettingsState.current
     val icon = if (setting.drawableIcon != 0) ImageVector.vectorResource(setting.drawableIcon) else setting.icon
-    if (settingsState.itemListStyle != ItemListStyle.Columns) {
+    val style = settingsState.itemListStyle
+    val title = stringResource(setting.title)
+    val featured = setting == ProfileSetting.AIModelWorkSettings
+    if (setting.isShortcut(style)) {
+        val short = setting == ProfileSetting.AIPersonalization
+        val label = if (short) stringResource(CoreR.string.profile_prompts_short) else title
+        ProfileGridCell(
+            text = remember(label) { AnnotatedString(label) },
+            icon = icon,
+            themeIndex = themeIndex,
+            modifier = if (short) modifier.semantics { contentDescription = title } else modifier,
+            onClick = onclick,
+        )
+        return
+    }
+    if (style == ItemListStyle.Capsule || (style == ItemListStyle.Grid && !featured)) {
         CompactSetting(
-            title = stringResource(setting.title),
+            title = title,
             icon = icon,
             themeIndex = themeIndex,
             modifier = modifier,
@@ -80,26 +88,15 @@ fun BaseSettingItem(
     var subtitle = stringResource(setting.subtitle)
     // 有新版本时把副标题染成主题色并加粗：默认就比灰字显眼，无需用户点开任何东西
     var emphasizeSubtitle = false
-    val currentFolderUri = settingsState.saveFolderUri
     when (setting) {
         ProfileSetting.FontFamilySetting -> {
             subtitle = settingsState.font.name ?: stringResource(R.string.system)
         }
 
         ProfileSetting.ClearCache -> {
-            subtitle = settingsComponent.getReadableCacheSize()
-        }
-
-        ProfileSetting.FolderSetting -> {
-            subtitle = currentFolderUri?.toUiPath(
-                context = context,
-                default = stringResource(R.string.unspecified)
-            )
-                ?: stringResource(R.string.default_folder)
-        }
-
-        ProfileSetting.LanguageSetting -> {
-            subtitle = context.getCurrentLocaleString()
+            subtitle = produceState("", settingsComponent) {
+                value = settingsComponent.getReadableCacheSize()
+            }.value
         }
 
         ProfileSetting.AIModelWorkSettings -> {
@@ -131,59 +128,20 @@ fun BaseSettingItem(
             }
         }
 
-        else -> {
-
-        }
+        else -> Unit
     }
-    OneBoxListItem(
+    val inline = setting == ProfileSetting.ClearCache &&
+        LocalDensity.current.fontScale <= 1.15f && subtitle.length <= 14
+    OneBoxSettingRow(
         modifier = modifier,
+        title = title,
+        icon = icon,
+        subtitle = if (inline) null else subtitle,
+        endValue = if (inline) subtitle else null,
+        featured = featured,
+        emphasizeSubtitle = emphasizeSubtitle,
         onClick = onclick,
-        headlineContent = {
-            Text(
-                text = stringResource(setting.title),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
-        subtitle = if (subtitle.isNotEmpty()) {
-            {
-                Text(
-                    text = subtitle,
-                    style = if (emphasizeSubtitle) {
-                        MaterialTheme.typography.labelMediumEmphasized
-                    } else {
-                        MaterialTheme.typography.bodySmall
-                    },
-                    color = if (emphasizeSubtitle) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        } else {
-            null
-        },
-        trailingContent = trailingContent ?: {
-            Icon(
-                modifier = Modifier.size(
-                    if (setting.trailingIcon == com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKeyboardArrowRight) {
-                        OneBoxDesignSystem.chevronSize
-                    } else {
-                        16.dp
-                    }
-                ),
-                imageVector = setting.trailingIcon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        leadingContent = {
-            OneBoxThemedIconBadge(icon = icon, themeIndex = themeIndex)
-        }
+        trailingIcon = setting.trailingIcon,
+        control = trailingContent,
     )
 }

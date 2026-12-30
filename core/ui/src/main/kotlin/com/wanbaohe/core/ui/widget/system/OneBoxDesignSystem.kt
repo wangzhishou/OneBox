@@ -294,13 +294,16 @@ fun OneBoxListItem(
     contained: Boolean = false,
     selected: Boolean = false,
     shape: Shape = OneBoxDesignSystem.listRowShape,
+    compact: Boolean = false,
 ) {
+    val rowHeight = if (compact) 56.dp else 64.dp
+    val verticalPadding = if (compact) 8.dp else OneBoxDesignSystem.listItemVerticalPadding
     val contentModifier = Modifier
         .fillMaxWidth()
-        .defaultMinSize(minHeight = 64.dp)
+        .defaultMinSize(minHeight = rowHeight)
         .padding(
             horizontal = OneBoxDesignSystem.listItemHorizontalPadding,
-            vertical = OneBoxDesignSystem.listItemVerticalPadding,
+            vertical = verticalPadding,
         )
 
     val content: @Composable RowScope.() -> Unit = {
@@ -373,7 +376,7 @@ fun OneBoxListItem(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 64.dp)
+                .defaultMinSize(minHeight = rowHeight)
                 .clip(shape)
                 .then(
                     if (onClick != null) {
@@ -387,7 +390,7 @@ fun OneBoxListItem(
                 )
                 .padding(
                     horizontal = OneBoxDesignSystem.listItemHorizontalPadding,
-                    vertical = OneBoxDesignSystem.listItemVerticalPadding,
+                    vertical = verticalPadding,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             content = content,

@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -12,14 +11,12 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -48,13 +45,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
@@ -74,7 +68,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.PushPin
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAiChat
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCategory
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLaunchEntry
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
@@ -91,8 +84,7 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.floatingPanelTint
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.core.ui.widget.system.OneBoxExpandableSectionHeader
 import kotlinx.coroutines.delay
 
 internal class HomeAction(
@@ -748,7 +740,7 @@ private fun LazyGridScope.homeSections(
             group.category?.name ?: stringResource(R.string.home_catalog_pinned)
         }
         item(key = key, contentType = "section", span = { GridItemSpan(maxLineSpan) }) {
-            HomeSectionHeader(
+            OneBoxExpandableSectionHeader(
                 title(),
                 expanded,
                 modifier = catalogItemAnimation(),
@@ -802,7 +794,7 @@ private fun LazyGridScope.homeSections(
     if (actions.isNotEmpty()) {
         val actionsExpanded = "home_actions" !in collapsed
         item(key = "home_actions", contentType = "section", span = { GridItemSpan(maxLineSpan) }) {
-            HomeSectionHeader(
+            OneBoxExpandableSectionHeader(
                 title = stringResource(R.string.home_catalog_actions),
                 expanded = actionsExpanded,
                 modifier = catalogItemAnimation(),
@@ -875,51 +867,6 @@ private fun LazyGridScope.homeSections(
             Box(modifier = catalogItemAnimation().padding(top = gap + 4.dp, bottom = 12.dp)) {
                 adContent(END_OF_LIST_AD_SLOT_KEY)
             }
-        }
-    }
-}
-
-@Composable
-internal fun HomeSectionHeader(
-    title: String,
-    expanded: Boolean,
-    modifier: Modifier,
-    onToggle: () -> Unit,
-    topPadding: Dp = 16.dp,
-) {
-    val rotation = animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "HomeSectionArrow",
-    )
-    val action = stringResource(if (expanded) R.string.home_catalog_collapse else R.string.expand)
-    val trailingColor = MaterialTheme.colorScheme.primary
-    OneBoxSectionHeader(
-        title = title,
-        titleColor = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier
-            .padding(top = topPadding)
-            .heightIn(min = 44.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
-            .padding(horizontal = 12.dp)
-            .semantics { heading() },
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                action,
-                style = MaterialTheme.typography.labelMedium,
-                color = trailingColor,
-            )
-            Icon(
-                Icons.Outlined.LineExpandMore,
-                contentDescription = null,
-                modifier = Modifier.size(OneBoxDesignSystem.chevronSize).graphicsLayer { rotationZ = rotation.value },
-                tint = trailingColor,
-            )
         }
     }
 }

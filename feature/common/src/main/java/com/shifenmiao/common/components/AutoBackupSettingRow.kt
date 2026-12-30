@@ -35,31 +35,27 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shifenmiao.common.R
 import com.shifenmiao.common.backup.BackupAutoSettings
 import com.shifenmiao.common.backup.BackupCloudStatus
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.icons.Check
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineToggle
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSync
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassSwitch
-import com.wanbaohe.core.ui.widget.system.OneBoxListItem
-import com.wanbaohe.core.ui.widget.system.OneBoxThemedIconBadge
+import com.wanbaohe.core.ui.widget.system.OneBoxSettingRow
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -122,43 +118,20 @@ fun AutoBackupSettingRow(modifier: Modifier = Modifier, themeIndex: Int = 1) {
     if (LocalSettingsState.current.itemListStyle != ItemListStyle.Columns) {
         CompactSetting(
             title = stringResource(R.string.backup_auto_title),
-            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle,
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSync,
             themeIndex = themeIndex,
             modifier = modifier,
             onClick = { showSheet = true },
             control = toggle,
         )
     } else {
-        OneBoxListItem(
+        OneBoxSettingRow(
             modifier = modifier,
+            title = stringResource(R.string.backup_auto_title),
+            subtitle = autoBackupSubtitle(enabled, intervalDays, uploadToCloud, lastRunAt),
+            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSync,
             onClick = { showSheet = true },
-            headlineContent = {
-                Text(
-                    text = stringResource(R.string.backup_auto_title),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            subtitle = {
-                Text(
-                    text = autoBackupSubtitle(enabled, intervalDays, uploadToCloud, lastRunAt),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 11.sp,
-                    lineHeight = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.64f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            leadingContent = {
-                OneBoxThemedIconBadge(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineToggle,
-                    themeIndex = 1,
-                )
-            },
-            trailingContent = toggle,
+            control = toggle,
         )
     }
 
@@ -204,7 +177,7 @@ private fun autoBackupSubtitle(
             if (lastRunAt <= 0L) {
                 stringResource(R.string.backup_auto_never)
             } else {
-                stringResource(R.string.backup_auto_last_run, formatTimestamp(lastRunAt))
+                stringResource(R.string.backup_auto_last_run, remember(lastRunAt) { formatTimestamp(lastRunAt) })
             }
         )
     }

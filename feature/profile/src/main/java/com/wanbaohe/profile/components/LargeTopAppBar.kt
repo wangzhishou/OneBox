@@ -75,6 +75,7 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 @Composable
 fun InvitationCodeAction(
     loginComponent: LoginComponent,
+    action: (@Composable (() -> Unit) -> Unit)? = null,
 ) {
     val loginState = LocalLoginState.current
 
@@ -86,12 +87,16 @@ fun InvitationCodeAction(
             AppToastHost.showToast(AppContext.getString(R.string.login_first))
         }
     }
-    GlassIconButton(onClick = onClick) {
-        Icon(
-            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
-            contentDescription = stringResource(R.string.profile_user_info_invitation_code),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    if (action != null) {
+        action(onClick)
+    } else {
+        GlassIconButton(onClick = onClick) {
+            Icon(
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
+                contentDescription = stringResource(R.string.profile_user_info_invitation_code),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
     if (showDialog.value) {

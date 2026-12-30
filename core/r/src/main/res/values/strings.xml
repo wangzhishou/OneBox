@@ -334,11 +334,14 @@
     <string name="profile_group_about">About</string>
     <string name="profile_edit_profile">Edit Profile</string>
     <string name="profile_stats_functions">Functions</string>
+    <string name="profile_sign_in">Sign in or register</string>
+    <string name="profile_level_label">VIP %1$d · %2$s</string>
+    <string name="profile_asset_unavailable">—</string>
     <string name="profile_stats_points">Points</string>
     <string name="profile_stats_points_play_hint">Play to earn points</string>
     <string name="profile_stats_files">Files</string>
     <string name="profile_boot_button">Request Features / Report Issues</string>
-    <string name="profile_setting_help">Need help? Tap here</string>
+    <string name="profile_setting_help">Send Feedback</string>
     <string name="profile_setting_join_wechat_group">Join WeChat User Group</string>
     <string name="profile_setting_join_wechat_public_account">WeChat Official Account</string>
     <string name="profile_setting_version_upgrade">Check for Updates</string>
@@ -366,9 +369,9 @@
     <string name="community_x_subtitle">@OneBoxAndroid</string>
     <string name="community_youtube">YouTube</string>
     <string name="community_youtube_subtitle">@OneBoxAndroid</string>
-    <string name="profile_item_donate">Support the Developer / Donate Points</string>
+    <string name="profile_item_donate">Support &amp; Points</string>
     <string name="profile_item_auth_code">Password Protection</string>
-    <string name="profile_item_clear">Clear Local Data &amp; Cache</string>
+    <string name="profile_item_clear">Storage Cleanup</string>
     <string name="profile_item_analytics">Usage &amp; Crash Reporting</string>
     <string name="profile_item_analytics_sub">Share anonymous usage stats and crash reports to help improve the app</string>
     <string name="profile_item_found_cache">Local data and %1$s cache cleared</string>
@@ -378,7 +381,7 @@
     <string name="profile_item_font_family">Font</string>
     <string name="profile_item_language">Language</string>
 
-    <string name="profile_item_about">About Us</string>
+    <string name="profile_item_about">About OneBox</string>
     <string name="profile_item_check_update">Check for Updates</string>
     <string name="profile_item_share_app">Share App</string>
     <!--    AIChat-->
@@ -2053,7 +2056,7 @@
 
     <!-- Profile items -->
     <string name="profile_item_ai_feature_settings">Feature Toggles</string>
-    <string name="profile_item_rate_app">Rate Us</string>
+    <string name="profile_item_rate_app">Rate App</string>
 
     <!-- Prompt sync -->
     <string name="prompt_push_failed">Prompt sync failed</string>
@@ -2319,7 +2322,8 @@
     <string name="ai_chat_loading_byok_action">Set up</string>
 
     <string name="profile_item_daily_whisper">AI Assistant Hub</string>
-    <string name="profile_item_daily_whisper_sub">Avatar skins, AI Whisper &amp; assistant toggles</string>
+    <string name="profile_assistant">Assistant Hub</string>
+    <string name="profile_prompts_short">Prompts &amp; prefs</string>
     <!-- Floating Robot & AI Assistant Hub -->
     <string name="robot_quick_switch_skin">Skin</string>
     <string name="robot_quick_daily_whisper">AI Whisper</string>
@@ -3005,7 +3009,7 @@
     <string name="local_profile_saved">Local profile saved</string>
     <string name="local_profile_clear">Clear</string>
     <string name="local_profile_sync_birth_toggle">Save to my local profile</string>
-    <string name="local_profile_short">Profile</string>
+    <string name="local_profile_short">Local profile</string>
     <string name="local_profile_only_local_badge">On-device only</string>
     <string name="local_profile_section_birth">Birth Profile</string>
     <string name="local_profile_section_health">Body &amp; Health</string>
