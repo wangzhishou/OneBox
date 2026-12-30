@@ -77,7 +77,7 @@ fun NewAppScreen(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
 
-    // 竖屏门厅折叠比例（0f = 展开品牌名 + Slogan，1f = 紧凑吸顶品牌名）：
+    // 竖屏标题折叠比例（0f = 大标题，1f = 紧凑吸顶标题）：
     // 上滑即平滑收敛为紧凑顶栏，点击品牌名或下拉可重新展开。
     val collapsePxLimit = with(density) { 64.dp.toPx().coerceAtLeast(1f) }
     var collapseProgress by rememberSaveable { mutableFloatStateOf(0f) }
@@ -208,6 +208,7 @@ fun NewAppScreen(
                 appComponent = appComponent,
                 drawerOpen = uiState.showDrawer,
                 showDensityToggle = activeTabSupportsDensity,
+                collapsedFraction = collapseProgress,
             )
         } else {
             HorizontalAtelierHeader(

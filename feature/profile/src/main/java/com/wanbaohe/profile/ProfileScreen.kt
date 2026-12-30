@@ -48,11 +48,10 @@ import com.wanbaohe.base.ui.ConfirmDialog
 import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
-import com.wanbaohe.profile.components.ProfileActions
 import com.wanbaohe.profile.components.ProfileAssetSection
 import com.wanbaohe.profile.components.ProfileIdentityHeader
-import com.wanbaohe.profile.components.canInlineGuestActions
 import com.wanbaohe.profile.model.ProfileSetting
 import com.wanbaohe.profile.settingItem.ProfileGroup
 import com.wanbaohe.profile.settingItem.ProfileSettingItem
@@ -88,11 +87,10 @@ fun ProfileScreen(
         val split = !isPortrait && maxWidth >= 840.dp
         val widthLimit = if (split) 1240.dp else AppTheme.dimens.contentMaxWidth
         val paneWidth = minOf(maxWidth, widthLimit) * if (split) .46f else 1f
-        val inline = canInlineGuestActions(paneWidth)
         Row(Modifier.widthIn(max = widthLimit).fillMaxSize()) {
             BaseScreen(
                 modifier = Modifier.weight(if (split) .46f else 1f),
-                title = { ProfileIdentityHeader(state, inline) },
+                title = { ProfileIdentityHeader(state, paneWidth, loginComponent) },
                 type = EnhancedTopAppBarType.Normal,
                 onGoBack = { appComponent.onGoBack() },
                 onTitleClick = { scope.launch { state.animateScrollToItem(0) } },
@@ -106,11 +104,8 @@ fun ProfileScreen(
                     cacheWindow = cache,
                     contentPadding = PaddingValues(start = horizontal, end = horizontal, bottom = 24.dp),
                 ) {
-                    if (!inline) {
-                        item(key = "identity", contentType = "actions") { ProfileActions(loginComponent) }
-                    }
                     item(key = "assets", contentType = "assets") {
-                        Spacer(Modifier.height(if (inline) 8.dp else 4.dp))
+                        Spacer(Modifier.height(OneBoxDesignSystem.screenTopSpacing))
                         ProfileAssetSection()
                     }
                     profileGroups(groups, render) { !split || it == ProfileSetting.AIGroup }

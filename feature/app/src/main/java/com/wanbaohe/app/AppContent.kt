@@ -22,7 +22,6 @@ package com.wanbaohe.app
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.wanbaohe.app.atelier.LocalTodayWhisperLine
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -267,13 +265,8 @@ private fun AppShellContent(
         com.wanbaohe.common.robot.AssistantLiveStatusBus.updateSettingsState(currentSettingsState)
     }
 
-    // 无论是否从首页启动，都在 App 挂载后注册「AI 每日物语」气泡插件，并轻量化订阅今日最新物语供首页门厅展示
+    // 无论是否从首页启动，都在 App 挂载后注册「AI 每日物语」气泡插件
     val dailyWhisperService = rootComponent.dailyWhisperService
-    val whisperHistory by dailyWhisperService.historyFlow.collectAsState()
-    val todayWhisperLine = remember(whisperHistory) {
-        val todayKey = dailyWhisperService.todayDateKey()
-        whisperHistory.firstOrNull { it.dateKey == todayKey }?.content?.takeIf { it.isNotBlank() }
-    }
     DisposableEffect(dailyWhisperService, rootComponent) {
         val unregister = dailyWhisperService.registerRobotTipPlugin {
             rootComponent.navigateTo(com.wanbaohe.core.ui.utils.navigation.Screen.DailyWhisper)
@@ -317,52 +310,48 @@ private fun AppShellContent(
         }
     }
 
-    CompositionLocalProvider(
-        LocalTodayWhisperLine provides todayWhisperLine,
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            // 只模糊导航业务视图；全局 AI / 工具交互宿主(payload 面板、流式输出、确认对话框)必须保持清晰，
-            // 否则长按快捷菜单展开时这些浮层会和底层页面一起被糊掉。
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .behindCreatePanel(isRobotQuickMenuOpen && isInAppRobotActive)
-            ) {
-                AppNavigationHost(
-                    rootComponent = rootComponent,
-                    appComponent = appComponent,
-                )
-            }
-
-            if (shouldAttachGlobalAIHost) {
-                GlobalAIHost(rootComponent, appComponent, showAIChatOverlay, isPortrait)
-            }
-
-            if (shouldAttachGlobalToolInteractionHost) {
-                GlobalToolInteractionHost(
-                    rootComponent = rootComponent,
-                    appComponent = appComponent
-                )
-            }
-
-            // 唯一的机器人实例：只有 enabled 且跨 App 悬浮窗未运行时才入组合树（两者互斥，避免双机器人重叠）；
-            // UI 自动化截屏/注入触摸瞬间临时隐身，防止遮挡画面或吞掉点击。
-            if (isInAppRobotActive && !suppressOverlaysForAutomation) {
-                StreamingRobotController(
-                    appComponent = appComponent,
-                    robotState = robotState,
-                    isViewingAIChat = showAIChatOverlay || isAITabChatScreen,
-                    onQuickMenuOpenChange = { isRobotQuickMenuOpen = it },
-                )
-            }
-
-            UiAutomationStatusHud(
-                coordinator = rootComponent.uiAutomationHostCoordinator,
-                onOpenChat = { appComponent.showAIChat() },
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 只模糊导航业务视图；全局 AI / 工具交互宿主(payload 面板、流式输出、确认对话框)必须保持清晰，
+        // 否则长按快捷菜单展开时这些浮层会和底层页面一起被糊掉。
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .behindCreatePanel(isRobotQuickMenuOpen && isInAppRobotActive)
+        ) {
+            AppNavigationHost(
+                rootComponent = rootComponent,
+                appComponent = appComponent,
             )
-
-            StartupTraceOverlay()
         }
+
+        if (shouldAttachGlobalAIHost) {
+            GlobalAIHost(rootComponent, appComponent, showAIChatOverlay, isPortrait)
+        }
+
+        if (shouldAttachGlobalToolInteractionHost) {
+            GlobalToolInteractionHost(
+                rootComponent = rootComponent,
+                appComponent = appComponent
+            )
+        }
+
+        // 唯一的机器人实例：只有 enabled 且跨 App 悬浮窗未运行时才入组合树（两者互斥，避免双机器人重叠）；
+        // UI 自动化截屏/注入触摸瞬间临时隐身，防止遮挡画面或吞掉点击。
+        if (isInAppRobotActive && !suppressOverlaysForAutomation) {
+            StreamingRobotController(
+                appComponent = appComponent,
+                robotState = robotState,
+                isViewingAIChat = showAIChatOverlay || isAITabChatScreen,
+                onQuickMenuOpenChange = { isRobotQuickMenuOpen = it },
+            )
+        }
+
+        UiAutomationStatusHud(
+            coordinator = rootComponent.uiAutomationHostCoordinator,
+            onOpenChat = { appComponent.showAIChat() },
+        )
+
+        StartupTraceOverlay()
     }
 }
 

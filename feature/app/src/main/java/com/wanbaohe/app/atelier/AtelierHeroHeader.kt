@@ -29,7 +29,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,21 +43,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.lerp as lerpTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -88,18 +84,7 @@ import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * 今日实时物语短句桥接：由 [com.wanbaohe.app.AppContent] 在后台加载 `DailyWhisperService` 后注入，
- * 供首页门厅副标题展示真实今日物语，避免在冷启动路径上重复请求。
- */
-val LocalTodayWhisperLine = compositionLocalOf<String?> { null }
-
-/**
- * 首页竖屏开放式品牌门厅（AtelierHeroHeader）：
- * - 收起态为紧凑单行品牌主标（不重复展示系统状态栏已有的时间信息），右侧直接落位可拖拽机器人；
- * - 展开态展示品牌主标 + 应用 Slogan；
- * - 随列表滚动（[collapsedFraction] `0f..1f`）连续线性插值高度与透明度，零硬切跳变。
- */
+/** 竖屏首页单行标题与机器人共用垂直中心，随滚动同步收起。 */
 @Composable
 fun AtelierHeroHeader(
     collapsedFraction: Float,
@@ -107,25 +92,20 @@ fun AtelierHeroHeader(
     onTitleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val sloganText = stringResource(CoreR.string.app_slogan)
-    val density = LocalDensity.current
-    val heroTitleStyle = MaterialTheme.typography.headlineSmallEmphasized.copy(
-        fontSize = 28.sp,
-        lineHeight = 32.sp,
-        letterSpacing = brandTracking(),
-    )
-    val expandedContentHeight = with(density) {
-        heroTitleStyle.lineHeight.toDp() +
-            4.dp +
-            MaterialTheme.typography.bodySmall.lineHeight.toDp() +
-            8.dp
-    }
     val clamped = collapsedFraction.coerceIn(0f, 1f)
-    val headerHeight = lerp(expandedContentHeight, 46.dp, clamped)
-    val dockSlotSize = lerp(58.dp, 46.dp, clamped)
-    val headerTopPad = lerp(6.dp, 2.dp, clamped)
-    val expandedAlpha = (1f - clamped * 1.6f).coerceIn(0f, 1f)
-    val compactAlpha = ((clamped - 0.45f) / 0.55f).coerceIn(0f, 1f)
+    val dockSlotSize = lerp(50.dp, 46.dp, clamped)
+    val titleStyle = lerpTextStyle(
+        MaterialTheme.typography.headlineSmallEmphasized.copy(
+            fontSize = 28.sp,
+            lineHeight = 32.sp,
+            letterSpacing = brandTracking(),
+        ),
+        MaterialTheme.typography.titleLargeEmphasized.copy(
+            fontSize = 20.sp,
+            letterSpacing = brandTracking(compact = true),
+        ),
+        clamped,
+    )
 
     Row(
         modifier = modifier
@@ -134,79 +114,24 @@ fun AtelierHeroHeader(
             .padding(
                 start = AppTheme.dimens.pageHorizontal,
                 end = AppTheme.dimens.pageHorizontal,
-                top = headerTopPad,
-                bottom = 4.dp,
+                top = lerp(8.dp, 2.dp, clamped),
+                bottom = lerp(10.dp, 4.dp, clamped),
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(headerHeight)
-                .clipToBounds(),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            // 展开品牌门厅层：品牌名 + Slogan（随滚动连续淡出并轻微上移）
-            if (expandedAlpha > 0.01f) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            alpha = expandedAlpha
-                            translationY = -clamped * 12.dp.toPx()
-                        },
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(CoreR.string.app_name),
-                        style = heroTitleStyle,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .clip(ThemeCorners(10.dp))
-                            .clickable(onClick = onTitleClick),
-                    )
-                    Text(
-                        text = sloganText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .clip(ThemeCorners(8.dp))
-                            .clickable(onClick = onTitleClick),
-                    )
-                }
-            }
-
-            // 折叠吸顶层：纯净品牌主标，不重复展示时间/日期
-            if (compactAlpha > 0.01f) {
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .fillMaxWidth()
-                        .height(46.dp)
-                        .graphicsLayer { alpha = compactAlpha },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(CoreR.string.app_name),
-                        style = MaterialTheme.typography.titleLargeEmphasized.copy(
-                            fontSize = 20.sp,
-                            letterSpacing = brandTracking(compact = true),
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .clip(ThemeCorners(10.dp))
-                            .clickable(onClick = onTitleClick)
-                            .padding(vertical = 4.dp),
-                    )
-                }
-            }
+        Box(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(CoreR.string.app_name),
+                style = titleStyle,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .clip(ThemeCorners(10.dp))
+                    .clickable(onClick = onTitleClick)
+                    .padding(vertical = 4.dp),
+            )
         }
 
         // 右上角纯净透明机器人停靠锚点（无盒体、无圆圈，冷启直接落位）
@@ -229,6 +154,7 @@ fun UnifiedCommandBar(
     appComponent: AppComponent,
     drawerOpen: Boolean,
     showDensityToggle: Boolean,
+    collapsedFraction: Float,
     modifier: Modifier = Modifier,
 ) {
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -238,7 +164,7 @@ fun UnifiedCommandBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppTheme.dimens.pageHorizontal)
-            .padding(bottom = 6.dp),
+            .padding(bottom = lerp(12.dp, 6.dp, collapsedFraction.coerceIn(0f, 1f))),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
