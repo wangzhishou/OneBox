@@ -11,6 +11,7 @@ enum class MysteryBoxPhase {
 
 @Immutable
 data class MysteryBoxToolCandidate(
+    val itemId: Int,
     val toolKey: String,
     val title: String,
     val description: String,

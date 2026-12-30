@@ -68,7 +68,10 @@ import com.t8rin.imagetoolbox.core.settings.domain.model.SettingsState
 import com.wanbaohe.aiassistant.service.DailyWhisperService
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.content.ContentRouter
+import com.shifenmiao.common.handle.navigation.DeeplinkRecentRecorder
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.SHORTCUT_OPEN_ACTION
+import com.wanbaohe.core.ui.utils.helper.ContextUtils.getScreenExtra
 import com.wanbaohe.core.ui.utils.helper.handleDeeplinks
 import com.wanbaohe.core.ui.utils.helper.toImageModel
 import com.wanbaohe.core.ui.utils.loadStartupSettingsSnapshot
@@ -435,6 +438,12 @@ class RootComponent @AssistedInject internal constructor(
         if (!isSystemImageOpen && isInternalLink) {
             showToast(context.getString(com.shifenmiao.core.R.string.deeplink_not_found))
             return
+        }
+
+        if (intent?.action == SHORTCUT_OPEN_ACTION) {
+            intent.getScreenExtra()?.let { shortcutScreen ->
+                DeeplinkRecentRecorder.recordScreen(shortcutScreen.id)
+            }
         }
 
         intent.handleDeeplinks(

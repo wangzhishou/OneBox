@@ -3,6 +3,7 @@ package com.wanbaohe.mysterybox.component
 import androidx.compose.ui.graphics.Color
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
+import com.shifenmiao.common.handle.navigation.DeeplinkRecentRecorder
 import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.storage.TokenStorage
@@ -340,7 +341,7 @@ class MysteryBoxComponent @AssistedInject internal constructor(
 
         val needsClaim = reveal.hasReward && !reveal.claimed && reveal.drawToken.isNotBlank() && TokenStorage.isLogin()
         if (!needsClaim) {
-            onNavigate(reveal.tool.targetScreen)
+            navigateToTool(reveal.tool)
             return
         }
 
@@ -374,7 +375,7 @@ class MysteryBoxComponent @AssistedInject internal constructor(
                         AppContext.getContext().getString(R.string.mystery_box_reward_claimed_toast, resp.grantedPoints)
                     )
                 }
-                onNavigate(reveal.tool.targetScreen)
+                navigateToTool(reveal.tool)
             }.onFailure { err ->
                 _uiState.update { it.copy(isClaiming = false) }
                 val apiErr = err as? MysteryBoxApiException
@@ -388,7 +389,7 @@ class MysteryBoxComponent @AssistedInject internal constructor(
                     AppToastHost.showToast(tip)
                 }
                 // Still let the user experience the tool even if claim was rejected
-                onNavigate(reveal.tool.targetScreen)
+                navigateToTool(reveal.tool)
             }
         }
     }
@@ -397,8 +398,13 @@ class MysteryBoxComponent @AssistedInject internal constructor(
         val match = candidates.firstOrNull { it.toolKey == item.toolKey }
         if (match != null) {
             _uiState.update { it.copy(showDiscoveredSheet = false) }
-            onNavigate(match.targetScreen)
+            navigateToTool(match)
         }
+    }
+
+    private fun navigateToTool(tool: MysteryBoxToolCandidate) {
+        DeeplinkRecentRecorder.recordItem(tool.itemId)
+        onNavigate(tool.targetScreen)
     }
 
     private fun startCooldownTickerIfNeeded(nextAvailableAtSec: Long) {

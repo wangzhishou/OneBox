@@ -118,9 +118,10 @@ class NavigateAppScreenTool @Inject constructor(
             when (target.targetType) {
                 NavigationCatalogTargetType.ITEM ->
                     target.itemId?.let(DeeplinkRecentRecorder::recordItem)
-                NavigationCatalogTargetType.SCREEN ->
-                    DeeplinkRecentRecorder.recordScreen(target.screen.id) { target.entryScreenId }
-                NavigationCatalogTargetType.ACTION -> Unit
+                NavigationCatalogTargetType.SCREEN,
+                NavigationCatalogTargetType.ACTION -> DeeplinkRecentRecorder.recordScreen(target.screen.id) {
+                    target.entryScreenId
+                }
             }
 
             val defaultAwaitResult = true

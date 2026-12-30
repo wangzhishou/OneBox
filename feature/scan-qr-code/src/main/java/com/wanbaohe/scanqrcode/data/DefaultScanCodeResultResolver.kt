@@ -29,7 +29,6 @@ import android.provider.DocumentsContract
 import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import com.shifenmiao.common.handle.navigation.AppNavigationRegistry
-import com.shifenmiao.common.handle.navigation.AppNavigationTargetType
 import com.shifenmiao.common.handle.navigation.DeeplinkRecentRecorder
 import com.shifenmiao.common.handle.navigation.ItemDeeplinkResolver
 import com.shifenmiao.model.image.ImageViewerInfo
@@ -94,10 +93,8 @@ internal class DefaultScanCodeResultResolver @Inject constructor(
         }
         AppNavigationRegistry.resolveDeeplink(url)?.let { resolved ->
             val screen = resolved.buildScreen()
-            if (resolved.targetType == AppNavigationTargetType.SCREEN) {
-                DeeplinkRecentRecorder.recordScreen(screen.id) {
-                    resolved.target.screenBuilder(emptyMap()).id
-                }
+            DeeplinkRecentRecorder.recordScreen(screen.id) {
+                resolved.target.screenBuilder(emptyMap()).id
             }
             return screen
         }

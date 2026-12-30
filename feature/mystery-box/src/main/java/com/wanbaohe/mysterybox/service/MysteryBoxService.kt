@@ -71,6 +71,7 @@ class MysteryBoxService @Inject constructor(
 
                         add(
                             MysteryBoxToolCandidate(
+                                itemId = item.id,
                                 toolKey = key,
                                 title = item.title,
                                 description = item.description,

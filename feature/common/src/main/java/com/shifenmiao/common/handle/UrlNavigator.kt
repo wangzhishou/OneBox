@@ -27,7 +27,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.core.net.toUri
 import com.shifenmiao.common.handle.navigation.AppNavigationRegistry
 import com.shifenmiao.common.handle.navigation.AppNavigationResolvedTarget
-import com.shifenmiao.common.handle.navigation.AppNavigationTargetType
 import com.shifenmiao.common.handle.navigation.DeeplinkRecentRecorder
 import com.shifenmiao.common.handle.navigation.ItemDeeplinkResolver
 import com.shifenmiao.core.constants.UrlConstants
@@ -110,7 +109,10 @@ class UrlNavigator(
     private fun appLinkToDeepLink(url: String): String? {
         val uri = runCatching { url.toUri() }.getOrNull() ?: return null
         if (uri.scheme != "https" && uri.scheme != "http") return null
-        if (!uri.host.equals(UrlConstants.APP_LINK_HOST, ignoreCase = true)) return null
+        val host = uri.host.orEmpty()
+        val isAppLinkHost = host.equals(UrlConstants.APP_LINK_HOST, ignoreCase = true) ||
+            host.equals(UrlConstants.APP_LINK_HOST.removePrefix("www."), ignoreCase = true)
+        if (!isAppLinkHost) return null
         val path = uri.path ?: return null
         val prefix = UrlConstants.APP_LINK_PATH_PREFIX
         if (path != prefix && !path.startsWith("$prefix/")) return null
@@ -390,10 +392,8 @@ private fun handleInternalNavigation(
     AppNavigationRegistry.resolveDeeplink(url)?.let { resolved ->
         val screen = resolved.buildScreen()
         onNavigate(screen)
-        if (resolved.targetType == AppNavigationTargetType.SCREEN) {
-            DeeplinkRecentRecorder.recordScreen(screen.id) {
-                entryScreenId(resolved)
-            }
+        DeeplinkRecentRecorder.recordScreen(screen.id) {
+            entryScreenId(resolved)
         }
         return true
     }

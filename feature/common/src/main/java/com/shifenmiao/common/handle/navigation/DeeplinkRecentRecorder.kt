@@ -30,9 +30,9 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 深链打开功能时补记「最近访问」。
+ * 非首页卡片点击路径（深链、奇匣体验、桌面快捷方式/磁贴等）补记「最近访问」。
  *
- * 卡片点击会写 item_click_stat；onebox:// / app:// 以前只导航，最近列表就缺这一条。
+ * 卡片点击会写 item_click_stat；这些入口只导航，最近列表就缺这一条。
  * 写入在 IO 上，调用本身立即返回，不挡跳转。
  *
  * - 条目深链：用解析时已经拿到的 itemId，不再查表。
