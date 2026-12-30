@@ -60,9 +60,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -85,23 +82,30 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.shapes.MaterialStarShape
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedButton
+import com.t8rin.imagetoolbox.feature.media_picker.domain.model.AllowedMedia
+import com.t8rin.imagetoolbox.feature.media_picker.presentation.screenLogic.MediaPickerComponent
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedFloatingActionButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedFloatingActionButtonType
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedLoadingIndicator
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.other.BoxAnimatedVisibility
 import com.wanbaohe.core.ui.widget.text.RoundedTextField
-import com.t8rin.imagetoolbox.feature.media_picker.domain.model.AllowedMedia
-import com.t8rin.imagetoolbox.feature.media_picker.presentation.screenLogic.MediaPickerComponent
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
-import com.t8rin.imagetoolbox.core.resources.icons.BrokenImageAlt
-import com.t8rin.imagetoolbox.core.resources.icons.CheckCircle
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
 @Composable
 internal fun ColumnScope.MediaPickerGridWithOverlays(
@@ -111,7 +115,10 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
     allowMultiple: Boolean,
     selectedAlbumIndex: Long,
     onSearchingChange: (Boolean) -> Unit,
-    onPicked: (List<Uri>) -> Unit
+    onPicked: (List<Uri>) -> Unit,
+    isPartialAccess: Boolean = false,
+    onManagePartialAccess: () -> Unit = {},
+    onUseSystemPicker: () -> Unit = {},
 ) {
     val albumsState by component.albumsState.collectAsState()
     val mediaState by component.mediaState.collectAsState()
@@ -131,6 +138,8 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
 
     val filteredMediaState by component.filteredMediaState.collectAsState()
 
+    val isHaveNoData = mediaState.media.isEmpty() && !mediaState.isLoading
+
     Box(
         modifier = Modifier.weight(1f)
     ) {
@@ -138,7 +147,7 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
             modifier = Modifier.fillMaxSize(1f)
         ) {
             val isButtonVisible =
-                (!allowMultiple || selectedMedia.isNotEmpty()) && !isSearching
+                (!allowMultiple || selectedMedia.isNotEmpty()) && !isSearching && !isHaveNoData && !mediaState.isLoading
             MediaPickerGrid(
                 state = filteredMediaState,
                 isSelectionOfAll = selectedAlbumIndex == -1L,
@@ -241,7 +250,6 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
             }
         }
 
-        val isHaveNoData = mediaState.media.isEmpty() && !mediaState.isLoading
         val showLoading = (mediaState.isLoading || filteredMediaState.isLoading) && !isHaveNoData
 
         val backgroundColor by animateColorAsState(
@@ -316,34 +324,110 @@ internal fun ColumnScope.MediaPickerGridWithOverlays(
                 .fillMaxSize()
                 .imePadding()
         ) {
-            val errorMessage = albumsState.error + "\n" + mediaState.error
+            val errorMessage = (albumsState.error + "\n" + mediaState.error).trim()
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Spacer(Modifier.weight(1f))
-                Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.BrokenImageAlt,
-                    contentDescription = null,
-                    modifier = Modifier.size(108.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = errorMessage.trim().ifEmpty {
-                        stringResource(id = R.string.no_data)
-                    },
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Spacer(modifier = Modifier.height(16.dp))
-                EnhancedButton(
-                    onClick = {
-                        component.init(allowedMedia)
-                    }
+                GlassSurface(
+                    style = GlassStyle.Regular,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                    shape = ShapeDefaults.extraLarge,
                 ) {
-                    Text(stringResource(id = R.string.try_again))
+                    Icon(
+                        imageVector = Icons.Outlined.LineImage,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .padding(20.dp)
+                            .size(48.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = when {
+                        isPartialAccess -> stringResource(CoreR.string.media_picker_partial_empty_title)
+                        errorMessage.isNotEmpty() -> errorMessage
+                        else -> stringResource(CoreR.string.media_picker_empty_title)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+                if (isPartialAccess) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(CoreR.string.media_picker_partial_empty_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+                if (isPartialAccess) {
+                    GlassTonalButton(
+                        onClick = onManagePartialAccess,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = GlassStyle.Medium,
+                        borderWidth = 0.dp,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LineAddCircleOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(CoreR.string.media_picker_manage_access))
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    GlassTonalButton(
+                        onClick = onUseSystemPicker,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        style = GlassStyle.Regular,
+                        borderWidth = 0.dp,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LinePhotoLibrary,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(CoreR.string.media_picker_use_system_picker))
+                    }
+                } else {
+                    GlassTonalButton(
+                        onClick = { component.init(allowedMedia) },
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = GlassStyle.Medium,
+                        borderWidth = 0.dp,
+                    ) {
+                        Text(stringResource(id = R.string.try_again))
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    GlassTonalButton(
+                        onClick = onUseSystemPicker,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        style = GlassStyle.Regular,
+                        borderWidth = 0.dp,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.LinePhotoLibrary,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(CoreR.string.media_picker_use_system_picker))
+                    }
                 }
                 Spacer(Modifier.weight(1f))
             }

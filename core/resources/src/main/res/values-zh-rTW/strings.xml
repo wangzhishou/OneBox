@@ -590,11 +590,11 @@
     <string name="buttons_shadow_sub">啟用預設按鈕後的陰影繪製</string>
     <string name="draw_path_mode">繪製路徑模式</string>
     <string name="vibration">震動</string>
-    <string name="overwrite_file_requirements">要覆寫檔案，你需要使用 \"資源管理器 \"圖片來源，請嘗試重新提供圖片，我們已將圖片來源更改為所需的圖片來源</string>
+    <string name="overwrite_file_requirements">覆蓋原檔案需使用「檔案管理器」選圖。請前往「我的 → 圖片來源」切換，或長按選圖按鈕臨時選擇「檔案管理器」後重試。</string>
     <string name="auto_pin_sub">如果啟用，自動將儲存的圖片新增至剪貼簿</string>
     <string name="no_such_directory">未找到 \"%1$s\"目錄，我們已將其切換至預設目錄，請重新儲存檔案</string>
     <string name="clipboard">剪貼簿</string>
-    <string name="overwrite_files_sub">原始檔案將被取代為新檔案，而不是儲存在所選資料夾中，此選項需要圖片來源為 \"資源管理器 \"或 GetContent，切換為此選項時，它將自動設定</string>
+    <string name="overwrite_files_sub">原始檔案將被替換為新檔案，而不是儲存在所選資料夾中。此選項需使用「檔案管理器」選取圖片。</string>
     <string name="vibration_strength">震動強度</string>
     <string name="overwrite_files">覆寫檔案</string>
     <string name="empty">空</string>

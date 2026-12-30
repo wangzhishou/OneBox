@@ -2994,4 +2994,17 @@
     <string name="foss_cloud_quota_play_action">Google Play에서 받기</string>
     <string name="foss_cloud_quota_byok_action">내 API 키 사용</string>
     <string name="foss_daily_reward_cap_toast">FOSS 일일 체험 포인트를 모두 사용했습니다. Google Play의 리워드 광고에서 더 많은 포인트를 받으세요(같은 계정에서 공유).</string>
+    <string name="media_picker_partial_empty_title">접근 가능한 사진이 선택되지 않았습니다</string>
+    <string name="media_picker_partial_empty_desc">일부 사진만 접근이 허용되었습니다. 사진을 더 선택하거나 권한 없이 시스템 선택기를 사용하세요.</string>
+    <string name="media_picker_use_system_picker">시스템 선택기 사용</string>
+    <string name="media_picker_no_permission_desc">내장 갤러리를 보려면 사진 권한이 필요하며, 권한 없이 시스템 선택기를 사용할 수도 있습니다.</string>
+    <string name="media_picker_open_settings">설정 열기</string>
+    <string name="media_picker_empty_title">표시할 미디어가 없습니다</string>
+    <string name="profile_item_image_source">이미지 선택 방식</string>
+    <string name="image_source_recommended_badge">추천 · 권한 불필요</string>
+    <string name="image_source_photo_picker_desc">시스템 관리 방식, 사진 권한 없이 안전하게 선택</string>
+    <string name="image_source_embedded_desc">앱 내 갤러리 보기(사진 접근 권한 필요)</string>
+    <string name="image_source_gallery_desc">기기 갤러리 앱에서 선택</string>
+    <string name="image_source_files_desc">시스템 파일 관리자에서 폴더별로 선택(원본 파일 덮어쓰기 지원)</string>
+    <string name="image_source_camera_desc">카메라로 바로 촬영하여 가져오기</string>
 </resources>

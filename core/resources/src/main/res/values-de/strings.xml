@@ -581,11 +581,11 @@
     <string name="buttons_shadow_sub">Schattenzeichnen hinter Standard-Schaltflächen aktivieren</string>
     <string name="draw_path_mode">Pfadzeichnungsmodus</string>
     <string name="vibration">Vibration</string>
-    <string name="overwrite_file_requirements">Um eine Datei zu überschreiben, müssen Sie die Bildquelle \"Explorer\" verwenden – bitte stellen Sie das Bild erneut bereit, wir haben die Bildquelle auf die erforderliche umgestellt</string>
+    <string name="overwrite_file_requirements">Zum Überschreiben der Originaldatei muss das Bild über den „Datei-Explorer“ ausgewählt werden. Wechsle unter „Profil → Bildquelle“ oder halte die Auswahltaste gedrückt, um „Datei-Explorer“ zu wählen.</string>
     <string name="auto_pin_sub">Wenn aktiviert, werden gespeicherte Bilder automatisch in die Zwischenablage übernommen</string>
     <string name="no_such_directory">Das Verzeichnis \"%1$s\" wurde nicht gefunden, wir haben zum Standardverzeichnis gewechselt, bitte speichern Sie die Datei erneut</string>
     <string name="clipboard">Zwischenablage</string>
-    <string name="overwrite_files_sub">Die Originaldatei wird durch die neue ersetzt, anstatt in den gewählten Ordner gespeichert zu werden. Diese Option erfordert, dass die Bildquelle \"Explorer\" oder GetContent ist – wenn Sie zu dieser Option wechseln, wird sie automatisch gesetzt</string>
+    <string name="overwrite_files_sub">Die Originaldatei wird durch die neue Datei ersetzt, statt im gewählten Ordner zu speichern. Erfordert die Bildauswahl über den „Datei-Explorer“.</string>
     <string name="vibration_strength">Vibrationsstärke</string>
     <string name="overwrite_files">Dateien überschreiben</string>
     <string name="empty">Leer</string>

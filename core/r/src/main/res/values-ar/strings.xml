@@ -3067,4 +3067,17 @@
     <string name="foss_cloud_quota_play_action">الحصول عليها على Google Play</string>
     <string name="foss_cloud_quota_byok_action">استخدام مفتاح API الخاص بي</string>
     <string name="foss_daily_reward_cap_toast">انتهت نقاط التجربة اليومية لنسخة FOSS. احصل على نقاط مجانية أكثر عبر الإعلانات المكافأة في نسخة Google Play (النقاط مشتركة لنفس الحساب).</string>
+    <string name="media_picker_partial_empty_title">لم يتم تحديد صور متاحة للوصول</string>
+    <string name="media_picker_partial_empty_desc">الوصول المحدود للصور مفعل. حدد المزيد من الصور أو استخدم منتقي النظام دون منح إذن المعرض.</string>
+    <string name="media_picker_use_system_picker">استخدام منتقي النظام</string>
+    <string name="media_picker_no_permission_desc">يتطلب المعرض المدمج إذن الوصول إلى الصور، أو يمكنك استخدام منتقي النظام دون أذونات.</string>
+    <string name="media_picker_open_settings">فتح الإعدادات</string>
+    <string name="media_picker_empty_title">لم يتم العثور على وسائط</string>
+    <string name="profile_item_image_source">مصدر الصور</string>
+    <string name="image_source_recommended_badge">موصى به · دون إذن</string>
+    <string name="image_source_photo_picker_desc">يدار عبر النظام ولا يتطلب إذن الصور</string>
+    <string name="image_source_embedded_desc">معرض مدمج داخل التطبيق؛ يتطلب إذن الصور</string>
+    <string name="image_source_gallery_desc">الاختيار من تطبيق المعرض على الجهاز</string>
+    <string name="image_source_files_desc">تصفح المجلدات عبر مدير الملفات (يدعم استبدال الملف الأصلي)</string>
+    <string name="image_source_camera_desc">التقاط صورة جديدة مباشرة بالكاميرا</string>
 </resources>

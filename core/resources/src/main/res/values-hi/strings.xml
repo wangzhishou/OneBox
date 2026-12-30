@@ -581,11 +581,11 @@
     <string name="buttons_shadow_sub">डिफ़ॉल्ट बटन के पीछे छाया ड्राइंग सक्षम करें</string>
     <string name="draw_path_mode">पथ ड्रा मोड</string>
     <string name="vibration">कंपन</string>
-    <string name="overwrite_file_requirements">किसी फ़ाइल को अधिलेखित करने के लिए, आपको \"एक्सप्लोरर\" छवि स्रोत का उपयोग करना होगा — कृपया छवि फिर से प्रदान करें, हमने छवि स्रोत को आवश्यक एक पर स्विच कर दिया है</string>
+    <string name="overwrite_file_requirements">मूल फ़ाइल को ओवरराइट करने के लिए \"फ़ाइल एक्सप्लोरर\" से इमेज चुननी होगी। \"प्रोफ़ाइल → इमेज स्रोत\" में बदलें, या चुनें बटन को देर तक दबाकर \"फ़ाइल एक्सप्लोरर\" चुनें और पुनः प्रयास करें।</string>
     <string name="auto_pin_sub">यदि सक्षम है, तो सहेजी गई छवियां स्वचालित रूप से क्लिपबोर्ड पर पिन की जाएंगी</string>
     <string name="no_such_directory">\"%1$s\" निर्देशिका नहीं मिली, हमने डिफ़ॉल्ट निर्देशिका पर स्विच कर दिया है, कृपया फ़ाइल फिर से सहेजें</string>
     <string name="clipboard">क्लिपबोर्ड</string>
-    <string name="overwrite_files_sub">मूल फ़ाइल को चुने गए फ़ोल्डर में सहेजने के बजाय नई फ़ाइल से बदल दिया जाएगा। इस विकल्प के लिए छवि स्रोत \"एक्सप्लोरर\" या GetContent होना आवश्यक है — जब इस विकल्प पर स्विच किया जाता है, तो यह स्वचालित रूप से सेट हो जाएगा</string>
+    <string name="overwrite_files_sub">मूल फ़ाइल को चुने गए फ़ोल्डर में सहेजने के बजाय नई फ़ाइल से बदल दिया जाएगा। इसके लिए \"फ़ाइल एक्सप्लोरर\" से इमेज चुननी होगी।</string>
     <string name="vibration_strength">कंपन शक्ति</string>
     <string name="overwrite_files">फ़ाइलें अधिलेखित करें</string>
     <string name="empty">खाली</string>

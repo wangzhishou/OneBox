@@ -2937,4 +2937,17 @@
     <string name="foss_cloud_quota_play_action">Pobierz z Google Play</string>
     <string name="foss_cloud_quota_byok_action">Użyj mojego klucza API</string>
     <string name="foss_daily_reward_cap_toast">Osiągnięto dzienny limit punktów próbnych FOSS. Więcej darmowych punktów z reklam z nagrodą w Google Play (punkty wspólne na koncie).</string>
+    <string name="media_picker_partial_empty_title">Nie wybrano dostępnych zdjęć</string>
+    <string name="media_picker_partial_empty_desc">Aktywny jest ograniczony dostęp do zdjęć. Wybierz więcej zdjęć lub użyj systemowego selektora bez uprawnień.</string>
+    <string name="media_picker_use_system_picker">Użyj selektora systemu</string>
+    <string name="media_picker_no_permission_desc">Wbudowana galeria wymaga dostępu do zdjęć; możesz też użyć systemowego selektora bez uprawnień.</string>
+    <string name="media_picker_open_settings">Otwórz ustawienia</string>
+    <string name="media_picker_empty_title">Nie znaleziono multimediów</string>
+    <string name="profile_item_image_source">Źródło obrazów</string>
+    <string name="image_source_recommended_badge">Zalecane · Bez uprawnień</string>
+    <string name="image_source_photo_picker_desc">Selektor systemowy, nie wymaga uprawnień do zdjęć</string>
+    <string name="image_source_embedded_desc">Wbudowana galeria; wymaga dostępu do zdjęć</string>
+    <string name="image_source_gallery_desc">Wybierz z aplikacji galerii urządzenia</string>
+    <string name="image_source_files_desc">Przeglądaj foldery w menedżerze plików (obsługuje nadpisywanie oryginału)</string>
+    <string name="image_source_camera_desc">Zrób zdjęcie bezpośrednio aparatem</string>
 </resources>

@@ -30,6 +30,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore
+import android.webkit.MimeTypeMap
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResult
@@ -68,6 +69,7 @@ import com.t8rin.imagetoolbox.core.utils.makeLog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.Locale
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCameraAlt
@@ -104,18 +106,15 @@ private class ImagePickerImpl(
                 takePhoto.launch(CameraCaptureRequest(outputUri = it))
             }
         }
+        val photoPickerMediaType = resolvePhotoPickerMediaType(imageExtension)
         val singlePhotoPickerAction = {
             photoPickerSingle.launch(
-                PickVisualMediaRequest(
-                    ActivityResultContracts.PickVisualMedia.ImageOnly
-                )
+                PickVisualMediaRequest(photoPickerMediaType)
             )
         }
         val multiplePhotoPickerAction = {
             photoPickerMultiple.launch(
-                PickVisualMediaRequest(
-                    ActivityResultContracts.PickVisualMedia.ImageOnly
-                )
+                PickVisualMediaRequest(photoPickerMediaType)
             )
         }
         val galleryAction = {
@@ -165,7 +164,7 @@ private class ImagePickerImpl(
 
         mode.makeLog("Image Picker Start")
 
-        val runAction = { action: () -> Any? ->
+        val runAction: (() -> Any?) -> Unit = { action ->
             runCatching {
                 action()
             }.onFailure {
@@ -178,9 +177,21 @@ private class ImagePickerImpl(
             }
         }
 
+        val runPhotoPickerWithFallback: (() -> Any?) -> Unit = { primaryAction ->
+            runCatching {
+                primaryAction()
+            }.onFailure {
+                it.makeLog("Image Picker PhotoPicker Fallback")
+                // 极少数精简 ROM 缺少系统 PhotoPicker 时，自动降级为同样免权限的 SAF(OpenDocument)
+                runAction(getContentAction)
+            }.onSuccess {
+                mode.makeLog("Image Picker Success")
+            }
+        }
+
         when (mode) {
-            ImagePickerMode.PhotoPickerSingle -> runAction(singlePhotoPickerAction)
-            ImagePickerMode.PhotoPickerMultiple -> runAction(multiplePhotoPickerAction)
+            ImagePickerMode.PhotoPickerSingle -> runPhotoPickerWithFallback(singlePhotoPickerAction)
+            ImagePickerMode.PhotoPickerMultiple -> runPhotoPickerWithFallback(multiplePhotoPickerAction)
             ImagePickerMode.CameraCapture -> {
                 ContextUtils.requestPermissionAndExecute(
                     context = context,
@@ -197,13 +208,9 @@ private class ImagePickerImpl(
             ImagePickerMode.GetContentSingle,
             ImagePickerMode.GetContentMultiple -> runAction(getContentAction)
 
-            // 内置选图器直接查 MediaStore,只有它需要读取相册权限
+            // 直接打开内置选图器，由其页面内部完整承接权限申请、部分授权管理与免权限系统选择器兜底
             ImagePickerMode.Embedded,
-            ImagePickerMode.EmbeddedMultiple -> {
-                ContextUtils.requestStoragePermissionAndExecute(context) {
-                    runAction(embeddedAction)
-                }
-            }
+            ImagePickerMode.EmbeddedMultiple -> runAction(embeddedAction)
         }
     }
 
@@ -454,5 +461,23 @@ fun rememberImagePicker(
 }
 
 private class CameraException : Throwable("No Camera permission")
+
+private fun resolvePhotoPickerMediaType(
+    imageExtension: String
+): ActivityResultContracts.PickVisualMedia.VisualMediaType {
+    val cleanExt = imageExtension.trim().trimStart('.').lowercase(Locale.ROOT)
+    if (cleanExt.isEmpty() || cleanExt == DefaultExtension) {
+        return ActivityResultContracts.PickVisualMedia.ImageOnly
+    }
+    val mimeType = if (cleanExt.contains('/')) {
+        cleanExt.takeIf { it.startsWith("image/") }
+    } else {
+        MimeTypeMap.getSingleton()
+            .getMimeTypeFromExtension(cleanExt)
+            ?.takeIf { it.startsWith("image/") }
+    }
+    return mimeType?.let(ActivityResultContracts.PickVisualMedia::SingleMimeType)
+        ?: ActivityResultContracts.PickVisualMedia.ImageOnly
+}
 
 private const val DefaultExtension: String = "*"

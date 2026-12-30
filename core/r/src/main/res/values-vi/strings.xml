@@ -2980,4 +2980,17 @@
     <string name="foss_cloud_quota_play_action">Tải trên Google Play</string>
     <string name="foss_cloud_quota_byok_action">Dùng khóa API của tôi</string>
     <string name="foss_daily_reward_cap_toast">Đã hết hạn mức điểm dùng thử FOSS hôm nay. Nhận thêm điểm miễn phí qua quảng cáo thưởng trên Google Play (điểm dùng chung trên cùng tài khoản).</string>
+    <string name="media_picker_partial_empty_title">Chưa chọn ảnh nào được phép truy cập</string>
+    <string name="media_picker_partial_empty_desc">Đang bật quyền truy cập ảnh giới hạn. Hãy chọn thêm ảnh hoặc dùng trình chọn hệ thống không cần cấp quyền.</string>
+    <string name="media_picker_use_system_picker">Dùng trình chọn hệ thống</string>
+    <string name="media_picker_no_permission_desc">Thư viện tích hợp cần quyền truy cập ảnh, hoặc bạn có thể dùng trình chọn hệ thống không cần quyền.</string>
+    <string name="media_picker_open_settings">Mở cài đặt</string>
+    <string name="media_picker_empty_title">Không tìm thấy tệp phương tiện</string>
+    <string name="profile_item_image_source">Nguồn ảnh</string>
+    <string name="image_source_recommended_badge">Khuyên dùng · Không cần quyền</string>
+    <string name="image_source_photo_picker_desc">Do hệ thống quản lý, không cần cấp quyền thư viện ảnh</string>
+    <string name="image_source_embedded_desc">Thư viện trong ứng dụng; cần quyền truy cập ảnh</string>
+    <string name="image_source_gallery_desc">Chọn từ ứng dụng thư viện của thiết bị</string>
+    <string name="image_source_files_desc">Duyệt thư mục trong trình quản lý tệp (hỗ trợ ghi đè tệp gốc)</string>
+    <string name="image_source_camera_desc">Chụp ảnh mới trực tiếp bằng máy ảnh</string>
 </resources>

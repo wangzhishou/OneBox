@@ -181,7 +181,8 @@ data class SettingsState(
                 presets = List(6) { Percentage(100 - it * 10) },
                 fabAlignment = 1,
                 selectedEmoji = 0,
-                picturePickerModeInt = 0,
+                // 默认使用系统照片选择器（PhotoPicker，零相册权限、天然兼容 Android 14+ 部分授权模型）
+                picturePickerModeInt = 1,
                 clearCacheOnLaunch = false,
                 showUpdateDialogOnStartup = true,
                 itemListStyle = ItemListStyle.Columns,

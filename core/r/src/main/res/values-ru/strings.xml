@@ -3039,4 +3039,17 @@
     <string name="foss_cloud_quota_play_action">Открыть в Google Play</string>
     <string name="foss_cloud_quota_byok_action">Использовать мой ключ API</string>
     <string name="foss_daily_reward_cap_toast">Ежедневный пробный лимит FOSS исчерпан. Больше бесплатных баллов за рекламу в Google Play (баллы общие для одного аккаунта).</string>
+    <string name="media_picker_partial_empty_title">Доступные фото не выбраны</string>
+    <string name="media_picker_partial_empty_desc">Включён ограниченный доступ к фото. Выберите больше фото или используйте системный выбор без разрешений.</string>
+    <string name="media_picker_use_system_picker">Системный выбор</string>
+    <string name="media_picker_no_permission_desc">Для встроенной галереи нужен доступ к фото, либо используйте системный выбор без разрешений.</string>
+    <string name="media_picker_open_settings">Открыть настройки</string>
+    <string name="media_picker_empty_title">Медиафайлы не найдены</string>
+    <string name="profile_item_image_source">Источник изображений</string>
+    <string name="image_source_recommended_badge">Рекомендуется · Без разрешений</string>
+    <string name="image_source_photo_picker_desc">Системный выбор без доступа ко всей галерее</string>
+    <string name="image_source_embedded_desc">Встроенная галерея; требуется доступ к фото</string>
+    <string name="image_source_gallery_desc">Выбор через приложение галереи</string>
+    <string name="image_source_files_desc">Выбор по папкам в файловом менеджерe (поддерживает перезапись оригинала)</string>
+    <string name="image_source_camera_desc">Сделать снимок сразу на камеру</string>
 </resources>

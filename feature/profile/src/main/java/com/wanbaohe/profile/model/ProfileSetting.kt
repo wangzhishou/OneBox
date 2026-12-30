@@ -41,6 +41,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineOutputDir
+import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrompt
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQq
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineServerModels
@@ -79,6 +80,7 @@ sealed class ProfileSetting(
             AuthCode,
             DisplaySetting,
             LanguageSetting,
+            ImageSourceSetting,
             FolderSetting
         )
     )
@@ -152,6 +154,12 @@ sealed class ProfileSetting(
         id = 6,
         title = R.string.profile_item_folder,
         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOutputDir
+    )
+
+    data object ImageSourceSetting : ProfileSetting(
+        id = 35,
+        title = R.string.profile_item_image_source,
+        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePhotoLibrary
     )
 
     data object FontFamilySetting : ProfileSetting(

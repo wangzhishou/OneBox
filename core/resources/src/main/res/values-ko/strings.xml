@@ -580,11 +580,11 @@
     <string name="buttons_shadow_sub">기본 버튼 뒤에 그림자 그리기 활성화</string>
     <string name="draw_path_mode">경로 그리기 모드</string>
     <string name="vibration">진동</string>
-    <string name="overwrite_file_requirements">파일을 덮어쓰려면 \"탐색기\" 이미지 소스를 사용해야 합니다 — 이미지를 다시 제공해 주세요. 이미지 소스를 필요한 것으로 전환했습니다</string>
+    <string name="overwrite_file_requirements">원본 파일을 덮어쓰려면 \"파일 탐색기\"로 이미지를 선택해야 합니다. \"마이 → 이미지 선택 방식\"에서 변경하거나 선택 버튼을 길게 눌러 \"파일 탐색기\"를 선택한 뒤 다시 시도하세요.</string>
     <string name="auto_pin_sub">활성화하면 저장된 이미지가 자동으로 클립보드에 고정됩니다</string>
     <string name="no_such_directory">\"%1$s\" 디렉터리를 찾을 수 없어 기본 디렉터리로 전환했습니다. 파일을 다시 저장해 주세요</string>
     <string name="clipboard">클립보드</string>
-    <string name="overwrite_files_sub">원본 파일이 선택한 폴더에 저장되는 대신 새 파일로 교체됩니다. 이 옵션은 이미지 소스가 \"탐색기\" 또는 GetContent여야 하며, 이 옵션으로 전환하면 자동으로 설정됩니다</string>
+    <string name="overwrite_files_sub">선택한 폴더에 저장하는 대신 원본 파일을 새 파일로 교체합니다. 이 옵션은 \"파일 탐색기\"로 이미지를 선택해야 합니다.</string>
     <string name="vibration_strength">진동 강도</string>
     <string name="overwrite_files">파일 덮어쓰기</string>
     <string name="empty">비어 있음</string>

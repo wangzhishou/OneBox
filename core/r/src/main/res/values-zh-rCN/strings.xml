@@ -3149,4 +3149,17 @@
     <string name="foss_cloud_quota_play_action">前往 Google Play</string>
     <string name="foss_cloud_quota_byok_action">使用自带 API Key</string>
     <string name="foss_daily_reward_cap_toast">今日 FOSS 体验积分已领完。可在 Google Play 版通过看广告获得更多免费积分（同一账号积分互通）。</string>
+    <string name="media_picker_partial_empty_title">尚未选择可访问的照片</string>
+    <string name="media_picker_partial_empty_desc">当前仅开放部分照片权限。可补充选择更多照片，或改用系统选择器免权限选取。</string>
+    <string name="media_picker_use_system_picker">使用系统选择器</string>
+    <string name="media_picker_no_permission_desc">浏览内置相册需要访问照片权限，也可改用系统选择器免权限选取。</string>
+    <string name="media_picker_open_settings">前往设置开启</string>
+    <string name="media_picker_empty_title">暂无可选媒体</string>
+    <string name="profile_item_image_source">图片来源</string>
+    <string name="image_source_recommended_badge">推荐 · 免权限</string>
+    <string name="image_source_photo_picker_desc">系统托管，无需相册权限，按次安全选图</string>
+    <string name="image_source_embedded_desc">应用内相册视图，需授予照片访问权限</string>
+    <string name="image_source_gallery_desc">调用手机系统相册应用选取</string>
+    <string name="image_source_files_desc">通过系统文件管理器按目录选取（支持覆盖原文件）</string>
+    <string name="image_source_camera_desc">直接打开相机拍摄获取图片</string>
 </resources>

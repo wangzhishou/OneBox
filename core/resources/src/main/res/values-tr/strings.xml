@@ -581,11 +581,11 @@
     <string name="buttons_shadow_sub">Varsayılan düğmelerin arkasına gölge çizmeyi etkinleştir</string>
     <string name="draw_path_mode">Yol çizim modu</string>
     <string name="vibration">Titreşim</string>
-    <string name="overwrite_file_requirements">Bir dosyanın üzerine yazmak için \"Explorer\" görüntü kaynağını kullanmanız gerekir — lütfen görüntüyü yeniden sağlayın, görüntü kaynağını gereken kaynağa geçirdik</string>
+    <string name="overwrite_file_requirements">Orijinal dosyanın üzerine yazmak için görseli \"Dosya gezgini\" ile seçmeniz gerekir. \"Profil → Görsel kaynağı\" bölümünden değiştirin veya seçme düğmesine uzun basıp \"Dosya gezgini\"ni seçin.</string>
     <string name="auto_pin_sub">Etkinleştirilirse, kaydedilen görüntüler otomatik olarak panoya sabitlenir</string>
     <string name="no_such_directory">\"%1$s\" dizini bulunamadı, varsayılan dizine geçtik, lütfen dosyayı tekrar kaydedin</string>
     <string name="clipboard">Pano</string>
-    <string name="overwrite_files_sub">Orijinal dosya, seçilen klasöre kaydedilmek yerine yenisiyle değiştirilecek. Bu seçenek görüntü kaynağının \"Explorer\" veya GetContent olmasını gerektirir — bu seçeneğe geçildiğinde otomatik olarak ayarlanır</string>
+    <string name="overwrite_files_sub">Orijinal dosya seçilen klasöre kaydedilmek yerine yenisiyle değiştirilir. Görsellerin \"Dosya gezgini\" ile seçilmesini gerektirir.</string>
     <string name="vibration_strength">Titreşim gücü</string>
     <string name="overwrite_files">Dosyaların üzerine yaz</string>
     <string name="empty">Boş</string>

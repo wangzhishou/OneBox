@@ -597,11 +597,11 @@
     <string name="buttons_shadow_sub">Vẽ bóng sau khi bật nút mặc định</string>
     <string name="draw_path_mode">Chế độ vẽ đường dẫn</string>
     <string name="vibration">Rung</string>
-    <string name="overwrite_file_requirements">Để ghi đè tệp, bạn cần sử dụng nguồn ảnh \"Trình quản lý tệp\", vui lòng thử cung cấp lại ảnh, chúng tôi đã thay đổi nguồn ảnh thành nguồn ảnh cần thiết</string>
+    <string name="overwrite_file_requirements">Ghi đè tệp gốc yêu cầu chọn ảnh bằng \"Trình quản lý tệp\". Hãy đổi trong \"Cá nhân → Nguồn ảnh\" hoặc nhấn giữ nút chọn ảnh để chọn \"Trình quản lý tệp\" rồi thử lại.</string>
     <string name="auto_pin_sub">Nếu bật, tự động thêm ảnh đã lưu vào clipboard</string>
     <string name="no_such_directory">Không tìm thấy thư mục \"%1$s\", chúng tôi đã chuyển sang thư mục mặc định, vui lòng lưu lại tệp</string>
     <string name="clipboard">Clipboard</string>
-    <string name="overwrite_files_sub">Tệp gốc sẽ được thay thế bằng tệp mới thay vì lưu trong thư mục đã chọn, tùy chọn này yêu cầu nguồn ảnh là \"Trình quản lý tệp\" hoặc GetContent, khi chuyển sang tùy chọn này, nó sẽ tự động được thiết lập</string>
+    <string name="overwrite_files_sub">Tệp gốc sẽ được thay bằng tệp mới thay vì lưu vào thư mục đã chọn. Tùy chọn này yêu cầu chọn ảnh bằng \"Trình quản lý tệp\".</string>
     <string name="vibration_strength">Cường độ rung</string>
     <string name="overwrite_files">Ghi đè tệp</string>
     <string name="empty">Trống</string>

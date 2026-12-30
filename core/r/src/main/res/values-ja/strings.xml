@@ -2992,4 +2992,17 @@
     <string name="foss_cloud_quota_play_action">Google Playで入手</string>
     <string name="foss_cloud_quota_byok_action">自分のAPIキーを使う</string>
     <string name="foss_daily_reward_cap_toast">FOSS版の1日のお試しポイント上限に達しました。Google Play版のリワード広告でもっと無料ポイントを獲得できます（同じアカウントで共通）。</string>
+    <string name="media_picker_partial_empty_title">アクセス可能な写真が選択されていません</string>
+    <string name="media_picker_partial_empty_desc">一部の写真へのアクセスのみ許可されています。写真を追加選択するか、権限不要のシステムピッカーを使用してください。</string>
+    <string name="media_picker_use_system_picker">システムピッカーを使用</string>
+    <string name="media_picker_no_permission_desc">内蔵ギャラリーの閲覧には写真権限が必要です。権限不要のシステムピッカーも利用できます。</string>
+    <string name="media_picker_open_settings">設定を開く</string>
+    <string name="media_picker_empty_title">メディアが見つかりません</string>
+    <string name="profile_item_image_source">画像の選択元</string>
+    <string name="image_source_recommended_badge">推奨・権限不要</string>
+    <string name="image_source_photo_picker_desc">システム管理で写真権限不要、選択分のみ安全に共有</string>
+    <string name="image_source_embedded_desc">アプリ内ギャラリー表示（写真へのアクセス権限が必要）</string>
+    <string name="image_source_gallery_desc">端末のギャラリーアプリから選択</string>
+    <string name="image_source_files_desc">システムのファイルマネージャーから選択（元ファイルの上書きに対応）</string>
+    <string name="image_source_camera_desc">カメラで直接撮影して取得</string>
 </resources>

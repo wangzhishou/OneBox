@@ -596,11 +596,11 @@
     <string name="buttons_shadow_sub">تمكين رسم الظل خلف الأزرار الافتراضية</string>
     <string name="draw_path_mode">وضع رسم المسار</string>
     <string name="vibration">اهتزاز</string>
-    <string name="overwrite_file_requirements">لاستبدال الملفات، تحتاج إلى استخدام مصدر الصورة \"Explorer\"، حاول إعادة اختيار الصور، لقد قمنا بتغيير مصدر الصورة إلى المصدر المطلوب</string>
+    <string name="overwrite_file_requirements">يتطلب استبدال الملف الأصلي اختيار الصورة عبر «مدير الملفات». بدّل المصدر من «ملفي → مصدر الصور» أو اضغط مطولاً على زر الاختيار لتحديد «مدير الملفات» ثم أعد المحاولة.</string>
     <string name="auto_pin_sub">يضيف الصورة المحفوظة تلقائيًا إلى الحافظة إذا تم تمكينها</string>
     <string name="no_such_directory">لم يتم العثور على دليل \"%1$s\"، لقد قمنا بتحويله إلى الدليل الافتراضي، يرجى حفظ الملف مرة أخرى</string>
     <string name="clipboard">الحافظة</string>
-    <string name="overwrite_files_sub">سيتم استبدال الملف الأصلي بملف جديد بدلاً من حفظه في المجلد المحدد، ويجب أن يكون هذا الخيار هو مصدر الصورة \"Explorer\" أو GetContent، وعند تبديل هذا، سيتم تعيينه تلقائيًا</string>
+    <string name="overwrite_files_sub">سيتم استبدال الملف الأصلي بالجديد بدلاً من الحفظ في المجلد المحدد. يتطلب اختيار الصور عبر «مدير الملفات».</string>
     <string name="vibration_strength">قوة الاهتزاز</string>
     <string name="overwrite_files">الكتابة فوق الملفات</string>
     <string name="empty">فارغ</string>

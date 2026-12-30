@@ -3185,4 +3185,17 @@
     <string name="foss_cloud_quota_play_action">Get it on Google Play</string>
     <string name="foss_cloud_quota_byok_action">Use my own API key</string>
     <string name="foss_daily_reward_cap_toast">Daily FOSS trial credits reached. Get more free credits via rewarded ads on Google Play (shared on the same account).</string>
+    <string name="media_picker_partial_empty_title">No accessible photos selected</string>
+    <string name="media_picker_partial_empty_desc">Limited photo access is active. Select more photos, or use the system picker without granting library access.</string>
+    <string name="media_picker_use_system_picker">Use system picker</string>
+    <string name="media_picker_no_permission_desc">Photo access is needed to browse the built-in gallery, or use the system picker without permissions.</string>
+    <string name="media_picker_open_settings">Open settings</string>
+    <string name="media_picker_empty_title">No media found</string>
+    <string name="profile_item_image_source">Image source</string>
+    <string name="image_source_recommended_badge">Recommended · No permission</string>
+    <string name="image_source_photo_picker_desc">System-managed, no photo permission required</string>
+    <string name="image_source_embedded_desc">Built-in gallery browser; requires photo access</string>
+    <string name="image_source_gallery_desc">Pick from your device gallery app</string>
+    <string name="image_source_files_desc">Browse folders in system file manager (supports overwriting original files)</string>
+    <string name="image_source_camera_desc">Capture a new photo directly with camera</string>
 </resources>

@@ -2993,4 +2993,17 @@
     <string name="foss_cloud_quota_play_action">I-download sa Google Play</string>
     <string name="foss_cloud_quota_byok_action">Gamitin ang aking API key</string>
     <string name="foss_daily_reward_cap_toast">Naabot na ang araw-araw na FOSS trial credits. May mas maraming libreng puntos sa rewarded ads sa Google Play (magkapareho ang puntos sa iisang account).</string>
+    <string name="media_picker_partial_empty_title">Walang napiling ma-access na larawan</string>
+    <string name="media_picker_partial_empty_desc">Limitado ang access sa mga larawan. Pumili ng higit pang larawan o gamitin ang system picker nang walang pahintulot.</string>
+    <string name="media_picker_use_system_picker">Gamitin ang system picker</string>
+    <string name="media_picker_no_permission_desc">Kailangan ng pahintulot sa larawan para sa built-in na gallery, o gamitin ang system picker nang walang pahintulot.</string>
+    <string name="media_picker_open_settings">Buksan ang mga setting</string>
+    <string name="media_picker_empty_title">Walang nahanap na media</string>
+    <string name="profile_item_image_source">Pinagmulan ng larawan</string>
+    <string name="image_source_recommended_badge">Inirerekomenda · Walang pahintulot</string>
+    <string name="image_source_photo_picker_desc">Pinamamahalaan ng system, hindi kailangan ng pahintulot sa larawan</string>
+    <string name="image_source_embedded_desc">Built-in na gallery; kailangan ng access sa larawan</string>
+    <string name="image_source_gallery_desc">Pumili mula sa gallery app ng device</string>
+    <string name="image_source_files_desc">Mag-browse sa system file manager (sinusuportahan ang pag-overwrite ng orihinal)</string>
+    <string name="image_source_camera_desc">Direktang kumuha ng bagong larawan gamit ang camera</string>
 </resources>

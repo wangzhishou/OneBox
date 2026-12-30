@@ -21,18 +21,17 @@ package com.shifenmiao.common.upload
 
 import android.net.Uri
 import androidx.activity.ComponentActivity
-import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.shifenmiao.common.logic.CommonComponent
 import com.shifenmiao.core.R
 import com.shifenmiao.model.StrapiImage
-import com.t8rin.imagetoolbox.core.domain.model.MimeType
-import com.wanbaohe.core.ui.utils.content_pickers.FilePicker
-import com.wanbaohe.core.ui.utils.content_pickers.FileType
-import com.wanbaohe.core.ui.utils.content_pickers.rememberFilePicker
-import com.wanbaohe.core.ui.utils.helper.AppToastHost
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.core.ui.utils.content_pickers.ImagePicker
+import com.wanbaohe.core.ui.utils.content_pickers.Picker
+import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
+import com.wanbaohe.core.ui.utils.helper.AppToastHost
 
 
 @Composable
@@ -47,14 +46,13 @@ fun rememberImageUploader(
     onUploadFailure: ((index: Int, String) -> Unit)? = null,
     onImageUploaded: ((index: Int, List<StrapiImage>) -> Unit)? = null,
     onProgressUpdate: ((index: Int, progress: Float) -> Unit)? = null
-): FilePicker {
-    return rememberFilePicker(
-        type = FileType.Multiple,
-        mimeType = MimeType.UploadImage,
+): ImagePicker {
+    return rememberImagePicker(
+        picker = Picker.Multiple,
         onFailure = remember(localActivity) {
             {
                 AppToastHost.showToast(
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                    icon = Icons.Outlined.LineClose,
                     message = localActivity.getString(R.string.upload_cancel),
                 )
             }
@@ -62,10 +60,10 @@ fun rememberImageUploader(
     ) { files ->
         if (files.size > maxFiles) {
             AppToastHost.showToast(
-                icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
+                icon = Icons.Outlined.LineClose,
                 message = localActivity.getString(R.string.upload_max_files, maxFiles.toString()),
             )
-            return@rememberFilePicker
+            return@rememberImagePicker
         }
         onPickerSuccess?.let {
             it(files)

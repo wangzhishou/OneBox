@@ -2929,4 +2929,17 @@
     <string name="foss_cloud_quota_play_action">Отримати в Google Play</string>
     <string name="foss_cloud_quota_byok_action">Використати мій ключ API</string>
     <string name="foss_daily_reward_cap_toast">Щоденну пробну норму балів FOSS вичерпано. Більше безкоштовних балів за рекламу в Google Play (бали спільні для одного акаунта).</string>
+    <string name="media_picker_partial_empty_title">Доступні фото не вибрано</string>
+    <string name="media_picker_partial_empty_desc">Увімкнено обмежений доступ до фото. Виберіть більше фото або скористайтеся системним вибором без дозволів.</string>
+    <string name="media_picker_use_system_picker">Системний вибір</string>
+    <string name="media_picker_no_permission_desc">Для вбудованої галереї потрібен доступ до фото, або скористайтеся системним вибором без дозволів.</string>
+    <string name="media_picker_open_settings">Відкрити налаштування</string>
+    <string name="media_picker_empty_title">Медіа не знайдено</string>
+    <string name="profile_item_image_source">Джерело зображень</string>
+    <string name="image_source_recommended_badge">Рекомендовано · Без дозволів</string>
+    <string name="image_source_photo_picker_desc">Системний вибір без дозволу на всю галерею</string>
+    <string name="image_source_embedded_desc">Вбудована галерея; потрібен доступ до фото</string>
+    <string name="image_source_gallery_desc">Вибір через галерею пристрою</string>
+    <string name="image_source_files_desc">Вибір за теками у файловому менеджері (підтримує перезапис оригіналу)</string>
+    <string name="image_source_camera_desc">Зробити фото безпосередньо камерою</string>
 </resources>

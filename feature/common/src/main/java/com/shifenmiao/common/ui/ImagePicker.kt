@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.wanbaohe.core.ui.utils.content_pickers.ImagePicker
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
 import com.wanbaohe.core.ui.widget.dialogs.OneTimeImagePickingDialog
@@ -51,7 +52,8 @@ class AddImagePickerState(
     val showDialog: Boolean,
     val onShowDialog: () -> Unit,
     val onDismissDialog: () -> Unit,
-    val pickImage: () -> Unit
+    val pickImage: () -> Unit,
+    internal val imagePicker: ImagePicker,
 )
 
 /**
@@ -97,7 +99,8 @@ fun rememberAddImagePickerState(
             showDialog = showDialog,
             onShowDialog = { showDialog = true },
             onDismissDialog = { showDialog = false },
-            pickImage = { imagePicker.pickImage() }
+            pickImage = { imagePicker.pickImage() },
+            imagePicker = imagePicker,
         )
     }
 }
@@ -114,13 +117,11 @@ fun AddImagePickingDialog(
     state: AddImagePickerState,
     picker: Picker = Picker.Multiple
 ) {
-    val imagePicker = rememberImagePicker(picker) { _ -> }
-
     OneTimeImagePickingDialog(
         visible = state.showDialog,
         onDismiss = state.onDismissDialog,
         picker = picker,
-        imagePicker = imagePicker
+        imagePicker = state.imagePicker
     )
 }
 

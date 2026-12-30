@@ -580,11 +580,11 @@
     <string name="buttons_shadow_sub">デフォルトのボタンの背後に影の描画を有効にします</string>
     <string name="draw_path_mode">パス描画モード</string>
     <string name="vibration">振動</string>
-    <string name="overwrite_file_requirements">ファイルを上書きするには、\"エクスプローラー\"画像ソースを使用する必要があります。画像を再提供してください。画像ソースを必要なものに切り替えました</string>
+    <string name="overwrite_file_requirements">元ファイルを上書きするには「ファイルマネージャー」から画像を選択する必要があります。「マイページ → 画像の選択元」で切り替えるか、選択ボタンを長押しして「ファイルマネージャー」を選び直してください。</string>
     <string name="auto_pin_sub">有効にすると、保存された画像が自動的にクリップボードにピン留めされます</string>
     <string name="no_such_directory">\"%1$s\"ディレクトリが見つかりませんでした。デフォルトのディレクトリに切り替えました。ファイルを再度保存してください</string>
     <string name="clipboard">クリップボード</string>
-    <string name="overwrite_files_sub">元のファイルは選択したフォルダに保存される代わりに、新しいファイルに置き換えられます。このオプションでは、画像ソースが\"エクスプローラー\"またはGetContentである必要があります。このオプションに切り替えると、自動的に設定されます</string>
+    <string name="overwrite_files_sub">選択したフォルダに保存する代わりに元ファイルを新しいファイルで置き換えます。このオプションでは「ファイルマネージャー」から画像を選ぶ必要があります。</string>
     <string name="vibration_strength">振動の強さ</string>
     <string name="overwrite_files">ファイルを上書き</string>
     <string name="empty">空</string>

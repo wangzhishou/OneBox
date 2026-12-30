@@ -55,7 +55,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -107,16 +106,21 @@ internal fun MediaPickerHavePermissions(
     onPicked: (List<Uri>) -> Unit,
     isPartialAccess: Boolean = false,
     onManagePartialAccess: () -> Unit = {},
+    onUseSystemPicker: () -> Unit = {},
 ) {
     var selectedAlbumIndex by rememberSaveable { mutableLongStateOf(-1) }
 
     val albumsState by component.albumsState.collectAsState()
+    val mediaState by component.mediaState.collectAsState()
     var isSearching by rememberSaveable {
         mutableStateOf(false)
     }
+    val hasNoMedia = mediaState.media.isEmpty() && !mediaState.isLoading
 
     Column {
-        AnimatedVisibility(visible = isPartialAccess) {
+        // 部分授权且当前有可展示照片时，顶部保留简洁的「选择更多」入口；
+        // 当已授权照片为 0 张时，居中空态已直接承接「选择更多照片」，避免同屏出现两套重复操作。
+        AnimatedVisibility(visible = isPartialAccess && !hasNoMedia) {
             GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -314,7 +318,10 @@ internal fun MediaPickerHavePermissions(
             allowMultiple = allowMultiple,
             selectedAlbumIndex = selectedAlbumIndex,
             onSearchingChange = { isSearching = it },
-            onPicked = onPicked
+            onPicked = onPicked,
+            isPartialAccess = isPartialAccess,
+            onManagePartialAccess = onManagePartialAccess,
+            onUseSystemPicker = onUseSystemPicker,
         )
     }
     BackHandler(selectedAlbumIndex != -1L) {

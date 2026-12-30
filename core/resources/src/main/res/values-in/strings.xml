@@ -581,11 +581,11 @@
     <string name="buttons_shadow_sub">Aktifkan bayangan di belakang tombol default</string>
     <string name="draw_path_mode">Mode gambar jalur</string>
     <string name="vibration">Getaran</string>
-    <string name="overwrite_file_requirements">Untuk menimpa file, Anda perlu menggunakan sumber gambar \"Explorer\" — mohon berikan gambar lagi, kami telah mengganti sumber gambar ke yang diperlukan</string>
+    <string name="overwrite_file_requirements">Menimpa file asli memerlukan pemilihan gambar melalui \"Pengelola file\". Ubah di \"Profil → Sumber gambar\", atau tekan lama tombol pilih untuk memilih \"Pengelola file\" lalu coba lagi.</string>
     <string name="auto_pin_sub">Jika diaktifkan, gambar yang disimpan akan otomatis disematkan ke clipboard</string>
     <string name="no_such_directory">Direktori \"%1$s\" tidak ditemukan, kami telah beralih ke direktori default, silakan simpan file lagi</string>
     <string name="clipboard">Clipboard</string>
-    <string name="overwrite_files_sub">File asli akan diganti dengan yang baru, alih-alih disimpan ke folder yang dipilih. Opsi ini memerlukan sumber gambar \"Explorer\" atau GetContent — saat beralih ke opsi ini, akan diatur secara otomatis</string>
+    <string name="overwrite_files_sub">File asli akan diganti dengan yang baru alih-alih disimpan ke folder terpilih. Memerlukan pemilihan gambar melalui \"Pengelola file\".</string>
     <string name="vibration_strength">Kekuatan getaran</string>
     <string name="overwrite_files">Timpa file</string>
     <string name="empty">Kosong</string>

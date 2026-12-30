@@ -594,11 +594,11 @@
     <string name="buttons_shadow_sub">การวาดเงาเมื่อเปิดใช้งานปุ่มเริ่มต้น</string>
     <string name="draw_path_mode">โหมดการวาดเส้นทาง</string>
     <string name="vibration">การสั่น</string>
-    <string name="overwrite_file_requirements">หากต้องการเขียนทับไฟล์ คุณต้องใช้แหล่งรูปภาพ \"File Explorer\" โปรดลองระบุรูปภาพอีกครั้ง เราได้เปลี่ยนแหล่งรูปภาพเป็นแหล่งที่จำเป็นแล้ว</string>
+    <string name="overwrite_file_requirements">การเขียนทับไฟล์ต้นฉบับต้องเลือกรูปผ่าน \"ตัวจัดการไฟล์\" เปลี่ยนได้ที่ \"โปรไฟล์ → แหล่งที่มาของรูปภาพ\" หรือกดค้างที่ปุ่มเลือกรูปเพื่อเลือก \"ตัวจัดการไฟล์\" แล้วลองอีกครั้ง</string>
     <string name="auto_pin_sub">หากเปิดใช้งาน จะเพิ่มรูปภาพที่บันทึกไปยังคลิปบอร์ดโดยอัตโนมัติ</string>
     <string name="no_such_directory">ไม่พบไดเรกทอรี \"%1$s\" เราได้เปลี่ยนเป็นไดเรกทอรีเริ่มต้นแล้ว โปรดบันทึกไฟล์อีกครั้ง</string>
     <string name="clipboard">คลิปบอร์ด</string>
-    <string name="overwrite_files_sub">ไฟล์ต้นฉบับจะถูกแทนที่ด้วยไฟล์ใหม่ แทนที่จะบันทึกไว้ในโฟลเดอร์ที่เลือก ตัวเลือกนี้ต้องใช้แหล่งรูปภาพเป็น \"File Explorer\" หรือ GetContent และจะตั้งค่าโดยอัตโนมัติเมื่อสลับมาใช้ตัวเลือกนี้</string>
+    <string name="overwrite_files_sub">ไฟล์ต้นฉบับจะถูกแทนที่ด้วยไฟล์ใหม่แทนการบันทึกในโฟลเดอร์ที่เลือก ต้องเลือกรูปภาพผ่าน \"ตัวจัดการไฟล์\"</string>
     <string name="vibration_strength">ความแรงของการสั่น</string>
     <string name="overwrite_files">เขียนทับไฟล์</string>
     <string name="empty">ว่าง</string>

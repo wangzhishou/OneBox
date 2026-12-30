@@ -2892,4 +2892,17 @@
     <string name="foss_cloud_quota_play_action">Scarica da Google Play</string>
     <string name="foss_cloud_quota_byok_action">Usa la mia chiave API</string>
     <string name="foss_daily_reward_cap_toast">Quota giornaliera di prova FOSS raggiunta. Più punti gratuiti con gli annunci premio su Google Play (punti condivisi sullo stesso account).</string>
+    <string name="media_picker_partial_empty_title">Nessuna foto accessibile selezionata</string>
+    <string name="media_picker_partial_empty_desc">È attivo l\'accesso limitato alle foto. Seleziona altre foto o usa il selettore di sistema senza autorizzazioni.</string>
+    <string name="media_picker_use_system_picker">Usa selettore di sistema</string>
+    <string name="media_picker_no_permission_desc">Per la galleria integrata è necessario l\'accesso alle foto, oppure usa il selettore di sistema senza autorizzazioni.</string>
+    <string name="media_picker_open_settings">Apri impostazioni</string>
+    <string name="media_picker_empty_title">Nessun file multimediale trovato</string>
+    <string name="profile_item_image_source">Origine immagini</string>
+    <string name="image_source_recommended_badge">Consigliato · Senza permessi</string>
+    <string name="image_source_photo_picker_desc">Gestito dal sistema, nessun permesso foto richiesto</string>
+    <string name="image_source_embedded_desc">Galleria integrata; richiede l\'accesso alle foto</string>
+    <string name="image_source_gallery_desc">Scegli dall\'app galleria del dispositivo</string>
+    <string name="image_source_files_desc">Sfoglia cartelle nel gestore file (supporta la sovrascrittura del file originale)</string>
+    <string name="image_source_camera_desc">Scatta una foto direttamente con la fotocamera</string>
 </resources>

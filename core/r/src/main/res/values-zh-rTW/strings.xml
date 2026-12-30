@@ -2993,4 +2993,17 @@
     <string name="foss_cloud_quota_play_action">前往 Google Play</string>
     <string name="foss_cloud_quota_byok_action">使用自帶 API Key</string>
     <string name="foss_daily_reward_cap_toast">今日 FOSS 體驗積分已領完。可在 Google Play 版透過看廣告獲得更多免費積分（同一帳號積分互通）。</string>
+    <string name="media_picker_partial_empty_title">尚未選取可存取的照片</string>
+    <string name="media_picker_partial_empty_desc">目前僅開放部分照片權限。可補充選取更多照片，或改用系統選擇器免權限選取。</string>
+    <string name="media_picker_use_system_picker">使用系統選擇器</string>
+    <string name="media_picker_no_permission_desc">瀏覽內建相簿需要照片存取權限，也可改用系統選擇器免權限選取。</string>
+    <string name="media_picker_open_settings">前往設定開啟</string>
+    <string name="media_picker_empty_title">暫無可選媒體</string>
+    <string name="profile_item_image_source">圖片來源</string>
+    <string name="image_source_recommended_badge">推薦 · 免權限</string>
+    <string name="image_source_photo_picker_desc">系統託管，無需相簿權限，按次安全選圖</string>
+    <string name="image_source_embedded_desc">應用內相簿檢視，需授予照片存取權限</string>
+    <string name="image_source_gallery_desc">呼叫手機系統相簿應用選取</string>
+    <string name="image_source_files_desc">透過系統檔案管理器按資料夾選取（支援覆蓋原檔案）</string>
+    <string name="image_source_camera_desc">直接開啟相機拍攝取得圖片</string>
 </resources>

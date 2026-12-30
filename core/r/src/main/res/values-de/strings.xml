@@ -2993,4 +2993,17 @@
     <string name="foss_cloud_quota_play_action">Auf Google Play laden</string>
     <string name="foss_cloud_quota_byok_action">Eigenen API-Schlüssel nutzen</string>
     <string name="foss_daily_reward_cap_toast">Tägliches FOSS-Testkontingent erreicht. Mehr Gratis-Punkte durch Werbevideos in der Google-Play-Version (Punkte sind kontoweit geteilt).</string>
+    <string name="media_picker_partial_empty_title">Keine freigegebenen Fotos ausgewählt</string>
+    <string name="media_picker_partial_empty_desc">Der Zugriff ist auf ausgewählte Fotos beschränkt. Wähle weitere Fotos aus oder nutze die Systemauswahl ohne Berechtigung.</string>
+    <string name="media_picker_use_system_picker">Systemauswahl nutzen</string>
+    <string name="media_picker_no_permission_desc">Für die integrierte Galerie ist die Fotoberechtigung nötig, oder nutze die Systemauswahl ohne Berechtigung.</string>
+    <string name="media_picker_open_settings">Einstellungen öffnen</string>
+    <string name="media_picker_empty_title">Keine Medien gefunden</string>
+    <string name="profile_item_image_source">Bildquelle</string>
+    <string name="image_source_recommended_badge">Empfohlen · Ohne Berechtigung</string>
+    <string name="image_source_photo_picker_desc">Vom System verwaltet, keine Fotoberechtigung nötig</string>
+    <string name="image_source_embedded_desc">Integrierte Galerie; erfordert Fotozugriff</string>
+    <string name="image_source_gallery_desc">Über die Geräte-Galerie auswählen</string>
+    <string name="image_source_files_desc">Ordner im System-Dateimanager durchsuchen (unterstützt Überschreiben)</string>
+    <string name="image_source_camera_desc">Direkt mit der Kamera aufnehmen</string>
 </resources>

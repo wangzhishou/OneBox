@@ -618,11 +618,11 @@
     <string name="buttons_shadow_sub">Enable shadow drawing behind default buttons</string>
     <string name="draw_path_mode">Draw path mode</string>
     <string name="vibration">Vibration</string>
-    <string name="overwrite_file_requirements">To overwrite a file, you need to use the \"Explorer\" image source — please re-provide the image, we have switched the image source to the required one</string>
+    <string name="overwrite_file_requirements">Overwriting original files requires picking images with \"File explorer\". Switch in Profile → Image source, or long-press the pick button to choose \"File explorer\" and try again.</string>
     <string name="auto_pin_sub">If enabled, saved images will be automatically pinned to the clipboard</string>
     <string name="no_such_directory">The \"%1$s\" directory was not found, we have switched to the default directory, please save the file again</string>
     <string name="clipboard">Clipboard</string>
-    <string name="overwrite_files_sub">The original file will be replaced with the new one, instead of being saved into the chosen folder. This option requires the image source to be \"Explorer\" or GetContent — when switched to this option, it will be set automatically</string>
+    <string name="overwrite_files_sub">The original file will be replaced with the new one instead of saving to the chosen folder. Requires picking images with \"File explorer\".</string>
     <string name="vibration_strength">Vibration strength</string>
     <string name="overwrite_files">Overwrite files</string>
     <string name="empty">Empty</string>

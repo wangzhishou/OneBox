@@ -184,7 +184,7 @@ internal class AndroidFileController @Inject constructor(
                         mode = FileMode.WriteTruncate
                     )
                 }.onFailure {
-                    settingsManager.setImagePickerMode(3)
+                    // 不再静默篡改用户的全局默认选图方式，仅向用户提示覆盖原文件所需条件
                     return@withContext SaveResult.Error.Exception(
                         Exception(
                             getString(

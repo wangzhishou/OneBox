@@ -594,11 +594,11 @@
     <string name="buttons_shadow_sub">Disegno ombra con pulsante predefinito abilitato</string>
     <string name="draw_path_mode">Modalità disegno percorso</string>
     <string name="vibration">Vibrazione</string>
-    <string name="overwrite_file_requirements">Per sovrascrivere il file, devi usare la sorgente immagine \"Esplora file\", prova a fornire di nuovo l\'immagine, abbiamo cambiato la sorgente immagine in quella richiesta</string>
+    <string name="overwrite_file_requirements">Per sovrascrivere il file originale scegli l\'immagine con \"Gestore file\". Cambia in \"Profilo → Origine immagini\" o tieni premuto il pulsante di selezione per scegliere \"Gestore file\".</string>
     <string name="auto_pin_sub">Se abilitato, aggiungi automaticamente l\'immagine salvata agli appunti</string>
     <string name="no_such_directory">Directory \"%1$s\" non trovata, l\'abbiamo cambiata con quella predefinita, salva di nuovo il file</string>
     <string name="clipboard">Appunti</string>
-    <string name="overwrite_files_sub">Il file originale verrà sostituito con quello nuovo invece di essere salvato nella cartella selezionata, questa opzione richiede che la sorgente immagine sia \"Esplora file\" o GetContent, verrà impostata automaticamente quando si passa a questa opzione</string>
+    <string name="overwrite_files_sub">Il file originale verrà sostituito con il nuovo anziché essere salvato nella cartella scelta. Richiede la selezione immagini con \"Gestore file\".</string>
     <string name="vibration_strength">Intensità vibrazione</string>
     <string name="overwrite_files">Sovrascrivi file</string>
     <string name="empty">Vuoto</string>

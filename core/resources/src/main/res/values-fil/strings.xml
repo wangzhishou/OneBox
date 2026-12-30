@@ -581,11 +581,11 @@
     <string name="buttons_shadow_sub">Paganahin ang pagguhit ng anino sa likod ng mga default na button</string>
     <string name="draw_path_mode">Mode ng pagguhit ng landas</string>
     <string name="vibration">Panginginig</string>
-    <string name="overwrite_file_requirements">Upang ma-overwrite ang isang file, kailangan mong gamitin ang \"Explorer\" na pinagmulan ng larawan — mangyaring ibigay muli ang larawan, inilipat namin ang pinagmulan ng larawan sa kinakailangan</string>
+    <string name="overwrite_file_requirements">Kinakailangang piliin ang larawan gamit ang \"File explorer\" upang ma-overwrite ang orihinal na file. Palitan sa \"Profile → Pinagmulan ng larawan\", o pindutin nang matagal ang button ng pagpili upang piliin ang \"File explorer\".</string>
     <string name="auto_pin_sub">Kung pinagana, ang mga nai-save na larawan ay awtomatikong i-pin sa clipboard</string>
     <string name="no_such_directory">Ang \"%1$s\" na direktoryo ay hindi natagpuan, lumipat kami sa default na direktoryo, mangyaring i-save muli ang file</string>
     <string name="clipboard">Clipboard</string>
-    <string name="overwrite_files_sub">Ang orihinal na file ay papalitan ng bago, sa halip na i-save sa napiling folder. Ang opsyong ito ay nangangailangan na ang pinagmulan ng larawan ay \"Explorer\" o GetContent — kapag lumipat sa opsyong ito, ito ay awtomatikong itatakda</string>
+    <string name="overwrite_files_sub">Papalitan ng bago ang orihinal na file sa halip na i-save sa napiling folder. Kinakailangan ang pagpili ng larawan gamit ang \"File explorer\".</string>
     <string name="vibration_strength">Lakas ng panginginig</string>
     <string name="overwrite_files">I-overwrite ang mga file</string>
     <string name="empty">Walang laman</string>

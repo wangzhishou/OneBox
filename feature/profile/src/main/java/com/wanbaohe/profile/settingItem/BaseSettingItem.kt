@@ -93,6 +93,10 @@ fun BaseSettingItem(
             subtitle = settingsState.font.name ?: stringResource(R.string.system)
         }
 
+        ProfileSetting.ImageSourceSetting -> {
+            subtitle = stringResource(settingsState.picturePickerMode.title)
+        }
+
         ProfileSetting.ClearCache -> {
             subtitle = produceState("", settingsComponent) {
                 value = settingsComponent.getReadableCacheSize()

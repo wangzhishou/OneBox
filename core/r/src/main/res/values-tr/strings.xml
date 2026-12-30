@@ -3005,4 +3005,17 @@
     <string name="foss_cloud_quota_play_action">Google Play\'den indir</string>
     <string name="foss_cloud_quota_byok_action">Kendi API anahtarımı kullan</string>
     <string name="foss_daily_reward_cap_toast">Günlük FOSS deneme puanı limiti doldu. Google Play\'de ödüllü reklamlarla daha fazla ücretsiz puan kazanın (puanlar aynı hesapta ortaktır).</string>
+    <string name="media_picker_partial_empty_title">Erişilebilir fotoğraf seçilmedi</string>
+    <string name="media_picker_partial_empty_desc">Sınırlı fotoğraf erişimi etkin. Daha fazla fotoğraf seçin veya izin gerektirmeyen sistem seçicisini kullanın.</string>
+    <string name="media_picker_use_system_picker">Sistem seçicisini kullan</string>
+    <string name="media_picker_no_permission_desc">Dahili galeri için fotoğraf izni gerekir veya izin gerektirmeyen sistem seçicisini kullanabilirsiniz.</string>
+    <string name="media_picker_open_settings">Ayarları aç</string>
+    <string name="media_picker_empty_title">Medya bulunamadı</string>
+    <string name="profile_item_image_source">Görsel kaynağı</string>
+    <string name="image_source_recommended_badge">Önerilen · İzin gerektirmez</string>
+    <string name="image_source_photo_picker_desc">Sistem kontrollü, fotoğraf izni gerekmez</string>
+    <string name="image_source_embedded_desc">Dahili galeri görünümü; fotoğraf erişimi gerekir</string>
+    <string name="image_source_gallery_desc">Cihaz galerisi uygulamasından seçin</string>
+    <string name="image_source_files_desc">Sistem dosya yöneticisinden seçin (orijinal dosyanın üzerine yazmayı destekler)</string>
+    <string name="image_source_camera_desc">Kamerayla doğrudan yeni fotoğraf çekin</string>
 </resources>

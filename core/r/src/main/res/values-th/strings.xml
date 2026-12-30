@@ -2892,4 +2892,17 @@
     <string name="foss_cloud_quota_play_action">รับใน Google Play</string>
     <string name="foss_cloud_quota_byok_action">ใช้ API Key ของฉันเอง</string>
     <string name="foss_daily_reward_cap_toast">ถึงเพดานคะแนนทดลองรายวันของ FOSS แล้ว รับคะแนนฟรีเพิ่มได้จากโฆษณารับรางวัลใน Google Play (คะแนนใช้ร่วมกันในบัญชีเดียวกัน)</string>
+    <string name="media_picker_partial_empty_title">ยังไม่ได้เลือกรูปภาพที่เข้าถึงได้</string>
+    <string name="media_picker_partial_empty_desc">เปิดสิทธิ์เข้าถึงรูปภาพบางส่วนอยู่ เลือกรูปเพิ่มเติม หรือใช้ตัวเลือกของระบบโดยไม่ต้องให้สิทธิ์</string>
+    <string name="media_picker_use_system_picker">ใช้ตัวเลือกของระบบ</string>
+    <string name="media_picker_no_permission_desc">แกลเลอรีในแอปต้องใช้สิทธิ์เข้าถึงรูปภาพ หรือใช้ตัวเลือกของระบบโดยไม่ต้องขอสิทธิ์</string>
+    <string name="media_picker_open_settings">เปิดการตั้งค่า</string>
+    <string name="media_picker_empty_title">ไม่พบสื่อ</string>
+    <string name="profile_item_image_source">แหล่งที่มาของรูปภาพ</string>
+    <string name="image_source_recommended_badge">แนะนำ · ไม่ต้องขอสิทธิ์</string>
+    <string name="image_source_photo_picker_desc">จัดการโดยระบบ ไม่ต้องขอสิทธิ์เข้าถึงคลังภาพ</string>
+    <string name="image_source_embedded_desc">แกลเลอรีในแอป ต้องให้สิทธิ์เข้าถึงรูปภาพ</string>
+    <string name="image_source_gallery_desc">เลือกจากแอปแกลเลอรีของเครื่อง</string>
+    <string name="image_source_files_desc">เลือกตามโฟลเดอร์ผ่านตัวจัดการไฟล์ (รองรับการเขียนทับไฟล์ต้นฉบับ)</string>
+    <string name="image_source_camera_desc">ถ่ายภาพใหม่ด้วยกล้องโดยตรง</string>
 </resources>

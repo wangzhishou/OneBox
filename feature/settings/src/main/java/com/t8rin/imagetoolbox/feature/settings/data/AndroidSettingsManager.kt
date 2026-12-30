@@ -579,8 +579,6 @@ internal class AndroidSettingsManager @Inject constructor(
             key = OVERWRITE_FILE,
             defaultValue = default.overwriteFiles
         )
-
-        it[IMAGE_PICKER_MODE] = 2
     }
 
     override suspend fun setSpotHealMode(mode: Int) = edit {

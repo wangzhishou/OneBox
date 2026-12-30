@@ -581,11 +581,11 @@
     <string name="buttons_shadow_sub">Ativar desenho de sombra atrás dos botões padrão</string>
     <string name="draw_path_mode">Modo de desenho de caminho</string>
     <string name="vibration">Vibração</string>
-    <string name="overwrite_file_requirements">Para sobrescrever um arquivo, você precisa usar a fonte de imagem \"Explorer\" — forneça a imagem novamente, mudamos a fonte de imagem para a necessária</string>
+    <string name="overwrite_file_requirements">Para sobrescrever o arquivo original, escolha a imagem usando o \"Gerenciador de arquivos\". Altere em \"Perfil → Origem da imagem\" ou pressione e segure o botão de seleção para escolher.</string>
     <string name="auto_pin_sub">Se ativado, as imagens salvas serão automaticamente fixadas na área de transferência</string>
     <string name="no_such_directory">O diretório \"%1$s\" não foi encontrado, mudamos para o diretório padrão, salve o arquivo novamente</string>
     <string name="clipboard">Área de transferência</string>
-    <string name="overwrite_files_sub">O arquivo original será substituído pelo novo, em vez de ser salvo na pasta escolhida. Esta opção requer que a fonte de imagem seja \"Explorer\" ou GetContent — ao mudar para esta opção, ela será definida automaticamente</string>
+    <string name="overwrite_files_sub">O arquivo original será substituído pelo novo em vez de ser salvo na pasta escolhida. Requer escolher imagens com o \"Gerenciador de arquivos\".</string>
     <string name="vibration_strength">Intensidade da vibração</string>
     <string name="overwrite_files">Sobrescrever arquivos</string>
     <string name="empty">Vazio</string>

@@ -2982,4 +2982,17 @@
     <string name="foss_cloud_quota_play_action">Dapatkan di Google Play</string>
     <string name="foss_cloud_quota_byok_action">Pakai kunci API saya</string>
     <string name="foss_daily_reward_cap_toast">Kuota uji coba harian FOSS tercapai. Dapatkan kredit gratis lebih banyak lewat iklan berhadiah di Google Play (kredit dibagikan di akun yang sama).</string>
+    <string name="media_picker_partial_empty_title">Belum ada foto yang dapat diakses</string>
+    <string name="media_picker_partial_empty_desc">Akses foto terbatas aktif. Pilih lebih banyak foto atau gunakan pemilih sistem tanpa izin galeri.</string>
+    <string name="media_picker_use_system_picker">Gunakan pemilih sistem</string>
+    <string name="media_picker_no_permission_desc">Galeri bawaan memerlukan izin foto, atau gunakan pemilih sistem tanpa izin.</string>
+    <string name="media_picker_open_settings">Buka pengaturan</string>
+    <string name="media_picker_empty_title">Tidak ada media ditemukan</string>
+    <string name="profile_item_image_source">Sumber gambar</string>
+    <string name="image_source_recommended_badge">Disarankan · Tanpa izin</string>
+    <string name="image_source_photo_picker_desc">Dikelola sistem, tidak perlu izin foto</string>
+    <string name="image_source_embedded_desc">Galeri dalam aplikasi; memerlukan akses foto</string>
+    <string name="image_source_gallery_desc">Pilih dari aplikasi galeri perangkat</string>
+    <string name="image_source_files_desc">Telusuri folder di pengelola file sistem (mendukung timpa file asli)</string>
+    <string name="image_source_camera_desc">Ambil foto baru langsung dengan kamera</string>
 </resources>

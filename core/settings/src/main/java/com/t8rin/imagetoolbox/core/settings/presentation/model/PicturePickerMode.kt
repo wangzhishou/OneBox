@@ -93,12 +93,12 @@ sealed class PicturePickerMode(
             2 -> Gallery
             3 -> GetContent
             4 -> CameraCapture
-            else -> SafeEmbedded
+            else -> PhotoPicker
         }
 
         val entries by lazy {
             listOf(
-                SafeEmbedded, PhotoPicker, Gallery, GetContent, CameraCapture
+                PhotoPicker, SafeEmbedded, Gallery, GetContent, CameraCapture
             ).distinct()
         }
     }

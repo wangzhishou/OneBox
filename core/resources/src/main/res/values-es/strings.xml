@@ -581,11 +581,11 @@
     <string name="buttons_shadow_sub">Habilitar dibujo de sombra detrás de los botones predeterminados</string>
     <string name="draw_path_mode">Modo de ruta de dibujo</string>
     <string name="vibration">Vibración</string>
-    <string name="overwrite_file_requirements">Para sobrescribir un archivo, debe usar la fuente de imagen \\"Explorador\\" — vuelva a proporcionar la imagen, hemos cambiado la fuente de imagen a la requerida</string>
+    <string name="overwrite_file_requirements">Para sobrescribir el archivo original debes elegir la imagen con «Explorador de archivos». Cámbialo en «Perfil → Origen de imágenes» o mantén pulsado el botón de selección para elegirlo.</string>
     <string name="auto_pin_sub">Si está habilitado, las imágenes guardadas se fijarán automáticamente al portapapeles</string>
     <string name="no_such_directory">El directorio \\"%1$s\\" no se encontró, hemos cambiado al directorio predeterminado, guarde el archivo nuevamente</string>
     <string name="clipboard">Portapapeles</string>
-    <string name="overwrite_files_sub">El archivo original será reemplazado por el nuevo, en lugar de guardarse en la carpeta elegida. Esta opción requiere que la fuente de imagen sea \\"Explorador\\" o GetContent — al cambiar a esta opción, se establecerá automáticamente</string>
+    <string name="overwrite_files_sub">El archivo original se reemplazará por el nuevo en lugar de guardarse en la carpeta elegida. Requiere seleccionar las imágenes con «Explorador de archivos».</string>
     <string name="vibration_strength">Intensidad de vibración</string>
     <string name="overwrite_files">Sobrescribir archivos</string>
     <string name="empty">Vacío</string>

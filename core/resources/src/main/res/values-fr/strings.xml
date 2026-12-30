@@ -597,11 +597,11 @@
     <string name="buttons_shadow_sub">Dessiner une ombre lorsque le bouton par défaut est activé</string>
     <string name="draw_path_mode">Mode de tracé du chemin</string>
     <string name="vibration">Vibration</string>
-    <string name="overwrite_file_requirements">Pour écraser le fichier, vous devez utiliser la source d\'image \"Explorateur de fichiers\", veuillez réessayer de fournir l\'image, nous avons changé la source d\'image pour celle requise</string>
+    <string name="overwrite_file_requirements">Le remplacement du fichier original nécessite de choisir l\'image avec « Gestionnaire de fichiers ». Changez la source dans « Profil → Source d\'images » ou appuyez longuement sur le bouton de sélection.</string>
     <string name="auto_pin_sub">Si activé, ajoute automatiquement l\'image enregistrée au presse-papiers</string>
     <string name="no_such_directory">Répertoire \"%1$s\" introuvable, nous l\'avons basculé vers le répertoire par défaut, veuillez réenregistrer le fichier</string>
     <string name="clipboard">Presse-papiers</string>
-    <string name="overwrite_files_sub">Le fichier original sera remplacé par le nouveau fichier au lieu d\'être enregistré dans le dossier sélectionné. Cette option nécessite que la source d\'image soit \"Explorateur de fichiers\" ou GetContent, elle sera définie automatiquement lors du basculement vers cette option</string>
+    <string name="overwrite_files_sub">Le fichier original sera remplacé au lieu d\'être enregistré dans le dossier choisi. Nécessite de sélectionner les images via « Gestionnaire de fichiers ».</string>
     <string name="vibration_strength">Intensité de vibration</string>
     <string name="overwrite_files">Écraser le fichier</string>
     <string name="empty">Vide</string>

@@ -594,11 +594,11 @@
     <string name="buttons_shadow_sub">Rysowanie cienia po włączeniu domyślnego przycisku</string>
     <string name="draw_path_mode">Tryb rysowania ścieżki</string>
     <string name="vibration">Wibracja</string>
-    <string name="overwrite_file_requirements">Aby nadpisać plik, musisz użyć źródła obrazu \"Menedżer plików\", spróbuj ponownie dostarczyć obraz; zmieniliśmy źródło obrazu na wymagane</string>
+    <string name="overwrite_file_requirements">Nadpisywanie oryginału wymaga wybrania obrazu przez „Menedżer plików”. Zmień w „Profil → Źródło obrazów” lub przytrzymaj przycisk wyboru, aby wybrać „Menedżer plików”.</string>
     <string name="auto_pin_sub">Jeśli włączone, automatycznie dodaj zapisany obraz do schowka</string>
     <string name="no_such_directory">Nie znaleziono katalogu \"%1$s\", przełączyliśmy go na domyślny katalog, zapisz plik ponownie</string>
     <string name="clipboard">Schowek</string>
-    <string name="overwrite_files_sub">Oryginalny plik zostanie zastąpiony nowym plikiem zamiast zapisania w wybranym folderze; ta opcja wymaga źródła obrazu \"Menedżer plików\" lub GetContent i zostanie ustawiona automatycznie po przełączeniu na tę opcję</string>
+    <string name="overwrite_files_sub">Oryginalny plik zostanie zastąpiony nowym zamiast zapisania w wybranym folderze. Wymaga wybierania obrazów przez „Menedżer plików”.</string>
     <string name="vibration_strength">Intensywność wibracji</string>
     <string name="overwrite_files">Nadpisz plik</string>
     <string name="empty">Pusty</string>

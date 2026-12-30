@@ -30,9 +30,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
@@ -227,6 +229,28 @@ fun ProfileSettingItem(
                     onNavigate(Screen.ClearSpace)
                 },
                 settingsComponent = settingsComponent
+            )
+        }
+
+        ProfileSetting.ImageSourceSetting -> {
+            var showImageSourceSheet by remember { mutableStateOf(false) }
+            BaseSettingItem(
+                modifier,
+                setting = setting,
+                themeIndex = themeIndex,
+                onclick = {
+                    showImageSourceSheet = true
+                },
+                settingsComponent = settingsComponent
+            )
+            ImageSourceSheet(
+                visible = showImageSourceSheet,
+                selectedMode = settingsUIState.picturePickerMode,
+                onSelect = { mode ->
+                    settingsComponent.setImagePickerMode(mode.ordinal)
+                    showImageSourceSheet = false
+                },
+                onDismiss = { showImageSourceSheet = false }
             )
         }
 

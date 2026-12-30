@@ -25,15 +25,12 @@
 
 package com.wanbaohe.core.ui.widget.dialogs
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -46,28 +43,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shifenmiao.core.R as CoreR
+import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.settings.presentation.model.PicturePickerMode
-import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
-import com.wanbaohe.core.ui.theme.takeColorFromScheme
-import com.wanbaohe.core.ui.utils.content_pickers.ImagePicker
-import com.wanbaohe.core.ui.utils.content_pickers.Picker
-import com.wanbaohe.core.ui.utils.provider.SafeLocalContainerColor
-import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
-import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
-import com.wanbaohe.core.ui.widget.modifier.fadingEdges
-import com.wanbaohe.core.ui.widget.preferences.PreferenceItem
-import com.wanbaohe.core.ui.widget.saver.PicturePickerModeSaver
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioChecked
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRadioUnchecked
+import com.t8rin.imagetoolbox.core.settings.presentation.model.PicturePickerMode
+import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.core.ui.utils.content_pickers.ImagePicker
+import com.wanbaohe.core.ui.utils.content_pickers.Picker
+import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.core.ui.widget.modifier.fadingEdges
+import com.wanbaohe.core.ui.widget.preferences.PreferenceItem
+import com.wanbaohe.core.ui.widget.saver.PicturePickerModeSaver
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 
 @Composable
 fun OneTimeImagePickingDialog(
@@ -105,7 +101,7 @@ fun OneTimeImagePickingDialog(
         },
         icon = {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImageSearch,
+                imageVector = Icons.Outlined.LineImageSearch,
                 contentDescription = stringResource(id = R.string.image_source)
             )
         },
@@ -140,32 +136,38 @@ fun OneTimeImagePickingDialog(
                             shape = shape,
                             onClick = { selectedPickerMode = mode },
                             title = stringResource(mode.title),
+                            subtitle = stringResource(mode.conciseDescriptionRes()),
                             startIcon = mode.icon,
-                            containerColor = takeColorFromScheme {
-                                if (selected) secondaryContainer.copy(0.7f)
-                                else SafeLocalContainerColor
+                            containerColor = if (selected) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainer
+                            },
+                            contentColor = if (selected) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
                             },
                             endIcon = if (selected) {
-                                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRadioChecked
-                            } else com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRadioUnchecked,
+                                Icons.Outlined.LineRadioChecked
+                            } else {
+                                Icons.Outlined.LineRadioUnchecked
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = OneBoxDesignSystem.compactSpacing)
-                                .border(
-                                    width = settingsState.borderWidth,
-                                    color = animateColorAsState(
-                                        if (selected) {
-                                            MaterialTheme.colorScheme.onSecondaryContainer.copy(
-                                                0.5f
-                                            )
-                                        } else Color.Transparent
-                                    ).value,
-                                    shape = shape
-                                )
                         )
                     }
                 }
             }
         }
     )
+}
+
+fun PicturePickerMode.conciseDescriptionRes(): Int = when (this) {
+    PicturePickerMode.PhotoPicker -> CoreR.string.image_source_photo_picker_desc
+    PicturePickerMode.Embedded -> CoreR.string.image_source_embedded_desc
+    PicturePickerMode.Gallery -> CoreR.string.image_source_gallery_desc
+    PicturePickerMode.GetContent -> CoreR.string.image_source_files_desc
+    PicturePickerMode.CameraCapture -> CoreR.string.image_source_camera_desc
 }
