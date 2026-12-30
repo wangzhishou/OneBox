@@ -2723,8 +2723,9 @@
     <string name="onboarding_card_long_press_hint">Утримуйте картку, щоб закріпити, додати в обране, заблокувати або винести на екран</string>
     <string name="home_card_long_press_pill_hint">Утримуйте картку: закріпити · обране · замок</string>
     <string name="product_ranking">Популярні товари</string>
-    <string name="product_ranking_description">Знайдіть популярні товари Douyin E-commerce</string>
-    <string name="product_ranking_featured">Добірка товарів</string>
+    <string name="product_ranking_description">Добірка товарів та рейтинг хітів продажів на сьогодні</string>
+    <string name="product_ranking_featured">Популярне зараз</string>
+    <string name="product_ranking_search_hint">Пошук товарів для покупки</string>
     <string name="product_ranking_today">Топ сьогодні</string>
     <string name="product_ranking_promoted">Реклама</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2734,7 +2735,7 @@
     <string name="product_ranking_load_failed">Не вдалося завантажити товари. Спробуйте пізніше.</string>
     <string name="product_ranking_link_failed">Не вдалося відкрити товар. Спробуйте пізніше.</string>
     <string name="product_ranking_open_failed">Немає застосунку для відкриття цього товару.</string>
-    <string name="product_ranking_price_notice">Ціни, наявність і знижки залежать від інформації на сторінці товару Douyin.</string>
+    <string name="product_ranking_price_notice">Ціна без знижки — групова ціна; ціна зі знижкою орієнтовна з купоном. Остаточна ціна та наявність на сторінці товару.</string>
     <string name="math_visualizer_title">Візуалізатор функцій</string>
     <string name="math_visualizer_description">Інтерактивні 2D і 3D криві та поверхні</string>
     <string name="constellation_title">3D Сузір’я</string>

@@ -2787,8 +2787,9 @@
     <string name="onboarding_card_long_press_hint">Pindutin nang matagal ang card para i-pin, paborito, i-lock, o idagdag sa Home screen</string>
     <string name="home_card_long_press_pill_hint">Pindutin nang matagal: i-pin · paborito · i-lock</string>
     <string name="product_ranking">Mga Sikat na Produkto</string>
-    <string name="product_ranking_description">Tuklasin ang mga trending na produkto mula sa Douyin E-commerce</string>
-    <string name="product_ranking_featured">Mga Piling Produkto</string>
+    <string name="product_ranking_description">Mga napiling produkto at listahan ng pinakamabenta ngayong araw</string>
+    <string name="product_ranking_featured">Mabenta ngayon</string>
+    <string name="product_ranking_search_hint">Maghanap ng produktong bibilhin</string>
     <string name="product_ranking_today">Mga Patok Ngayon</string>
     <string name="product_ranking_promoted">Ad</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2798,7 +2799,7 @@
     <string name="product_ranking_load_failed">Hindi na-load ang mga produkto. Subukang muli mamaya.</string>
     <string name="product_ranking_link_failed">Hindi mabuksan ang produkto. Subukang muli mamaya.</string>
     <string name="product_ranking_open_failed">Walang available na app para buksan ang produktong ito.</string>
-    <string name="product_ranking_price_notice">Ang presyo, stock, at diskwento ay nakabatay sa product page sa Douyin.</string>
+    <string name="product_ranking_price_notice">Ang orihinal na presyo ay group-buy price; ang presyo na may diskuwento ay tinatayang halaga gamit ang kupon. Final na presyo at stock sa product page.</string>
     <string name="math_visualizer_title">Biswalisador ng Punsiyon</string>
     <string name="math_visualizer_description">Interaktibong 2D at 3D na kurba at ibabaw</string>
     <string name="constellation_title">3D Konstelasyon</string>

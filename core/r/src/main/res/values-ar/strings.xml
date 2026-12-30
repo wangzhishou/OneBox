@@ -2849,8 +2849,9 @@
     <string name="onboarding_card_long_press_hint">اضغط مطولاً على أي بطاقة للتثبيت أو المفضلة أو القفل أو الإضافة للشاشة الرئيسية</string>
     <string name="home_card_long_press_pill_hint">اضغط مطولاً على البطاقة للتثبيت · المفضلة · القفل</string>
     <string name="product_ranking">المنتجات الرائجة</string>
-    <string name="product_ranking_description">اكتشف منتجات رائجة من التجارة الإلكترونية عبر Douyin</string>
-    <string name="product_ranking_featured">مختارات مميزة</string>
+    <string name="product_ranking_description">منتجات مختارة وقوائم الأكثر مبيعًا اليوم</string>
+    <string name="product_ranking_featured">الأكثر رواجًا الآن</string>
+    <string name="product_ranking_search_hint">ابحث عن منتج للشراء</string>
     <string name="product_ranking_today">الأكثر رواجا اليوم</string>
     <string name="product_ranking_promoted">إعلان</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2860,7 +2861,7 @@
     <string name="product_ranking_load_failed">تعذر تحميل المنتجات. حاول مرة أخرى لاحقا.</string>
     <string name="product_ranking_link_failed">تعذر فتح المنتج. حاول مرة أخرى لاحقا.</string>
     <string name="product_ranking_open_failed">لا يوجد تطبيق متاح لفتح هذا المنتج.</string>
-    <string name="product_ranking_price_notice">تخضع الأسعار والمخزون والخصومات لما هو معروض في صفحة منتج Douyin.</string>
+    <string name="product_ranking_price_notice">السعر الأصلي هو سعر التجميع، والسعر المخفض تقديري بعد القسيمة. السعر النهائي والمخزون وفق صفحة المنتج.</string>
     <string name="math_visualizer_title">عارض الدوال</string>
     <string name="math_visualizer_description">منحنيات وأسطح رياضية ثنائية وثلاثية الأبعاد</string>
     <string name="constellation_title">الأبراج ثلاثية الأبعاد</string>

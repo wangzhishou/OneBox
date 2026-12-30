@@ -31,7 +31,8 @@ enum class ProductProvider(
     val apiValue: String,
     val deepLinkSchemes: Set<String>,
 ) {
-    CSJ(apiValue = "csj", deepLinkSchemes = setOf("snssdk1128"));
+    CSJ(apiValue = "csj", deepLinkSchemes = setOf("snssdk1128")),
+    PDD(apiValue = "pdd", deepLinkSchemes = setOf("pinduoduo"));
 
     companion object {
         fun fromApiValue(value: String): ProductProvider? = entries.find {

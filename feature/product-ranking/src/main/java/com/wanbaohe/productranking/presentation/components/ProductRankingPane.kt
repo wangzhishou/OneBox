@@ -132,7 +132,7 @@ internal fun ProductRankingPane(
                     ) { product ->
                         ProductCard(
                             product = product,
-                            showRank = tab == ProductRankingTab.TODAY,
+                            showRank = tab == ProductRankingTab.TODAY && state.keyword.isBlank(),
                             isOpening = openingProductId == product.stableId,
                             onClick = { onProductClick(product) },
                         )

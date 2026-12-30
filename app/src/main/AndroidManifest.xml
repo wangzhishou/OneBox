@@ -28,6 +28,7 @@
 
     <queries>
         <package android:name="com.tencent.mm" />
+        <package android:name="com.xunmeng.pinduoduo" />
         <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent>

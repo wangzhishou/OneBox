@@ -2787,8 +2787,9 @@
     <string name="onboarding_card_long_press_hint">पिन, पसंदीदा, लॉक या होम स्क्रीन पर जोड़ने के लिए किसी भी कार्ड को देर तक दबाएं</string>
     <string name="home_card_long_press_pill_hint">कार्ड देर तक दबाएं: पिन · पसंदीदा · लॉक</string>
     <string name="product_ranking">लोकप्रिय उत्पाद</string>
-    <string name="product_ranking_description">Douyin ई-कॉमर्स के ट्रेंडिंग उत्पाद देखें</string>
-    <string name="product_ranking_featured">चुनिंदा उत्पाद</string>
+    <string name="product_ranking_description">चुनिंदा उत्पाद और आज के बेस्टसेलर रैंकिंग</string>
+    <string name="product_ranking_featured">अभी ट्रेंडिंग</string>
+    <string name="product_ranking_search_hint">खरीदने के लिए उत्पाद खोजें</string>
     <string name="product_ranking_today">आज के टॉप उत्पाद</string>
     <string name="product_ranking_promoted">विज्ञापन</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2798,7 +2799,7 @@
     <string name="product_ranking_load_failed">उत्पाद लोड नहीं हो सके। बाद में फिर कोशिश करें।</string>
     <string name="product_ranking_link_failed">उत्पाद नहीं खुल सका। बाद में फिर कोशिश करें।</string>
     <string name="product_ranking_open_failed">इस उत्पाद को खोलने के लिए कोई ऐप उपलब्ध नहीं है।</string>
-    <string name="product_ranking_price_notice">कीमत, स्टॉक और छूट Douyin उत्पाद पृष्ठ के अनुसार होंगे।</string>
+    <string name="product_ranking_price_notice">मूल मूल्य समूह खरीद मूल्य है; कूपन के साथ छूट वाला मूल्य अनुमानित है। अंतिम मूल्य और स्टॉक उत्पाद पृष्ठ पर देखें।</string>
     <string name="math_visualizer_title">फ़ंक्शन विज़ुअलाइज़र</string>
     <string name="math_visualizer_description">इंटरैक्टिव 2D और 3D गणित वक्र और सतहें</string>
     <string name="constellation_title">3D नक्षत्र और राशि</string>

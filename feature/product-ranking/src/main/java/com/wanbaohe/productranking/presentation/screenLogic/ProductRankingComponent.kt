@@ -41,6 +41,7 @@ import kotlinx.coroutines.Job
 @Immutable
 data class ProductTabState(
     val products: List<Product> = emptyList(),
+    val keyword: String = "",
     val page: Int = 0,
     val hasMore: Boolean = true,
     val initialized: Boolean = false,
@@ -80,25 +81,32 @@ class ProductRankingComponent @AssistedInject internal constructor(
     fun loadInitial(
         tab: ProductRankingTab,
         forceRefresh: Boolean = false,
+        keyword: String = state(tab).keyword,
     ) {
         val current = state(tab)
-        if (current.isLoading || current.isRefreshing || current.isLoadingMore) return
-        if (current.initialized && !forceRefresh) return
+        val keywordChanged = current.keyword != keyword
+        if (!keywordChanged && (current.isLoading || current.isRefreshing || current.isLoadingMore)) return
+        if (current.initialized && !keywordChanged && !forceRefresh) return
         val requestId = nextRequestId(tab)
         jobs[tab]?.cancel()
-        states[tab] = current.copy(
-            isLoading = current.products.isEmpty(),
-            isRefreshing = current.products.isNotEmpty(),
-            isError = false,
-            appendError = false,
-        )
+        states[tab] = if (keywordChanged) {
+            ProductTabState(keyword = keyword, isLoading = true)
+        } else {
+            current.copy(
+                isLoading = current.products.isEmpty(),
+                isRefreshing = current.products.isNotEmpty(),
+                isError = false,
+                appendError = false,
+            )
+        }
         jobs[tab] = componentScope.launch {
             try {
-                productRankingService.fetchProducts(tab, page = 1)
+                productRankingService.fetchProducts(tab, page = 1, keyword = keyword)
                     .onSuccess { result ->
                         if (requestIds[tab] != requestId) return@onSuccess
                         states[tab] = ProductTabState(
                             products = result.products.distinctBy(Product::stableId),
+                            keyword = keyword,
                             page = result.page,
                             hasMore = result.hasMore,
                             initialized = true,
@@ -123,6 +131,10 @@ class ProductRankingComponent @AssistedInject internal constructor(
         }
     }
 
+    fun search(tab: ProductRankingTab, keyword: String) {
+        loadInitial(tab, forceRefresh = true, keyword = keyword.trim())
+    }
+
     fun loadNextPage(tab: ProductRankingTab) {
         val current = state(tab)
         if (!current.initialized || !current.hasMore || current.isLoading ||
@@ -132,7 +144,7 @@ class ProductRankingComponent @AssistedInject internal constructor(
         states[tab] = current.copy(isLoadingMore = true, appendError = false)
         jobs[tab] = componentScope.launch {
             try {
-                productRankingService.fetchProducts(tab, page = current.page + 1)
+                productRankingService.fetchProducts(tab, page = current.page + 1, keyword = current.keyword)
                     .onSuccess { result ->
                         if (requestIds[tab] != requestId) return@onSuccess
                         val latest = state(tab)

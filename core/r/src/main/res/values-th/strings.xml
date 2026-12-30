@@ -2678,8 +2678,9 @@
     <string name="onboarding_card_long_press_hint">กดค้างที่การ์ดเพื่อปักหมุด รายการโปรด ล็อก หรือเพิ่มไปยังหน้าจอหลัก</string>
     <string name="home_card_long_press_pill_hint">กดค้างที่การ์ดเพื่อปักหมุด · รายการโปรด · ล็อก</string>
     <string name="product_ranking">สินค้ายอดนิยม</string>
-    <string name="product_ranking_description">ค้นพบสินค้ามาแรงจาก Douyin E-commerce</string>
-    <string name="product_ranking_featured">สินค้าคัดสรร</string>
+    <string name="product_ranking_description">สินค้าคัดสรรและอันดับสินค้าขายดีวันนี้</string>
+    <string name="product_ranking_featured">ฮิตตอนนี้</string>
+    <string name="product_ranking_search_hint">ค้นหาสินค้าที่ต้องการซื้อ</string>
     <string name="product_ranking_today">สินค้ามาแรงวันนี้</string>
     <string name="product_ranking_promoted">โฆษณา</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2689,7 +2690,7 @@
     <string name="product_ranking_load_failed">โหลดสินค้าไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
     <string name="product_ranking_link_failed">เปิดสินค้าไม่สำเร็จ โปรดลองอีกครั้งภายหลัง</string>
     <string name="product_ranking_open_failed">ไม่มีแอปที่สามารถเปิดสินค้านี้ได้</string>
-    <string name="product_ranking_price_notice">ราคา สต็อก และส่วนลดเป็นไปตามหน้าสินค้าใน Douyin</string>
+    <string name="product_ranking_price_notice">ราคาปกติคือราคาซื้อกลุ่ม ราคาหลังส่วนลดเป็นการประมาณเมื่อใช้คูปอง ราคาสุดท้ายและสต็อกดูได้จากหน้าสินค้า</string>
     <string name="math_visualizer_title">แสดงภาพฟังก์ชัน</string>
     <string name="math_visualizer_description">กราฟเส้นโค้งและพื้นผิวคณิตศาสตร์ 2D และ 3D</string>
     <string name="constellation_title">กลุ่มดาว 3 มิติ</string>

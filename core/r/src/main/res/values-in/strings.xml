@@ -2776,8 +2776,9 @@
     <string name="onboarding_card_long_press_hint">Tekan lama kartu untuk menyematkan, memfavoritkan, mengunci, atau tambah ke layar utama</string>
     <string name="home_card_long_press_pill_hint">Tekan lama kartu: sematkan · favorit · kunci</string>
     <string name="product_ranking">Produk Populer</string>
-    <string name="product_ranking_description">Temukan produk populer dari Douyin E-commerce</string>
-    <string name="product_ranking_featured">Pilihan Unggulan</string>
+    <string name="product_ranking_description">Produk pilihan dan peringkat terlaris hari ini</string>
+    <string name="product_ranking_featured">Lagi tren sekarang</string>
+    <string name="product_ranking_search_hint">Cari produk untuk dibeli</string>
     <string name="product_ranking_today">Terpopuler Hari Ini</string>
     <string name="product_ranking_promoted">Iklan</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2787,7 +2788,7 @@
     <string name="product_ranking_load_failed">Gagal memuat produk. Coba lagi nanti.</string>
     <string name="product_ranking_link_failed">Gagal membuka produk. Coba lagi nanti.</string>
     <string name="product_ranking_open_failed">Tidak ada aplikasi yang dapat membuka produk ini.</string>
-    <string name="product_ranking_price_notice">Harga, stok, dan diskon mengikuti halaman produk Douyin.</string>
+    <string name="product_ranking_price_notice">Harga awal adalah harga grup; harga diskon adalah estimasi dengan kupon. Harga akhir dan stok mengikuti halaman produk.</string>
     <string name="math_visualizer_title">Visualisasi Fungsi</string>
     <string name="math_visualizer_description">Kurva dan permukaan matematika 2D &amp; 3D interaktif</string>
     <string name="constellation_title">Rasi Bintang 3D</string>

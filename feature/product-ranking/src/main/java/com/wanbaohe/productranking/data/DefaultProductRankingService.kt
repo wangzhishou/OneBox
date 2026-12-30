@@ -41,12 +41,14 @@ internal class DefaultProductRankingService @Inject constructor(
     override suspend fun fetchProducts(
         tab: ProductRankingTab,
         page: Int,
+        keyword: String,
         provider: ProductProvider,
     ): Result<ProductRankingPage> = runProductRequest {
         val response = apiService.fetchProductRanking(
             provider = provider.apiValue,
             tab = tab.apiValue,
             page = page,
+            keyword = keyword.ifBlank { null },
         )
         if (!response.isSuccessful) throw IOException("Product ranking HTTP ${response.code()}")
         val data = response.body()?.data ?: throw IOException("Empty product ranking response")

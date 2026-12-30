@@ -2774,8 +2774,9 @@
     <string name="onboarding_card_long_press_hint">Nhấn giữ thẻ bất kỳ để ghim, yêu thích, khóa hoặc thêm ra màn hình chính</string>
     <string name="home_card_long_press_pill_hint">Nhấn giữ thẻ để ghim · yêu thích · khóa</string>
     <string name="product_ranking">Sản phẩm phổ biến</string>
-    <string name="product_ranking_description">Khám phá sản phẩm thịnh hành từ Douyin E-commerce</string>
-    <string name="product_ranking_featured">Sản phẩm chọn lọc</string>
+    <string name="product_ranking_description">Sản phẩm chọn lọc và bảng xếp hạng bán chạy hôm nay</string>
+    <string name="product_ranking_featured">Đang hot</string>
+    <string name="product_ranking_search_hint">Tìm sản phẩm muốn mua</string>
     <string name="product_ranking_today">Thịnh hành hôm nay</string>
     <string name="product_ranking_promoted">Quảng cáo</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2785,7 +2786,7 @@
     <string name="product_ranking_load_failed">Không thể tải sản phẩm. Vui lòng thử lại sau.</string>
     <string name="product_ranking_link_failed">Không thể mở sản phẩm. Vui lòng thử lại sau.</string>
     <string name="product_ranking_open_failed">Không có ứng dụng nào có thể mở sản phẩm này.</string>
-    <string name="product_ranking_price_notice">Giá, tồn kho và ưu đãi tuân theo trang sản phẩm trên Douyin.</string>
+    <string name="product_ranking_price_notice">Giá gốc là giá nhóm; giá sau giảm là ước tính khi dùng phiếu giảm giá. Giá cuối cùng và tồn kho theo trang sản phẩm.</string>
     <string name="math_visualizer_title">Trực quan hóa hàm số</string>
     <string name="math_visualizer_description">Đường cong và mặt toán học 2D &amp; 3D tương tác</string>
     <string name="constellation_title">Chòm sao 3D</string>

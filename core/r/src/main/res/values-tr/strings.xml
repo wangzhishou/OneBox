@@ -2787,8 +2787,9 @@
     <string name="onboarding_card_long_press_hint">Sabitlemek, favorilere eklemek, kilitlemek veya ana ekrana eklemek için karta basılı tutun</string>
     <string name="home_card_long_press_pill_hint">Kartlara basılı tut: sabitle · favori · kilitle</string>
     <string name="product_ranking">Popüler Ürünler</string>
-    <string name="product_ranking_description">Douyin E-ticaret platformundaki popüler ürünleri keşfedin</string>
-    <string name="product_ranking_featured">Seçili Ürünler</string>
+    <string name="product_ranking_description">Seçkin ürün önerileri ve bugünün çok satanları</string>
+    <string name="product_ranking_featured">Şu an popüler</string>
+    <string name="product_ranking_search_hint">Satın alınacak ürün ara</string>
     <string name="product_ranking_today">Bugünün Popülerleri</string>
     <string name="product_ranking_promoted">Reklam</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2798,7 +2799,7 @@
     <string name="product_ranking_load_failed">Ürünler yüklenemedi. Daha sonra tekrar deneyin.</string>
     <string name="product_ranking_link_failed">Ürün açılamadı. Daha sonra tekrar deneyin.</string>
     <string name="product_ranking_open_failed">Bu ürünü açabilecek bir uygulama yok.</string>
-    <string name="product_ranking_price_notice">Fiyatlar, stok ve indirimler için Douyin ürün sayfasındaki bilgiler geçerlidir.</string>
+    <string name="product_ranking_price_notice">Liste fiyatı grup alım fiyatıdır; indirimli fiyat kuponla tahmini tutardır. Son fiyat ve stok ürün sayfasına göredir.</string>
     <string name="math_visualizer_title">Fonksiyon Görselleştirici</string>
     <string name="math_visualizer_description">Etkileşimli 2B ve 3B matematik eğrileri ve yüzeyleri</string>
     <string name="constellation_title">3D Takımyıldızlar</string>

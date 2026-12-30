@@ -2678,8 +2678,9 @@
     <string name="onboarding_card_long_press_hint">Tieni premuta una scheda per fissarla, aggiungerla ai preferiti, bloccarla o portarla in Home</string>
     <string name="home_card_long_press_pill_hint">Tieni premuto: fissa · preferiti · blocca</string>
     <string name="product_ranking">Prodotti popolari</string>
-    <string name="product_ranking_description">Scopri i prodotti di tendenza di Douyin E-commerce</string>
-    <string name="product_ranking_featured">Selezione speciale</string>
+    <string name="product_ranking_description">Prodotti selezionati e i più venduti di oggi</string>
+    <string name="product_ranking_featured">Di tendenza ora</string>
+    <string name="product_ranking_search_hint">Cerca prodotti da acquistare</string>
     <string name="product_ranking_today">Tendenze di oggi</string>
     <string name="product_ranking_promoted">Pubblicità</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2689,7 +2690,7 @@
     <string name="product_ranking_load_failed">Impossibile caricare i prodotti. Riprova più tardi.</string>
     <string name="product_ranking_link_failed">Impossibile aprire il prodotto. Riprova più tardi.</string>
     <string name="product_ranking_open_failed">Nessuna app disponibile per aprire questo prodotto.</string>
-    <string name="product_ranking_price_notice">Prezzi, disponibilità e sconti fanno fede alla pagina del prodotto Douyin.</string>
+    <string name="product_ranking_price_notice">Il prezzo originale è il prezzo di gruppo; il prezzo scontato è stimato con coupon. Prezzo finale e stock nella pagina del prodotto.</string>
     <string name="math_visualizer_title">Visualizzatore di funzioni</string>
     <string name="math_visualizer_description">Curve e superfici matematiche 2D e 3D</string>
     <string name="constellation_title">Costellazioni 3D</string>

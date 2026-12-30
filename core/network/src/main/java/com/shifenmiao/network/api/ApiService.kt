@@ -252,10 +252,11 @@ interface ApiService {
 
     @GET("api/product-rankings")
     suspend fun fetchProductRanking(
-        @Query("provider") provider: String = "csj",
+        @Query("provider") provider: String = "pdd",
         @Query("tab") tab: String,
         @Query("page") page: Int,
         @Query("pageSize") pageSize: Int = 20,
+        @Query("keyword") keyword: String? = null,
     ): Response<ProductRankingEnvelope>
 
     @POST("api/products/link")

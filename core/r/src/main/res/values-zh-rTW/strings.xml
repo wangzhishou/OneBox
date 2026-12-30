@@ -2779,8 +2779,9 @@
     <string name="onboarding_card_long_press_hint">長按任意卡片可置頂、收藏、加鎖或新增至桌面</string>
     <string name="home_card_long_press_pill_hint">長按卡片可置頂 · 收藏 · 加鎖</string>
     <string name="product_ranking">熱門商品</string>
-    <string name="product_ranking_description">抖音電商人氣好物與今日榜單</string>
-    <string name="product_ranking_featured">好物專享</string>
+    <string name="product_ranking_description">精選好物推薦與今日熱銷榜單</string>
+    <string name="product_ranking_featured">實時熱銷</string>
+    <string name="product_ranking_search_hint">搜尋想買的商品</string>
     <string name="product_ranking_today">今日熱榜</string>
     <string name="product_ranking_promoted">廣告</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2790,7 +2791,7 @@
     <string name="product_ranking_load_failed">商品載入失敗，請稍後重試</string>
     <string name="product_ranking_link_failed">無法開啟商品，請稍後重試</string>
     <string name="product_ranking_open_failed">找不到可開啟商品的應用程式</string>
-    <string name="product_ranking_price_notice">商品價格、庫存及優惠以抖音詳情頁為準</string>
+    <string name="product_ranking_price_notice">劃線價為拼單價，券後價按商品券優惠估算，具體價格與庫存優惠以商品詳情頁為準</string>
     <string name="math_visualizer_title">函數視覺化</string>
     <string name="math_visualizer_description">全螢幕 2D/3D 數學曲線與曲面互動引擎</string>
     <string name="constellation_title">3D 星座星空</string>

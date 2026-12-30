@@ -2787,8 +2787,9 @@
     <string name="onboarding_card_long_press_hint">Karte gedrückt halten zum Anheften, Favorisieren, Sperren oder Hinzufügen</string>
     <string name="home_card_long_press_pill_hint">Karte gedrückt halten: Anheften · Favorit · Sperren</string>
     <string name="product_ranking">Angesagte Produkte</string>
-    <string name="product_ranking_description">Entdecke angesagte Produkte von Douyin E-Commerce</string>
-    <string name="product_ranking_featured">Ausgewählte Highlights</string>
+    <string name="product_ranking_description">Ausgewählte Angebote und die heutigen Bestseller</string>
+    <string name="product_ranking_featured">Jetzt im Trend</string>
+    <string name="product_ranking_search_hint">Produkt zum Kauf suchen</string>
     <string name="product_ranking_today">Topseller heute</string>
     <string name="product_ranking_promoted">Werbung</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2798,7 +2799,7 @@
     <string name="product_ranking_load_failed">Produkte konnten nicht geladen werden. Versuche es später erneut.</string>
     <string name="product_ranking_link_failed">Das Produkt konnte nicht geöffnet werden. Versuche es später erneut.</string>
     <string name="product_ranking_open_failed">Keine App zum Öffnen dieses Produkts verfügbar.</string>
-    <string name="product_ranking_price_notice">Preise, Bestand und Rabatte richten sich nach der Produktseite in Douyin.</string>
+    <string name="product_ranking_price_notice">Listenpreis ist der Gruppenpreis; Rabattpreis ist ein Schätzwert mit Gutschein. Endgültiger Preis und Bestand auf der Produktseite.</string>
     <string name="math_visualizer_title">Funktions-Visualisierer</string>
     <string name="math_visualizer_description">Interaktive 2D- und 3D-Kurven und Flächen</string>
     <string name="constellation_title">3D-Sternbilder</string>

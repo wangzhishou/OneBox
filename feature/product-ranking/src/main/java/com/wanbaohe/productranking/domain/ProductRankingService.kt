@@ -29,7 +29,8 @@ internal interface ProductRankingService {
     suspend fun fetchProducts(
         tab: ProductRankingTab,
         page: Int,
-        provider: ProductProvider = ProductProvider.CSJ,
+        keyword: String = "",
+        provider: ProductProvider = ProductProvider.PDD,
     ): Result<ProductRankingPage>
 
     suspend fun createProductLink(product: Product): Result<ProductLink>

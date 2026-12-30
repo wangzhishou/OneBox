@@ -2776,8 +2776,9 @@
     <string name="onboarding_card_long_press_hint">カードを長押しすると固定・お気に入り・ロック・ホーム追加ができます</string>
     <string name="home_card_long_press_pill_hint">カードを長押しで固定 · お気に入り · ロック</string>
     <string name="product_ranking">人気商品</string>
-    <string name="product_ranking_description">Douyin Eコマースの話題の商品をチェック</string>
-    <string name="product_ranking_featured">厳選アイテム</string>
+    <string name="product_ranking_description">厳選商品のおすすめと今日の売れ筋ランキング</string>
+    <string name="product_ranking_featured">リアルタイム人気</string>
+    <string name="product_ranking_search_hint">購入したい商品を検索</string>
     <string name="product_ranking_today">今日の人気ランキング</string>
     <string name="product_ranking_promoted">広告</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2787,7 +2788,7 @@
     <string name="product_ranking_load_failed">商品を読み込めませんでした。しばらくしてから再試行してください。</string>
     <string name="product_ranking_link_failed">商品を開けませんでした。しばらくしてから再試行してください。</string>
     <string name="product_ranking_open_failed">この商品を開けるアプリがありません。</string>
-    <string name="product_ranking_price_notice">価格、在庫、割引はDouyinの商品ページに表示される内容が適用されます。</string>
+    <string name="product_ranking_price_notice">表示の元値はグループ購入価格、割引後価格はクーポン適用の目安です。最終価格と在庫は商品ページをご確認ください。</string>
     <string name="math_visualizer_title">関数ビジュアライザー</string>
     <string name="math_visualizer_description">2D・3Dの数式曲線と曲面をリアルタイム可視化</string>
     <string name="constellation_title">3D 星座・星空</string>

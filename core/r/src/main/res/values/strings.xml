@@ -2972,8 +2972,9 @@
     <string name="onboarding_card_long_press_hint">Long-press any card to pin, favorite, lock, or add to Home screen</string>
     <string name="home_card_long_press_pill_hint">Long-press cards to pin · favorite · lock</string>
     <string name="product_ranking">Popular Products</string>
-    <string name="product_ranking_description">Discover trending products from Douyin E-commerce</string>
-    <string name="product_ranking_featured">Featured Finds</string>
+    <string name="product_ranking_description">Curated deals and today\'s hot product rankings</string>
+    <string name="product_ranking_featured">Hot Now</string>
+    <string name="product_ranking_search_hint">Search products to buy</string>
     <string name="product_ranking_today">Today\'s Top Products</string>
     <string name="product_ranking_promoted">Ad</string>
     <string name="product_ranking_rank">#%1$d</string>
@@ -2983,7 +2984,7 @@
     <string name="product_ranking_load_failed">Failed to load products. Try again later.</string>
     <string name="product_ranking_link_failed">Failed to open this product. Try again later.</string>
     <string name="product_ranking_open_failed">No app is available to open this product.</string>
-    <string name="product_ranking_price_notice">Prices, stock, and discounts are subject to the Douyin product page.</string>
+    <string name="product_ranking_price_notice">List price is the group-buy price; discounted price is an estimate with coupons. Final price and stock are subject to the product page.</string>
     <string name="math_visualizer_title">Function Visualizer</string>
     <string name="math_visualizer_description">Interactive 2D &amp; 3D math curves and surfaces</string>
     <string name="constellation_title">3D Constellation</string>

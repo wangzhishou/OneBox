@@ -23,22 +23,35 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R as OneBoxRes
 import com.t8rin.imagetoolbox.core.resources.Icons as CoreIcons
 import com.t8rin.imagetoolbox.core.resources.R as CoreRes
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShoppingCart
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTrendingUp
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.navigation.BottomNavItem
 import com.wanbaohe.core.ui.widget.navigation.BottomNavigationBar
@@ -72,6 +85,14 @@ fun ProductRankingContent(
     LaunchedEffect(activeTab) {
         component.loadInitial(activeTab)
     }
+    val searchFieldState = remember(activeTab) {
+        TextFieldState(initialText = component.state(activeTab).keyword)
+    }
+    LaunchedEffect(activeTab) {
+        val keyword = component.state(activeTab).keyword
+        searchFieldState.edit { replace(0, length, keyword) }
+    }
+    val keyboardController = LocalSoftwareKeyboardController.current
     BaseScreen(
         modifier = Modifier.fillMaxSize(),
         title = stringResource(OneBoxRes.string.product_ranking),
@@ -97,6 +118,50 @@ fun ProductRankingContent(
             )
         },
     ) {
+        GlassOutlinedTextField(
+            state = searchFieldState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            placeholder = {
+                Text(text = stringResource(OneBoxRes.string.product_ranking_search_hint))
+            },
+            leadingIcon = {
+                IconButton(
+                    onClick = {
+                        component.search(activeTab, searchFieldState.text.toString())
+                        keyboardController?.hide()
+                    },
+                ) {
+                    Icon(
+                        imageVector = CoreIcons.Outlined.LineSearch,
+                        contentDescription = stringResource(OneBoxRes.string.search),
+                    )
+                }
+            },
+            trailingIcon = {
+                if (searchFieldState.text.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            searchFieldState.clearText()
+                            component.search(activeTab, "")
+                            keyboardController?.hide()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = CoreIcons.Outlined.LineClose,
+                            contentDescription = stringResource(OneBoxRes.string.clear),
+                        )
+                    }
+                }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            onKeyboardAction = {
+                component.search(activeTab, searchFieldState.text.toString())
+                keyboardController?.hide()
+            },
+            lineLimits = TextFieldLineLimits.SingleLine,
+        )
         ProductRankingPane(
             tab = activeTab,
             state = component.state(activeTab),
