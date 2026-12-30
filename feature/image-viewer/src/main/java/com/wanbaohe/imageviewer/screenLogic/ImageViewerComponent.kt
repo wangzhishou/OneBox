@@ -92,6 +92,10 @@ class ImageViewerComponent @AssistedInject internal constructor(
         onNavigate(Screen.MarkupLayers(imageUrl.toUri()))
     }
 
+    fun navigateTo(screen: Screen) {
+        onNavigate(screen)
+    }
+
     fun downloadImage(imageUrl: String) {
         componentScope.launch(ioDispatcher) {
             val downloadManager =

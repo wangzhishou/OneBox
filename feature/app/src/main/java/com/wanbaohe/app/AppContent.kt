@@ -19,11 +19,13 @@
 
 package com.wanbaohe.app
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +49,7 @@ import com.shifenmiao.common.ui.ai.AIModelsPickerBottomSheet
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.widget.enhanced.DialogBackdropHost
 import com.wanbaohe.core.ui.widget.enhanced.behindCreatePanel
+import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.t8rin.imagetoolbox.core.utils.getString
 import kotlinx.coroutines.launch
 import com.shifenmiao.core.R
@@ -64,6 +67,7 @@ import com.shifenmiao.model.webview.WebViewParams
 import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.settings.domain.toSimpleSettingsInteractor
+import com.t8rin.imagetoolbox.core.domain.model.ExtraDataType
 import com.t8rin.imagetoolbox.core.domain.performance.StartupTrace
 import com.t8rin.imagetoolbox.core.domain.startup.StartupPhase
 import com.t8rin.imagetoolbox.core.domain.startup.StartupPhaseController
@@ -590,6 +594,37 @@ private fun AppOverlayHost(
 
     // foss（GitHub 点星）与国内 6 渠道（应用商店评分）的好评引导弹层（google 走 Play 托管评分层）
     GithubReviewDialogHost()
+
+    // 外部/内部通过系统分享传入的多图或无法直接预览的文件：按需挂载工具选择面板。
+    // 首次展示后保持挂载（visible=false 时 EnhancedModalBottomSheet 内部短路，开销可忽略），
+    // 并通过 SideEffect 缓存最近一次 uris，避免关闭动画与跳转前延迟协程被提前取消，也不在组合期写状态。
+    val incomingUris = rootComponent.uris
+    val incomingExtraDataType = rootComponent.extraDataType
+    var hasEverShownShareSheet by remember { mutableStateOf(false) }
+    var lastShareUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var lastShareExtraDataType by remember { mutableStateOf<ExtraDataType?>(null) }
+
+    if (!incomingUris.isNullOrEmpty()) {
+        SideEffect {
+            hasEverShownShareSheet = true
+            lastShareUris = incomingUris
+            lastShareExtraDataType = incomingExtraDataType
+        }
+    }
+
+    val displayShareUris = incomingUris?.takeIf { it.isNotEmpty() } ?: lastShareUris
+    val displayShareExtraDataType =
+        if (!incomingUris.isNullOrEmpty()) incomingExtraDataType else lastShareExtraDataType
+
+    if (hasEverShownShareSheet || !incomingUris.isNullOrEmpty()) {
+        ProcessImagesPreferenceSheet(
+            uris = displayShareUris,
+            extraDataType = displayShareExtraDataType,
+            visible = !incomingUris.isNullOrEmpty(),
+            onDismiss = rootComponent::hideSelectDialog,
+            onNavigate = rootComponent::navigateTo,
+        )
+    }
 
 }
 

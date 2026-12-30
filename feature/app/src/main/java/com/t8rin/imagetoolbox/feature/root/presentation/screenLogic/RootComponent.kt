@@ -135,6 +135,9 @@ class RootComponent @AssistedInject internal constructor(
     private val _uris = mutableStateOf<List<Uri>?>(null)
     val uris by _uris
 
+    private val _extraDataType = mutableStateOf<ExtraDataType?>(null)
+    val extraDataType by _extraDataType
+
     private val _shouldShowExitDialog = mutableStateOf(true)
     val shouldShowDialog by _shouldShowExitDialog
 
@@ -295,6 +298,7 @@ class RootComponent @AssistedInject internal constructor(
 
     fun hideSelectDialog() {
         _uris.update { null }
+        _extraDataType.update { null }
     }
 
     fun updateUris(uris: List<Uri>) {
@@ -303,7 +307,10 @@ class RootComponent @AssistedInject internal constructor(
 
     fun updateExtraDataType(type: ExtraDataType?) {
         if (type is ExtraDataType.Text) {
+            _extraDataType.value = null
             navigateTo(Screen.TextCard(initialText = type.text))
+        } else {
+            _extraDataType.value = type
         }
     }
 
@@ -422,20 +429,21 @@ class RootComponent @AssistedInject internal constructor(
          */
         val url = intent?.dataString
         val urlNavigator = UrlNavigator(context, ::navigateTo, contentRouter)
-        // 系统「打开/编辑图片」(ACTION_VIEW/EDIT + image/*)不是深链:跳过 UrlNavigator,
-        // 交给下方 handleDeeplinks 路由——默认进图片预览页,明确编辑意图才进图层创作
-        val isSystemImageOpen = intent?.type?.startsWith("image/") == true &&
-            (intent.action == Intent.ACTION_VIEW || intent.action == Intent.ACTION_EDIT)
+        // content:// 与 file:// 由下方 handleDeeplinks 统一路由，保留 intent.action、
+        // intent.type (mimeTypeHint)、clipData 多文件列表与「打开编辑而非预览」设置；
+        // UrlNavigator 专注处理深链、App Link、网页及 dir:// 链接。
+        val isLocalContentUri = url?.startsWith("content://", ignoreCase = true) == true ||
+            url?.startsWith("file://", ignoreCase = true) == true
         val isInternalLink = !url.isNullOrBlank() && (
             url.startsWith("onebox://") ||
                 url.startsWith("app://") ||
                 url.contains("://www.oneboxable.com/link/") ||
                 url.contains("://oneboxable.com/link/")
             )
-        if (!isSystemImageOpen && urlNavigator.navigate(url)) {
+        if (!isLocalContentUri && urlNavigator.navigate(url)) {
             return
         }
-        if (!isSystemImageOpen && isInternalLink) {
+        if (!isLocalContentUri && isInternalLink) {
             showToast(context.getString(com.shifenmiao.core.R.string.deeplink_not_found))
             return
         }

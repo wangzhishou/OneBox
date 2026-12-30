@@ -25,6 +25,7 @@
 
 package com.t8rin.imagetoolbox.core.data.image
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -173,14 +174,17 @@ internal class AndroidShareProvider @Inject constructor(
                 imageGetter.get().getExtension(uri)
             )?.toMimeType() ?: MimeType.All
 
+        val targetUri = uri.toUri()
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
-            putExtra(Intent.EXTRA_STREAM, uri.toUri())
+            putExtra(Intent.EXTRA_STREAM, targetUri)
+            clipData = ClipData.newRawUri("", targetUri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             this.type = mimeType.entry
         }
         val shareIntent = Intent.createChooser(sendIntent, getString(R.string.share))
         shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(shareIntent)
     }
 
@@ -195,6 +199,9 @@ internal class AndroidShareProvider @Inject constructor(
 
         val sendIntent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            clipData = ClipData.newRawUri("", uris.first()).apply {
+                uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+            }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val mimeType = MimeTypeMap.getSingleton()
@@ -206,6 +213,7 @@ internal class AndroidShareProvider @Inject constructor(
         }
         val shareIntent = Intent.createChooser(sendIntent, getString(R.string.share))
         shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(shareIntent)
     }
 

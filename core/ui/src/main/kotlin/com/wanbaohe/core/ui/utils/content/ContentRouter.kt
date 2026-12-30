@@ -50,6 +50,20 @@ import java.io.File
  * - AI Agent 工具打开文件
  * - 任何需要"智能打开一个 URI"的地方
  */
+/**
+ * [ContentRouter.route] 遇到内部无法直接打开的文件时的兜底策略。
+ */
+enum class ContentFallback {
+    /** 抛给系统应用选择器（排除本 App 防止死循环），适合文件浏览器内点击 */
+    ExternalApp,
+
+    /** 回退到内置文件浏览器定位所在目录，适合可定位目录的外部打开入口 */
+    FileBrowser,
+
+    /** 不做内部回退直接返回 false，交由调用方处理（例如外部分享入口弹工具选择面板） */
+    None,
+}
+
 interface ContentRouter {
 
     /**
@@ -59,10 +73,7 @@ interface ContentRouter {
      * @param context Context（用于外部打开时创建 Intent）
      * @param onNavigate 内部导航回调，由调用方提供（通常是 push Screen 到导航栈）
      * @param allSiblings 同目录下的所有 URI（用于图片浏览器的上下文，支持左右滑动浏览）
-     * @param fallbackToExternal 当内部无法处理时，是否回退到系统 chooser。
-     * 外部打开入口（Intent/DeepLink）应传 false：打不开的类型改为回退文件浏览器，
-     * 避免本 App 作为 chooser 候选被再次点回造成死循环；
-     * 文件浏览器内点击传 true，保持"抛给其它应用打开"的行为。
+     * @param fallback 当内部无法直接打开时的兜底策略
      * @param mimeTypeHint 调用方已知的 MIME 类型（分享/打开 Intent 的 type），
      * 用于外部 content URI 无法反查文件名时的类型兜底。
      * @return 是否成功处理（true = 已路由，false = 未处理）
@@ -72,9 +83,25 @@ interface ContentRouter {
         context: Context,
         onNavigate: (Screen) -> Unit,
         allSiblings: List<Uri> = emptyList(),
-        fallbackToExternal: Boolean = true,
-        mimeTypeHint: String? = null
+        fallback: ContentFallback = ContentFallback.ExternalApp,
+        mimeTypeHint: String? = null,
     ): Boolean
+
+    fun route(
+        uri: Uri,
+        context: Context,
+        onNavigate: (Screen) -> Unit,
+        allSiblings: List<Uri> = emptyList(),
+        fallbackToExternal: Boolean,
+        mimeTypeHint: String? = null,
+    ): Boolean = route(
+        uri = uri,
+        context = context,
+        onNavigate = onNavigate,
+        allSiblings = allSiblings,
+        fallback = if (fallbackToExternal) ContentFallback.ExternalApp else ContentFallback.FileBrowser,
+        mimeTypeHint = mimeTypeHint,
+    )
 }
 
 /**
@@ -93,8 +120,8 @@ class DefaultContentRouter(
         context: Context,
         onNavigate: (Screen) -> Unit,
         allSiblings: List<Uri>,
-        fallbackToExternal: Boolean,
-        mimeTypeHint: String?
+        fallback: ContentFallback,
+        mimeTypeHint: String?,
     ): Boolean = runCatching {
         val contentType = contentTypeResolver.resolve(uri, context, mimeTypeHint)
 
@@ -187,40 +214,16 @@ class DefaultContentRouter(
                     onNavigate(Screen.ZipBrowser(uri = uri))
                     shouldRecordFile = true
                     true
-                } else if (fallbackToExternal) {
-                    openWithExternalApp(uri, context).also { opened ->
-                        if (opened) shouldRecordFile = true
-                    }
                 } else {
-                    onNavigate(Screen.FileBrowser(initialUri = uri))
-                    true
+                    handleFallback(uri, context, onNavigate, fallback).also { opened ->
+                        if (opened && fallback == ContentFallback.ExternalApp) shouldRecordFile = true
+                    }
                 }
             }
 
             is ContentType.Unknown -> {
-                // 打不开的文件：外部入口（fallbackToExternal=false）回退到文件浏览器
-                // 定位到所在目录；文件浏览器内点击（=true）才抛给系统 chooser。
-                // 不能对外部入口抛 chooser —— 本 App 自己就在 chooser 候选里，
-                // 用户点回来会死循环，表现为"停在首页打不开"。
-                if (fallbackToExternal) {
-                    openWithExternalApp(uri, context).also { opened ->
-                        if (opened) shouldRecordFile = true
-                    }
-                } else {
-                    onNavigate(Screen.FileBrowser(initialUri = uri))
-                    true
-                }
-            }
-
-            else -> {
-                // 兜底：外部入口回退文件浏览器，内部点击才外抛系统 chooser。
-                if (fallbackToExternal) {
-                    openWithExternalApp(uri, context).also { opened ->
-                        if (opened) shouldRecordFile = true
-                    }
-                } else {
-                    onNavigate(Screen.FileBrowser(initialUri = uri))
-                    true
+                handleFallback(uri, context, onNavigate, fallback).also { opened ->
+                    if (opened && fallback == ContentFallback.ExternalApp) shouldRecordFile = true
                 }
             }
         }
@@ -230,6 +233,21 @@ class DefaultContentRouter(
         }
         handled
     }.onFailure { it.makeLog("ContentRouter") }.getOrDefault(false)
+
+    private fun handleFallback(
+        uri: Uri,
+        context: Context,
+        onNavigate: (Screen) -> Unit,
+        fallback: ContentFallback,
+    ): Boolean = when (fallback) {
+        ContentFallback.ExternalApp -> openWithExternalApp(uri, context)
+        ContentFallback.FileBrowser -> {
+            onNavigate(Screen.FileBrowser(initialUri = uri))
+            true
+        }
+
+        ContentFallback.None -> false
+    }
 
     private fun openImageViewer(
         uri: Uri,

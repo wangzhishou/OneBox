@@ -50,9 +50,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -89,7 +86,7 @@ import com.wanbaohe.core.ui.widget.utils.screenList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
-import com.t8rin.imagetoolbox.core.resources.icons.ArrowBack
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineFile
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImage
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineManageSearch
@@ -197,9 +194,14 @@ fun ProcessImagesPreferenceSheet(
                     Row(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val isImageMode = extraDataType == null || extraDataType == ExtraDataType.Gif
                         TitleItem(
-                            text = stringResource(R.string.image),
-                            icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage
+                            text = stringResource(if (isImageMode) R.string.image else R.string.tools),
+                            icon = if (isImageMode) {
+                                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineImage
+                            } else {
+                                com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFile
+                            }
                         )
                         Spacer(modifier = Modifier.weight(1f))
                         EnhancedIconButton(

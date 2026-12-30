@@ -20,6 +20,7 @@
 package com.wanbaohe.imageviewer.components
 
 import android.Manifest
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,6 +48,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import coil3.compose.AsyncImagePainter
 import com.shifenmiao.common.ui.ImageViewerBaseScreen
 import com.shifenmiao.common.ui.ViewerActionButton
@@ -59,6 +61,7 @@ import com.wanbaohe.base.ui.page.PageIndicator
 import com.wanbaohe.core.ui.utils.content.FileAccessGuidance
 import com.wanbaohe.core.ui.utils.content.rememberFileAccessController
 import com.wanbaohe.core.ui.widget.image.Picture
+import com.wanbaohe.core.ui.widget.sheets.ProcessImagesPreferenceSheet
 import com.wanbaohe.imageviewer.screenLogic.ImageViewerComponent
 import net.engawapg.lib.zoomable.rememberZoomState
 import net.engawapg.lib.zoomable.toggleScale
@@ -85,6 +88,8 @@ fun ImageViewerScreen(
     val pagerState = rememberPagerState(initialPage = initialIndex.coerceIn(images.indices)) { images.size }
     val resolvedSources = remember(images) { mutableStateMapOf<Int, String>() }
     var selectedSource by remember(images) { mutableStateOf<String?>(null) }
+    var toolsTargetUri by remember(images) { mutableStateOf<Uri?>(null) }
+    var showToolsSheet by remember(images) { mutableStateOf(false) }
     val currentPage = pagerState.currentPage
     val currentSource = resolvedSources[currentPage] ?: images[currentPage]
     fun showActions(source: String) {
@@ -133,10 +138,23 @@ fun ImageViewerScreen(
         onDismiss = { selectedSource = null },
         onDownload = imageViewerComponent::downloadImage,
         onEdit = imageViewerComponent::editImage,
+        onOpenTools = { source ->
+            toolsTargetUri = source.toUri()
+            showToolsSheet = true
+        },
         onShare = imageViewerComponent::shareImage,
         onSetWallpaper = imageViewerComponent::setWallpaper,
         onSetAppTheme = imageViewerComponent::setAppTheme,
     )
+
+    toolsTargetUri?.let { targetUri ->
+        ProcessImagesPreferenceSheet(
+            uris = listOf(targetUri),
+            visible = showToolsSheet,
+            onDismiss = { showToolsSheet = false },
+            onNavigate = imageViewerComponent::navigateTo,
+        )
+    }
 }
 
 @Composable

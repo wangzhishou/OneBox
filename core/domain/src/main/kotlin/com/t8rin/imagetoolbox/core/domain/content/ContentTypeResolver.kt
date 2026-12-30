@@ -77,12 +77,12 @@ class DefaultContentTypeResolver : ContentTypeResolver {
     ): ContentType {
         val detectedMimeType = resolveMimeType(uri, context)
         // zip 的 MIME 提示优先于被文件管理器误标的 text/plain 等类型；
-        // 其他类型仍以真实探测结果为准，hint 只在探测不到时兜底。
+        // 其他类型仍以真实探测结果为准，hint 只在探测不到或为泛类型（octet-stream / */*）时兜底。
         val mimeType = when {
             mimeTypeHint.isZipMime() -> mimeTypeHint
-            detectedMimeType != null && detectedMimeType != "application/octet-stream" -> detectedMimeType
-            mimeTypeHint != null -> mimeTypeHint
-            else -> detectedMimeType
+            detectedMimeType.isSpecificMime() -> detectedMimeType
+            mimeTypeHint.isSpecificMime() -> mimeTypeHint
+            else -> detectedMimeType ?: mimeTypeHint
         }
         val extension = resolveExtension(uri, context)
 
@@ -96,10 +96,10 @@ class DefaultContentTypeResolver : ContentTypeResolver {
             mimeType?.startsWith("image/") == true || extension in IMAGE_EXTENSIONS ->
                 ContentType.Image(mimeType)
 
-            mimeType == "application/pdf" || extension in PDF_EXTENSIONS ->
+            mimeType == "application/pdf" || mimeType == "application/x-pdf" || extension in PDF_EXTENSIONS ->
                 ContentType.Pdf(mimeType)
 
-            extension in MARKDOWN_EXTENSIONS ->
+            mimeType == "text/markdown" || mimeType == "text/x-markdown" || extension in MARKDOWN_EXTENSIONS ->
                 ContentType.Markdown(mimeType)
 
             mimeType == "text/html" || extension in HTML_EXTENSIONS ->
@@ -136,20 +136,39 @@ class DefaultContentTypeResolver : ContentTypeResolver {
     }
 
     /**
-     * 取文件扩展名：优先从 URI path 取；content:// 数字 ID 型 URI
-     * （如 content://media/external/file/123）path 里没有文件名，
-     * 此时查 DISPLAY_NAME 拿真实文件名再取扩展名。
+     * 取文件扩展名：优先从 URI lastPathSegment 取已知后缀（零 IPC）；
+     * 对于 content:// URI（如微信/SAF 混淆路径或无后缀数字 ID），
+     * 查 DISPLAY_NAME 拿真实文件名再取扩展名。
      */
     private fun resolveExtension(uri: Uri, context: Context): String {
-        val fromPath = uri.path?.substringAfterLast('.', "")?.lowercase().orEmpty()
-        if (fromPath.isNotBlank() && fromPath.length <= 10 && !fromPath.contains('/')) {
-            return fromPath
-        }
-        return resolveDisplayName(uri, context)
+        val fromPath = uri.lastPathSegment
+            ?.substringBefore('?')
             ?.substringAfterLast('.', "")
             ?.lowercase()
-            .orEmpty()
+            ?.takeIf { it.isNotBlank() && it.length <= 10 && !it.contains('/') }
+        if (fromPath != null && (uri.scheme != "content" || isKnownExtension(fromPath))) {
+            return fromPath
+        }
+        val fromDisplayName = resolveDisplayName(uri, context)
+            ?.substringAfterLast('.', "")
+            ?.lowercase()
+            ?.takeIf { it.isNotBlank() && it.length <= 10 && !it.contains('/') }
+        return fromDisplayName ?: fromPath.orEmpty()
     }
+
+    private fun isKnownExtension(extension: String): Boolean =
+        extension in IMAGE_EXTENSIONS ||
+            extension in PDF_EXTENSIONS ||
+            extension in MARKDOWN_EXTENSIONS ||
+            extension in HTML_EXTENSIONS ||
+            extension in DOCUMENT_EXTENSIONS ||
+            extension in ARCHIVE_EXTENSIONS ||
+            extension in TEXT_EXTENSIONS ||
+            extension in AUDIO_EXTENSIONS ||
+            extension in VIDEO_EXTENSIONS
+
+    private fun String?.isSpecificMime(): Boolean =
+        !this.isNullOrBlank() && this != "application/octet-stream" && this != "*/*"
 
     private fun resolveDisplayName(uri: Uri, context: Context): String? {
         if (uri.scheme != "content") return null
@@ -157,6 +176,9 @@ class DefaultContentTypeResolver : ContentTypeResolver {
     }
 
     private fun isDirectory(uri: Uri, context: Context): Boolean {
+        if (uri.scheme == "file") {
+            return uri.path?.let { java.io.File(it).isDirectory } == true
+        }
         return context.contentResolver.safeQueryString(
             uri,
             DocumentsContract.Document.COLUMN_MIME_TYPE
@@ -187,7 +209,11 @@ class DefaultContentTypeResolver : ContentTypeResolver {
                 it == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
                 it == "application/vnd.ms-powerpoint" ||
                 it == "application/vnd.openxmlformats-officedocument.presentationml.presentation" ||
+                it == "application/vnd.oasis.opendocument.text" ||
+                it == "application/vnd.oasis.opendocument.spreadsheet" ||
+                it == "application/vnd.oasis.opendocument.presentation" ||
                 it == "application/rtf" ||
+                it == "text/rtf" ||
                 it == "application/epub+zip"
         } == true
     }

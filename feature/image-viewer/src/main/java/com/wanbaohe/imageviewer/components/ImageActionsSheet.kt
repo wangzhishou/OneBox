@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as OneBoxRes
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBuild
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineDownload
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTheme
@@ -50,6 +51,7 @@ internal fun ImageActionsSheet(
     onDismiss: () -> Unit,
     onDownload: (String) -> Unit,
     onEdit: (String) -> Unit,
+    onOpenTools: (String) -> Unit,
     onShare: (String) -> Unit,
     onSetWallpaper: (String) -> Unit,
     onSetAppTheme: (String) -> Unit,
@@ -79,6 +81,14 @@ internal fun ImageActionsSheet(
                 shape = ShapeDefaults.top,
                 onClick = { perform(if (network) onDownload else onEdit) },
             )
+            if (!network) {
+                PreferenceItem(
+                    title = stringResource(R.string.tools),
+                    startIcon = Icons.Outlined.LineBuild,
+                    shape = ShapeDefaults.center,
+                    onClick = { perform(onOpenTools) },
+                )
+            }
             PreferenceItem(
                 title = stringResource(R.string.share),
                 startIcon = Icons.Outlined.LineShare,
