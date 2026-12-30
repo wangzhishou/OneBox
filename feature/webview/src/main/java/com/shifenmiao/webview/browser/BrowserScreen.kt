@@ -1214,7 +1214,11 @@ private fun BrowserWebViewContent(
                         )
                     }
                 },
-                modifier = webContainerModifier,
+                // 独立浏览器态全屏沉浸式绘制，WebView 视口需避让系统底部导航栏，
+                // 否则网页自身的固定底栏（如 Google Play 的「游戏/应用/图书/儿童」）会被手势条压住；
+                // Tab 宿主态外层 NavigationContent 已预留系统栏，不重复避让。
+                modifier = webContainerModifier
+                    .then(if (!isTabHost) Modifier.navigationBarsPadding() else Modifier),
                 update = { host ->
                     val activeTabId = state.activeTabId
                     val isPrivate = state.settings.enablePrivacyMode
