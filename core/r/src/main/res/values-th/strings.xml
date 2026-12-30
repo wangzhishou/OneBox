@@ -2879,4 +2879,7 @@
     <string name="ai_workspace_status_needs_permission">ต้องอนุญาตการเข้าถึง</string>
     <string name="ai_workspace_status_read_only">อ่านอย่างเดียว</string>
     <string name="ai_workspace_status_writable">เขียนได้</string>
+    <string name="ai_engine_fetch_models_error_cleartext">นโยบายความปลอดภัยเครือข่ายบล็อก HTTP แบบไม่เข้ารหัส โปรดใช้ HTTPS (เช่น Tailscale Serve, Cloudflare Tunnel หรือ Reverse Proxy)</string>
+    <string name="ai_engine_fetch_models_error_timeout">หมดเวลาการเชื่อมต่อ โปรดตรวจสอบ URL ปลายทาง สถานะเซิร์ฟเวอร์ และสิทธิ์เครือข่ายท้องถิ่น</string>
+    <string name="ai_engine_fetch_models_error_unreachable">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ โปรดตรวจสอบ URL ปลายทางและการเชื่อมต่อเครือข่าย</string>
 </resources>

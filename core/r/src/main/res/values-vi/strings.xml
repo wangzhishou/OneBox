@@ -2967,4 +2967,7 @@
     <string name="qr_studio_scan">Quét</string>
     <string name="qr_studio_invalid">Kiểm tra nội dung, định dạng và hình ảnh</string>
     <string name="qr_studio_too_tall">Hãy rút ngắn chú thích</string>
+    <string name="ai_engine_fetch_models_error_cleartext">HTTP không mã hóa bị chặn bởi chính sách bảo mật mạng. Hãy dùng HTTPS (ví dụ: Tailscale Serve, Cloudflare Tunnel hoặc reverse proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Kết nối quá thời gian chờ. Hãy kiểm tra URL điểm cuối, trạng thái máy chủ và quyền mạng cục bộ.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Không thể kết nối đến máy chủ. Hãy kiểm tra URL điểm cuối và kết nối mạng.</string>
 </resources>

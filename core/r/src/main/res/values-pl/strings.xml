@@ -2924,4 +2924,7 @@
     <string name="ai_workspace_status_needs_permission">Wymaga dostępu</string>
     <string name="ai_workspace_open_file_browser">Otwórz przeglądarkę plików</string>
     <string name="ai_workspace_pick_and_authorize">Wybierz i autoryzuj</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Nieszyfrowany ruch HTTP jest blokowany przez zasady bezpieczeństwa sieci. Użyj HTTPS (np. Tailscale Serve, Cloudflare Tunnel lub reverse proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Przekroczono limit czasu połączenia. Sprawdź adres URL punktu końcowego, stan serwera i dostęp do sieci lokalnej.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Nie można połączyć się z serwerem. Sprawdź adres URL punktu końcowego i połączenie sieciowe.</string>
 </resources>

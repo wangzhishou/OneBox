@@ -35,22 +35,51 @@ class ErrorHandlingInterceptor : Interceptor {
         } catch (exception: Exception) {
             "请求失败: ${request.method} ${request.url}".makeLog(TAG)
             exception.makeLog(TAG)
-            val body = buildString {
-                append(exception.javaClass.name)
-                append(": ")
-                append(exception.message ?: "(no message)")
-            }
+            val rootCause = resolveRootCause(exception)
+            val body = formatExceptionChain(exception)
             Response.Builder()
                 .request(request)
                 .code(HttpStatusCode.BAD_REQUEST.code)
                 .message(HttpStatusCode.BAD_REQUEST.message)
                 .protocol(Protocol.HTTP_1_1)
+                .header(HEADER_SYNTHETIC_ERROR, "true")
+                .header(HEADER_EXCEPTION_CLASS, rootCause.javaClass.name)
                 .body(body.toResponseBody("text/plain".toMediaTypeOrNull()))
                 .build()
         }
     }
 
-    private companion object {
-        const val TAG = "Network"
+    private fun resolveRootCause(error: Throwable): Throwable {
+        var current = error
+        var depth = 0
+        while (depth < MAX_CAUSE_DEPTH) {
+            val next = current.cause ?: break
+            if (next === current) break
+            current = next
+            depth += 1
+        }
+        return current
+    }
+
+    private fun formatExceptionChain(error: Throwable): String = buildString {
+        var current: Throwable? = error
+        var depth = 0
+        while (current != null && depth <= MAX_CAUSE_DEPTH) {
+            if (depth > 0) append(" | caused by: ")
+            append(current.javaClass.name)
+            append(": ")
+            append(current.message ?: "(no message)")
+            val next = current.cause
+            if (next === current) break
+            current = next
+            depth += 1
+        }
+    }
+
+    companion object {
+        private const val TAG = "Network"
+        private const val MAX_CAUSE_DEPTH = 6
+        const val HEADER_SYNTHETIC_ERROR = "X-OneBox-Synthetic-Error"
+        const val HEADER_EXCEPTION_CLASS = "X-OneBox-Exception-Class"
     }
 }

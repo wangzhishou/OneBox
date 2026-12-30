@@ -2879,4 +2879,7 @@
     <string name="qr_studio_scan">Scansiona</string>
     <string name="qr_studio_invalid">Verifica contenuto, formato e immagini</string>
     <string name="qr_studio_too_tall">Abbrevia la descrizione</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Il traffico HTTP in chiaro è bloccato dalla policy di sicurezza di rete. Usa HTTPS (es. Tailscale Serve, Cloudflare Tunnel o reverse proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Connessione scaduta. Controlla l’URL dell’endpoint, lo stato del server e l’accesso alla rete locale.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Impossibile raggiungere il server. Controlla l’URL dell’endpoint e la connessione di rete.</string>
 </resources>

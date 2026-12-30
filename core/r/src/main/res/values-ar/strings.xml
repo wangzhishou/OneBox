@@ -3054,4 +3054,7 @@
     <string name="qr_studio_scan">مسح</string>
     <string name="qr_studio_invalid">تحقق من المحتوى والتنسيق والصور</string>
     <string name="qr_studio_too_tall">يرجى تقصير الوصف</string>
+    <string name="ai_engine_fetch_models_error_cleartext">تم حظر HTTP غير المشفر بواسطة سياسة أمان الشبكة. استخدم HTTPS (مثل Tailscale Serve أو Cloudflare Tunnel أو وكيل عكسي).</string>
+    <string name="ai_engine_fetch_models_error_timeout">انتهت مهلة الاتصال. تحقق من عنوان نقطة النهاية وحالة الخادم وإذن الشبكة المحلية.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">تعذر الوصول إلى الخادم. تحقق من عنوان نقطة النهاية واتصال الشبكة.</string>
 </resources>

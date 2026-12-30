@@ -2980,4 +2980,7 @@
     <string name="qr_studio_scan">I-scan</string>
     <string name="qr_studio_invalid">Suriin ang nilalaman, format at mga larawan</string>
     <string name="qr_studio_too_tall">Paikliin ang caption</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Naka-block ang hindi naka-encrypt na HTTP dahil sa patakaran sa seguridad ng network. Gumamit ng HTTPS (hal. Tailscale Serve, Cloudflare Tunnel, o reverse proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Nag-time out ang koneksyon. Suriin ang endpoint URL, status ng server, at access sa lokal na network.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Hindi maabot ang server. Suriin ang endpoint URL at koneksyon sa network.</string>
 </resources>

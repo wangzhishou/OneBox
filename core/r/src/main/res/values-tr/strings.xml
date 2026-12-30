@@ -2992,4 +2992,7 @@
     <string name="qr_studio_scan">Tara</string>
     <string name="qr_studio_invalid">İçeriği, biçimi ve görselleri kontrol edin</string>
     <string name="qr_studio_too_tall">Açıklamayı kısaltın</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Şifresiz HTTP, ağ güvenlik politikası tarafından engellendi. HTTPS kullanın (ör. Tailscale Serve, Cloudflare Tunnel veya ters proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Bağlantı zaman aşımına uğradı. Uç nokta URL’sini, sunucu durumunu ve yerel ağ iznini kontrol edin.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Sunucuya ulaşılamıyor. Uç nokta URL’sini ve ağ bağlantısını kontrol edin.</string>
 </resources>

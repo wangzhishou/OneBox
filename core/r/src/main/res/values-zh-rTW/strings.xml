@@ -2980,4 +2980,7 @@
     <string name="qr_studio_scan">掃碼</string>
     <string name="qr_studio_invalid">請檢查內容、碼制及圖片</string>
     <string name="qr_studio_too_tall">說明過長，請縮短後重試</string>
+    <string name="ai_engine_fetch_models_error_cleartext">目前管道禁止明文 HTTP 請求，請改用 HTTPS（如 Tailscale Serve、Cloudflare Tunnel 或反向代理）。</string>
+    <string name="ai_engine_fetch_models_error_timeout">連線逾時，請檢查端點位址、服務狀態或區域網路權限。</string>
+    <string name="ai_engine_fetch_models_error_unreachable">無法連線到伺服器，請檢查端點位址與網路連線。</string>
 </resources>

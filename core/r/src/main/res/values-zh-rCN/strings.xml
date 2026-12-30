@@ -3136,4 +3136,7 @@
     <string name="qr_studio_scan">扫码</string>
     <string name="qr_studio_invalid">请检查内容、码制及图片</string>
     <string name="qr_studio_too_tall">说明过长，请缩短后重试</string>
+    <string name="ai_engine_fetch_models_error_cleartext">当前渠道禁止明文 HTTP 请求，请改用 HTTPS（如 Tailscale Serve、Cloudflare Tunnel 或反向代理）。</string>
+    <string name="ai_engine_fetch_models_error_timeout">连接超时，请检查端点地址、服务状态或本地网络权限。</string>
+    <string name="ai_engine_fetch_models_error_unreachable">无法连接到服务器，请检查端点地址和网络连接。</string>
 </resources>

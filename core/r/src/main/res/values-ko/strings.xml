@@ -2981,4 +2981,7 @@
     <string name="qr_studio_scan">스캔</string>
     <string name="qr_studio_invalid">내용, 형식 및 이미지를 확인하세요</string>
     <string name="qr_studio_too_tall">설명을 줄여 주세요</string>
+    <string name="ai_engine_fetch_models_error_cleartext">네트워크 보안 정책에 의해 일반 HTTP가 차단되었습니다. HTTPS(Tailscale Serve, Cloudflare Tunnel 또는 리버스 프록시 등)를 사용하세요.</string>
+    <string name="ai_engine_fetch_models_error_timeout">연결 시간이 초과되었습니다. 엔드포인트 URL, 서버 상태 및 로컬 네트워크 권한을 확인하세요.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">서버에 연결할 수 없습니다. 엔드포인트 URL과 네트워크 연결을 확인하세요.</string>
 </resources>

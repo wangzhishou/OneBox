@@ -2916,4 +2916,7 @@
     <string name="qr_studio_scan">Сканувати</string>
     <string name="qr_studio_invalid">Перевірте вміст, формат і зображення</string>
     <string name="qr_studio_too_tall">Скоротіть підпис</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Незашифрований HTTP заблоковано політикою безпеки мережі. Використовуйте HTTPS (наприклад, Tailscale Serve, Cloudflare Tunnel або зворотний проксі).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Час очікування підключення вичерпано. Перевірте URL кінцевої точки, стан сервера та доступ до локальної мережі.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Не вдалося підключитися до сервера. Перевірте URL кінцевої точки та підключення до мережі.</string>
 </resources>

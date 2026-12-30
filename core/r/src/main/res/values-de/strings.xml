@@ -2980,4 +2980,7 @@
     <string name="qr_studio_scan">Scannen</string>
     <string name="qr_studio_invalid">Inhalt, Format und Bilder prüfen</string>
     <string name="qr_studio_too_tall">Bitte die Beschreibung kürzen</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Unverschlüsseltes HTTP wird durch die Netzwerksicherheitsrichtlinie blockiert. Verwenden Sie HTTPS (z. B. Tailscale Serve, Cloudflare Tunnel oder Reverse-Proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Zeitüberschreitung bei der Verbindung. Prüfen Sie Endpunkt-URL, Serverstatus und Zugriff auf das lokale Netzwerk.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Server nicht erreichbar. Prüfen Sie Endpunkt-URL und Netzwerkverbindung.</string>
 </resources>

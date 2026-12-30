@@ -2992,4 +2992,7 @@
     <string name="qr_studio_scan">Ler código</string>
     <string name="qr_studio_invalid">Verifique o conteúdo, o formato e as imagens</string>
     <string name="qr_studio_too_tall">Encurte a legenda</string>
+    <string name="ai_engine_fetch_models_error_cleartext">HTTP em texto simples é bloqueado pela política de segurança de rede. Use HTTPS (ex.: Tailscale Serve, Cloudflare Tunnel ou proxy reverso).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Tempo limite de conexão esgotado. Verifique a URL do endpoint, o status do servidor e o acesso à rede local.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Não foi possível conectar ao servidor. Verifique a URL do endpoint e a conexão de rede.</string>
 </resources>

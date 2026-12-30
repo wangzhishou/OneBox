@@ -3172,4 +3172,7 @@
     <string name="qr_studio_scan">Scan</string>
     <string name="qr_studio_invalid">Check the content, format and images</string>
     <string name="qr_studio_too_tall">Shorten the caption and try again</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Cleartext HTTP is blocked by network security policy. Use HTTPS (e.g. Tailscale Serve, Cloudflare Tunnel, or reverse proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Connection timed out. Check the endpoint URL, server status, and local network access.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Unable to reach the server. Check the endpoint URL and network connection.</string>
 </resources>

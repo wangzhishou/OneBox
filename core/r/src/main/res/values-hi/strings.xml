@@ -2980,4 +2980,7 @@
     <string name="qr_studio_scan">स्कैन</string>
     <string name="qr_studio_invalid">सामग्री, फ़ॉर्मेट और चित्र जाँचें</string>
     <string name="qr_studio_too_tall">विवरण छोटा करें</string>
+    <string name="ai_engine_fetch_models_error_cleartext">नेटवर्क सुरक्षा नीति द्वारा बिना एन्क्रिप्शन वाला HTTP अवरुद्ध है। HTTPS (जैसे Tailscale Serve, Cloudflare Tunnel या रिवर्स प्रॉक्सी) का उपयोग करें।</string>
+    <string name="ai_engine_fetch_models_error_timeout">कनेक्शन का समय समाप्त हो गया। एंडपॉइंट URL, सर्वर स्थिति और लोकल नेटवर्क एक्सेस जांचें।</string>
+    <string name="ai_engine_fetch_models_error_unreachable">सर्वर तक नहीं पहुंचा जा सका। एंडपॉइंट URL और नेटवर्क कनेक्शन जांचें।</string>
 </resources>

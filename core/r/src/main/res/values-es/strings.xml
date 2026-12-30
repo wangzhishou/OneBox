@@ -2980,4 +2980,7 @@
     <string name="qr_studio_scan">Escanear</string>
     <string name="qr_studio_invalid">Revisa el contenido, el formato y las imágenes</string>
     <string name="qr_studio_too_tall">Acorta la descripción</string>
+    <string name="ai_engine_fetch_models_error_cleartext">La política de seguridad de red bloquea el tráfico HTTP sin cifrar. Usa HTTPS (p. ej., Tailscale Serve, Cloudflare Tunnel o proxy inverso).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Se agotó el tiempo de conexión. Comprueba la URL del punto final, el estado del servidor y el acceso a la red local.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">No se pudo conectar al servidor. Comprueba la URL del punto final y la conexión de red.</string>
 </resources>

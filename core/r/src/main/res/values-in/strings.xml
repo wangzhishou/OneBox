@@ -2969,4 +2969,7 @@
     <string name="qr_studio_scan">Pindai</string>
     <string name="qr_studio_invalid">Periksa konten, format, dan gambar</string>
     <string name="qr_studio_too_tall">Persingkat keterangan</string>
+    <string name="ai_engine_fetch_models_error_cleartext">HTTP tanpa enkripsi diblokir oleh kebijakan keamanan jaringan. Gunakan HTTPS (mis. Tailscale Serve, Cloudflare Tunnel, atau reverse proxy).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Waktu koneksi habis. Periksa URL endpoint, status server, dan akses jaringan lokal.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Tidak dapat terhubung ke server. Periksa URL endpoint dan koneksi jaringan.</string>
 </resources>

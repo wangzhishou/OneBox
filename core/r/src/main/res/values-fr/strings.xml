@@ -2980,4 +2980,7 @@
     <string name="qr_studio_scan">Scanner</string>
     <string name="qr_studio_invalid">Vérifiez le contenu, le format et les images</string>
     <string name="qr_studio_too_tall">Raccourcissez la légende</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Le trafic HTTP en clair est bloqué par la politique de sécurité réseau. Utilisez HTTPS (par ex. Tailscale Serve, Cloudflare Tunnel ou proxy inverse).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Délai de connexion dépassé. Vérifiez l’URL du point de terminaison, l’état du serveur et l’accès au réseau local.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Impossible de joindre le serveur. Vérifiez l’URL du point de terminaison et la connexion réseau.</string>
 </resources>

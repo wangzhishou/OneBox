@@ -3026,4 +3026,7 @@
     <string name="qr_studio_scan">Сканер</string>
     <string name="qr_studio_invalid">Проверьте содержимое, формат и изображения</string>
     <string name="qr_studio_too_tall">Сократите подпись</string>
+    <string name="ai_engine_fetch_models_error_cleartext">Незашифрованный HTTP заблокирован политикой безопасности сети. Используйте HTTPS (например, Tailscale Serve, Cloudflare Tunnel или обратный прокси).</string>
+    <string name="ai_engine_fetch_models_error_timeout">Время ожидания подключения истекло. Проверьте URL конечной точки, состояние сервера и доступ к локальной сети.</string>
+    <string name="ai_engine_fetch_models_error_unreachable">Не удалось подключиться к серверу. Проверьте URL конечной точки и сетевое подключение.</string>
 </resources>
