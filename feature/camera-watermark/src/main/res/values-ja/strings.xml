@@ -88,8 +88,6 @@
     <string name="camera_missing_info">情報がない場合</string>
     <string name="camera_missing_placeholder">--を表示</string>
     <string name="camera_missing_hide">線を非表示にする</string>
-    <string name="camera_location_guide_title">この瞬間が起こった場所を記憶するには、位置情報をオンにしてください</string>
-    <string name="camera_location_guide_message">撮影場所と座標を追加する\n高度、天気、風をリアルタイムで記録する\nこれらは設定でいつでもオフにできます</string>
     <string name="camera_allow_location">位置情報を許可する</string>
     <string name="camera_not_now">今はしない</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">曇り</string>
     <string name="camera_wb_twilight">トワイライト</string>
     <string name="camera_wb_shade">日陰</string>
+
+    <string name="camera_classic_band_style">バンドの色調</string>
+    <string name="camera_band_paper">ペーパー白</string>
+    <string name="camera_band_darkroom">暗室ブラック</string>
+    <string name="camera_classic_emblem">光学エンブレム</string>
+    <string name="camera_signature_text">署名テキスト</string>
+    <string name="camera_edit_in_watermarking">仕上げ編集</string>
 </resources>

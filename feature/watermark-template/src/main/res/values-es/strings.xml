@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">Línea divisoria</string>
     <string name="watermark_template_apply">Aplicar</string>
     <string name="watermark_template_leica_classic">Leica clásico</string>
+
+    <string name="watermark_emblem_classic">Clásico</string>
+    <string name="watermark_emblem_aperture">Apertura</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Sello</string>
 </resources>

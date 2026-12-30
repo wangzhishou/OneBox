@@ -16,6 +16,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.shifenmiao.app.watermarking.domain.model.HiddenWatermarkParams
+import com.shifenmiao.app.watermarking.domain.model.PhotoMountStyle
 import com.shifenmiao.app.watermarking.domain.model.WatermarkAnchor
 import com.shifenmiao.app.watermarking.domain.model.WatermarkFrame
 import com.shifenmiao.app.watermarking.domain.model.WatermarkResolution
@@ -23,6 +24,7 @@ import com.shifenmiao.app.watermarking.domain.model.watermarkCanvasLayout
 import com.shifenmiao.app.watermarking.domain.render.HiddenWatermarkEmbedder
 import com.shifenmiao.app.watermarking.domain.render.WatermarkRenderer
 import com.shifenmiao.app.watermarking.domain.render.WatermarkVisualFactory
+import com.wanbaohe.watermark.template.render.WatermarkPaperGrain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -48,7 +50,16 @@ class BitmapWatermarkRenderer @Inject constructor(
         )
         val canvas = Canvas(output)
         if (mount != null) {
+            val isDarkMount = mount.style == PhotoMountStyle.DARKROOM
             canvas.drawColor(mount.style.color)
+            WatermarkPaperGrain.draw(
+                canvas = canvas,
+                left = 0f,
+                top = 0f,
+                right = layout.width.toFloat(),
+                bottom = layout.height.toFloat(),
+                isDarkSurface = isDarkMount,
+            )
             mount.style.keylineColor?.let { color ->
                 val edge = layout.keylineWidth.toFloat()
                 val left = layout.contentLeft.toFloat()
@@ -62,15 +73,26 @@ class BitmapWatermarkRenderer @Inject constructor(
         canvas.translate(layout.contentLeft.toFloat(), layout.contentTop.toFloat())
         canvas.drawBitmap(image, 0f, 0f, null)
         if (frame is WatermarkFrame.BottomBand && bandHeight > 0) {
+            val bandTop = image.height.toFloat()
+            val bandBottom = (image.height + bandHeight).toFloat()
             canvas.drawRect(
                 0f,
-                image.height.toFloat(),
+                bandTop,
                 image.width.toFloat(),
-                (image.height + bandHeight).toFloat(),
+                bandBottom,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = frame.color
                     style = Paint.Style.FILL
                 },
+            )
+            val luminance = android.graphics.Color.luminance(frame.color)
+            WatermarkPaperGrain.draw(
+                canvas = canvas,
+                left = 0f,
+                top = bandTop,
+                right = image.width.toFloat(),
+                bottom = bandBottom,
+                isDarkSurface = luminance < 0.35f,
             )
         }
         val photoRect = RectF(0f, 0f, image.width.toFloat(), image.height.toFloat())

@@ -17,7 +17,13 @@ import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.shifenmiao.app.watermarking.domain.model.WatermarkContent
 import com.shifenmiao.app.watermarking.domain.preset.WatermarkPreset
 import com.shifenmiao.app.watermarking.domain.preset.WatermarkPresetStore
+import com.wanbaohe.watermark.template.domain.WatermarkCreatorPreferences
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -29,17 +35,44 @@ import javax.inject.Singleton
 @Singleton
 class FileWatermarkPresetStore @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val storage: AppStorageRegistry,
     dispatchersHolder: DispatchersHolder,
 ) : WatermarkPresetStore, DispatchersHolder by dispatchersHolder {
     private val mutex = Mutex()
     private val preferences by lazy { context.getSharedPreferences("watermark_quick_start", Context.MODE_PRIVATE) }
+    private val sharedCreatorPrefs by lazy { WatermarkCreatorPreferences(context) }
 
     override suspend fun lastSignature(): String = withContext(ioDispatcher) {
-        preferences.getString("signature", "").orEmpty()
+        sharedCreatorPrefs.loadSignatureWithLegacyMigration {
+            preferences.getString("signature", "").orEmpty()
+        }
     }
 
     override suspend fun rememberSignature(text: String) = withContext(ioDispatcher) {
-        preferences.edit().putString("signature", text).apply()
+        val trimmed = text.trim()
+        preferences.edit().putString("signature", trimmed).apply()
+        sharedCreatorPrefs.saveSignature(trimmed)
+    }
+
+    override fun observeSignature(): Flow<String> = sharedCreatorPrefs.observeSignature()
+
+    override suspend fun loadRecentTemplateId(): String? = withContext(ioDispatcher) {
+        sharedCreatorPrefs.loadRecentTemplateId()
+    }
+
+    override suspend fun saveRecentTemplateId(id: String?) = withContext(ioDispatcher) {
+        sharedCreatorPrefs.saveRecentTemplateId(id)
+    }
+
+    override fun releaseCapture(uri: String) {
+        val source = Uri.parse(uri)
+        if (source.scheme != "file") return
+        val file = File(source.path ?: return)
+        if (file.parentFile != storage.dir(StorageDirectory.CAMERA_WATERMARK_CAPTURES) ||
+            !file.name.startsWith("OneBox_") || !file.name.endsWith("_raw.jpg")
+        ) return
+        // Cleanup must outlive the destroyed editor scope.
+        CoroutineScope(ioDispatcher).launch { file.delete() }
     }
 
     override suspend fun listCustomPresets(): List<WatermarkPreset> = withContext(ioDispatcher) {
@@ -102,11 +135,11 @@ class FileWatermarkPresetStore @Inject constructor(
         return preset.copy(document = preset.document.copy(elements = elements))
     }
 
-    private fun presetDirectory(): File = File(context.filesDir, "image-watermark/presets").apply {
+    private fun presetDirectory(): File = File(storage.dir(StorageDirectory.WATERMARK_PRESETS), "presets").apply {
         if (!isDirectory) mkdirs()
     }
 
-    private fun assetDirectory(): File = File(context.filesDir, "image-watermark/assets").apply {
+    private fun assetDirectory(): File = File(storage.dir(StorageDirectory.WATERMARK_PRESETS), "assets").apply {
         if (!isDirectory) mkdirs()
     }
 }

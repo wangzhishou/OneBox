@@ -27,7 +27,9 @@ import com.wanbaohe.camera.watermark.domain.CreativeFilter
 import com.wanbaohe.camera.watermark.domain.CreativeScene
 import com.wanbaohe.camera.watermark.domain.PhotoQuality
 import com.wanbaohe.camera.watermark.domain.VideoQualityOption
+import com.wanbaohe.watermark.template.domain.WatermarkCreatorPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,14 +39,26 @@ class SharedPreferencesCameraWatermarkPreferences @Inject constructor(
     @ApplicationContext context: Context,
 ) : CameraWatermarkPreferences {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val sharedCreatorPrefs = WatermarkCreatorPreferences(context)
 
     override suspend fun load(): CameraWatermarkSavedState = runCatching {
-        val raw = preferences.getString(KEY_STATE, null) ?: return CameraWatermarkSavedState()
-        decode(JSONObject(raw))
+        val raw = preferences.getString(KEY_STATE, null)
+        val decoded = raw?.let { decode(JSONObject(it)) } ?: CameraWatermarkSavedState()
+        val effectiveSignature = sharedCreatorPrefs.loadSignatureWithLegacyMigration {
+            decoded.settings.signatureText
+        }
+        decoded.copy(settings = decoded.settings.copy(signatureText = effectiveSignature))
     }.getOrDefault(CameraWatermarkSavedState())
 
     override suspend fun save(state: CameraWatermarkSavedState) {
+        // 不在此回写 sharedCreatorPrefs 署名，防止调整变焦/曝光等无关设置时用旧署名覆盖图片水印里的最新修改
         preferences.edit().putString(KEY_STATE, encode(state)).apply()
+    }
+
+    override fun observeSignature(): Flow<String> = sharedCreatorPrefs.observeSignature()
+
+    override suspend fun saveSignature(signature: String) {
+        sharedCreatorPrefs.saveSignature(signature)
     }
 
     private fun encode(saved: CameraWatermarkSavedState): String {
@@ -63,6 +77,9 @@ class SharedPreferencesCameraWatermarkPreferences @Inject constructor(
             put("scene", settings.scene.name)
             put("whiteBalance", settings.whiteBalance.name)
             put("watermarkStyle", settings.watermarkStyle.name)
+            put("watermarkEmblem", settings.watermarkEmblem.name)
+            put("darkClassicBand", settings.darkClassicBand)
+            put("signatureText", settings.signatureText)
             put("audioEnabled", settings.audioEnabled)
             put("videoStabilization", settings.videoStabilization)
             put("mirrorFrontCamera", settings.mirrorFrontCamera)
@@ -98,6 +115,9 @@ class SharedPreferencesCameraWatermarkPreferences @Inject constructor(
             scene = json.readEnum("scene", defaults.scene),
             whiteBalance = json.readEnum("whiteBalance", defaults.whiteBalance),
             watermarkStyle = json.readEnum("watermarkStyle", defaults.watermarkStyle),
+            watermarkEmblem = json.readEnum("watermarkEmblem", defaults.watermarkEmblem),
+            darkClassicBand = json.optBoolean("darkClassicBand", defaults.darkClassicBand),
+            signatureText = json.optString("signatureText", defaults.signatureText),
             audioEnabled = json.optBoolean("audioEnabled", defaults.audioEnabled),
             videoStabilization = json.optBoolean("videoStabilization", defaults.videoStabilization),
             mirrorFrontCamera = json.optBoolean("mirrorFrontCamera", defaults.mirrorFrontCamera),

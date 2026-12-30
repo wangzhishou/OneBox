@@ -88,8 +88,6 @@
     <string name="camera_missing_info">Ketika informasi tidak diperoleh</string>
     <string name="camera_missing_placeholder">Ditampilkan sebagai --</string>
     <string name="camera_missing_hide">Sembunyikan seluruh baris</string>
-    <string name="camera_location_guide_title">Aktifkan lokasi agar foto mengingat tempat momen ini</string>
-    <string name="camera_location_guide_message">Tambahkan tempat pengambilan dan koordinat\nCatat ketinggian, cuaca, dan angin secara langsung\nAnda dapat mematikannya kapan saja di pengaturan</string>
     <string name="camera_allow_location">Izinkan lokasi</string>
     <string name="camera_not_now">Belum diaktifkan</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">hari berawan</string>
     <string name="camera_wb_twilight">Senja</string>
     <string name="camera_wb_shade">bayangan</string>
+
+    <string name="camera_classic_band_style">Nuansa pita</string>
+    <string name="camera_band_paper">Kertas terang</string>
+    <string name="camera_band_darkroom">Ruang gelap</string>
+    <string name="camera_classic_emblem">Emblem optik</string>
+    <string name="camera_signature_text">Teks tanda tangan</string>
+    <string name="camera_edit_in_watermarking">Sempurnakan</string>
 </resources>

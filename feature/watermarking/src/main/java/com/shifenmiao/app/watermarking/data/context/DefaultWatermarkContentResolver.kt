@@ -51,7 +51,7 @@ class DefaultWatermarkContentResolver @Inject constructor(
     private val weatherRepository: WeatherRepository,
     dispatchersHolder: DispatchersHolder,
 ) : WatermarkContentResolver, DispatchersHolder by dispatchersHolder {
-    private val photoCache = mutableMapOf<String, PhotoWatermarkContext>()
+    private val photoCache = linkedMapOf<String, PhotoWatermarkContext>()
     private val photoMutex = Mutex()
     private val weatherCache = mutableMapOf<String, WeatherSnapshot?>()
     private val weatherMutex = Mutex()
@@ -201,7 +201,10 @@ class DefaultWatermarkContentResolver @Inject constructor(
                     ?: exif?.getAttribute(MetadataTag.IsoSpeed.key)
                 )?.trim()?.takeIf(String::isNotEmpty)?.let { "ISO$it" },
         )
-        photoMutex.withLock { photoCache[uri] = context }
+        photoMutex.withLock {
+            photoCache[uri] = context
+            if (photoCache.size > 64) photoCache.remove(photoCache.keys.first())
+        }
         return context
     }
 

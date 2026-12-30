@@ -89,8 +89,6 @@
     <string name="camera_missing_info">When information is unavailable</string>
     <string name="camera_missing_placeholder">Show --</string>
     <string name="camera_missing_hide">Hide the line</string>
-    <string name="camera_location_guide_title">Turn on location to remember where this moment happened</string>
-    <string name="camera_location_guide_message">Add the shooting place and coordinates\nRecord live altitude, weather and wind\nYou can turn these off in settings at any time</string>
     <string name="camera_allow_location">Allow location</string>
     <string name="camera_not_now">Not now</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -150,4 +148,11 @@
     <string name="camera_wb_cloudy">Cloudy</string>
     <string name="camera_wb_twilight">Twilight</string>
     <string name="camera_wb_shade">Shade</string>
+
+    <string name="camera_classic_band_style">Band tone</string>
+    <string name="camera_band_paper">Archival paper</string>
+    <string name="camera_band_darkroom">Darkroom black</string>
+    <string name="camera_classic_emblem">Optical emblem</string>
+    <string name="camera_signature_text">Signature text</string>
+    <string name="camera_edit_in_watermarking">Refine</string>
 </resources>

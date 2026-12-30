@@ -4,4 +4,9 @@
     <string name="watermark_template_apply">Apply</string>
     <string name="watermark_kind_camera_params">Camera info</string>
     <string name="watermark_kind_divider">Divider</string>
+
+    <string name="watermark_emblem_classic">Classic</string>
+    <string name="watermark_emblem_aperture">Aperture</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Seal</string>
 </resources>

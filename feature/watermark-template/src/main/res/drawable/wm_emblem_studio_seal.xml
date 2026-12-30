@@ -1,0 +1,39 @@
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Architectural minimalist OneBox atelier seal -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4.5,3H19.5A1.5,1.5 0 0,1 21,4.5V19.5A1.5,1.5 0 0,1 19.5,21H4.5A1.5,1.5 0 0,1 3,19.5V4.5A1.5,1.5 0 0,1 4.5,3Z"
+        android:strokeColor="#FF1C1C1E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6.8,6.8H17.2V17.2H6.8Z"
+        android:strokeColor="#FF1C1C1E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="0.95" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,9.2A2.8,2.8 0 1,1 11.99,9.2Z"
+        android:strokeColor="#FF1C1C1E"
+        android:strokeWidth="1.35" />
+    <path
+        android:fillColor="#FFE3262F"
+        android:pathData="M15.8,8.2A0.95,0.95 0 1,1 15.79,8.2Z" />
+</vector>

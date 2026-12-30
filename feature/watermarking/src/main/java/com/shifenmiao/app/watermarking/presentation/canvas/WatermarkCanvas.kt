@@ -13,8 +13,13 @@ package com.shifenmiao.app.watermarking.presentation.canvas
 import android.graphics.Bitmap
 import android.graphics.RectF
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -23,6 +28,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFitScreen
@@ -38,15 +45,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -80,6 +92,7 @@ import com.shifenmiao.app.watermarking.domain.model.ResolvedWatermarkElement
 import com.shifenmiao.app.watermarking.domain.model.WatermarkAnchor
 import com.shifenmiao.app.watermarking.domain.model.WatermarkFrame
 import com.shifenmiao.app.watermarking.domain.model.PhotoMount
+import com.shifenmiao.app.watermarking.domain.model.PhotoMountStyle
 import com.shifenmiao.app.watermarking.domain.model.watermarkCanvasLayout
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.width
@@ -90,6 +103,7 @@ import com.shifenmiao.app.watermarking.domain.model.kind
 import com.shifenmiao.app.watermarking.domain.render.WatermarkVisual
 import com.shifenmiao.app.watermarking.presentation.model.icon
 import com.shifenmiao.app.watermarking.presentation.model.title
+import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.editor.EditorLayerBox
 import com.wanbaohe.core.ui.widget.editor.EditorLayerBoxLabels
 import com.wanbaohe.core.ui.widget.editor.EditorRailTool
@@ -104,8 +118,10 @@ import com.wanbaohe.core.ui.widget.modifier.transparencyChecker
 import com.wanbaohe.privacy.redaction.domain.model.PrivacyDocument
 import com.wanbaohe.privacy.redaction.domain.model.PrivacyRect
 import com.wanbaohe.privacy.redaction.presentation.PrivacyRedactionOverlay
+import com.wanbaohe.watermark.template.render.WatermarkPaperGrain
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -135,6 +151,7 @@ fun WatermarkCanvas(
     onDeleteElement: (String) -> Unit,
     onEditElement: (String) -> Unit,
     onAddElement: (WatermarkKind) -> Unit,
+    onBlankTap: (() -> Unit)? = null,
     imageIndex: Int,
     imageCount: Int,
     onPreviousImage: () -> Unit,
@@ -246,8 +263,11 @@ fun WatermarkCanvas(
                             }
                             if (event.changes.none { it.pressed }) {
                                 if (!multiTouch && !moved && !consumed && !isComparing) {
-                                    if (immersiveModeState.isImmersive) immersiveModeState.exitImmersive()
-                                    else {
+                                    if (onBlankTap != null) {
+                                        onBlankTap()
+                                    } else if (immersiveModeState.isImmersive) {
+                                        immersiveModeState.exitImmersive()
+                                    } else {
                                         onSelectElement(null)
                                         onSelectPrivacyRegion(null)
                                     }
@@ -294,25 +314,57 @@ fun WatermarkCanvas(
                         resolved.element.anchor != WatermarkAnchor.BAND || bandHeight == 0
                     }
                 }
-                Box(
-                    modifier = Modifier.size(canvasWidthDp, canvasHeightDp).drawBehind {
-                        if (mount != null && !isComparing) {
-                            drawRect(Color(mount.style.color))
-                            mount.style.keylineColor?.let { color ->
-                                val line = ((layout?.keylineWidth ?: 0) * fit).coerceAtLeast(0.5f)
-                                drawRect(
-                                    Color(color),
-                                    topLeft = Offset(left - line, top - line),
-                                    size = Size(photoWidth + 2 * line, photoHeight + bandHeight + 2 * line),
-                                )
-                                drawRect(
-                                    Color(mount.style.color),
-                                    topLeft = Offset(left.toFloat(), top.toFloat()),
-                                    size = Size(photoWidth.toFloat(), (photoHeight + bandHeight).toFloat()),
-                                )
-                            }
+                val isStageDark = MaterialTheme.colorScheme.surface.luminance() < 0.4f
+                val printElevation = Modifier
+                    .dropShadow(RectangleShape) {
+                        radius = if (mount != null) 26.dp.toPx() else 18.dp.toPx()
+                        offset = Offset(0f, if (mount != null) 12.dp.toPx() else 8.dp.toPx())
+                        color = if (isStageDark) Color.Black else Color(0xFF231C14)
+                        alpha = when {
+                            isStageDark && mount != null -> 0.46f
+                            isStageDark -> 0.34f
+                            mount != null -> 0.14f
+                            else -> 0.09f
                         }
-                    },
+                    }
+                    .dropShadow(RectangleShape) {
+                        radius = 4.dp.toPx()
+                        offset = Offset(0f, 1.5.dp.toPx())
+                        color = if (isStageDark) Color.Black else Color(0xFF1A140E)
+                        alpha = if (isStageDark) 0.24f else 0.06f
+                    }
+                Box(
+                    modifier = Modifier
+                        .size(canvasWidthDp, canvasHeightDp)
+                        .then(printElevation)
+                        .drawBehind {
+                            if (mount != null && !isComparing) {
+                                drawRect(Color(mount.style.color))
+                                drawIntoCanvas { canvas ->
+                                    WatermarkPaperGrain.draw(
+                                        canvas = canvas.nativeCanvas,
+                                        left = 0f,
+                                        top = 0f,
+                                        right = size.width,
+                                        bottom = size.height,
+                                        isDarkSurface = mount.style == PhotoMountStyle.DARKROOM,
+                                    )
+                                }
+                                mount.style.keylineColor?.let { color ->
+                                    val line = ((layout?.keylineWidth ?: 0) * fit).coerceAtLeast(0.5f)
+                                    drawRect(
+                                        Color(color),
+                                        topLeft = Offset(left - line, top - line),
+                                        size = Size(photoWidth + 2 * line, photoHeight + bandHeight + 2 * line),
+                                    )
+                                    drawRect(
+                                        Color(mount.style.color),
+                                        topLeft = Offset(left.toFloat(), top.toFloat()),
+                                        size = Size(photoWidth.toFloat(), (photoHeight + bandHeight).toFloat()),
+                                    )
+                                }
+                            }
+                        },
                 ) {
                 Column(
                     // 像素坐标从画布左上角计，与导出一致，不随界面语言镜像。
@@ -391,13 +443,26 @@ fun WatermarkCanvas(
                     }
                     // BAND 区：白底 + 独立的归一化空间，元素不随原图宽高比漂移。
                     if (bandHeight > 0) {
+                        val isBandDark = android.graphics.Color.luminance(bandColor) < 0.35f
                         Box(
                             modifier = Modifier
                                 .size(photoWidthDp, bandHeightDp)
                                 .zIndex(
                                     if (bandElements.any { it.element.id == selectedElementId }) 1f else 0f
                                 )
-                                .background(Color(bandColor)),
+                                .drawBehind {
+                                    drawRect(Color(bandColor))
+                                    drawIntoCanvas { canvas ->
+                                        WatermarkPaperGrain.draw(
+                                            canvas = canvas.nativeCanvas,
+                                            left = 0f,
+                                            top = 0f,
+                                            right = size.width,
+                                            bottom = size.height,
+                                            isDarkSurface = isBandDark,
+                                        )
+                                    }
+                                },
                         ) {
                             if (!isComparing) {
                                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -423,33 +488,67 @@ fun WatermarkCanvas(
             }
         }
         if (immersiveModeState.isUiVisible) {
+            var canvasBarExpanded by rememberSaveable { mutableStateOf(false) }
+            val maxBarWidth = (maxWidth - 24.dp).coerceAtLeast(160.dp)
             Row(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 8.dp)
-                    .glassBackground(GlassStyle.None, ShapeDefaults.circle, MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(2.dp),
+                    .align(Alignment.TopEnd)
+                    .padding(start = 12.dp, top = 8.dp, end = 12.dp)
+                    .widthIn(max = maxBarWidth),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CanvasControl(Icons.Outlined.LineZoomOut, R.string.watermark_zoom_out, viewport.scale > viewport.minScale) {
-                    viewport.zoomTo(viewport.scale - 0.5f)
+                AnimatedVisibility(
+                    visible = abs(viewport.scale - 1f) > 0.04f && !canvasBarExpanded,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                ) {
+                    Text(
+                        text = "${(viewport.scale * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .glassBackground(
+                                GlassStyle.Regular,
+                                ShapeDefaults.circle,
+                                MaterialTheme.colorScheme.surfaceContainer,
+                            )
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
                 }
-                CanvasControl(Icons.Outlined.LineFitScreen, R.string.watermark_zoom_fit) { viewport.fit() }
-                CanvasControl(Icons.Outlined.LineZoomOutMap, R.string.watermark_actual_size) {
-                    viewport.zoomTo(1f / fittedSourceScale)
+                CollapsibleFloatingBar(
+                    expanded = canvasBarExpanded,
+                    onExpandedChange = { canvasBarExpanded = it },
+                    expandContentDescription = stringResource(R.string.options),
+                    collapseContentDescription = stringResource(R.string.hide),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .horizontalScroll(rememberScrollState()),
+                    ) {
+                        CanvasControl(Icons.Outlined.LineUndo, R.string.undo, canUndo) { onUndo() }
+                        CanvasControl(Icons.Outlined.LineRedo, R.string.redo, canRedo) { onRedo() }
+                        HoldCanvasControl(
+                            icon = Icons.Outlined.LineCompare,
+                            descriptionRes = R.string.watermark_compare_hold,
+                            active = isComparing,
+                            onHold = onCompareChange,
+                        )
+                        CanvasControl(Icons.Outlined.LineFitScreen, R.string.watermark_zoom_fit) { viewport.fit() }
+                        CanvasControl(Icons.Outlined.LineZoomOutMap, R.string.watermark_actual_size) {
+                            viewport.zoomTo(1f / fittedSourceScale)
+                        }
+                        CanvasControl(Icons.Outlined.LineZoomOut, R.string.watermark_zoom_out, viewport.scale > viewport.minScale) {
+                            viewport.zoomTo(viewport.scale - 0.5f)
+                        }
+                        CanvasControl(Icons.Outlined.LineZoomIn, R.string.watermark_zoom_in, viewport.scale < viewport.maxScale) {
+                            viewport.zoomTo(viewport.scale + 0.5f)
+                        }
+                        CanvasControl(Icons.Outlined.LineRestartAlt, resetDescriptionRes, resetEnabled) { onReset() }
+                    }
                 }
-                CanvasControl(Icons.Outlined.LineZoomIn, R.string.watermark_zoom_in, viewport.scale < viewport.maxScale) {
-                    viewport.zoomTo(viewport.scale + 0.5f)
-                }
-                CanvasControl(Icons.Outlined.LineRestartAlt, resetDescriptionRes, resetEnabled) { onReset() }
-                CanvasControl(Icons.Outlined.LineUndo, R.string.undo, canUndo) { onUndo() }
-                CanvasControl(Icons.Outlined.LineRedo, R.string.redo, canRedo) { onRedo() }
-                HoldCanvasControl(
-                    icon = Icons.Outlined.LineCompare,
-                    descriptionRes = R.string.watermark_compare_hold,
-                    active = isComparing,
-                    onHold = onCompareChange,
-                )
             }
             if (privacyDocument == null && isToolRailVisible) {
                 VerticalDraggable(
@@ -490,7 +589,7 @@ fun WatermarkCanvas(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .padding(horizontal = 72.dp)
-                        .glassBackground(GlassStyle.None, ShapeDefaults.default, MaterialTheme.colorScheme.surfaceContainer)
+                        .glassBackground(GlassStyle.Regular, ShapeDefaults.default, MaterialTheme.colorScheme.surfaceContainer)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                 )
             }
@@ -500,7 +599,7 @@ fun WatermarkCanvas(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 8.dp)
-                    .glassBackground(GlassStyle.None, ShapeDefaults.circle, MaterialTheme.colorScheme.surfaceContainer)
+                    .glassBackground(GlassStyle.Regular, ShapeDefaults.circle, MaterialTheme.colorScheme.surfaceContainer)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

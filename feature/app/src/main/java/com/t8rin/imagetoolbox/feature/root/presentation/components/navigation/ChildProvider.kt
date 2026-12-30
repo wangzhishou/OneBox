@@ -592,6 +592,7 @@ class ChildProvider @Inject constructor(
                 componentContext = componentContext,
                 initialUris = config.uris,
                 presetId = config.presetId,
+                captureConfig = config.captureConfig,
                 onGoBack = ::navigateBack,
                 onNavigate = ::navigateTo
             )
@@ -1254,7 +1255,9 @@ class ChildProvider @Inject constructor(
         is Screen.CameraWatermark -> NavigationChild.CameraWatermark(
             cameraWatermarkComponent = lifeFactories.get().cameraWatermarkComponentFactory(
                 componentContext = componentContext,
+                initialPresetId = config.presetId,
                 onGoBack = { appComponent.onGoBack() },
+                onNavigate = ::navigateTo,
             ),
         )
 

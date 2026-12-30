@@ -4,4 +4,9 @@
     <string name="watermark_template_apply">App</string>
     <string name="watermark_kind_camera_params">Parametri fotocamera</string>
     <string name="watermark_kind_divider">Linea di separazione</string>
+
+    <string name="watermark_emblem_classic">Classico</string>
+    <string name="watermark_emblem_aperture">Diaframma</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Sigillo</string>
 </resources>

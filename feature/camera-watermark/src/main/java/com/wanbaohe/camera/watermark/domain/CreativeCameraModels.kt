@@ -10,6 +10,7 @@
 
 package com.wanbaohe.camera.watermark.domain
 
+import com.wanbaohe.watermark.template.domain.WatermarkHandoffConfig
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest
 import android.net.Uri
@@ -18,6 +19,8 @@ import androidx.camera.core.AspectRatio
 import androidx.camera.core.ImageCapture
 import androidx.camera.video.Quality
 import com.wanbaohe.camera.watermark.R
+import com.wanbaohe.watermark.template.domain.BuiltinTemplateId
+import com.wanbaohe.watermark.template.domain.WatermarkOpticalEmblem
 
 enum class CameraCaptureMode {
     PHOTO,
@@ -125,6 +128,38 @@ enum class CameraWatermarkStyle(
     MINIMAL(R.string.camera_watermark_minimal, R.string.camera_watermark_minimal_description),
     COORDINATES(R.string.camera_watermark_coordinates, R.string.camera_watermark_coordinates_description),
     SIGNATURE(R.string.camera_watermark_signature, R.string.camera_watermark_signature_description),
+    ;
+
+    fun toTemplatePresetId(): String = when (this) {
+        NONE -> com.wanbaohe.watermark.template.domain.WatermarkCreatorPreferences.PRESET_BLANK
+        LEICA -> BuiltinTemplateId.LEICA_CLASSIC.id
+        TIMESTAMP -> BuiltinTemplateId.PHOTO_TIME.id
+        MINIMAL -> BuiltinTemplateId.OUTDOOR.id
+        COORDINATES -> BuiltinTemplateId.COORDINATES.id
+        SIGNATURE -> WatermarkHandoffConfig.SIGNATURE
+    }
+
+    companion object {
+        /**
+         * 将图片水印入口选中的模板 id 映射为实时相机支持的水印样式：
+         * - 空白模板明确映射为 [NONE]；
+         * - 不支持实时相机直出的静态模板（如证件、装裱、自定义模板）保持干净取景，由拍后接力处理，
+         *   不再意外沿用上一次相机残留样式。
+         */
+        fun fromPresetId(presetId: String?): CameraWatermarkStyle? = when (presetId) {
+            null -> null
+            com.wanbaohe.watermark.template.domain.WatermarkCreatorPreferences.PRESET_BLANK -> NONE
+            BuiltinTemplateId.LEICA_CLASSIC.id -> LEICA
+            BuiltinTemplateId.PHOTO_TIME.id -> TIMESTAMP
+            BuiltinTemplateId.OUTDOOR.id,
+            BuiltinTemplateId.WEATHER_CHECKIN.id,
+            -> MINIMAL
+            BuiltinTemplateId.COORDINATES.id -> COORDINATES
+            WatermarkHandoffConfig.SIGNATURE -> SIGNATURE
+            WatermarkHandoffConfig.MOUNT -> NONE
+            else -> NONE
+        }
+    }
 }
 
 data class CameraWatermarkMetadata(
@@ -150,6 +185,9 @@ data class CreativeCameraSettings(
     val scene: CreativeScene = CreativeScene.AUTO,
     val whiteBalance: CameraWhiteBalance = CameraWhiteBalance.AUTO,
     val watermarkStyle: CameraWatermarkStyle = CameraWatermarkStyle.MINIMAL,
+    val watermarkEmblem: WatermarkOpticalEmblem = WatermarkOpticalEmblem.LEICA,
+    val darkClassicBand: Boolean = false,
+    val signatureText: String = "",
     val torchEnabled: Boolean = false,
     val audioEnabled: Boolean = true,
     val videoStabilization: Boolean = false,
@@ -198,8 +236,14 @@ data class CreativeCameraUiState(
     val isRecordingMuted: Boolean = false,
     val recordingDurationMs: Long = 0L,
     val pendingPhoto: Uri? = null,
+    val pendingConfig: WatermarkHandoffConfig? = null,
+    val settingsLoaded: Boolean = false,
+    val afterCapturePreset: String? = null,
+    val pendingRawPhoto: Uri? = null,
     val lastCaptureUri: Uri? = null,
     val histogram: List<Int> = emptyList(),
     val settingsTabName: String = "WATERMARK",
+    val focusPointNormalized: Pair<Float, Float>? = null,
+    val focusTriggerCount: Int = 0,
     @StringRes val messageRes: Int? = null,
 )

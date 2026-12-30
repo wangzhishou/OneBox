@@ -53,6 +53,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
 import com.wanbaohe.core.ui.widget.editor.EditorPagedPanel
 import com.wanbaohe.core.ui.widget.editor.EditorPanelTab
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 
 /**
@@ -113,7 +115,7 @@ fun LayerPanel(
                         val containerColor = if (isSelected) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
+                            MaterialTheme.colorScheme.surfaceContainer
                         }
                         val titleColor = if (isSelected) {
                             MaterialTheme.colorScheme.onPrimaryContainer
@@ -130,7 +132,11 @@ fun LayerPanel(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(ShapeDefaults.default)
-                                .background(containerColor)
+                                .glassBackground(
+                                    style = if (isSelected) GlassStyle.Dense else GlassStyle.Thin,
+                                    shape = ShapeDefaults.default,
+                                    color = containerColor,
+                                )
                                 .clickable { onSelect(element.id) }
                                 .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                         ) {
@@ -247,7 +253,11 @@ private fun CompactLayerChip(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .clip(ShapeDefaults.small)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .glassBackground(
+                style = GlassStyle.Thin,
+                shape = ShapeDefaults.small,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            )
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {

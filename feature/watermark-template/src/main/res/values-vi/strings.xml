@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">Đường phân cách</string>
     <string name="watermark_template_apply">Ứng dụng</string>
     <string name="watermark_template_leica_classic">Leica Cổ điển</string>
+
+    <string name="watermark_emblem_classic">Cổ điển</string>
+    <string name="watermark_emblem_aperture">Khẩu độ</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Con dấu</string>
 </resources>

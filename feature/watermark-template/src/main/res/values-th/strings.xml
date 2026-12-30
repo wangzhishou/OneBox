@@ -4,4 +4,9 @@
     <string name="watermark_template_apply">แอป</string>
     <string name="watermark_kind_camera_params">พารามิเตอร์กล้อง</string>
     <string name="watermark_kind_divider">เส้นแบ่ง</string>
+
+    <string name="watermark_emblem_classic">คลาสสิก</string>
+    <string name="watermark_emblem_aperture">รูรับแสง</string>
+    <string name="watermark_emblem_film35">35มม.</string>
+    <string name="watermark_emblem_studio">ตราประทับ</string>
 </resources>

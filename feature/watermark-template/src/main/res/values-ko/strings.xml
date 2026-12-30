@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">구분선</string>
     <string name="watermark_template_apply">적용</string>
     <string name="watermark_template_leica_classic">라이카 클래식</string>
+
+    <string name="watermark_emblem_classic">클래식</string>
+    <string name="watermark_emblem_aperture">조리개</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">인장</string>
 </resources>

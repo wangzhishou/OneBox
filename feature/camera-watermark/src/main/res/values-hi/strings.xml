@@ -88,8 +88,6 @@
     <string name="camera_missing_info">जब जानकारी प्राप्त नहीं होती है</string>
     <string name="camera_missing_placeholder">के रूप में प्रदर्शित -</string>
     <string name="camera_missing_hide">पूरी पंक्ति छिपाएँ</string>
-    <string name="camera_location_guide_title">लोकेशन चालू करें ताकि फ़ोटो इस पल की जगह याद रखे</string>
-    <string name="camera_location_guide_message">फ़ोटो की जगह और निर्देशांक जोड़ें\nलाइव ऊँचाई, मौसम और हवा रिकॉर्ड करें\nइन्हें कभी भी सेटिंग में बंद कर सकते हैं</string>
     <string name="camera_allow_location">लोकेशन की अनुमति दें</string>
     <string name="camera_not_now">अभी तक सक्षम नहीं है</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">बादल दिन</string>
     <string name="camera_wb_twilight">ट्वाइलाइट</string>
     <string name="camera_wb_shade">छाया</string>
+
+    <string name="camera_classic_band_style">बैंड टोन</string>
+    <string name="camera_band_paper">हल्का पेपर</string>
+    <string name="camera_band_darkroom">डार्करूम ब्लैक</string>
+    <string name="camera_classic_emblem">ऑप्टिकल प्रतीक</string>
+    <string name="camera_signature_text">हस्ताक्षर पाठ</string>
+    <string name="camera_edit_in_watermarking">संपादित करें</string>
 </resources>

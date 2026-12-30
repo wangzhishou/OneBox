@@ -10,6 +10,8 @@
 
 package com.wanbaohe.camera.watermark.domain
 
+import kotlinx.coroutines.flow.Flow
+
 data class CameraWatermarkSavedState(
     val settings: CreativeCameraSettings = CreativeCameraSettings(),
     val exposureIndex: Int = 0,
@@ -21,4 +23,6 @@ data class CameraWatermarkSavedState(
 interface CameraWatermarkPreferences {
     suspend fun load(): CameraWatermarkSavedState
     suspend fun save(state: CameraWatermarkSavedState)
+    fun observeSignature(): Flow<String>
+    suspend fun saveSignature(signature: String)
 }

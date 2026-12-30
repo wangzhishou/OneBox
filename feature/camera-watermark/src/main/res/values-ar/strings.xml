@@ -88,8 +88,6 @@
     <string name="camera_missing_info">عندما لا يتم الحصول على المعلومات</string>
     <string name="camera_missing_placeholder">يتم عرضه كـ --</string>
     <string name="camera_missing_hide">إخفاء الصف بأكمله</string>
-    <string name="camera_location_guide_title">فعّل الموقع لتتذكر الصورة مكان هذه اللحظة</string>
-    <string name="camera_location_guide_message">أضف مكان التصوير والإحداثيات\nسجّل الارتفاع والطقس والرياح مباشرة\nيمكنك إيقاف هذه الخيارات في أي وقت من الإعدادات</string>
     <string name="camera_allow_location">السماح بالموقع</string>
     <string name="camera_not_now">لم يتم تمكينه بعد</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">يوم غائم</string>
     <string name="camera_wb_twilight">الغسق</string>
     <string name="camera_wb_shade">الظل</string>
+
+    <string name="camera_classic_band_style">درجة الشريط</string>
+    <string name="camera_band_paper">ورق فاتح</string>
+    <string name="camera_band_darkroom">غرفة مظلمة</string>
+    <string name="camera_classic_emblem">شعار بصري</string>
+    <string name="camera_signature_text">نص التوقيع</string>
+    <string name="camera_edit_in_watermarking">تحرير</string>
 </resources>

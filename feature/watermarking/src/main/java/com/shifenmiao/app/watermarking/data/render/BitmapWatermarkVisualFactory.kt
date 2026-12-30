@@ -16,7 +16,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Typeface
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.drawable.DrawableCompat
+import com.t8rin.imagetoolbox.core.resources.R as CoreResourcesR
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.text.Layout
 import android.text.StaticLayout
@@ -43,6 +47,18 @@ class BitmapWatermarkVisualFactory @Inject constructor(
         const val BUILTIN_SCHEME = "builtin://"
     }
 
+    private val montserratRegular: Typeface? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        runCatching { ResourcesCompat.getFont(context, CoreResourcesR.font.montserrat_regular) }.getOrNull()
+    }
+
+    private val montserratBold: Typeface? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        runCatching {
+            val base = ResourcesCompat.getFont(context, CoreResourcesR.font.montserrat_variable)
+                ?: montserratRegular
+            base?.let { Typeface.create(it, Typeface.BOLD) }
+        }.getOrNull()
+    }
+
     override suspend fun create(
         resolved: ResolvedWatermarkElement,
         canvasWidth: Int,
@@ -65,7 +81,7 @@ class BitmapWatermarkVisualFactory @Inject constructor(
         if (imageData.isBlank()) return imagePlaceholder(resolved.element.id, targetSize)
         // 内置资源或用户图片加载失败都出占位块，不静默把图层丢掉。
         val source = if (imageData.startsWith(BUILTIN_SCHEME)) {
-            loadBuiltinDrawable(imageData, targetSize)
+            loadBuiltinDrawable(imageData, targetSize, resolved.element.style.color)
         } else {
             imageGetter.getImage(
                 data = imageData,
@@ -91,12 +107,15 @@ class BitmapWatermarkVisualFactory @Inject constructor(
         return WatermarkVisual(resolved.element.id, bitmap, targetSize, targetSize)
     }
 
-    /** 内置 vector logo 显式解析成位图，不依赖 Coil 的 scheme 支持。 */
-    private fun loadBuiltinDrawable(imageData: String, targetSize: Int): Bitmap? {
+    /** 内置 vector logo 显式解析成位图，不依赖 Coil 的 scheme 支持；支持暗房黑底带反色着色。 */
+    private fun loadBuiltinDrawable(imageData: String, targetSize: Int, tintColor: Int): Bitmap? {
         val resId = imageData.removePrefix(BUILTIN_SCHEME).toIntOrNull() ?: return null
         val drawable = runCatching { ContextCompat.getDrawable(context, resId) }.getOrNull() ?: return null
         val bitmap = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
-        val boundsDrawable = drawable.mutate()
+        val boundsDrawable = drawable.constantState?.newDrawable()?.mutate() ?: drawable.mutate()
+        if (tintColor != 0 && tintColor != Color.WHITE) {
+            DrawableCompat.setTint(boundsDrawable, tintColor)
+        }
         boundsDrawable.setBounds(0, 0, targetSize, targetSize)
         boundsDrawable.draw(Canvas(bitmap))
         return bitmap
@@ -165,11 +184,24 @@ class BitmapWatermarkVisualFactory @Inject constructor(
             color = element.style.color
             this.textSize = textSize
             textAlign = Paint.Align.LEFT
+            fontFeatureSettings = "tnum"
+            val prefersEditorialFont = element.style.font == null && (
+                element.anchor == WatermarkAnchor.BAND ||
+                    element.content is WatermarkContent.CameraParams ||
+                    element.content is WatermarkContent.Timestamp ||
+                    element.content is WatermarkContent.Coordinates
+                )
             val font = element.style.font.toTypeface()
-            if (element.style.bold) {
-                typeface = android.graphics.Typeface.create(font, android.graphics.Typeface.BOLD)
-            } else if (font != null) {
-                typeface = font
+            typeface = when {
+                font != null && element.style.bold -> Typeface.create(font, Typeface.BOLD)
+                font != null -> font
+                prefersEditorialFont && element.style.bold -> montserratBold ?: Typeface.DEFAULT_BOLD
+                prefersEditorialFont -> montserratRegular ?: Typeface.SANS_SERIF
+                element.style.bold -> Typeface.DEFAULT_BOLD
+                else -> Typeface.DEFAULT
+            }
+            if (element.anchor == WatermarkAnchor.BAND) {
+                letterSpacing = if (element.style.bold) 0.055f else 0.045f
             }
         }
         val singleBandLine = element.anchor == WatermarkAnchor.BAND && !text.contains('\n')

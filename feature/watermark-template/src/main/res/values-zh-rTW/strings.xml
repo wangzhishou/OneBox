@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">分隔線</string>
     <string name="watermark_template_apply">應用程式</string>
     <string name="watermark_template_leica_classic">徠卡經典</string>
+
+    <string name="watermark_emblem_classic">經典</string>
+    <string name="watermark_emblem_aperture">光圈</string>
+    <string name="watermark_emblem_film35">底片</string>
+    <string name="watermark_emblem_studio">方印</string>
 </resources>

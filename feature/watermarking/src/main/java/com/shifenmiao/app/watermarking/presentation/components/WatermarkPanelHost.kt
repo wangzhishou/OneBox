@@ -61,6 +61,8 @@ fun WatermarkPanelHost(
         )
         WatermarkPanel.PRESETS -> PresetPanel(
             presets = component.presets,
+            activeDocument = component.document,
+            activePresetId = component.activePresetId,
             hasLayers = component.document.elements.isNotEmpty(),
             appliesWithoutReplacing = { it.id == BuiltinWatermarkPresets.PHOTO_MOUNT },
             onApplyPreset = { preset ->

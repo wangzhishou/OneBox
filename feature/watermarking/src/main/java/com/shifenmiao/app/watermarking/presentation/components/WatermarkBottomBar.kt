@@ -10,6 +10,11 @@
 
 package com.shifenmiao.app.watermarking.presentation.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -47,28 +52,39 @@ fun WatermarkBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val visiblePanels = remember(isPrivacyActive) {
-        WatermarkPanel.entries.filter { panel ->
+        buildList {
+            add(WatermarkPanel.PRESETS)
             if (isPrivacyActive) {
-                panel != WatermarkPanel.PROPERTIES &&
-                    panel != WatermarkPanel.LAYERS &&
-                    panel != WatermarkPanel.TOOLS
+                add(WatermarkPanel.PRIVACY)
             } else {
-                panel != WatermarkPanel.PRIVACY
+                add(WatermarkPanel.PROPERTIES)
+                add(WatermarkPanel.LAYERS)
             }
+            add(WatermarkPanel.IMAGES)
         }
+    }
+    val activeGroup = when (activePanel) {
+        WatermarkPanel.MOUNT, WatermarkPanel.FILTER -> WatermarkPanel.PRESETS
+        WatermarkPanel.TOOLS -> WatermarkPanel.PROPERTIES
+        else -> activePanel
     }
     val tabs = visiblePanels.map { panel ->
         GlassEditorTab(
             id = panel.name,
-            label = panel.title(),
+            label = when (panel) {
+                WatermarkPanel.PRESETS -> stringResource(R.string.watermark_style)
+                WatermarkPanel.PROPERTIES -> stringResource(R.string.content)
+                else -> panel.title()
+            },
             icon = panel.icon(),
         )
     }
     GlassEditorBottomChrome(
         tabs = tabs,
-        activeTabId = activePanel?.name,
+        activeTabId = activeGroup?.name,
         onTabClick = { id ->
-            runCatching { WatermarkPanel.valueOf(id) }.getOrNull()?.let(onPanelClick)
+            val target = WatermarkPanel.valueOf(id)
+            onPanelClick(if (target == activeGroup && activePanel != null) activePanel else target)
         },
         trailingAction = {
             ConfirmButton(
@@ -76,11 +92,29 @@ fun WatermarkBottomBar(
                 onClick = onExportClick,
             )
         },
-        maxPanelHeight = 252.dp,
+        maxPanelHeight = 288.dp,
         panelVisible = panelVisible,
         panelContent = { tabId ->
-            runCatching { WatermarkPanel.valueOf(tabId) }.getOrNull()?.let { panel ->
-                panelContent(panel)
+            val group = WatermarkPanel.valueOf(tabId)
+            val options = remember(group) {
+                when (group) {
+                    WatermarkPanel.PRESETS -> listOf(group, WatermarkPanel.MOUNT, WatermarkPanel.FILTER)
+                    WatermarkPanel.PROPERTIES -> listOf(group, WatermarkPanel.TOOLS)
+                    else -> emptyList()
+                }
+            }
+            val current = activePanel?.takeIf { it in options } ?: group
+            Column {
+                if (options.isNotEmpty()) {
+                    GlassSegmentedButtonRow(
+                        options = options,
+                        selectedOption = current,
+                        onOptionSelected = { if (it != current) onPanelClick(it) },
+                        label = { Text(it.title()) },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    )
+                }
+                panelContent(current)
             }
         },
         modifier = modifier,

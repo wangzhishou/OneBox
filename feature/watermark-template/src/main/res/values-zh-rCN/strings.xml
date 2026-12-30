@@ -4,4 +4,9 @@
     <string name="watermark_template_apply">应用</string>
     <string name="watermark_kind_camera_params">相机参数</string>
     <string name="watermark_kind_divider">分隔线</string>
+
+    <string name="watermark_emblem_classic">经典</string>
+    <string name="watermark_emblem_aperture">光圈</string>
+    <string name="watermark_emblem_film35">胶片</string>
+    <string name="watermark_emblem_studio">方印</string>
 </resources>

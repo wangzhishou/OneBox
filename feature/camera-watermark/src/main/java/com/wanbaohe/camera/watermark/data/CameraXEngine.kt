@@ -10,6 +10,14 @@
 
 package com.wanbaohe.camera.watermark.data
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import com.wanbaohe.watermark.template.domain.CapturePrintRenderer
+import com.wanbaohe.watermark.template.domain.WatermarkHandoffConfig
+import com.wanbaohe.watermark.template.domain.BuiltinTemplateId
+import kotlinx.coroutines.runBlocking
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -73,6 +81,8 @@ import com.wanbaohe.camera.watermark.domain.CreativeFilter
 import com.wanbaohe.camera.watermark.domain.CreativeScene
 import com.wanbaohe.camera.watermark.domain.CameraWhiteBalance
 import com.wanbaohe.camera.watermark.domain.VideoQualityOption
+import com.wanbaohe.core.storage.AppStorageRegistry
+import com.wanbaohe.core.storage.StorageDirectory
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
@@ -89,7 +99,9 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalCamera2Interop::class)
 class CameraXEngine @Inject constructor(
     @ApplicationContext context: Context,
+    private val printRenderer: dagger.Lazy<CapturePrintRenderer>,
     private val overlayRenderer: WatermarkOverlayRenderer,
+    private val storageRegistry: AppStorageRegistry,
 ) {
     enum class Failure {
         INITIALIZATION,
@@ -102,8 +114,9 @@ class CameraXEngine @Inject constructor(
     interface Listener {
         fun onReady(capabilities: CreativeCameraCapabilities)
         fun onZoomChanged(ratio: Float)
+        fun onTapToFocus(normalizedX: Float, normalizedY: Float)
         fun onFailure(failure: Failure)
-        fun onPhotoCaptured(uri: Uri)
+        fun onPhotoCaptured(previewUri: Uri, rawUri: Uri)
         fun onRecordingStarted()
         fun onRecordingPaused()
         fun onRecordingResumed()
@@ -116,8 +129,10 @@ class CameraXEngine @Inject constructor(
     private val mainExecutor: Executor = ContextCompat.getMainExecutor(appContext)
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val analysisExecutor = Executors.newSingleThreadExecutor()
-    private val overlayThread = HandlerThread("CameraWatermarkOverlay").apply { start() }
-    private val overlayHandler = Handler(overlayThread.looper)
+    private val overlayThread = lazy {
+        HandlerThread("CameraWatermarkOverlay").apply { start() }
+    }
+    private val overlayHandler by lazy { Handler(overlayThread.value.looper) }
     private val providerFuture = ProcessCameraProvider.getInstance(appContext)
     private var provider: ProcessCameraProvider? = null
     private var lifecycleOwner: LifecycleOwner? = null
@@ -134,14 +149,31 @@ class CameraXEngine @Inject constructor(
     private var cameraParameters = ""
     private var lastAnalysisAt = 0L
     private var released = false
+    @Volatile
+    private var previewBottomInsetFraction = 0f
+    @Volatile
+    private var previewTopInsetFraction = 0.08f
+    private val overlay = MutableStateFlow(WatermarkOverlayState())
+    val previewOverlay = overlay.asStateFlow()
+
+    fun drawPreview(canvas: Canvas, width: Float, height: Float, state: WatermarkOverlayState) {
+        overlayRenderer.drawPreview(canvas, width, height, state)
+    }
+
     var listener: Listener? = null
 
-    private val deviceName = listOf(Build.MANUFACTURER, Build.MODEL)
+    private val deviceName = listOf(
+        Build.MANUFACTURER.takeUnless { Build.MODEL.startsWith(it, ignoreCase = true) }.orEmpty(),
+        Build.MODEL,
+    )
         .filter(String::isNotBlank)
         .joinToString(" ")
         .ifBlank { "Camera" }
+    private val deviceNameUpper = deviceName.uppercase(Locale.ROOT)
 
     init {
+        rebuildOverlayState()
+        ioExecutor.execute(::sweepStaleCaptures)
         providerFuture.addListener(
             {
                 runCatching { providerFuture.get() }
@@ -170,6 +202,7 @@ class CameraXEngine @Inject constructor(
 
     fun updateSettings(settings: CreativeCameraSettings) {
         this.settings = settings
+        rebuildOverlayState()
         imageCapture?.flashMode = settings.flashMode.cameraXValue
         val currentCamera = camera ?: return
         runCatching {
@@ -197,54 +230,107 @@ class CameraXEngine @Inject constructor(
     fun updateLocation(location: Location?) {
         this.location = location
         if (location == null) watermarkMetadata = CameraWatermarkMetadata()
+        rebuildOverlayState()
     }
 
     fun updateWatermarkMetadata(metadata: CameraWatermarkMetadata) {
         watermarkMetadata = metadata
+        rebuildOverlayState()
     }
 
-    fun capturePhoto() {
+    fun updatePreviewInsets(topFraction: Float, bottomFraction: Float) {
+        val clampedTop = topFraction.coerceIn(0f, 0.35f)
+        val clampedBottom = bottomFraction.coerceIn(0f, 0.45f)
+        if (clampedTop != previewTopInsetFraction || clampedBottom != previewBottomInsetFraction) {
+            previewTopInsetFraction = clampedTop
+            previewBottomInsetFraction = clampedBottom
+            rebuildOverlayState()
+        }
+    }
+
+    fun capturePhoto(config: WatermarkHandoffConfig) {
         val capture = imageCapture ?: run {
             listener?.onFailure(Failure.CAPTURE)
             return
         }
-        val directory = File(appContext.cacheDir, "camera-watermark/captures").apply { mkdirs() }
-        val name = "OneBox_${timestampForFilename()}.jpg"
-        val target = File(directory, name)
+        val directory = storageRegistry.dir(StorageDirectory.CAMERA_WATERMARK_CAPTURES)
+        val overlay = previewOverlay.value
+        val gps = location.takeIf { config.showLocation }
+        val stamp = timestampForFilename()
+        val rawTarget = File(directory, "OneBox_${stamp}_raw.jpg")
+        val renderedTarget = File(directory, "OneBox_${stamp}.jpg")
         val metadata = ImageCapture.Metadata().apply {
             isReversedHorizontal = settings.lens == CameraLens.FRONT && settings.mirrorFrontCamera
-            location = this@CameraXEngine.location.takeIf { settings.locationEnabled }
+            location = gps
         }
-        val output = ImageCapture.OutputFileOptions.Builder(target).setMetadata(metadata).build()
+        val output = ImageCapture.OutputFileOptions.Builder(rawTarget).setMetadata(metadata).build()
         capture.flashMode = settings.flashMode.cameraXValue
+        ioExecutor.execute {
+            if (!directory.isDirectory && !directory.mkdirs()) {
+                mainExecutor.execute { listener?.onFailure(Failure.CAPTURE) }
+                return@execute
+            }
+            mainExecutor.execute {
+                if (imageCapture === capture && !released) {
+                    takePicture(capture, output, rawTarget, renderedTarget, config, overlay, gps)
+                } else if (!released) {
+                    listener?.onFailure(Failure.CAPTURE)
+                }
+            }
+        }
+    }
+
+    private fun takePicture(
+        capture: ImageCapture,
+        output: ImageCapture.OutputFileOptions,
+        rawTarget: File,
+        renderedTarget: File,
+        config: WatermarkHandoffConfig,
+        overlay: WatermarkOverlayState,
+        gps: Location?,
+    ) {
         capture.takePicture(
             output,
             mainExecutor,
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
+                    if (released) return
                     ioExecutor.execute {
                         runCatching {
-                            processPhotoWatermark(target)
-                            writeExif(target)
-                        }.onSuccess {
-                            mainExecutor.execute { listener?.onPhotoCaptured(Uri.fromFile(target)) }
+                            // 原图严禁改写 TAG_ORIENTATION，保留 CameraX 写入的真实旋转与前置镜像方向
+                            writeExif(rawTarget, gps, normalizeOrientation = false)
+                            val print = config.presetId == BuiltinTemplateId.LEICA_CLASSIC.id ||
+                                config.presetId == WatermarkHandoffConfig.MOUNT ||
+                                config.presetId == BuiltinTemplateId.COPYRIGHT_TILE.id
+                            val previewFile = if (overlay.style == CameraWatermarkStyle.NONE && !print) {
+                                rawTarget
+                            } else {
+                                processPhotoWatermark(rawTarget, renderedTarget, config, overlay, print)
+                                writeExif(renderedTarget, gps, normalizeOrientation = true)
+                                renderedTarget
+                            }
+                            Pair(Uri.fromFile(previewFile), Uri.fromFile(rawTarget))
+                        }.onSuccess { (previewUri, rawUri) ->
+                            mainExecutor.execute { listener?.onPhotoCaptured(previewUri, rawUri) }
                         }.onFailure { error ->
                             Log.e("CameraWatermark", "Unable to process photo", error)
-                            target.delete()
+                            rawTarget.delete()
+                            renderedTarget.delete()
                             mainExecutor.execute { listener?.onFailure(Failure.CAPTURE) }
                         }
                     }
                 }
 
                 override fun onError(exception: ImageCaptureException) {
-                    target.delete()
+                    if (released) return
+                    discardPhoto(Uri.fromFile(rawTarget), Uri.fromFile(renderedTarget))
                     listener?.onFailure(Failure.CAPTURE)
                 }
             },
         )
     }
 
-    fun savePhoto(uri: Uri, onSaved: (Uri) -> Unit) {
+    fun savePhoto(uri: Uri, rawUri: Uri?, onSaved: (Uri) -> Unit) {
         ioExecutor.execute {
             runCatching {
                 val source = uri.path?.let(::File) ?: error("Missing capture file")
@@ -257,8 +343,11 @@ class CameraXEngine @Inject constructor(
                     appContext.contentResolver.openOutputStream(outputUri)?.use { output ->
                         source.inputStream().use { input -> input.copyTo(output) }
                     } ?: error("Cannot open image")
-                    publishPending(outputUri, isVideo = false)
+                    publishPending(outputUri)
                     source.delete()
+                    if (rawUri != null && rawUri != uri) {
+                        rawUri.path?.let(::File)?.delete()
+                    }
                     mainExecutor.execute { onSaved(outputUri) }
                 } catch (error: Throwable) {
                     appContext.contentResolver.delete(outputUri, null, null)
@@ -270,8 +359,11 @@ class CameraXEngine @Inject constructor(
         }
     }
 
-    fun discardPhoto(uri: Uri) {
+    fun discardPhoto(uri: Uri, rawUri: Uri? = null) = ioExecutor.execute {
         uri.path?.let(::File)?.delete()
+        if (rawUri != null && rawUri != uri) {
+            rawUri.path?.let(::File)?.delete()
+        }
     }
 
     fun startRecording(audioPermissionGranted: Boolean) {
@@ -289,25 +381,46 @@ class CameraXEngine @Inject constructor(
             appContext.contentResolver,
             MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
         ).setContentValues(values).build()
-        val pending = capture.output.prepareRecording(appContext, output)
-            .withAudioEnabled(settings.audioEnabled && audioPermissionGranted)
-        recording = pending.start(mainExecutor) { event ->
-            when (event) {
-                is VideoRecordEvent.Start -> listener?.onRecordingStarted()
-                is VideoRecordEvent.Pause -> listener?.onRecordingPaused()
-                is VideoRecordEvent.Resume -> listener?.onRecordingResumed()
-                is VideoRecordEvent.Status -> {
-                    listener?.onRecordingProgress(event.recordingStats.recordedDurationNanos / 1_000_000L)
+        try {
+            val pending = capture.output.prepareRecording(appContext, output)
+            // The Boolean overload controls initial mute. Omit audio entirely without permission.
+            if (settings.audioEnabled && audioPermissionGranted) pending.withAudioEnabled()
+            recording = pending.start(mainExecutor, ::handleVideoEvent)
+        } catch (error: RuntimeException) {
+            Log.e("CameraWatermark", "Unable to start video", error)
+            listener?.onFailure(Failure.RECORDING)
+        }
+    }
+
+    private fun handleVideoEvent(event: VideoRecordEvent) {
+        when (event) {
+            is VideoRecordEvent.Start -> listener?.onRecordingStarted()
+            is VideoRecordEvent.Pause -> listener?.onRecordingPaused()
+            is VideoRecordEvent.Resume -> listener?.onRecordingResumed()
+            is VideoRecordEvent.Status -> {
+                listener?.onRecordingProgress(event.recordingStats.recordedDurationNanos / 1_000_000L)
+            }
+            is VideoRecordEvent.Finalize -> {
+                recording = null
+                val uri = event.outputResults.outputUri
+                if (uri == Uri.EMPTY) {
+                    listener?.onFailure(Failure.RECORDING)
+                    return
                 }
-                is VideoRecordEvent.Finalize -> {
-                    recording = null
-                    val outputUri = event.outputResults.outputUri
-                    if (event.hasError()) {
-                        outputUri?.let { appContext.contentResolver.delete(it, null, null) }
-                        listener?.onFailure(Failure.RECORDING)
-                    } else if (outputUri != null) {
-                        publishPending(outputUri, isVideo = true)
-                        listener?.onVideoSaved(outputUri)
+                // The recorder may finalize after the screen is destroyed.
+                Dispatchers.IO.asExecutor().execute {
+                    val result = runCatching {
+                        if (event.hasError()) {
+                            appContext.contentResolver.delete(uri, null, null)
+                            false
+                        } else {
+                            publishPending(uri)
+                            true
+                        }
+                    }
+                    mainExecutor.execute {
+                        if (result.getOrDefault(false)) listener?.onVideoSaved(uri)
+                        else listener?.onFailure(Failure.RECORDING)
                     }
                 }
             }
@@ -348,10 +461,11 @@ class CameraXEngine @Inject constructor(
     fun release() {
         if (released) return
         released = true
+        listener = null
         unbind()
         ioExecutor.shutdown()
         analysisExecutor.shutdown()
-        overlayThread.quitSafely()
+        if (overlayThread.isInitialized()) overlayThread.value.quitSafely()
     }
 
     private fun bindInternal() {
@@ -420,13 +534,10 @@ class CameraXEngine @Inject constructor(
             }
             val movieCapture = videoBuilder.build()
             videoCapture = movieCapture
-            val effectTargets: Int
             if (settings.mode == CameraCaptureMode.PHOTO) {
                 groupBuilder.addUseCase(stillCapture)
-                effectTargets = CameraEffect.PREVIEW
             } else {
                 groupBuilder.addUseCase(movieCapture)
-                effectTargets = CameraEffect.PREVIEW or CameraEffect.VIDEO_CAPTURE
             }
             if (settings.histogramEnabled || settings.watermarkStyle == CameraWatermarkStyle.MINIMAL) {
                 val analysis = ImageAnalysis.Builder()
@@ -437,14 +548,15 @@ class CameraXEngine @Inject constructor(
                 analysis.setAnalyzer(analysisExecutor, ::analyzeFrame)
                 groupBuilder.addUseCase(analysis)
             }
-            val effect = OverlayEffect(effectTargets, 0, overlayHandler) {
-                listener?.onFailure(Failure.EFFECT)
+            // Only the video encoder needs a per-frame effect.
+            if (settings.mode == CameraCaptureMode.VIDEO) {
+                val effect = OverlayEffect(CameraEffect.VIDEO_CAPTURE, 0, overlayHandler) {
+                    listener?.onFailure(Failure.EFFECT)
+                }
+                effect.setOnDrawListener { frame -> overlayRenderer.draw(frame, previewOverlay.value) }
+                overlayEffect = effect
+                groupBuilder.addEffect(effect)
             }
-            effect.setOnDrawListener { frame ->
-                overlayRenderer.draw(frame, createOverlayState())
-            }
-            overlayEffect = effect
-            groupBuilder.addEffect(effect)
             val selector = when (settings.lens) {
                 CameraLens.BACK -> CameraSelector.DEFAULT_BACK_CAMERA
                 CameraLens.FRONT -> CameraSelector.DEFAULT_FRONT_CAMERA
@@ -452,7 +564,7 @@ class CameraXEngine @Inject constructor(
             val boundCamera = cameraProvider.bindToLifecycle(owner, selector, groupBuilder.build())
             camera = boundCamera
             val observer = Observer<ZoomState> { state ->
-                listener?.onZoomChanged(state?.zoomRatio ?: 1f)
+                listener?.onZoomChanged(state.zoomRatio)
             }
             zoomObserver = observer
             boundCamera.cameraInfo.zoomState.observe(owner, observer)
@@ -485,6 +597,7 @@ class CameraXEngine @Inject constructor(
             apertures?.minOrNull()?.let { add("f/%.1f".format(Locale.US, it)) }
             focalLengths?.maxOrNull()?.let { add("%.0fmm".format(Locale.US, it)) }
         }.joinToString(" ")
+        rebuildOverlayState()
         val qualities = QualitySelector.getSupportedQualities(info).toSet()
         val supportedHdr = runCatching {
             info.querySupportedDynamicRanges(setOf(DynamicRange.HDR_UNSPECIFIED_10_BIT)).isNotEmpty()
@@ -561,6 +674,11 @@ class CameraXEngine @Inject constructor(
                     FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE,
                 ).setAutoCancelDuration(3, TimeUnit.SECONDS).build()
                 runCatching { camera?.cameraControl?.startFocusAndMetering(action) }
+                if (view.width > 0 && view.height > 0) {
+                    val nx = (event.x / view.width.toFloat()).coerceIn(0.06f, 0.94f)
+                    val ny = (event.y / view.height.toFloat()).coerceIn(0.06f, 0.94f)
+                    mainExecutor.execute { listener?.onTapToFocus(nx, ny) }
+                }
                 touchedView.performClick()
             }
             true
@@ -631,7 +749,17 @@ class CameraXEngine @Inject constructor(
         return if (count == 0) 0.35f else sum.toFloat() / count / 255f
     }
 
-    private fun createOverlayState(parameters: String = cameraParameters): WatermarkOverlayState {
+    private fun rebuildOverlayState() {
+        overlay.value = buildOverlayState(
+            parameters = cameraParameters,
+            isVideoOutput = settings.mode == CameraCaptureMode.VIDEO,
+        )
+    }
+
+    private fun buildOverlayState(
+        parameters: String = cameraParameters,
+        isVideoOutput: Boolean = false,
+    ): WatermarkOverlayState {
         val currentLocation = location
         val coordinates = currentLocation?.let { value ->
             "%.2f°%s %.2f°%s".format(
@@ -642,15 +770,17 @@ class CameraXEngine @Inject constructor(
                 if (value.longitude >= 0) "E" else "W",
             )
         }.orEmpty()
-        val hasWeather = listOf(
-            watermarkMetadata.weatherText,
-            watermarkMetadata.temperatureCelsius,
-            watermarkMetadata.windDirection,
-            watermarkMetadata.humidity,
-        ).any(String::isNotBlank)
+        val hasWeather = watermarkMetadata.weatherText.isNotBlank() ||
+            watermarkMetadata.temperatureCelsius.isNotBlank() ||
+            watermarkMetadata.windDirection.isNotBlank() ||
+            watermarkMetadata.humidity.isNotBlank()
         return WatermarkOverlayState(
             style = settings.watermarkStyle,
+            emblem = settings.watermarkEmblem,
+            darkClassicBand = settings.darkClassicBand,
+            signatureText = settings.signatureText,
             deviceName = deviceName,
+            deviceNameUpper = deviceNameUpper,
             cameraParameters = parameters,
             locationLabel = watermarkMetadata.placeLabel.ifBlank { coordinates },
             coordinatesLabel = coordinates,
@@ -678,44 +808,74 @@ class CameraXEngine @Inject constructor(
                 ""
             },
             showLocation = settings.locationEnabled,
-            showAltitude = settings.altitudeEnabled,
-            showWeather = settings.weatherEnabled,
+            showAltitude = settings.locationEnabled && settings.altitudeEnabled,
+            showWeather = settings.locationEnabled && settings.weatherEnabled,
             showTimestamp = settings.timestampEnabled,
             showCameraParameters = settings.cameraParametersEnabled,
             hideUnavailableInfo = settings.hideUnavailableWatermarkInfo,
+            previewBottomInsetFraction = previewBottomInsetFraction,
+            previewTopInsetFraction = previewTopInsetFraction,
+            isVideoOutput = isVideoOutput,
         )
     }
 
-    private fun processPhotoWatermark(file: File) {
-        if (settings.watermarkStyle == CameraWatermarkStyle.NONE) return
-        val source = BitmapFactory.decodeFile(file.absolutePath) ?: error("Cannot decode capture")
-        val exif = ExifInterface(file.absolutePath)
-        val matrix = Matrix().apply {
-            if (exif.rotationDegrees != 0) postRotate(exif.rotationDegrees.toFloat())
-            if (exif.isFlipped) postScale(-1f, 1f)
-        }
-        val oriented = if (matrix.isIdentity) {
-            source
-        } else {
-            Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
-        }
-        val working = oriented.copy(Bitmap.Config.ARGB_8888, true)
-        overlayRenderer.drawPhoto(
-            canvas = Canvas(working),
-            bitmap = working,
-            state = createOverlayState(photoCameraParameters(exif)),
-        )
-        FileOutputStream(file).use { output ->
-            if (!working.compress(Bitmap.CompressFormat.JPEG, 96, output)) {
-                error("Cannot encode capture")
+    private fun sweepStaleCaptures() {
+        runCatching {
+            val directory = storageRegistry.dir(StorageDirectory.CAMERA_WATERMARK_CAPTURES)
+            if (!directory.isDirectory) return
+            val cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+            directory.listFiles().orEmpty().forEach { file ->
+                if (file.isFile && file.lastModified() < cutoff) {
+                    file.delete()
+                }
             }
         }
-        if (working !== oriented) working.recycle()
-        if (oriented !== source) oriented.recycle()
-        source.recycle()
     }
 
-    private fun photoCameraParameters(exif: ExifInterface): String = buildList {
+    /** Runs on the serial photo executor, never on the CameraX preview thread. */
+    private fun processPhotoWatermark(
+        file: File,
+        target: File,
+        config: WatermarkHandoffConfig,
+        overlay: WatermarkOverlayState,
+        print: Boolean,
+    ) {
+        val exif = ExifInterface(file.absolutePath)
+        val matrix = Matrix().apply {
+            if (exif.isFlipped) postScale(-1f, 1f)
+            if (exif.rotationDegrees != 0) postRotate(exif.rotationDegrees.toFloat())
+        }
+        val source = BitmapFactory.decodeFile(file.absolutePath) ?: error("Cannot decode capture")
+        val oriented = if (matrix.isIdentity) source else {
+            Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
+        }
+        if (source !== oriented) source.recycle()
+        try {
+            val working = if (print) {
+                runBlocking {
+                    printRenderer.get().render(oriented, Uri.fromFile(file).toString(), config)
+                }
+            } else {
+                oriented.copy(Bitmap.Config.ARGB_8888, true).also { image ->
+                    overlayRenderer.drawPhoto(
+                        Canvas(image), image,
+                        overlay.copy(cameraParameters = photoCameraParameters(exif, overlay.cameraParameters)),
+                    )
+                }
+            }
+            try {
+                FileOutputStream(target).use { output ->
+                    check(working.compress(Bitmap.CompressFormat.JPEG, 96, output))
+                }
+            } finally {
+                if (working !== oriented) working.recycle()
+            }
+        } finally {
+            oriented.recycle()
+        }
+    }
+
+    private fun photoCameraParameters(exif: ExifInterface, cameraParameters: String): String = buildList {
         if (cameraParameters.isNotBlank()) add(cameraParameters)
         exif.getAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY)
             ?.trim()?.takeIf(String::isNotEmpty)?.let { add("ISO$it") }
@@ -731,7 +891,7 @@ class CameraXEngine @Inject constructor(
         }
     }.joinToString(" ")
 
-    private fun writeExif(file: File) {
+    private fun writeExif(file: File, gps: Location?, normalizeOrientation: Boolean) {
         runCatching {
             val exif = ExifInterface(file.absolutePath)
             val now = Date()
@@ -742,11 +902,13 @@ class CameraXEngine @Inject constructor(
             exif.setAttribute(ExifInterface.TAG_MAKE, Build.MANUFACTURER)
             exif.setAttribute(ExifInterface.TAG_MODEL, Build.MODEL)
             exif.setAttribute(ExifInterface.TAG_SOFTWARE, "OneBox")
-            exif.setAttribute(
-                ExifInterface.TAG_ORIENTATION,
-                ExifInterface.ORIENTATION_NORMAL.toString(),
-            )
-            if (settings.locationEnabled) location?.let(exif::setGpsInfo)
+            if (normalizeOrientation) {
+                exif.setAttribute(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL.toString(),
+                )
+            }
+            gps?.let(exif::setGpsInfo)
             exif.saveAttributes()
         }
     }
@@ -766,7 +928,7 @@ class CameraXEngine @Inject constructor(
         }
     }
 
-    private fun publishPending(uri: Uri, isVideo: Boolean) {
+    private fun publishPending(uri: Uri) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             appContext.contentResolver.update(uri, values, null, null)

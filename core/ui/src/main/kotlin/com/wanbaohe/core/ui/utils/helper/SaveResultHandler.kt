@@ -72,7 +72,9 @@ interface SaveResultHandler {
 }
 
 internal object SaveResultHandlerImpl : SaveResultHandler {
-    override fun parseSaveResult(saveResult: SaveResult) {
+    override fun parseSaveResult(saveResult: SaveResult) = parseSaveResult(saveResult, celebrate = true)
+
+    private fun parseSaveResult(saveResult: SaveResult, celebrate: Boolean) {
         when (saveResult) {
             is SaveResult.Error.Exception -> {
                 saveResult.throwable.makeLog("parseSaveResult")
@@ -95,7 +97,7 @@ internal object SaveResultHandlerImpl : SaveResultHandler {
                     uri = saveResult.fileUri?.takeIf(String::isNotBlank)?.toUri(),
                     message = saveSuccessMessage(saveResult)
                 )
-                AppToastHost.showConfetti()
+                if (celebrate) AppToastHost.showConfetti()
             }
 
             SaveResult.Error.MissingPermissions -> AppToastHost.showToast(AppToastHost.PERMISSION)
@@ -130,10 +132,13 @@ internal object SaveResultHandlerImpl : SaveResultHandler {
         }
     }
 
-    override fun parseSaveResults(results: List<SaveResult>) {
+    override fun parseSaveResults(results: List<SaveResult>) = parseSaveResults(results, celebrate = true)
+
+    fun parseSaveResults(results: List<SaveResult>, celebrate: Boolean) {
         if (results.size == 1) {
             return parseSaveResult(
-                saveResult = results.first()
+                saveResult = results.first(),
+                celebrate = celebrate
             )
         }
 
@@ -184,7 +189,7 @@ internal object SaveResultHandlerImpl : SaveResultHandler {
                 )
             }
 
-            AppToastHost.showConfetti()
+            if (celebrate) AppToastHost.showConfetti()
             return
         }
 
@@ -355,6 +360,9 @@ object SaveSuccessNotifier {
 
     /** 批量保存结果(只写一条汇总 ActivityLog)。 */
     fun notifyAll(results: List<SaveResult>) = SaveResultHandlerImpl.parseSaveResults(results)
+
+    fun notifyAll(results: List<SaveResult>, celebrate: Boolean) =
+        SaveResultHandlerImpl.parseSaveResults(results, celebrate)
 
     /**
      * 只有文件信息时拼装标准消息(「已使用名称 X 保存到 Y 文件夹」)后走标准管线。

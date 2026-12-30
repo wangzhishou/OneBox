@@ -1,0 +1,34 @@
+<!--
+  ~ OneBox is a free AI agent and toolbox for Android
+  ~ Copyright (c) 2026 zhishouwang(网址兽)
+  ~
+  ~ Origin: OneBox original work, not derived from ImageToolbox
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Minimalist 35mm film frame emblem -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M3.5,5.5H20.5A1.5,1.5 0 0,1 22,7V17A1.5,1.5 0 0,1 20.5,18.5H3.5A1.5,1.5 0 0,1 2,17V7A1.5,1.5 0 0,1 3.5,5.5Z"
+        android:strokeColor="#FF1C1C1E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.35" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6.2,5.5V18.5M17.8,5.5V18.5M2.2,9.2H6.2M2.2,14.8H6.2M17.8,9.2H21.8M17.8,14.8H21.8"
+        android:strokeColor="#FF1C1C1E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.15" />
+    <path
+        android:fillColor="#FFE8B86D"
+        android:pathData="M12,9.6A2.4,2.4 0 1,1 11.99,9.6Z" />
+</vector>

@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">विभाजक रेखा</string>
     <string name="watermark_template_apply">लागू करें</string>
     <string name="watermark_template_leica_classic">लीका क्लासिक</string>
+
+    <string name="watermark_emblem_classic">क्लासिक</string>
+    <string name="watermark_emblem_aperture">अपर्चर</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">मुहर</string>
 </resources>

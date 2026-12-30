@@ -51,12 +51,14 @@ import com.shifenmiao.app.watermarking.presentation.components.FontStyleRow
 import com.t8rin.imagetoolbox.core.domain.image.model.BlendingMode
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
-import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.wanbaohe.core.ui.theme.toColor
 import com.wanbaohe.core.ui.widget.color_picker.ColorSelectionRow
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedDropdownMenu
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedSlider
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import kotlin.math.roundToInt
@@ -321,9 +323,14 @@ private fun CompactOptionPill(
         modifier = Modifier
             .height(34.dp)
             .clip(ShapeDefaults.small)
-            .background(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer
-                else MaterialTheme.colorScheme.surfaceContainer
+            .glassBackground(
+                style = if (selected) GlassStyle.Dense else GlassStyle.Thin,
+                shape = ShapeDefaults.small,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                },
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
@@ -374,7 +381,11 @@ private fun CompactOverlayModePill(
             modifier = Modifier
                 .height(34.dp)
                 .clip(ShapeDefaults.small)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .glassBackground(
+                    style = GlassStyle.Thin,
+                    shape = ShapeDefaults.small,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                )
                 .clickable { expanded = true }
                 .padding(horizontal = 12.dp),
         ) {
@@ -402,7 +413,7 @@ private fun CompactOverlayModePill(
                     trailingIcon = if (mode == value) {
                         {
                             Icon(
-                                imageVector = Icons.Outlined.Check,
+                                imageVector = Icons.Outlined.LineCheckCircleOutline,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                             )

@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">Ligne de séparation</string>
     <string name="watermark_template_apply">Appliquer</string>
     <string name="watermark_template_leica_classic">Leica Classic</string>
+
+    <string name="watermark_emblem_classic">Classique</string>
+    <string name="watermark_emblem_aperture">Diaphragme</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Sceau</string>
 </resources>

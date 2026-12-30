@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">Разделитель</string>
     <string name="watermark_template_apply">Применить</string>
     <string name="watermark_template_leica_classic">Leica Classic</string>
+
+    <string name="watermark_emblem_classic">Классика</string>
+    <string name="watermark_emblem_aperture">Диафрагма</string>
+    <string name="watermark_emblem_film35">35мм</string>
+    <string name="watermark_emblem_studio">Печать</string>
 </resources>

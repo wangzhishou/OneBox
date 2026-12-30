@@ -39,12 +39,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +60,7 @@ import com.shifenmiao.app.watermarking.domain.model.PhotoMountRatio
 import com.shifenmiao.app.watermarking.domain.model.PhotoMountStyle
 import com.shifenmiao.app.watermarking.domain.model.WatermarkFrame
 import com.shifenmiao.app.watermarking.domain.model.watermarkCanvasLayout
+import com.shifenmiao.app.watermarking.presentation.components.CuratedSampleImage
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRemove
@@ -69,6 +73,8 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
+import com.wanbaohe.watermark.template.domain.WatermarkSampleBackdrop
+import com.wanbaohe.watermark.template.render.WatermarkPaperGrain
 import kotlin.math.roundToInt
 
 private val mountOptionStyle = GlassStyle.Thin
@@ -273,10 +279,15 @@ internal fun PhotoMountThumbnail(mount: PhotoMount, height: Dp) {
     val photoWidth = 400
     val photoHeight = 270
     val layout = watermarkCanvasLayout(photoWidth, photoHeight, WatermarkFrame.InPlace, mount)
+    val sampleRes = when (mount.style) {
+        PhotoMountStyle.GALLERY -> WatermarkSampleBackdrop.ARCHITECTURE.drawableRes
+        PhotoMountStyle.DARKROOM -> WatermarkSampleBackdrop.STUDIO_STILL.drawableRes
+        PhotoMountStyle.INSTANT -> WatermarkSampleBackdrop.GOLDEN_HOUR.drawableRes
+    }
     BoxWithConstraints(Modifier.fillMaxWidth().height(height)) {
         val density = LocalDensity.current
         val scale = with(density) {
-            minOf(maxWidth.toPx() * 0.91f / layout.width, maxHeight.toPx() * 0.94f / layout.height)
+            minOf(maxWidth.toPx() * 0.88f / layout.width, maxHeight.toPx() * 0.90f / layout.height)
         }
         Box(
             Modifier
@@ -285,8 +296,24 @@ internal fun PhotoMountThumbnail(mount: PhotoMount, height: Dp) {
                     with(density) { (layout.width * scale).toDp() },
                     with(density) { (layout.height * scale).toDp() },
                 )
+                .dropShadow(RectangleShape) {
+                    radius = 8.dp.toPx()
+                    offset = Offset(0f, 3.dp.toPx())
+                    color = Color.Black
+                    alpha = 0.16f
+                }
                 .drawBehind {
                     drawRect(Color(mount.style.color))
+                    drawIntoCanvas { canvas ->
+                        WatermarkPaperGrain.draw(
+                            canvas = canvas.nativeCanvas,
+                            left = 0f,
+                            top = 0f,
+                            right = size.width,
+                            bottom = size.height,
+                            isDarkSurface = mount.style == PhotoMountStyle.DARKROOM,
+                        )
+                    }
                     mount.style.keylineColor?.let { color ->
                         val line = (layout.keylineWidth * scale).coerceAtLeast(0.5f)
                         drawRect(
@@ -297,10 +324,9 @@ internal fun PhotoMountThumbnail(mount: PhotoMount, height: Dp) {
                     }
                 },
         ) {
-            Image(
-                painterResource(R.drawable.filter_preview_source),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
+            CuratedSampleImage(
+                drawableRes = sampleRes,
+                targetHeight = height,
                 modifier = Modifier
                     .align(AbsoluteAlignment.TopLeft)
                     .absoluteOffset {

@@ -89,8 +89,6 @@
     <string name="camera_missing_info">未获取到信息时</string>
     <string name="camera_missing_placeholder">显示为 --</string>
     <string name="camera_missing_hide">整行隐藏</string>
-    <string name="camera_location_guide_title">开启定位，让照片记住此刻的位置</string>
-    <string name="camera_location_guide_message">自动写入拍摄地点与经纬度\n记录实时海拔、天气与风力\n可在设置中随时关闭</string>
     <string name="camera_allow_location">允许定位</string>
     <string name="camera_not_now">暂不开启</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -150,4 +148,11 @@
     <string name="camera_wb_cloudy">阴天</string>
     <string name="camera_wb_twilight">黄昏</string>
     <string name="camera_wb_shade">阴影</string>
+
+    <string name="camera_classic_band_style">底带明暗</string>
+    <string name="camera_band_paper">银盐白</string>
+    <string name="camera_band_darkroom">暗房黑</string>
+    <string name="camera_classic_emblem">光学徽标</string>
+    <string name="camera_signature_text">署名内容</string>
+    <string name="camera_edit_in_watermarking">精修</string>
 </resources>

@@ -88,8 +88,6 @@
     <string name="camera_missing_info">Quando a informação não é obtida</string>
     <string name="camera_missing_placeholder">Exibido como -</string>
     <string name="camera_missing_hide">Ocultar linha inteira</string>
-    <string name="camera_location_guide_title">Ative a localização para lembrar onde este momento aconteceu</string>
-    <string name="camera_location_guide_message">Adicione o local da foto e as coordenadas\nRegistre altitude, clima e vento em tempo real\nVocê pode desativar essas opções nas configurações a qualquer momento</string>
     <string name="camera_allow_location">Permitir localização</string>
     <string name="camera_not_now">Ainda não ativado</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">dia nublado</string>
     <string name="camera_wb_twilight">Crepúsculo</string>
     <string name="camera_wb_shade">sombra</string>
+
+    <string name="camera_classic_band_style">Tom da faixa</string>
+    <string name="camera_band_paper">Papel claro</string>
+    <string name="camera_band_darkroom">Quarto escuro</string>
+    <string name="camera_classic_emblem">Emblema óptico</string>
+    <string name="camera_signature_text">Texto da assinatura</string>
+    <string name="camera_edit_in_watermarking">Refinar</string>
 </resources>

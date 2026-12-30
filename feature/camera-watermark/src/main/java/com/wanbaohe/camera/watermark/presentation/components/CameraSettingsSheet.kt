@@ -10,12 +10,25 @@
 
 package com.wanbaohe.camera.watermark.presentation.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.material3.Icon
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlexBox
 import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -23,21 +36,35 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.t8rin.imagetoolbox.core.resources.R as CoreResourcesR
@@ -55,13 +82,18 @@ import com.wanbaohe.camera.watermark.domain.PhotoQuality
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
 import com.wanbaohe.core.ui.widget.glass.GlassFilterChip
+import com.wanbaohe.core.ui.widget.glass.GlassSegmentedButtonRow
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
-import kotlin.math.roundToInt
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-
+import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.watermark.template.domain.WatermarkOpticalEmblem
+import com.wanbaohe.watermark.template.domain.WatermarkSampleBackdrop
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.roundToInt
 
 enum class CameraSettingsTab(@StringRes val labelRes: Int) {
     WATERMARK(R.string.camera_tab_watermark),
@@ -74,8 +106,11 @@ fun CameraSettingsSheet(
     visible: Boolean,
     state: CreativeCameraUiState,
     selectedTab: CameraSettingsTab,
+    onSelectTab: (CameraSettingsTab) -> Unit,
     onDismiss: () -> Unit,
     onSettingsChange: ((CreativeCameraSettings) -> CreativeCameraSettings) -> Unit,
+    onSignatureChange: (String) -> Unit,
+    onStyleChange: (CameraWatermarkStyle) -> Unit,
     onExposureChange: (Int) -> Unit,
     onZoomChange: (Float) -> Unit,
     onSceneChange: (CreativeScene) -> Unit,
@@ -84,11 +119,7 @@ fun CameraSettingsSheet(
     onFilterChange: (CreativeFilter) -> Unit,
 ) {
     if (!visible) return
-    EnhancedModalBottomSheet(
-        visible = true,
-        onDismiss = { onDismiss() },
-        title = stringResource(R.string.camera_settings),
-    ) {
+    CameraSettingsContainer(onDismiss) {
         Column(
             modifier = Modifier
                 .navigationBarsPadding()
@@ -96,10 +127,26 @@ fun CameraSettingsSheet(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            GlassSegmentedButtonRow(
+                options = CameraSettingsTab.entries,
+                selectedOption = selectedTab,
+                onOptionSelected = onSelectTab,
+                label = { tab ->
+                    Text(
+                        text = stringResource(tab.labelRes),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
             when (selectedTab) {
                 CameraSettingsTab.WATERMARK -> WatermarkSettings(
                     state = state,
                     onSettingsChange = onSettingsChange,
+                    onSignatureChange = onSignatureChange,
+                    onStyleChange = onStyleChange,
                     onLocationChange = onLocationChange,
                 )
                 CameraSettingsTab.CAPTURE -> {
@@ -126,51 +173,134 @@ fun CameraSettingsSheet(
 }
 
 @Composable
+private fun CameraSettingsContainer(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val title = stringResource(R.string.camera_settings)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth < 840.dp || maxWidth <= maxHeight) {
+            EnhancedModalBottomSheet(visible = true, onDismiss = { onDismiss() }, title = title) {
+                content()
+            }
+        } else {
+            Popup(
+                alignment = Alignment.CenterEnd,
+                onDismissRequest = onDismiss,
+                properties = PopupProperties(focusable = true),
+            ) {
+                GlassSurface(
+                    modifier = Modifier.width(400.dp)
+                        .statusBarsPadding()
+                        .imePadding()
+                        .padding(12.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainer, OneBoxDesignSystem.sectionCardShape),
+                    shape = OneBoxDesignSystem.sectionCardShape,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    style = GlassStyle.Dense,
+                    borderWidth = 0.dp,
+                ) {
+                    Column {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                            GlassIconButton(onClick = onDismiss) {
+                                Icon(Icons.Outlined.LineClose, stringResource(CoreResourcesR.string.close))
+                            }
+                        }
+                        content()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun WatermarkSettings(
     state: CreativeCameraUiState,
     onSettingsChange: ((CreativeCameraSettings) -> CreativeCameraSettings) -> Unit,
+    onSignatureChange: (String) -> Unit,
+    onStyleChange: (CameraWatermarkStyle) -> Unit,
     onLocationChange: (Boolean) -> Unit,
 ) {
     SettingsSection(titleRes = R.string.camera_watermark_style) {
-        WatermarkTemplateOptions(
+        OptionFlexBox(
+            options = CameraWatermarkStyle.entries,
+            label = { stringResource(it.labelRes) },
             selected = state.settings.watermarkStyle,
-            onSelected = { style -> onSettingsChange { it.copy(watermarkStyle = style) } },
+            onSelected = onStyleChange,
         )
-        Text(
+        if (state.settings.watermarkStyle != CameraWatermarkStyle.LEICA) Text(
             text = stringResource(state.settings.watermarkStyle.descriptionRes),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+
+    if (state.settings.watermarkStyle == CameraWatermarkStyle.LEICA) {
+        SettingsSection(titleRes = R.string.camera_classic_band_style) {
+            GlassSegmentedButtonRow(
+                options = listOf(false, true),
+                selectedOption = state.settings.darkClassicBand,
+                onOptionSelected = { dark ->
+                    onSettingsChange { it.copy(darkClassicBand = dark) }
+                },
+                label = { dark ->
+                    Text(
+                        stringResource(
+                            if (dark) R.string.camera_band_darkroom else R.string.camera_band_paper,
+                        ),
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OptionLabel(stringResource(R.string.camera_classic_emblem))
+            EmblemSelectorRow(
+                selected = state.settings.watermarkEmblem,
+                onSelected = { emblem ->
+                    onSettingsChange { it.copy(watermarkEmblem = emblem) }
+                },
+            )
+        }
+    }
+
+    if (state.settings.watermarkStyle == CameraWatermarkStyle.SIGNATURE) {
+        SettingsSection(titleRes = R.string.camera_signature_text) {
+            SignatureTextField(
+                value = state.settings.signatureText,
+                onValueChange = { text ->
+                    onSignatureChange(text.take(28))
+                },
+            )
+        }
+    }
+
+    val style = state.settings.watermarkStyle
+    if (style == CameraWatermarkStyle.NONE) return
     SettingsSection(titleRes = R.string.camera_section_watermark) {
-        Text(
-            text = stringResource(R.string.camera_watermark_info_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Column {
-            WatermarkInfoSwitch(
+            if (style != CameraWatermarkStyle.SIGNATURE) WatermarkInfoSwitch(
                 title = stringResource(R.string.camera_info_location),
                 subtitle = stringResource(R.string.camera_info_location_summary),
                 checked = state.settings.locationEnabled,
                 onClick = { onLocationChange(!state.settings.locationEnabled) },
             )
-            WatermarkInfoSwitch(
+            if (style == CameraWatermarkStyle.MINIMAL) WatermarkInfoSwitch(
                 title = stringResource(R.string.camera_info_altitude),
                 subtitle = stringResource(R.string.camera_info_altitude_summary),
-                checked = state.settings.altitudeEnabled,
+                checked = state.settings.locationEnabled && state.settings.altitudeEnabled,
                 onClick = {
-                    val enabled = !state.settings.altitudeEnabled
+                    val enabled = !state.settings.locationEnabled || !state.settings.altitudeEnabled
                     onSettingsChange { it.copy(altitudeEnabled = enabled) }
                     if (enabled && !state.settings.locationEnabled) onLocationChange(true)
                 },
             )
-            WatermarkInfoSwitch(
+            if (style == CameraWatermarkStyle.MINIMAL) WatermarkInfoSwitch(
                 title = stringResource(R.string.camera_info_weather),
                 subtitle = stringResource(R.string.camera_info_weather_summary),
-                checked = state.settings.weatherEnabled,
+                checked = state.settings.locationEnabled && state.settings.weatherEnabled,
                 onClick = {
-                    val enabled = !state.settings.weatherEnabled
+                    val enabled = !state.settings.locationEnabled || !state.settings.weatherEnabled
                     onSettingsChange { it.copy(weatherEnabled = enabled) }
                     if (enabled && !state.settings.locationEnabled) onLocationChange(true)
                 },
@@ -183,7 +313,7 @@ private fun WatermarkSettings(
                     onSettingsChange { it.copy(timestampEnabled = !it.timestampEnabled) }
                 },
             )
-            WatermarkInfoSwitch(
+            if (style != CameraWatermarkStyle.SIGNATURE) WatermarkInfoSwitch(
                 title = stringResource(R.string.camera_info_camera),
                 subtitle = stringResource(R.string.camera_info_camera_summary),
                 checked = state.settings.cameraParametersEnabled,
@@ -193,6 +323,7 @@ private fun WatermarkSettings(
             )
         }
     }
+    if (style == CameraWatermarkStyle.SIGNATURE || style == CameraWatermarkStyle.LEICA) return
     SettingsSection(titleRes = R.string.camera_missing_info) {
         OptionFlexBox(
             options = listOf(false, true),
@@ -205,11 +336,95 @@ private fun WatermarkSettings(
             onSelected = { hide -> onSettingsChange { it.copy(hideUnavailableWatermarkInfo = hide) } },
         )
     }
-    Text(
-        text = stringResource(R.string.camera_watermark_output_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+}
+
+@Composable
+private fun SignatureTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    val fieldState = rememberTextFieldState(initialText = value)
+    var syncingExternal by remember { mutableStateOf(false) }
+    LaunchedEffect(value) {
+        if (fieldState.text.toString() != value) {
+            syncingExternal = true
+            try {
+                fieldState.setTextAndPlaceCursorAtEnd(value)
+            } finally {
+                syncingExternal = false
+            }
+        }
+    }
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() }
+            .distinctUntilChanged()
+            .collect { current ->
+                if (!syncingExternal && current != latestValue) {
+                    latestOnValueChange(current)
+                }
+            }
+    }
+    OneBoxOutlinedTextField(
+        state = fieldState,
+        placeholder = { Text(stringResource(CoreResourcesR.string.watermark_default_text)) },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+private fun EmblemSelectorRow(
+    selected: WatermarkOpticalEmblem,
+    onSelected: (WatermarkOpticalEmblem) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        WatermarkOpticalEmblem.entries.forEach { emblem ->
+            val isSelected = emblem == selected
+            GlassSurface(
+                onClick = { onSelected(emblem) },
+                modifier = Modifier.weight(1f),
+                shape = OneBoxDesignSystem.sectionCardShape,
+                color = if (isSelected) colors.primaryContainer else colors.surfaceContainer,
+                contentColor = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+                style = if (isSelected) GlassStyle.Dense else GlassStyle.Thin,
+                borderWidth = 0.dp,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 10.dp, horizontal = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Image(
+                        painter = painterResource(emblem.drawableRes),
+                        contentDescription = null,
+                        colorFilter = if (emblem.adaptStrokeOnDarkBand) {
+                            ColorFilter.tint(
+                                if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+                            )
+                        } else {
+                            null
+                        },
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Text(
+                        text = stringResource(emblem.labelRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -293,8 +508,6 @@ private fun CaptureSettings(
                 onSelected = { quality -> onSettingsChange { it.copy(photoQuality = quality) } },
             )
         }
-    }
-    SettingsSection(titleRes = R.string.camera_section_capture) {
         PreferenceRowSwitch(
             title = stringResource(R.string.camera_mirror_front),
             checked = state.settings.mirrorFrontCamera,
@@ -398,7 +611,10 @@ private fun CameraFilterStrip(
     selected: CreativeFilter,
     onSelected: (CreativeFilter) -> Unit,
 ) {
+    val listState = rememberLazyListState()
     LazyRow(
+        state = listState,
+        cacheWindow = LazyLayoutCacheWindow(ahead = 160.dp, behind = 80.dp),
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -406,8 +622,8 @@ private fun CameraFilterStrip(
             val isSelected = filter == selected
             GlassSurface(
                 onClick = { onSelected(filter) },
-                modifier = Modifier.width(72.dp),
-                shape = ThemeCorners(OneBoxDesignSystem.mediumRadius),
+                modifier = Modifier.width(74.dp),
+                shape = AutoCornersShape(OneBoxDesignSystem.mediumRadius),
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
@@ -418,27 +634,29 @@ private fun CameraFilterStrip(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                style = GlassStyle.Regular,
-                borderWidth = if (isSelected) 2.dp else 1.dp,
+                style = if (isSelected) GlassStyle.Dense else GlassStyle.Thin,
+                borderWidth = 0.dp,
             ) {
                 Column(
-                    modifier = Modifier.padding(4.dp),
+                    modifier = Modifier.padding(5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     AsyncImage(
-                        model = CoreResourcesR.drawable.filter_preview_source,
+                        model = WatermarkSampleBackdrop.GOLDEN_HOUR.drawableRes,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         colorFilter = filter.previewColorFilter(),
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(ThemeCorners(OneBoxDesignSystem.mediumRadius)),
+                            .size(58.dp)
+                            .clip(AutoCornersShape(OneBoxDesignSystem.smallRadius)),
                     )
                     Text(
                         text = stringResource(filter.labelRes),
                         style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                         maxLines = 1,
-                        modifier = Modifier.padding(top = 4.dp),
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 5.dp),
                     )
                 }
             }
@@ -538,11 +756,7 @@ private fun SettingsSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            text = stringResource(titleRes),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
+        OneBoxSectionHeader(title = stringResource(titleRes))
         content()
     }
 }
@@ -554,39 +768,6 @@ private fun OptionLabel(text: String) {
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
-
-@Composable
-private fun WatermarkTemplateOptions(
-    selected: CameraWatermarkStyle,
-    onSelected: (CameraWatermarkStyle) -> Unit,
-) {
-    LazyRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(CameraWatermarkStyle.entries, key = CameraWatermarkStyle::name) { style ->
-            val isSelected = style == selected
-            GlassFilterChip(
-                selected = isSelected,
-                onClick = { onSelected(style) },
-                label = {
-                    Text(
-                        text = stringResource(style.labelRes),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
-                shape = MaterialTheme.shapes.small,
-                colors = FilterChipDefaults.filterChipColors(
-                    labelColor = MaterialTheme.colorScheme.onSurface,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-                glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                style = GlassStyle.Regular,
-            )
-        }
-    }
 }
 
 @Composable
@@ -617,14 +798,16 @@ private fun <T> OptionFlexBox(
                             style = MaterialTheme.typography.labelLarge,
                         )
                     },
-                    shape = MaterialTheme.shapes.small,
+                    shape = OneBoxDesignSystem.chipShape,
                     colors = FilterChipDefaults.filterChipColors(
                         labelColor = MaterialTheme.colorScheme.onSurface,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),
                     glassContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                     glassSelectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    style = GlassStyle.Regular,
+                    style = GlassStyle.Thin,
+                    selectedSurfaceStyle = GlassStyle.Dense,
+                    glassBorderWidth = 0.dp,
                 )
             }
         }

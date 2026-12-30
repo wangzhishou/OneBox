@@ -88,8 +88,6 @@
     <string name="camera_missing_info">정보를 확인할 수 없는 경우</string>
     <string name="camera_missing_placeholder">-- 표시</string>
     <string name="camera_missing_hide">선 숨기기</string>
-    <string name="camera_location_guide_title">이 순간이 일어난 장소를 기억하려면 위치를 켜세요.</string>
-    <string name="camera_location_guide_message">촬영 장소와 좌표를 추가하세요.\n실시간 고도, 날씨 및 풍향을 기록하세요.\n언제든지 설정에서 이 기능을 끌 수 있습니다.</string>
     <string name="camera_allow_location">위치 정보 사용 허용</string>
     <string name="camera_not_now">아직 활성화되지 않음</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">흐린 날</string>
     <string name="camera_wb_twilight">트와일라잇</string>
     <string name="camera_wb_shade">그림자</string>
+
+    <string name="camera_classic_band_style">하단 밴드 톤</string>
+    <string name="camera_band_paper">페이퍼 화이트</string>
+    <string name="camera_band_darkroom">암실 블랙</string>
+    <string name="camera_classic_emblem">광학 엠블럼</string>
+    <string name="camera_signature_text">서명 문구</string>
+    <string name="camera_edit_in_watermarking">정밀 편집</string>
 </resources>

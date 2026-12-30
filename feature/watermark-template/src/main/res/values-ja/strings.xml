@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">区切り線</string>
     <string name="watermark_template_apply">適用</string>
     <string name="watermark_template_leica_classic">ライカクラシック</string>
+
+    <string name="watermark_emblem_classic">クラシック</string>
+    <string name="watermark_emblem_aperture">絞り</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">印章</string>
 </resources>

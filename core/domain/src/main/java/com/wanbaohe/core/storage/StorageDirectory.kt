@@ -232,6 +232,10 @@ enum class StorageDirectory(
         tier = StorageTier.CACHE,
         relativePath = "ui_automation_screenshots",
     ),
+    CAMERA_WATERMARK_CAPTURES(
+        tier = StorageTier.CACHE,
+        relativePath = "camera-watermark/captures",
+    ),
 
     // ── Tier 4: App 私有外部工作区 (getExternalFilesDir(null)/workspace) ───
     WORKSPACE_ROOT(

@@ -240,6 +240,17 @@ object AppNavigationRegistry {
                 }
             ),
             staticScreen(
+                screen = Screen.CameraWatermark(),
+                aliases = listOf("camera_watermark", "watermark_camera", "水印相机", "相机水印")
+            ).copy(
+                screenBuilder = { params ->
+                    Screen.CameraWatermark(
+                        uris = params.mediaUri()?.let(::listOf),
+                        presetId = params[Screen.PARAM_PRESET_ID]?.takeIf { it.isNotBlank() },
+                    )
+                }
+            ),
+            staticScreen(
                 screen = Screen.IdPhoto(),
                 aliases = listOf("id_photo", "idphoto", "证件照", "证件照制作", "一寸照", "二寸照")
             ).copy(

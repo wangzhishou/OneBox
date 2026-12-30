@@ -17,9 +17,20 @@ import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,10 +50,9 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.wanbaohe.core.ui.widget.controls.selection.ImageSelector
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedChip
 import com.wanbaohe.core.ui.widget.glass.SingleChoiceGlassSegmentedButtonRow
-import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
-import com.wanbaohe.core.ui.widget.modifier.flatGlassContainer
 import com.wanbaohe.core.ui.widget.preferences.PreferenceRowSwitch
-import com.wanbaohe.core.ui.widget.text.RoundedTextField
+import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun ContentPanel(
@@ -81,10 +91,16 @@ fun ContentPanel(
             icon = content.kind.icon(),
         )
         when (content) {
-            is WatermarkContent.Text -> WatermarkTextField(content.text) {
+            is WatermarkContent.Text -> WatermarkTextField(
+                fieldKey = "${selectedElement.id}:text",
+                value = content.text,
+            ) {
                 onContentChange(content.copy(text = it), true)
             }
-            is WatermarkContent.Stamp -> WatermarkTextField(content.text) {
+            is WatermarkContent.Stamp -> WatermarkTextField(
+                fieldKey = "${selectedElement.id}:stamp",
+                value = content.text,
+            ) {
                 onContentChange(content.copy(text = it), true)
             }
             is WatermarkContent.Image -> ImageSelector(
@@ -98,6 +114,7 @@ fun ContentPanel(
                 modifier = Modifier.fillMaxWidth(),
             )
             is WatermarkContent.Timestamp -> TimestampContent(
+                elementId = selectedElement.id,
                 content = content,
                 resolvedValue = resolvedValue,
                 isLoading = isResolvingPhoto,
@@ -108,6 +125,7 @@ fun ContentPanel(
                 resolvedValue?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 content.fields.distinct().forEach { field ->
                     WatermarkTextField(
+                        fieldKey = "${selectedElement.id}:exif:${field.name}",
                         value = content.manualOverrides[field.name].orEmpty(),
                         labelRes = field.labelRes(),
                         singleLine = true,
@@ -119,6 +137,7 @@ fun ContentPanel(
                 }
             }
             else -> DynamicContentControls(
+                elementId = selectedElement.id,
                 content = content,
                 resolvedValue = resolvedValue,
                 resolvedFromDevice = resolvedFromDevice,
@@ -135,6 +154,7 @@ fun ContentPanel(
 
 @Composable
 private fun TimestampContent(
+    elementId: String,
     content: WatermarkContent.Timestamp,
     resolvedValue: String?,
     isLoading: Boolean,
@@ -143,6 +163,7 @@ private fun TimestampContent(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WatermarkTextField(
+            fieldKey = "$elementId:time_format",
             value = content.format,
             labelRes = R.string.watermark_time_format,
         ) { onContentChange(content.copy(format = it), true) }
@@ -166,6 +187,7 @@ private fun TimestampContent(
                 EmptySelectionHint(R.string.watermark_no_photo_time)
             }
             WatermarkTextField(
+                fieldKey = "$elementId:time_fallback",
                 value = content.fallbackText,
                 labelRes = R.string.watermark_time_fallback_text,
                 singleLine = true,
@@ -198,7 +220,7 @@ private fun TimestampFormats(
                 selected = pattern == selected,
                 onClick = { onSelect(pattern) },
                 selectedColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedContentColor = MaterialTheme.colorScheme.primary,
+                selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Text(text = pattern)
@@ -209,6 +231,7 @@ private fun TimestampFormats(
 
 @Composable
 private fun DynamicContentControls(
+    elementId: String,
     content: WatermarkContent,
     resolvedValue: String?,
     resolvedFromDevice: Boolean,
@@ -241,6 +264,7 @@ private fun DynamicContentControls(
 
     if (source == WatermarkValueSource.MANUAL) {
         WatermarkTextField(
+            fieldKey = "$elementId:manual:${content.kind.name}",
             value = content.manualValue(),
             labelRes = R.string.watermark_manual_value,
         ) { value ->
@@ -358,20 +382,43 @@ private fun ExifFieldKey.labelRes(): Int = when (this) {
 
 @Composable
 private fun WatermarkTextField(
+    fieldKey: Any,
     value: String,
     labelRes: Int = R.string.text,
     singleLine: Boolean = false,
     onValueChange: (String) -> Unit,
 ) {
-    RoundedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(stringResource(labelRes)) },
-        singleLine = singleLine,
-        modifier = Modifier
-            .fillMaxWidth()
-            .flatGlassContainer(ShapeDefaults.large, resultPadding = 8.dp),
-    )
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    key(fieldKey) {
+        val state = rememberTextFieldState(initialText = value)
+        var syncingExternal by remember { mutableStateOf(false) }
+        LaunchedEffect(value) {
+            if (state.text.toString() != value) {
+                syncingExternal = true
+                try {
+                    state.setTextAndPlaceCursorAtEnd(value)
+                } finally {
+                    syncingExternal = false
+                }
+            }
+        }
+        LaunchedEffect(state) {
+            snapshotFlow { state.text.toString() }
+                .distinctUntilChanged()
+                .collect { current ->
+                    if (!syncingExternal && current != latestValue) {
+                        latestOnValueChange(current)
+                    }
+                }
+        }
+        OneBoxOutlinedTextField(
+            state = state,
+            label = { Text(stringResource(labelRes)) },
+            lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** 图层被删空 / 没有选中项时的常驻引导,避免面板变成一片空白。 */

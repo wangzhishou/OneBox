@@ -12,6 +12,7 @@ package com.shifenmiao.app.watermarking.domain.preset
 
 import androidx.annotation.StringRes
 import com.shifenmiao.app.watermarking.domain.model.WatermarkDocument
+import kotlinx.coroutines.flow.Flow
 
 data class WatermarkPreset(
     val id: String,
@@ -25,6 +26,10 @@ data class WatermarkPreset(
 interface WatermarkPresetStore {
     suspend fun lastSignature(): String
     suspend fun rememberSignature(text: String)
+    fun observeSignature(): Flow<String>
+    suspend fun loadRecentTemplateId(): String?
+    suspend fun saveRecentTemplateId(id: String?)
+    fun releaseCapture(uri: String)
     suspend fun listCustomPresets(): List<WatermarkPreset>
     suspend fun savePreset(preset: WatermarkPreset): WatermarkPreset
     suspend fun deletePreset(id: String)

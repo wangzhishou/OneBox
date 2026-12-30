@@ -88,8 +88,6 @@
     <string name="camera_missing_info">Khi không thu được thông tin</string>
     <string name="camera_missing_placeholder">Được hiển thị dưới dạng --</string>
     <string name="camera_missing_hide">Ẩn toàn bộ hàng</string>
-    <string name="camera_location_guide_title">Bật vị trí để ảnh ghi nhớ nơi diễn ra khoảnh khắc này</string>
-    <string name="camera_location_guide_message">Thêm địa điểm chụp và tọa độ\nGhi lại độ cao, thời tiết và gió trực tiếp\nBạn có thể tắt các tùy chọn này trong cài đặt bất cứ lúc nào</string>
     <string name="camera_allow_location">Cho phép vị trí</string>
     <string name="camera_not_now">Chưa được kích hoạt</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">ngày nhiều mây</string>
     <string name="camera_wb_twilight">Chạng vạng</string>
     <string name="camera_wb_shade">bóng tối</string>
+
+    <string name="camera_classic_band_style">Tông dải đáy</string>
+    <string name="camera_band_paper">Giấy sáng</string>
+    <string name="camera_band_darkroom">Phòng tối</string>
+    <string name="camera_classic_emblem">Biểu tượng quang học</string>
+    <string name="camera_signature_text">Nội dung chữ ký</string>
+    <string name="camera_edit_in_watermarking">Tinh chỉnh</string>
 </resources>

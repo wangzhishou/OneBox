@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">خط فاصل</string>
     <string name="watermark_template_apply">تطبيق</string>
     <string name="watermark_template_leica_classic">لايكا كلاسيك</string>
+
+    <string name="watermark_emblem_classic">كلاسيكي</string>
+    <string name="watermark_emblem_aperture">فتحة العدسة</string>
+    <string name="watermark_emblem_film35">35مم</string>
+    <string name="watermark_emblem_studio">ختم</string>
 </resources>

@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.net.toUri
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
+import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.image.ImageCompressor
 import com.t8rin.imagetoolbox.core.domain.image.ImageGetter
@@ -64,6 +65,8 @@ import com.shifenmiao.app.watermarking.domain.model.previewPlaceholder
 import com.shifenmiao.app.watermarking.domain.model.staticResolution
 import com.shifenmiao.app.watermarking.domain.preset.BuiltinWatermarkPresets
 import com.wanbaohe.watermark.template.domain.BuiltinTemplateId
+import com.wanbaohe.watermark.template.domain.WatermarkCreatorPreferences
+import com.wanbaohe.watermark.template.domain.WatermarkHandoffConfig
 import com.shifenmiao.app.watermarking.domain.preset.WatermarkPreset
 import com.shifenmiao.app.watermarking.domain.preset.WatermarkPresetStore
 import com.shifenmiao.app.watermarking.domain.render.HiddenWatermarkDetector
@@ -94,6 +97,7 @@ class WatermarkingComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted val initialUris: List<Uri>?,
     @Assisted val presetId: String?,
+    @Assisted("capture") captureConfig: String?,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
     private val fileController: FileController,
@@ -160,6 +164,9 @@ class WatermarkingComponent @AssistedInject internal constructor(
     private val _customPresets = mutableStateOf<List<WatermarkPreset>>(emptyList())
     private val _lastSignature = mutableStateOf("")
     val lastSignature: String get() = _lastSignature.value
+    private val _recentTemplateId = mutableStateOf<String?>(null)
+    val recentTemplateId: String? get() = _recentTemplateId.value
+    val fromCapture = captureConfig != null
     val customPresets: List<WatermarkPreset> get() = _customPresets.value
     val presets: List<WatermarkPreset>
         get() = BuiltinWatermarkPresets.featuredEntries + customPresets
@@ -213,28 +220,74 @@ class WatermarkingComponent @AssistedInject internal constructor(
         get() = document.elements.any { it.transform.visible }
 
     init {
-        componentScope.launch { _lastSignature.value = presetStore.lastSignature() }
-        debounce {
-            loadCustomPresets()
-            initialUris?.takeIf(List<Uri>::isNotEmpty)?.let { setUris(it) }
-            // 深链 / 模板直达入口携带 presetId 时，进页面即套用，预览立即可见。
-            presetId?.let(::applyPresetById)
+        componentScope.launch {
+            presetStore.observeSignature().collect { latest ->
+                _lastSignature.value = latest
+            }
+        }
+        val handoff = WatermarkHandoffConfig.decode(presetId, captureConfig)
+        if (handoff != null) {
+            val raw = initialUris?.singleOrNull()
+            componentContext.lifecycle.doOnDestroy {
+                raw?.let { presetStore.releaseCapture(it.toString()) }
+            }
+        }
+        initialUris?.takeIf { it.isNotEmpty() }?.let { setUris(it) }
+        componentScope.launch {
+            _lastSignature.value = presetStore.lastSignature()
+            _recentTemplateId.value = presetStore.loadRecentTemplateId()
+            _customPresets.value = runCatching { presetStore.listCustomPresets() }.getOrDefault(emptyList())
+            if (handoff != null) {
+                applyHandoffConfig(handoff)
+            } else {
+                presetId?.let(::applyPresetById)
+            }
         }
     }
 
+    fun rememberRecentTemplate(id: String?) {
+        _recentTemplateId.value = id
+        componentScope.launch { presetStore.saveRecentTemplateId(id) }
+    }
+
+    private fun applyHandoffConfig(handoff: WatermarkHandoffConfig) {
+        if (handoff.presetId == WatermarkCreatorPreferences.PRESET_BLANK) {
+            applyBlankDocument()
+            return
+        }
+        val preset = BuiltinWatermarkPresets.presetForHandoff(handoff)
+            ?: BuiltinWatermarkPresets.findById(handoff.presetId)
+        when {
+            preset != null -> applyPreset(preset)
+            handoff.presetId == BuiltinWatermarkPresets.DOCUMENT_USE -> applyPresetById(handoff.presetId)
+            else -> customPresets.find { it.id == handoff.presetId }
+                ?.let(::applyPreset) ?: applyBlankDocument()
+        }
+        if (activePresetId != BuiltinWatermarkPresets.DOCUMENT_USE) selectElement(null)
+    }
+
     private fun applyPresetById(id: String) {
-        BuiltinTemplateId.fromId(id) ?: return
-        BuiltinWatermarkPresets.findById(id)?.let(::applyPreset)
+        when (id) {
+            WatermarkCreatorPreferences.PRESET_BLANK -> applyBlankDocument()
+            BuiltinWatermarkPresets.SIGNATURE -> {
+                val signature = lastSignature.ifBlank { "© OneBox" }
+                applyPreset(BuiltinWatermarkPresets.textPreset(id, R.string.watermark_use_signature, signature))
+            }
+            BuiltinWatermarkPresets.DOCUMENT_USE -> {
+                applyPreset(BuiltinWatermarkPresets.textPreset(id, R.string.watermark_use_document, ""))
+            }
+            BuiltinWatermarkPresets.PHOTO_MOUNT -> {
+                BuiltinWatermarkPresets.findById(id)?.let(::applyPreset)
+            }
+            else -> {
+                BuiltinTemplateId.fromId(id) ?: return
+                BuiltinWatermarkPresets.findById(id)?.let(::applyPreset)
+            }
+        }
     }
 
     private var savingJob: Job? by smartJob {
         _isSaving.update { false }
-    }
-
-    fun loadCustomPresets() {
-        componentScope.launch {
-            _customPresets.update { runCatching { presetStore.listCustomPresets() }.getOrDefault(emptyList()) }
-        }
     }
 
     fun addElement(kind: WatermarkKind, label: String = "") {
@@ -349,6 +402,7 @@ class WatermarkingComponent @AssistedInject internal constructor(
             privacy.deactivate()
         }
         applyPresetDocument(preset.document)
+        if (preset.id == BuiltinTemplateId.LEICA_CLASSIC.id) selectElement(null)
     }
 
     fun disablePrivacyMode() {
@@ -955,6 +1009,7 @@ class WatermarkingComponent @AssistedInject internal constructor(
             componentContext: ComponentContext,
             initialUris: List<Uri>?,
             presetId: String?,
+            @Assisted("capture") captureConfig: String?,
             onGoBack: () -> Unit,
             onNavigate: (Screen) -> Unit,
         ): WatermarkingComponent

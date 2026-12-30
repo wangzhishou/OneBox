@@ -38,7 +38,7 @@ sealed interface WatermarkFrame {
         }
 
         companion object {
-            val DEFAULT_HEIGHT_RATIO: Float = 120f / 1080f
+            const val DEFAULT_HEIGHT_RATIO = com.wanbaohe.watermark.template.domain.WatermarkHandoffConfig.CLASSIC_BAND_RATIO
             const val MIN_BAND_HEIGHT = 50
             const val MAX_BAND_HEIGHT = 1200
         }

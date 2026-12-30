@@ -88,8 +88,6 @@
     <string name="camera_missing_info">Kapag hindi nakuha ang impormasyon</string>
     <string name="camera_missing_placeholder">Ipinapakita bilang --</string>
     <string name="camera_missing_hide">Itago ang linya</string>
-    <string name="camera_location_guide_title">I-on ang lokasyon para maitala ng larawan kung saan naganap ang sandaling ito</string>
-    <string name="camera_location_guide_message">Idagdag ang lugar at mga coordinate ng pagkuha\nItala ang live na altitude, panahon at hangin\nMaaari mong i-off ang mga ito anumang oras sa mga setting</string>
     <string name="camera_allow_location">Payagan ang lokasyon</string>
     <string name="camera_not_now">Hindi ngayon</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">maulap na araw</string>
     <string name="camera_wb_twilight">Takipsilim</string>
     <string name="camera_wb_shade">anino</string>
+
+    <string name="camera_classic_band_style">Tono ng banda</string>
+    <string name="camera_band_paper">Maputing papel</string>
+    <string name="camera_band_darkroom">Darkroom black</string>
+    <string name="camera_classic_emblem">Optikal na tatak</string>
+    <string name="camera_signature_text">Teksto ng lagda</string>
+    <string name="camera_edit_in_watermarking">Pinuhin</string>
 </resources>

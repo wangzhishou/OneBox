@@ -10,6 +10,8 @@
 
 package com.shifenmiao.app.watermarking.di
 
+import com.wanbaohe.watermark.template.domain.CapturePrintRenderer
+import com.wanbaohe.watermark.render.EditorCapturePrintRenderer
 import android.graphics.Bitmap
 import com.shifenmiao.app.watermarking.data.context.DefaultWatermarkContentResolver
 import com.shifenmiao.app.watermarking.data.export.AndroidWatermarkMetadataWriter
@@ -33,6 +35,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 internal interface WatermarkingModule {
+    @Binds
+    fun bindCaptureRenderer(renderer: EditorCapturePrintRenderer): CapturePrintRenderer
+
     @Singleton
     @Binds
     fun bindContentResolver(

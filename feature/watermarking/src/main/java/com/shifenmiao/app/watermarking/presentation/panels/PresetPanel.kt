@@ -10,6 +10,7 @@
 
 package com.shifenmiao.app.watermarking.presentation.panels
 
+import com.shifenmiao.app.watermarking.domain.model.WatermarkDocument
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +59,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassOutlinedTextField
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
 import com.wanbaohe.core.ui.widget.modifier.ShapeDefaults
 import com.wanbaohe.core.ui.widget.system.OneBoxDangerButton
 import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
@@ -65,6 +71,8 @@ import com.wanbaohe.core.ui.widget.system.OneSecondaryButton
 @Composable
 fun PresetPanel(
     presets: List<WatermarkPreset>,
+    activeDocument: WatermarkDocument,
+    activePresetId: String?,
     hasLayers: Boolean,
     appliesWithoutReplacing: (WatermarkPreset) -> Boolean,
     onApplyPreset: (WatermarkPreset) -> Unit,
@@ -120,7 +128,10 @@ fun PresetPanel(
             }
         },
     ) {
+        val listState = rememberLazyListState()
         LazyRow(
+            state = listState,
+            cacheWindow = LazyLayoutCacheWindow(ahead = 180.dp, behind = 90.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             modifier = Modifier.fillMaxWidth(),
@@ -131,7 +142,8 @@ fun PresetPanel(
                 contentType = { if (it.isBuiltin) "builtin_preset" else "custom_preset" },
             ) { preset ->
                 PresetCard(
-                    preset = preset,
+                    preset = if (preset.id == activePresetId) preset.copy(document = activeDocument) else preset,
+                    selected = preset.id == activePresetId,
                     onApply = {
                         if (hasLayers && !appliesWithoutReplacing(preset)) pendingApply = preset.id
                         else onApplyPreset(preset)
@@ -235,23 +247,33 @@ fun PresetPanel(
 @Composable
 private fun PresetCard(
     preset: WatermarkPreset,
+    selected: Boolean,
     onApply: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
     val title = if (preset.nameRes != 0) stringResource(preset.nameRes) else preset.name
     Box {
         GlassCard(
             onClick = onApply,
-            modifier = Modifier.width(116.dp),
-            style = GlassStyle.Thin,
+            modifier = Modifier
+                .width(118.dp)
+                .semantics { this.selected = selected },
+            style = if (selected) GlassStyle.Dense else GlassStyle.Thin,
             borderWidth = 0.dp,
+            colors = if (selected) {
+                tintedGlassCardColors(colors.primaryContainer)
+                    .copy(contentColor = colors.onPrimaryContainer)
+            } else {
+                null
+            },
         ) {
-            PresetSchematic(preset = preset, height = 62.dp)
+            PresetSchematic(preset = preset, height = 64.dp)
             Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -259,7 +281,11 @@ private fun PresetCard(
                     Text(
                         text = presetTypeNames(preset),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (selected) {
+                            colors.onPrimaryContainer.copy(alpha = 0.78f)
+                        } else {
+                            colors.onSurfaceVariant
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

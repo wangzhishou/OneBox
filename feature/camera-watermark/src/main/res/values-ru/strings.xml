@@ -88,8 +88,6 @@
     <string name="camera_missing_info">Когда информация не получена</string>
     <string name="camera_missing_placeholder">Отображается как --</string>
     <string name="camera_missing_hide">Скрыть всю строку</string>
-    <string name="camera_location_guide_title">Включите геопозицию, чтобы фото запомнило место этого момента</string>
-    <string name="camera_location_guide_message">Добавьте место съёмки и координаты\nЗаписывайте высоту, погоду и ветер в реальном времени\nИх можно отключить в настройках в любой момент</string>
     <string name="camera_allow_location">Разрешить геопозицию</string>
     <string name="camera_not_now">Еще не включено</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">пасмурный день</string>
     <string name="camera_wb_twilight">Сумерки</string>
     <string name="camera_wb_shade">тень</string>
+
+    <string name="camera_classic_band_style">Тон рамки</string>
+    <string name="camera_band_paper">Светлая бумага</string>
+    <string name="camera_band_darkroom">Тёмная комната</string>
+    <string name="camera_classic_emblem">Оптическая эмблема</string>
+    <string name="camera_signature_text">Текст подписи</string>
+    <string name="camera_edit_in_watermarking">Доработать</string>
 </resources>

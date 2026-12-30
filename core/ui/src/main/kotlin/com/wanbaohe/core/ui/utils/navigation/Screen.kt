@@ -621,6 +621,7 @@ sealed class Screen(
     data class Watermarking(
         val uris: List<Uri>? = null,
         val presetId: String? = null,
+        val captureConfig: String? = null,
     ) : Screen(
         id = 19,
         title = R.string.watermarking,
@@ -1469,7 +1470,8 @@ sealed class Screen(
     @Serializable
     @SerialName("CameraWatermark")
     data class CameraWatermark(
-        val uris: List<Uri>? = null
+        val uris: List<Uri>? = null,
+        val presetId: String? = null,
     ) : Screen(
         id = 1037,
         title = com.shifenmiao.core.R.string.camera_watermark,

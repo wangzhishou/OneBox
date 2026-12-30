@@ -4,4 +4,9 @@
     <string name="watermark_template_apply">Aplikacje</string>
     <string name="watermark_kind_camera_params">Parametry aparatu</string>
     <string name="watermark_kind_divider">Linia podziału</string>
+
+    <string name="watermark_emblem_classic">Klasyk</string>
+    <string name="watermark_emblem_aperture">Przysłona</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Pieczęć</string>
 </resources>

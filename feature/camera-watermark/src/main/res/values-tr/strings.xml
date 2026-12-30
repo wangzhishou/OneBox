@@ -88,8 +88,6 @@
     <string name="camera_missing_info">Bilgi alınamadığında</string>
     <string name="camera_missing_placeholder">Şu şekilde görüntülenir:</string>
     <string name="camera_missing_hide">Satırın tamamını gizle</string>
-    <string name="camera_location_guide_title">Fotoğrafın bu anın yerini hatırlaması için konumu açın</string>
-    <string name="camera_location_guide_message">Çekim yerini ve koordinatları ekleyin\nCanlı rakım, hava durumu ve rüzgârı kaydedin\nBunları istediğiniz zaman ayarlardan kapatabilirsiniz</string>
     <string name="camera_allow_location">Konuma izin ver</string>
     <string name="camera_not_now">Henüz etkinleştirilmedi</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -145,4 +143,11 @@
     <string name="camera_wb_cloudy">bulutlu gün</string>
     <string name="camera_wb_twilight">Alacakaranlık</string>
     <string name="camera_wb_shade">gölge</string>
+
+    <string name="camera_classic_band_style">Şerit tonu</string>
+    <string name="camera_band_paper">Fotoğraf kağıdı</string>
+    <string name="camera_band_darkroom">Karanlık oda</string>
+    <string name="camera_classic_emblem">Optik amblem</string>
+    <string name="camera_signature_text">İmza metni</string>
+    <string name="camera_edit_in_watermarking">Düzenle</string>
 </resources>

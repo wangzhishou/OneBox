@@ -4,4 +4,9 @@
     <string name="watermark_template_apply">Застосунки</string>
     <string name="watermark_kind_camera_params">Параметри камери</string>
     <string name="watermark_kind_divider">Розділювач</string>
+
+    <string name="watermark_emblem_classic">Класика</string>
+    <string name="watermark_emblem_aperture">Діафрагма</string>
+    <string name="watermark_emblem_film35">35мм</string>
+    <string name="watermark_emblem_studio">Печатка</string>
 </resources>

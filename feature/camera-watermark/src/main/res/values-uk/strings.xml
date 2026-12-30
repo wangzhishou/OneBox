@@ -82,8 +82,6 @@
     <string name="camera_missing_info">Якщо інформацію не отримано</string>
     <string name="camera_missing_placeholder">Показувати як --</string>
     <string name="camera_missing_hide">Приховати весь рядок</string>
-    <string name="camera_location_guide_title">Увімкніть геолокацію, щоб фото запам\'ятало ваше місцезнаходження</string>
-    <string name="camera_location_guide_message">Автоматично додавати місце зйомки та координати\nЗаписувати висоту, погоду та вітер у реальному часі\nМожна вимкнути в налаштуваннях у будь-який час</string>
     <string name="camera_allow_location">Дозволити геолокацію</string>
     <string name="camera_not_now">Не зараз</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -139,4 +137,11 @@
     <string name="camera_wb_cloudy">Похмуро</string>
     <string name="camera_wb_twilight">Сутінки</string>
     <string name="camera_wb_shade">Тінь</string>
+
+    <string name="camera_classic_band_style">Тон стрічки</string>
+    <string name="camera_band_paper">Світлий папір</string>
+    <string name="camera_band_darkroom">Темна кімната</string>
+    <string name="camera_classic_emblem">Оптична емблема</string>
+    <string name="camera_signature_text">Текст підпису</string>
+    <string name="camera_edit_in_watermarking">Доопрацювати</string>
 </resources>

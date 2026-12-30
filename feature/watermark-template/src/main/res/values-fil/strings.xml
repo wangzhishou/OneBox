@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">Linya ng paghahati</string>
     <string name="watermark_template_apply">App</string>
     <string name="watermark_template_leica_classic">Leica Classic</string>
+
+    <string name="watermark_emblem_classic">Klasiko</string>
+    <string name="watermark_emblem_aperture">Aperture</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Selyo</string>
 </resources>

@@ -10,6 +10,7 @@
 
 package com.wanbaohe.camera.watermark.presentation.screenLogic
 
+import com.wanbaohe.camera.watermark.data.WatermarkOverlayState
 import android.location.Location
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.getValue
@@ -29,15 +30,18 @@ import com.wanbaohe.camera.watermark.domain.CameraTimer
 import com.wanbaohe.camera.watermark.domain.CameraWatermarkMetadata
 import com.wanbaohe.camera.watermark.domain.CameraWatermarkPreferences
 import com.wanbaohe.camera.watermark.domain.CameraWatermarkSavedState
+import com.wanbaohe.camera.watermark.domain.CameraWatermarkStyle
 import com.wanbaohe.camera.watermark.domain.CreativeCameraSettings
 import com.wanbaohe.camera.watermark.domain.CreativeCameraUiState
 import com.wanbaohe.camera.watermark.domain.CreativeFilter
 import com.wanbaohe.camera.watermark.domain.CreativeScene
 import com.wanbaohe.camera.watermark.domain.GalleryLauncher
 import com.wanbaohe.core.ui.utils.BaseComponent
+import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.state.update
 import com.wanbaohe.core.weather.domain.repository.CurrentLocationProvider
 import com.wanbaohe.core.weather.domain.repository.WeatherRepository
+import com.wanbaohe.watermark.template.domain.WatermarkHandoffConfig
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -48,7 +52,9 @@ import kotlinx.coroutines.withContext
 
 class CameraWatermarkComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
+    @Assisted val initialPresetId: String?,
     @Assisted val onGoBack: () -> Unit,
+    @Assisted val onNavigate: (Screen) -> Unit,
     val cameraEngine: CameraXEngine,
     private val currentLocationProvider: CurrentLocationProvider,
     private val weatherRepository: WeatherRepository,
@@ -67,9 +73,19 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
         cameraEngine.listener = this
         componentScope.launch {
             val saved = withContext(ioDispatcher) { preferences.load() }
+            val routedStyle = CameraWatermarkStyle.fromPresetId(initialPresetId)
+            val effectiveSettings = if (routedStyle != null) {
+                saved.settings.copy(watermarkStyle = routedStyle, mode = CameraCaptureMode.PHOTO)
+            } else {
+                saved.settings
+            }
             _state.update {
                 it.copy(
-                    settings = saved.settings,
+                    settings = effectiveSettings,
+                    settingsLoaded = true,
+                    afterCapturePreset = initialPresetId?.takeIf {
+                        routedStyle == CameraWatermarkStyle.NONE && it != routedStyle.toTemplatePresetId()
+                    },
                     exposureIndex = saved.exposureIndex,
                     zoomRatio = saved.zoomRatio,
                     lastCaptureUri = saved.lastCaptureUri.takeIf(String::isNotBlank)?.let(android.net.Uri::parse),
@@ -77,7 +93,18 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
                 )
             }
             preferencesLoaded = true
-            cameraEngine.updateSettings(saved.settings)
+            cameraEngine.updateSettings(effectiveSettings)
+        }
+        // 实时监听共享署名变更：从图片水印精修返回后，相机内署名自动同步，绝不回写旧值
+        componentScope.launch {
+            preferences.observeSignature().collect { latestSignature ->
+                if (!preferencesLoaded) return@collect
+                if (state.settings.signatureText != latestSignature) {
+                    val updated = state.settings.copy(signatureText = latestSignature)
+                    _state.update { it.copy(settings = updated) }
+                    cameraEngine.updateSettings(updated)
+                }
+            }
         }
         componentContext.lifecycle.doOnDestroy {
             shutterJob?.cancel()
@@ -91,16 +118,54 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
         cameraEngine.bind(lifecycleOwner, previewView, state.settings)
     }
 
+    val previewOverlay = cameraEngine.previewOverlay
+
+    fun drawPreview(
+        canvas: android.graphics.Canvas,
+        width: Float,
+        height: Float,
+        overlay: WatermarkOverlayState,
+    ) {
+        cameraEngine.drawPreview(canvas, width, height, overlay)
+    }
+
+    fun onStreamChanged(streaming: Boolean) {
+        _state.update { it.copy(isCameraReady = streaming) }
+    }
+
     fun unbindCamera() {
         cameraEngine.unbind()
         _state.update { it.copy(isCameraReady = false) }
     }
 
     fun updateSettings(transform: (CreativeCameraSettings) -> CreativeCameraSettings) {
+        if (state.isCapturing || state.isRecording) return
         val updated = transform(state.settings)
-        _state.update { it.copy(settings = updated, messageRes = null) }
+        _state.update {
+            it.copy(
+                settings = updated,
+                afterCapturePreset = it.afterCapturePreset.takeIf { _ ->
+                    updated.watermarkStyle == it.settings.watermarkStyle
+                },
+                messageRes = null,
+            )
+        }
         cameraEngine.updateSettings(updated)
         persistState()
+    }
+
+    fun selectWatermark(style: CameraWatermarkStyle) {
+        if (state.isCapturing || state.isRecording) return
+        _state.update { it.copy(afterCapturePreset = null) }
+        updateSettings { it.copy(watermarkStyle = style) }
+    }
+
+    fun updateSignature(signature: String) {
+        val trimmed = signature.take(28)
+        updateSettings { it.copy(signatureText = trimmed) }
+        componentScope.launch {
+            withContext(ioDispatcher) { preferences.saveSignature(trimmed) }
+        }
     }
 
     fun selectSettingsTab(name: String) {
@@ -205,7 +270,7 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
         updateSettings { it.copy(locationEnabled = enabled) }
         when {
             enabled -> refreshLocation()
-            !state.settings.altitudeEnabled && !state.settings.weatherEnabled -> {
+            else -> {
                 locationJob?.cancel()
                 cameraEngine.updateLocation(null)
                 cameraEngine.updateWatermarkMetadata(CameraWatermarkMetadata())
@@ -274,7 +339,7 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
             cancelCountdown()
             return
         }
-        if (state.isCapturing) return
+        if (state.isCapturing || !state.isCameraReady || state.pendingPhoto != null) return
         val seconds = state.settings.timer.seconds
         if (seconds > 0) {
             shutterJob = componentScope.launch {
@@ -291,9 +356,23 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
     }
 
     private fun performShutter(audioPermissionGranted: Boolean) {
+        if (!state.isCameraReady) return
         _state.update { it.copy(isCapturing = true) }
         when (state.settings.mode) {
-            CameraCaptureMode.PHOTO -> cameraEngine.capturePhoto()
+            CameraCaptureMode.PHOTO -> {
+                val current = state.settings
+                val config = WatermarkHandoffConfig(
+                    presetId = state.afterCapturePreset ?: current.watermarkStyle.toTemplatePresetId(),
+                    darkClassicBand = current.darkClassicBand,
+                    emblem = current.watermarkEmblem,
+                    showTimestamp = current.timestampEnabled,
+                    showLocation = current.locationEnabled,
+                    showCameraParameters = current.cameraParametersEnabled,
+                    signatureText = current.signatureText,
+                )
+                _state.update { it.copy(pendingConfig = config) }
+                cameraEngine.capturePhoto(config)
+            }
             CameraCaptureMode.VIDEO -> cameraEngine.startRecording(audioPermissionGranted)
         }
     }
@@ -304,19 +383,27 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
     }
 
     fun toggleRecordingMute() {
-        if (!state.isRecording) return
+        if (!state.isRecording || !state.settings.audioEnabled) return
         val muted = !state.isRecordingMuted
         cameraEngine.muteRecording(muted)
         _state.update { it.copy(isRecordingMuted = muted) }
     }
 
+    fun updatePreviewInsets(topFraction: Float, bottomFraction: Float) {
+        cameraEngine.updatePreviewInsets(topFraction, bottomFraction)
+    }
+
     fun savePendingPhoto() {
+        if (state.isSaving) return
         val photo = state.pendingPhoto ?: return
+        val raw = state.pendingRawPhoto
         _state.update { it.copy(isSaving = true) }
-        cameraEngine.savePhoto(photo) { savedUri ->
+        cameraEngine.savePhoto(photo, raw) { savedUri ->
             _state.update { current ->
                 current.copy(
                     pendingPhoto = null,
+                    pendingRawPhoto = null,
+                    pendingConfig = null,
                     lastCaptureUri = savedUri,
                     isSaving = false,
                     messageRes = R.string.camera_photo_saved,
@@ -326,9 +413,26 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
         }
     }
 
+    /**
+     * 无损接力至图片水印精修台：
+     * 透传未压印原图（保留 CameraX 原始方向与完整 EXIF）+ 完整相机水印配置 + 临时文件清理所有权。
+     */
+    fun openPendingInWatermarking() {
+        if (state.isSaving) return
+        val config = state.pendingConfig ?: return
+        val rawUri = state.pendingRawPhoto ?: state.pendingPhoto ?: return
+        val previewUri = state.pendingPhoto
+        if (previewUri != null && previewUri != rawUri) {
+            cameraEngine.discardPhoto(previewUri)
+        }
+        _state.update { it.copy(pendingPhoto = null, pendingRawPhoto = null, pendingConfig = null) }
+        onNavigate(Screen.Watermarking(listOf(rawUri), config.presetId, config.encode()))
+    }
+
     fun retake() {
-        state.pendingPhoto?.let(cameraEngine::discardPhoto)
-        _state.update { it.copy(pendingPhoto = null, isSaving = false) }
+        if (state.isSaving) return
+        state.pendingPhoto?.let { cameraEngine.discardPhoto(it, state.pendingRawPhoto) }
+        _state.update { it.copy(pendingPhoto = null, pendingRawPhoto = null, pendingConfig = null, isSaving = false) }
     }
 
     fun cancelCountdown() {
@@ -383,7 +487,6 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
             current.copy(
                 capabilities = capabilities,
                 settings = updatedSettings,
-                isCameraReady = true,
                 isCapturing = false,
                 zoomRatio = current.zoomRatio.coerceIn(capabilities.minZoomRatio, capabilities.maxZoomRatio),
             )
@@ -396,6 +499,15 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
     override fun onZoomChanged(ratio: Float) {
         _state.update { it.copy(zoomRatio = ratio) }
         persistState()
+    }
+
+    override fun onTapToFocus(normalizedX: Float, normalizedY: Float) {
+        _state.update {
+            it.copy(
+                focusPointNormalized = normalizedX to normalizedY,
+                focusTriggerCount = it.focusTriggerCount + 1,
+            )
+        }
     }
 
     override fun onFailure(failure: CameraXEngine.Failure) {
@@ -418,11 +530,12 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
         }
     }
 
-    override fun onPhotoCaptured(uri: android.net.Uri) {
+    override fun onPhotoCaptured(previewUri: android.net.Uri, rawUri: android.net.Uri) {
+        // 不把临时预览文件写入 lastCaptureUri，避免精修/重拍删除临时文件后相册入口悬空失效
         _state.update { current ->
             current.copy(
-                pendingPhoto = uri,
-                lastCaptureUri = uri,
+                pendingPhoto = previewUri,
+                pendingRawPhoto = rawUri,
                 isCapturing = false,
             )
         }
@@ -475,7 +588,9 @@ class CameraWatermarkComponent @AssistedInject internal constructor(
     fun interface Factory {
         operator fun invoke(
             componentContext: ComponentContext,
+            initialPresetId: String?,
             onGoBack: () -> Unit,
+            onNavigate: (Screen) -> Unit,
         ): CameraWatermarkComponent
     }
 }

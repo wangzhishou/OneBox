@@ -82,8 +82,6 @@
     <string name="camera_missing_info">เมื่อไม่ได้รับข้อมูล</string>
     <string name="camera_missing_placeholder">แสดงเป็น --</string>
     <string name="camera_missing_hide">ซ่อนทั้งบรรทัด</string>
-    <string name="camera_location_guide_title">เปิดตำแหน่งเพื่อให้ภาพถ่ายจดจำสถานที่ในขณะนั้น</string>
-    <string name="camera_location_guide_message">เขียนสถานที่ถ่ายและละติจูด/ลองจิจูดโดยอัตโนมัติ\nบันทึกความสูง สภาพอากาศ และลมแบบเรียลไทม์\nสามารถปิดได้ทุกเมื่อในการตั้งค่า</string>
     <string name="camera_allow_location">อนุญาตการระบุตำแหน่ง</string>
     <string name="camera_not_now">ยังไม่เปิดตอนนี้</string>
     <string name="camera_exposure_short">%1$.1f EV</string>
@@ -139,4 +137,11 @@
     <string name="camera_wb_cloudy">ฟ้าครึ้ม</string>
     <string name="camera_wb_twilight">พลบค่ำ</string>
     <string name="camera_wb_shade">เงา</string>
+
+    <string name="camera_classic_band_style">โทนแถบด้านล่าง</string>
+    <string name="camera_band_paper">กระดาษขาว</string>
+    <string name="camera_band_darkroom">ห้องมืด</string>
+    <string name="camera_classic_emblem">ตราสัญลักษณ์เลนส์</string>
+    <string name="camera_signature_text">ข้อความลายเซ็น</string>
+    <string name="camera_edit_in_watermarking">ปรับแต่ง</string>
 </resources>

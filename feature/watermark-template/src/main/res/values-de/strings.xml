@@ -6,4 +6,9 @@
     <string name="watermark_kind_divider">Trennlinie</string>
     <string name="watermark_template_apply">Anwenden</string>
     <string name="watermark_template_leica_classic">Leica Classic</string>
+
+    <string name="watermark_emblem_classic">Klassisch</string>
+    <string name="watermark_emblem_aperture">Blende</string>
+    <string name="watermark_emblem_film35">35mm</string>
+    <string name="watermark_emblem_studio">Siegel</string>
 </resources>
