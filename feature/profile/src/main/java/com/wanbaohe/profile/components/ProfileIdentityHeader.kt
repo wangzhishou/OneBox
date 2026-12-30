@@ -19,8 +19,11 @@
 
 package com.wanbaohe.profile.components
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -49,16 +53,24 @@ import com.shifenmiao.common.components.Avatar
 import com.shifenmiao.common.utils.BaseUtils
 import com.shifenmiao.core.R
 import com.shifenmiao.login.viewModel.LoginComponent
+import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBadge
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineGroup
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineLogin
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineNotifications
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
+import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
 import com.wanbaohe.core.ui.utils.provider.LocalComponentActivity
 import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.GlassSurface
+import com.wanbaohe.core.ui.widget.glass.glassBackground
+import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
+import com.wanbaohe.core.ui.widget.modifier.shapeByInteraction
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.notification.di.NotificationEntryPoint
 import com.wanbaohe.profile.screen.vipLevelList
@@ -68,7 +80,12 @@ import kotlinx.coroutines.launch
 private val headerStyle
     @Composable get() = MaterialTheme.typography.headlineSmallEmphasized.copy(fontSize = 28.sp, lineHeight = 34.sp)
 
-/** 用实际译文和字号判断能否并排，放不下时保留第二行的完整操作。 */
+private val HeaderPillVisualHeight = 34.dp
+private val HeaderPillIconSize = 16.dp
+private val HeaderPillIconGap = 6.dp
+private val HeaderAvatarVisualSize = 40.dp
+
+/** 用实际译文、图标和字号判断能否并排，放不下时在第二行展示完整胶囊操作。 */
 @Composable
 internal fun canInlineGuestActions(paneWidth: Dp): Boolean {
     if (LocalLoginState.current.isLogin) return false
@@ -77,12 +94,16 @@ internal fun canInlineGuestActions(paneWidth: Dp): Boolean {
     val local = stringResource(R.string.local_profile_short)
     val login = stringResource(R.string.profile_sign_in)
     val style = headerStyle
-    val label = MaterialTheme.typography.titleSmallEmphasized
+    val secondaryLabel = MaterialTheme.typography.labelLarge
+    val primaryLabel = MaterialTheme.typography.labelLargeEmphasized
+    val pageHorizontal = AppTheme.dimens.pageHorizontal
     val density = LocalDensity.current
-    val needed = remember(measurer, density, title, local, login, style, label) {
-        val width = measurer.measure(title, style).size.width +
-            measurer.measure(local, label).size.width + measurer.measure(login, label).size.width
-        with(density) { width.toDp() } + 112.dp
+    val needed = remember(measurer, density, title, local, login, style, secondaryLabel, primaryLabel, pageHorizontal) {
+        val textWidth = measurer.measure(title, style).size.width +
+            measurer.measure(local, secondaryLabel).size.width +
+            measurer.measure(login, primaryLabel).size.width
+        // 双胶囊固定占位：两枚图标与间距 + 胶囊左右内边距 + 标题与胶囊间距 + 左右页边距
+        with(density) { textWidth.toDp() } + pageHorizontal * 2 + 112.dp
     }
     return paneWidth >= needed
 }
@@ -94,9 +115,17 @@ internal fun ProfileIdentityHeader(state: LazyListState, inlineActions: Boolean)
     val navigate = LocalOnNavigate.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val openProfile = { navigate(Screen.UserInfo()) }
+    val pageHorizontal = AppTheme.dimens.pageHorizontal
+    // 校正 TopAppBar 默认 16dp 起始与 4dp 尾部 inset，使顶栏视觉边界与下方卡片严格对齐。
+    val startAdjust = (pageHorizontal - 16.dp).coerceAtLeast(0.dp)
+    val endAdjust = if (login.isLogin) {
+        (pageHorizontal - 8.dp).coerceAtLeast(0.dp)
+    } else {
+        (pageHorizontal - 4.dp).coerceAtLeast(0.dp)
+    }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = startAdjust, end = endAdjust),
+        horizontalArrangement = Arrangement.spacedBy(if (login.isLogin) 0.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -121,38 +150,150 @@ internal fun ProfileIdentityHeader(state: LazyListState, inlineActions: Boolean)
         )
         if (login.isLogin) {
             MessageCenterAction()
-            Avatar(
+            HeaderAvatarAction(
                 username = login.username,
                 nickname = login.nickname,
                 avatar = login.avatar,
-                modifier = Modifier.clip(CircleShape).clickable(
-                    role = Role.Button,
-                    onClickLabel = stringResource(R.string.profile_edit_profile),
-                    onClick = openProfile,
-                ),
+                onClick = openProfile,
             )
         } else if (inlineActions) {
-            Text(
+            HeaderActionPill(
                 text = stringResource(R.string.local_profile_short),
-                style = MaterialTheme.typography.titleSmallEmphasized,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clip(MaterialTheme.shapes.medium)
-                    .clickable(role = Role.Button) { navigate(Screen.LocalPersonalProfile) }
-                    .padding(horizontal = 8.dp).heightIn(min = 48.dp).wrapContentHeight(),
+                icon = Icons.Outlined.LineBadge,
+                primary = false,
+                onClick = { navigate(Screen.LocalPersonalProfile) },
             )
-            GlassSurface(
+            HeaderActionPill(
+                text = stringResource(R.string.profile_sign_in),
+                icon = Icons.Outlined.LineLogin,
+                primary = true,
                 onClick = { navigate(Screen.Login()) },
-                shape = OneBoxDesignSystem.pillShape,
-                pressedShape = OneBoxDesignSystem.pillShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                style = GlassStyle.Medium,
-                borderWidth = 0.dp,
-            ) {
-                Text(
-                    text = stringResource(R.string.profile_sign_in),
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    style = MaterialTheme.typography.titleSmallEmphasized,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeaderAvatarAction(
+    username: String,
+    nickname: String?,
+    avatar: String?,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.profile_edit_profile),
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Avatar(
+            username = username,
+            nickname = nickname,
+            avatar = avatar,
+            size = HeaderAvatarVisualSize,
+            shape = CircleShape,
+            modifier = Modifier
+                .clip(CircleShape)
+                .indication(interactionSource, LocalIndication.current),
+        )
+    }
+}
+
+/**
+ * 顶栏与次行统一的轻量玻璃胶囊：视觉高度收敛至 34dp 与大标题等高，
+ * 外层保留 48dp 最小触控热区，避免 M3 默认最小尺寸把胶囊本体撑成笨重椭圆。
+ */
+@Composable
+private fun HeaderActionPill(
+    text: String,
+    icon: ImageVector,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailingChevron: Boolean = false,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val animatedShape = shapeByInteraction(
+        shape = OneBoxDesignSystem.pillShape,
+        pressedShape = AutoCornersShape(OneBoxDesignSystem.smallRadius),
+        interactionSource = interactionSource,
+    )
+    val scheme = MaterialTheme.colorScheme
+    val containerColor = if (primary) {
+        TonalCardPaletteDefaults.tonedContainer(scheme.primaryContainer)
+    } else {
+        scheme.surfaceContainer
+    }
+    val textColor = if (primary) {
+        TonalCardPaletteDefaults.tonedContent(scheme.primaryContainer)
+    } else {
+        scheme.onSurface
+    }
+    val iconColor = if (primary) textColor else scheme.onSurfaceVariant
+    val glassStyle = if (primary) GlassStyle.Dense else GlassStyle.Thin
+    val startPadding = if (primary) 12.dp else 10.dp
+    val endPadding = when {
+        trailingChevron -> 8.dp
+        primary -> 14.dp
+        else -> 12.dp
+    }
+
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = HeaderPillVisualHeight)
+                .glassBackground(
+                    style = glassStyle,
+                    color = containerColor,
+                    shape = animatedShape,
+                    borderWidth = 0.dp,
+                )
+                .clip(animatedShape)
+                .indication(interactionSource, LocalIndication.current)
+                .padding(start = startPadding, end = endPadding, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(HeaderPillIconGap),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(HeaderPillIconSize),
+                tint = iconColor,
+            )
+            Text(
+                text = text,
+                style = if (primary) {
+                    MaterialTheme.typography.labelLargeEmphasized
+                } else {
+                    MaterialTheme.typography.labelLarge
+                },
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (trailingChevron) {
+                Icon(
+                    imageVector = Icons.Outlined.LineKeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
+                    tint = iconColor,
                 )
             }
         }
@@ -171,47 +312,41 @@ internal fun ProfileActions(loginComponent: LoginComponent) {
         modifier = Modifier.fillMaxWidth(),
         config = {
             wrap(FlexWrap.Wrap)
-            columnGap(24.dp)
+            columnGap(8.dp)
         },
     ) {
         if (login.isLogin) {
             val level = vipLevelList.getOrNull(login.vipLevel) ?: vipLevelList.first()
-            IdentityLink(
-                stringResource(R.string.profile_level_label, login.vipLevel, stringResource(level.nameRes)),
+            HeaderActionPill(
+                text = stringResource(R.string.profile_level_label, login.vipLevel, stringResource(level.nameRes)),
+                icon = Icons.Outlined.LineStar,
                 primary = true,
-            ) { navigate(Screen.VipLevel()) }
+                trailingChevron = true,
+                onClick = { navigate(Screen.VipLevel()) },
+            )
             InvitationCodeAction(loginComponent) { open ->
-                IdentityLink(stringResource(R.string.profile_user_info_invitation_code), onClick = open)
+                HeaderActionPill(
+                    text = stringResource(R.string.profile_user_info_invitation_code),
+                    icon = Icons.Outlined.LineGroup,
+                    primary = false,
+                    trailingChevron = true,
+                    onClick = open,
+                )
             }
         } else {
-            IdentityLink(stringResource(R.string.profile_sign_in), primary = true) {
-                navigate(Screen.Login())
-            }
-            IdentityLink(stringResource(R.string.local_profile_short)) {
-                navigate(Screen.LocalPersonalProfile)
-            }
+            HeaderActionPill(
+                text = stringResource(R.string.profile_sign_in),
+                icon = Icons.Outlined.LineLogin,
+                primary = true,
+                onClick = { navigate(Screen.Login()) },
+            )
+            HeaderActionPill(
+                text = stringResource(R.string.local_profile_short),
+                icon = Icons.Outlined.LineBadge,
+                primary = false,
+                onClick = { navigate(Screen.LocalPersonalProfile) },
+            )
         }
-    }
-}
-
-@Composable
-private fun IdentityLink(text: String, primary: Boolean = false, onClick: () -> Unit) {
-    val color = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = Modifier.heightIn(min = 48.dp)
-            .clip(MaterialTheme.shapes.small)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            text,
-            modifier = Modifier.weight(1f, fill = false),
-            style = if (primary) MaterialTheme.typography.titleSmallEmphasized else MaterialTheme.typography.bodyMedium,
-            color = color,
-        )
-        Icon(Icons.Outlined.LineKeyboardArrowRight, null, Modifier.size(OneBoxDesignSystem.chevronSize), color)
     }
 }
 

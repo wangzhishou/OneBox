@@ -110,7 +110,7 @@ fun ProfileScreen(
                         item(key = "identity", contentType = "actions") { ProfileActions(loginComponent) }
                     }
                     item(key = "assets", contentType = "assets") {
-                        Spacer(Modifier.height(if (inline) 12.dp else 4.dp))
+                        Spacer(Modifier.height(if (inline) 8.dp else 4.dp))
                         ProfileAssetSection()
                     }
                     profileGroups(groups, render) { !split || it == ProfileSetting.AIGroup }
