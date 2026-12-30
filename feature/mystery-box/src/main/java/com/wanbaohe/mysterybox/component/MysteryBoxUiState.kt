@@ -56,7 +56,7 @@ data class MysteryBoxUiState(
     val cooldownSec: Int = 30,
     val nextAvailableAtSec: Long = 0L,
     val cooldownRemainingSec: Int = 0,
-    val maxPoints: Int = 30,
+    val maxPoints: Int = 100,
     val catalogSize: Int = 0,
     val currentReveal: MysteryBoxReveal? = null,
     val discoveredItems: List<MysteryBoxDiscoveredItem> = emptyList(),

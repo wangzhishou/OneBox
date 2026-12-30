@@ -291,7 +291,7 @@ class MysteryBoxService @Inject constructor(
         const val DEFAULT_DAILY_LIMIT = 3
         const val DEFAULT_COOLDOWN_SEC = 30
         const val DEFAULT_MIN_CLAIM_DELAY_SEC = 2
-        const val DEFAULT_MAX_POINTS = 30
+        const val DEFAULT_MAX_POINTS = 100
     }
 }
 
