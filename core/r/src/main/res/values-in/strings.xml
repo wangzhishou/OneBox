@@ -2273,7 +2273,7 @@
     <string name="points_reward_byok_tag">0 poin</string>
     <string name="points_tier_recommended">Disarankan</string>
     <string name="foss_donate_external_badge">Browser eksternal</string>
-    <string name="foss_donate_member_id_hint">Cantumkan ID Anggota Anda di catatan donasi agar poin dapat dikirimkan.</string>
+    <string name="foss_donate_member_id_hint">Cantumkan Member ID di catatan Ko-fi. Poin ditambahkan secara manual setelah verifikasi (tidak instan). Untuk poin otomatis dan instan, gunakan pembelian dalam aplikasi di Google Play.</string>
     <string name="foss_donate_member_id_label">ID Anggota: %s</string>
     <string name="foss_donate_login_to_view_id">Masuk untuk melihat ID Anggota</string>
     <string name="foss_donate_open_browser">Donasi di Browser</string>
@@ -2972,4 +2972,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">HTTP tanpa enkripsi diblokir oleh kebijakan keamanan jaringan. Gunakan HTTPS (mis. Tailscale Serve, Cloudflare Tunnel, atau reverse proxy).</string>
     <string name="ai_engine_fetch_models_error_timeout">Waktu koneksi habis. Periksa URL endpoint, status server, dan akses jaringan lokal.</string>
     <string name="ai_engine_fetch_models_error_unreachable">Tidak dapat terhubung ke server. Periksa URL endpoint dan koneksi jaringan.</string>
+    <string name="foss_cloud_quota_title">Kredit gratis dan AI cloud di FOSS</string>
+    <string name="foss_cloud_quota_desc">FOSS bebas iklan, dan semua alat lokal serta kunci API Anda sendiri (BYOK) sepenuhnya gratis. AI cloud menimbulkan biaya komputasi nyata, jadi FOSS hanya menyediakan kuota uji coba harian kecil (hingga %1$d poin/hari dari game). Untuk kredit gratis lebih banyak lewat iklan berhadiah atau pembelian instan, gunakan versi Google Play. Masuk dengan akun email yang sama — kredit dibagikan di kedua versi.</string>
+    <string name="foss_cloud_quota_play_action">Dapatkan di Google Play</string>
+    <string name="foss_cloud_quota_byok_action">Pakai kunci API saya</string>
+    <string name="foss_daily_reward_cap_toast">Kuota uji coba harian FOSS tercapai. Dapatkan kredit gratis lebih banyak lewat iklan berhadiah di Google Play (kredit dibagikan di akun yang sama).</string>
 </resources>

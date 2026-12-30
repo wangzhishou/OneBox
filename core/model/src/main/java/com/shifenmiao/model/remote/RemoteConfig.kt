@@ -474,6 +474,9 @@ data class RemoteConfig(
      * 仅国内渠道展示，海外(google / foss)忽略。必须追加在 Parcelable 末尾。
      */
     val aiImageNotice: String? = null,
+
+    /** 邀请好友奖励积分展示值（须与服务端实发一致）；默认 500，下发 <=0 时隐藏积分页邀请卡片。必须追加在 Parcelable 末尾。 */
+    val inviteRewardPoints: Int? = 500,
 ) : Parcelable {
 
     /**
@@ -571,6 +574,7 @@ data class RemoteConfig(
         r2Download = mergeField(net.r2Download, r2Download),
         mysteryBox = mergeField(net.mysteryBox, mysteryBox),
         aiImageNotice = mergeField(net.aiImageNotice, aiImageNotice) { !it.isNullOrBlank() },
+        inviteRewardPoints = mergeField(net.inviteRewardPoints, inviteRewardPoints),
     )
 
     /**
@@ -657,7 +661,8 @@ data class RemoteConfig(
                 poemDbSha256 == other.poemDbSha256 &&
                 r2Download == other.r2Download &&
                 mysteryBox == other.mysteryBox &&
-                aiImageNotice == other.aiImageNotice
+                aiImageNotice == other.aiImageNotice &&
+                inviteRewardPoints == other.inviteRewardPoints
     }
 
     override fun hashCode(): Int {
@@ -730,7 +735,8 @@ data class RemoteConfig(
             poemDbSha256,
             r2Download,
             mysteryBox,
-            aiImageNotice
+            aiImageNotice,
+            inviteRewardPoints
         )
     }
 }

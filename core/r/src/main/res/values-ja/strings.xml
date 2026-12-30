@@ -2277,7 +2277,7 @@
     <string name="points_reward_byok_tag">消費 0</string>
     <string name="points_tier_recommended">おすすめ</string>
     <string name="foss_donate_external_badge">外部ブラウザ</string>
-    <string name="foss_donate_member_id_hint">ポイント付与のため、支援メッセージに会員IDをご記入ください。</string>
+    <string name="foss_donate_member_id_hint">Ko-fiの備考欄に会員IDをご記入ください。ポイントは確認後に手動で付与されます（即時ではありません）。即時自動付与をご希望の場合は、Google Play版のアプリ内購入をご利用ください。</string>
     <string name="foss_donate_member_id_label">会員ID：%s</string>
     <string name="foss_donate_login_to_view_id">ログインして会員IDを表示</string>
     <string name="foss_donate_open_browser">ブラウザで支援する</string>
@@ -2982,4 +2982,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">ネットワークセキュリティポリシーにより平文 HTTP がブロックされました。HTTPS（Tailscale Serve、Cloudflare Tunnel、リバースプロキシなど）を使用してください。</string>
     <string name="ai_engine_fetch_models_error_timeout">接続がタイムアウトしました。エンドポイント URL、サーバー状態、ローカルネットワーク権限を確認してください。</string>
     <string name="ai_engine_fetch_models_error_unreachable">サーバーに接続できません。エンドポイント URL とネットワーク接続を確認してください。</string>
+    <string name="foss_cloud_quota_title">FOSS版の無料ポイントとクラウドAI</string>
+    <string name="foss_cloud_quota_desc">FOSS版に広告はなく、ローカルツールと独自のAPIキー（BYOK）はすべて完全無料です。クラウドAIには実際の計算コストがかかるため、FOSS版の無料枠は少額のお試し分のみです（ゲームで1日最大%1$dポイント）。リワード広告やアプリ内購入でより多くのポイントを得るには、Google Play版をご利用ください。同じメールアドレスのアカウントでログインすれば、ポイントは両バージョンで共通です。</string>
+    <string name="foss_cloud_quota_play_action">Google Playで入手</string>
+    <string name="foss_cloud_quota_byok_action">自分のAPIキーを使う</string>
+    <string name="foss_daily_reward_cap_toast">FOSS版の1日のお試しポイント上限に達しました。Google Play版のリワード広告でもっと無料ポイントを獲得できます（同じアカウントで共通）。</string>
 </resources>

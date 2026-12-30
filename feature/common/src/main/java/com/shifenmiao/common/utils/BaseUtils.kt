@@ -24,6 +24,7 @@ import com.shifenmiao.core.R
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.ai.Conversation
+import com.shifenmiao.model.channel.FlavorType
 import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.points.ConsumePoints
 import com.shifenmiao.model.points.ConsumePointsEvent
@@ -175,7 +176,11 @@ object BaseUtils {
                     onFailure(it)
                 },
                 onFailureWithCode = { code, errorCode, msg ->
-                    AppToastHost.showFailureToast(msg)
+                    if (code == 429 && FlavorType.fromName() == FlavorType.FOSS) {
+                        AppToastHost.showToast(R.string.foss_daily_reward_cap_toast)
+                    } else {
+                        AppToastHost.showFailureToast(msg)
+                    }
                     onFailureWithCode?.invoke(code, errorCode, msg) ?: onFailure(msg)
                 },
             )

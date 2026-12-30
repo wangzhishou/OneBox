@@ -33,6 +33,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -118,9 +121,11 @@ import com.wanbaohe.core.ui.utils.provider.LocalLoginState
 import com.wanbaohe.core.ui.utils.provider.LocalScreenSize
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassBadge
+import com.wanbaohe.core.ui.widget.glass.GlassButton
 import com.wanbaohe.core.ui.widget.glass.GlassCircularProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassLinearProgressIndicator
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.glass.glassMedium
 import com.wanbaohe.core.ui.widget.glass.glassRegular
@@ -274,6 +279,7 @@ fun ColumnScope.BuyCoffeeBody(
     val survive30sWinPoints = remoteConfig.survive30sWinPoints ?: DEFAULT_SURVIVE30S_WIN_POINTS
     val adWatchRewardPoints = remoteConfig.adWatchRewardPoints ?: DEFAULT_AD_WATCH_REWARD_POINTS
     val boardGameWinRewardPoints = remoteConfig.boardGameWinRewardPoints ?: DEFAULT_BOARD_GAME_WIN_REWARD_POINTS
+    val inviteRewardPoints = remoteConfig.inviteRewardPoints ?: DEFAULT_INVITE_REWARD_POINTS
     val mysteryBoxConfig = remoteConfig.mysteryBox
     val showMysteryBoxEntry = (mysteryBoxConfig?.enabled != false) && (mysteryBoxConfig?.entryVisibleInEarnCenter != false)
     val mysteryBoxMaxPoints = mysteryBoxConfig?.maxPoints ?: DEFAULT_MYSTERY_BOX_MAX_POINTS
@@ -285,6 +291,7 @@ fun ColumnScope.BuyCoffeeBody(
         survive30sWinPoints,
         adWatchRewardPoints,
         boardGameWinRewardPoints,
+        inviteRewardPoints,
         onNavigateToPlayGame,
         onNavigateToPinball,
         onNavigateToSnake,
@@ -334,21 +341,23 @@ fun ColumnScope.BuyCoffeeBody(
                     )
                 )
             }
-            add(
-                FreePathEntry(
-                    key = "invite_code",
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
-                    titleRes = R.string.invite_earn_entry,
-                    subtitleRes = R.string.invite_earn_subtitle,
-                    rewardTagRes = R.string.points_reward_invite_tag,
-                    rewardAmount = DEFAULT_INVITE_REWARD_POINTS,
-                    onClick = {
-                        ActionUtils.showLogin(source = "points_card_invite") {
-                            showInviteDialog.value = true
-                        }
-                    },
+            if (inviteRewardPoints > 0) {
+                add(
+                    FreePathEntry(
+                        key = "invite_code",
+                        icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.PersonAdd,
+                        titleRes = R.string.invite_earn_entry,
+                        subtitleRes = R.string.invite_earn_subtitle,
+                        rewardTagRes = R.string.points_reward_invite_tag,
+                        rewardAmount = inviteRewardPoints,
+                        onClick = {
+                            ActionUtils.showLogin(source = "points_card_invite") {
+                                showInviteDialog.value = true
+                            }
+                        },
+                    )
                 )
-            )
+            }
             add(
                 FreePathEntry(
                     key = "play_game",
@@ -482,7 +491,15 @@ fun ColumnScope.BuyCoffeeBody(
             }
         }
         item(key = "top_info", contentType = "info") {
-            topContent()
+            if (FlavorType.fromName() == FlavorType.FOSS) {
+                FossCloudQuotaCard(
+                    dailyGamePoints = survive30sWinPoints.coerceAtLeast(0),
+                    onNavigateToAddEngine = onNavigateToAddEngine,
+                    modifier = Modifier.padding(horizontal = AppTheme.dimens.pageHorizontal),
+                )
+            } else {
+                topContent()
+            }
         }
         // 免费获取区域: 横向滚动卡片(自带 API Key / 看广告赚积分 / 玩游戏赚积分)
         // 用 tertiaryContainer 徽章 + 轻薄 glassRegular 卡片与下方付费区明显区分
@@ -1149,6 +1166,87 @@ private fun FossExternalDonateSection(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FossCloudQuotaCard(
+    dailyGamePoints: Int,
+    onNavigateToAddEngine: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .glassMedium(
+                shape = ThemeCorners(OneBoxDesignSystem.largeRadius),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            )
+            .padding(AppTheme.dimens.paddingNormal),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(id = R.string.foss_cloud_quota_title),
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = stringResource(id = R.string.foss_cloud_quota_desc, dailyGamePoints),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.End)
+                columnGap(8.dp)
+                rowGap(8.dp)
+            },
+        ) {
+            GlassTonalButton(
+                onClick = onNavigateToAddEngine,
+                borderWidth = 0.dp,
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineKey,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(id = R.string.foss_cloud_quota_byok_action),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            GlassButton(
+                onClick = { openGooglePlayStorePage(context) },
+                borderWidth = 0.dp,
+            ) {
+                Icon(
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineOpenInBrowser,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(id = R.string.foss_cloud_quota_play_action),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+    }
+}
+
+private fun openGooglePlayStorePage(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=com.shifenmiao.app".toUri())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }.onFailure {
+        AppToastHost.showToast(R.string.open_url_failed)
     }
 }
 

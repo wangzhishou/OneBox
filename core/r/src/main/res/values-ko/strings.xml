@@ -2273,7 +2273,7 @@
     <string name="points_reward_byok_tag">소모 0</string>
     <string name="points_tier_recommended">추천</string>
     <string name="foss_donate_external_badge">외부 브라우저</string>
-    <string name="foss_donate_member_id_hint">포인트 지급을 위해 후원 메시지에 회원 ID를 입력해 주세요.</string>
+    <string name="foss_donate_member_id_hint">Ko-fi 후원 메모에 회원 ID를 적어 주세요. 확인 후 수동으로 포인트가 지급됩니다(즉시 지급 아님). 즉시 자동 지급을 원하면 Google Play 앱 내 구매를 이용하세요.</string>
     <string name="foss_donate_member_id_label">회원 ID: %s</string>
     <string name="foss_donate_login_to_view_id">로그인하여 회원 ID 보기</string>
     <string name="foss_donate_open_browser">브라우저에서 후원하기</string>
@@ -2984,4 +2984,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">네트워크 보안 정책에 의해 일반 HTTP가 차단되었습니다. HTTPS(Tailscale Serve, Cloudflare Tunnel 또는 리버스 프록시 등)를 사용하세요.</string>
     <string name="ai_engine_fetch_models_error_timeout">연결 시간이 초과되었습니다. 엔드포인트 URL, 서버 상태 및 로컬 네트워크 권한을 확인하세요.</string>
     <string name="ai_engine_fetch_models_error_unreachable">서버에 연결할 수 없습니다. 엔드포인트 URL과 네트워크 연결을 확인하세요.</string>
+    <string name="foss_cloud_quota_title">FOSS 무상 포인트 및 클라우드 AI</string>
+    <string name="foss_cloud_quota_desc">FOSS 버전은 광고가 없으며 모든 로컬 도구와 자체 API 키(BYOK)를 완전히 무상으로 사용할 수 있습니다. 클라우드 AI는 실제 컴퓨팅 비용이 들기 때문에 FOSS 버전에서는 소량의 일일 체험 포인트만 제공합니다(게임으로 하루 최대 %1$d포인트). 리워드 광고나 인앱 결제로 더 많은 포인트를 받으려면 Google Play 버전을 이용하세요. 같은 이메일 계정으로 로그인하면 포인트가 두 버전 간에 공유됩니다.</string>
+    <string name="foss_cloud_quota_play_action">Google Play에서 받기</string>
+    <string name="foss_cloud_quota_byok_action">내 API 키 사용</string>
+    <string name="foss_daily_reward_cap_toast">FOSS 일일 체험 포인트를 모두 사용했습니다. Google Play의 리워드 광고에서 더 많은 포인트를 받으세요(같은 계정에서 공유).</string>
 </resources>

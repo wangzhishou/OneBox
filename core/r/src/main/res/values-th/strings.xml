@@ -2181,7 +2181,7 @@
     <string name="points_reward_byok_tag">ใช้ 0 คะแนน</string>
     <string name="points_tier_recommended">แนะนำ</string>
     <string name="foss_donate_external_badge">เบราว์เซอร์ภายนอก</string>
-    <string name="foss_donate_member_id_hint">เมื่อให้ทิปโปรดกรอกหมายเลขสมาชิกของคุณในข้อความ เพื่อให้เราออกคะแนนให้</string>
+    <string name="foss_donate_member_id_hint">โปรดระบุรหัสสมาชิกในโน้ตของ Ko-fi คะแนนจะเพิ่มด้วยตนเองหลังตรวจสอบ (ไม่ทันที) หากต้องการคะแนนอัตโนมัติทันที โปรดใช้การซื้อในแอปของ Google Play</string>
     <string name="foss_donate_member_id_label">หมายเลขสมาชิก: %s</string>
     <string name="foss_donate_login_to_view_id">เข้าสู่ระบบเพื่อดูหมายเลขสมาชิก</string>
     <string name="foss_donate_open_browser">ไปที่เบราว์เซอร์เพื่อสนับสนุน</string>
@@ -2882,4 +2882,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">นโยบายความปลอดภัยเครือข่ายบล็อก HTTP แบบไม่เข้ารหัส โปรดใช้ HTTPS (เช่น Tailscale Serve, Cloudflare Tunnel หรือ Reverse Proxy)</string>
     <string name="ai_engine_fetch_models_error_timeout">หมดเวลาการเชื่อมต่อ โปรดตรวจสอบ URL ปลายทาง สถานะเซิร์ฟเวอร์ และสิทธิ์เครือข่ายท้องถิ่น</string>
     <string name="ai_engine_fetch_models_error_unreachable">ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ โปรดตรวจสอบ URL ปลายทางและการเชื่อมต่อเครือข่าย</string>
+    <string name="foss_cloud_quota_title">คะแนนฟรีและ AI บนคลาวด์ใน FOSS</string>
+    <string name="foss_cloud_quota_desc">FOSS ไม่มีโฆษณา เครื่องมือในเครื่องทั้งหมดและ API Key ของคุณเอง (BYOK) ใช้ฟรีได้เต็มที่ เนื่องจาก AI บนคลาวด์มีต้นทุนการประมวลผลจริง FOSS จึงให้เครดิตทดลองรายวันเพียงเล็กน้อย (สูงสุด %1$d คะแนนต่อวันจากเกม) สำหรับเครดิตฟรีที่มากกว่าจากการดูโฆษณารับรางวัลหรือซื้อแบบทันที โปรดใช้เวอร์ชัน Google Play เข้าสู่ระบบด้วยบัญชีอีเมลเดียวกัน คะแนนจะใช้ร่วมกันได้ทั้งสองเวอร์ชัน</string>
+    <string name="foss_cloud_quota_play_action">รับใน Google Play</string>
+    <string name="foss_cloud_quota_byok_action">ใช้ API Key ของฉันเอง</string>
+    <string name="foss_daily_reward_cap_toast">ถึงเพดานคะแนนทดลองรายวันของ FOSS แล้ว รับคะแนนฟรีเพิ่มได้จากโฆษณารับรางวัลใน Google Play (คะแนนใช้ร่วมกันในบัญชีเดียวกัน)</string>
 </resources>

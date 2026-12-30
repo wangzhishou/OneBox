@@ -49,6 +49,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -315,19 +316,49 @@ class AdWatchComponent @AssistedInject internal constructor(
         ActionUtils.showLogin(source = SOURCE) { flushPending() }
     }
 
+    /**
+     * 服务端按 ad_watch 单次固定分值发奖, 因此 N 条待领积分必须拆成 N 次独立请求(各带独立幂等 bizId),
+     * 避免合并成一笔只发一次分值, 或因 req.Points 超过 max_per_request 被拒后丢失本地挂起记录。
+     */
     private fun flushPending() {
         if (!TokenStorage.isLogin()) return
         val points = pendingPoints()
         if (points <= 0) return
         mmkv.encode(KEY_PENDING, 0)
         publishCounts()
-        BaseUtils.rewardPoints(
-            points = points,
-            desc = REWARD_DESC,
-            source = SOURCE,
-            bizId = UUID.randomUUID().toString(),
-            showToast = true,
-        )
+
+        val unitPoints = rewardPoints
+        val count = ((points + unitPoints - 1) / unitPoints).coerceAtLeast(1)
+        val finished = AtomicInteger(0)
+        val succeeded = AtomicInteger(0)
+        repeat(count) {
+            BaseUtils.rewardPoints(
+                points = unitPoints,
+                desc = REWARD_DESC,
+                source = SOURCE,
+                bizId = UUID.randomUUID().toString(),
+                showToast = false,
+                onSuccess = {
+                    succeeded.incrementAndGet()
+                    notifyBatchDoneIfNeeded(finished, succeeded, count, unitPoints)
+                },
+                onFailure = {
+                    notifyBatchDoneIfNeeded(finished, succeeded, count, unitPoints)
+                },
+            )
+        }
+    }
+
+    private fun notifyBatchDoneIfNeeded(
+        finished: AtomicInteger,
+        succeeded: AtomicInteger,
+        count: Int,
+        unitPoints: Int,
+    ) {
+        if (finished.incrementAndGet() == count) {
+            val earned = succeeded.get() * unitPoints
+            if (earned > 0) BaseUtils.showRewardPointsToast(earned)
+        }
     }
 
     /** 加载失败后重试 */

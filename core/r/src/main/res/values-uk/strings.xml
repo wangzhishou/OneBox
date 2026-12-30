@@ -2226,7 +2226,7 @@
     <string name="points_reward_byok_tag">0 балів витрачено</string>
     <string name="points_tier_recommended">Рекомендовано</string>
     <string name="foss_donate_external_badge">Зовнішній браузер</string>
-    <string name="foss_donate_member_id_hint">Під час донату вкажіть у повідомленні свій номер учасника, щоб ми могли нарахувати вам бали.</string>
+    <string name="foss_donate_member_id_hint">Вкажіть ID учасника в нотатці Ko-fi. Бали додаються вручну після перевірки (не миттєво). Для автоматичного й миттєвого нарахування використовуйте покупки в застосунку через Google Play.</string>
     <string name="foss_donate_member_id_label">Номер учасника: %s</string>
     <string name="foss_donate_login_to_view_id">Увійдіть, щоб переглянути номер учасника</string>
     <string name="foss_donate_open_browser">Перейти до браузера для підтримки</string>
@@ -2919,4 +2919,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">Незашифрований HTTP заблоковано політикою безпеки мережі. Використовуйте HTTPS (наприклад, Tailscale Serve, Cloudflare Tunnel або зворотний проксі).</string>
     <string name="ai_engine_fetch_models_error_timeout">Час очікування підключення вичерпано. Перевірте URL кінцевої точки, стан сервера та доступ до локальної мережі.</string>
     <string name="ai_engine_fetch_models_error_unreachable">Не вдалося підключитися до сервера. Перевірте URL кінцевої точки та підключення до мережі.</string>
+    <string name="foss_cloud_quota_title">Безкоштовні бали та хмарний ШІ в FOSS</string>
+    <string name="foss_cloud_quota_desc">FOSS не містить реклами, усі локальні інструменти та ваші власні ключі API (BYOK) повністю безкоштовні. Хмарний ШІ має реальні витрати на обчислення, тому FOSS дає лише невелику щоденну пробну норму (до %1$d балів на день у іграх). Для більшої кількості безкоштовних балів за рекламу або миттєвих покупок використовуйте версію Google Play. Увійдіть з тим самим email-акаунтом — бали спільні для обох версій.</string>
+    <string name="foss_cloud_quota_play_action">Отримати в Google Play</string>
+    <string name="foss_cloud_quota_byok_action">Використати мій ключ API</string>
+    <string name="foss_daily_reward_cap_toast">Щоденну пробну норму балів FOSS вичерпано. Більше безкоштовних балів за рекламу в Google Play (бали спільні для одного акаунта).</string>
 </resources>

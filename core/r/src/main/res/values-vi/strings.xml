@@ -2271,7 +2271,7 @@
     <string name="points_reward_byok_tag">0 tốn điểm</string>
     <string name="points_tier_recommended">Đề xuất</string>
     <string name="foss_donate_external_badge">Trình duyệt ngoài</string>
-    <string name="foss_donate_member_id_hint">Vui lòng ghi Mã thành viên vào lời nhắn ủng hộ để chúng tôi cộng điểm cho bạn.</string>
+    <string name="foss_donate_member_id_hint">Ghi ID thành viên trong ghi chú Ko-fi. Điểm được cộng thủ công sau khi xác minh (không tức thì). Để nhận điểm tự động và ngay lập tức, hãy dùng mua trong ứng dụng của Google Play.</string>
     <string name="foss_donate_member_id_label">Mã thành viên: %s</string>
     <string name="foss_donate_login_to_view_id">Đăng nhập để xem Mã thành viên</string>
     <string name="foss_donate_open_browser">Ủng hộ qua trình duyệt</string>
@@ -2970,4 +2970,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">HTTP không mã hóa bị chặn bởi chính sách bảo mật mạng. Hãy dùng HTTPS (ví dụ: Tailscale Serve, Cloudflare Tunnel hoặc reverse proxy).</string>
     <string name="ai_engine_fetch_models_error_timeout">Kết nối quá thời gian chờ. Hãy kiểm tra URL điểm cuối, trạng thái máy chủ và quyền mạng cục bộ.</string>
     <string name="ai_engine_fetch_models_error_unreachable">Không thể kết nối đến máy chủ. Hãy kiểm tra URL điểm cuối và kết nối mạng.</string>
+    <string name="foss_cloud_quota_title">Điểm miễn phí và AI đám mây trên FOSS</string>
+    <string name="foss_cloud_quota_desc">FOSS không có quảng cáo, mọi công cụ cục bộ và khóa API riêng của bạn (BYOK) đều hoàn toàn miễn phí. AI đám mây tốn chi phí tính toán thực tế nên FOSS chỉ cung cấp hạn mức dùng thử nhỏ mỗi ngày (tối đa %1$d điểm/ngày từ trò chơi). Để có nhiều điểm miễn phí hơn qua quảng cáo thưởng hoặc mua ngay, hãy dùng bản Google Play. Đăng nhập cùng tài khoản email — điểm được dùng chung giữa hai phiên bản.</string>
+    <string name="foss_cloud_quota_play_action">Tải trên Google Play</string>
+    <string name="foss_cloud_quota_byok_action">Dùng khóa API của tôi</string>
+    <string name="foss_daily_reward_cap_toast">Đã hết hạn mức điểm dùng thử FOSS hôm nay. Nhận thêm điểm miễn phí qua quảng cáo thưởng trên Google Play (điểm dùng chung trên cùng tài khoản).</string>
 </resources>

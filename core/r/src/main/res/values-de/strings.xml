@@ -2284,7 +2284,7 @@
     <string name="points_reward_byok_tag">0 Pkt.</string>
     <string name="points_tier_recommended">Empfohlen</string>
     <string name="foss_donate_external_badge">Externer Browser</string>
-    <string name="foss_donate_member_id_hint">Bitte gib deine Mitglieder-ID in der Spendennachricht an, damit wir deine Punkte gutschreiben können.</string>
+    <string name="foss_donate_member_id_hint">Bitte die Mitglieder-ID im Ko-fi-Kommentar angeben. Punkte werden nach Prüfung manuell gutgeschrieben (nicht sofort). Für sofortige automatische Punkte In-App-Käufe auf Google Play nutzen.</string>
     <string name="foss_donate_member_id_label">Mitglieder-ID: %s</string>
     <string name="foss_donate_login_to_view_id">Anmelden, um Mitglieder-ID zu sehen</string>
     <string name="foss_donate_open_browser">Im Browser spenden</string>
@@ -2983,4 +2983,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">Unverschlüsseltes HTTP wird durch die Netzwerksicherheitsrichtlinie blockiert. Verwenden Sie HTTPS (z. B. Tailscale Serve, Cloudflare Tunnel oder Reverse-Proxy).</string>
     <string name="ai_engine_fetch_models_error_timeout">Zeitüberschreitung bei der Verbindung. Prüfen Sie Endpunkt-URL, Serverstatus und Zugriff auf das lokale Netzwerk.</string>
     <string name="ai_engine_fetch_models_error_unreachable">Server nicht erreichbar. Prüfen Sie Endpunkt-URL und Netzwerkverbindung.</string>
+    <string name="foss_cloud_quota_title">Gratis-Punkte und Cloud-KI in FOSS</string>
+    <string name="foss_cloud_quota_desc">FOSS enthält keine Werbung; alle lokalen Tools und eigene API-Schlüssel (BYOK) bleiben vollständig kostenlos. Cloud-KI verursacht echte Rechenkosten, daher gibt es in FOSS nur ein kleines tägliches Testkontingent (bis zu %1$d Punkte/Tag durch Spiele). Für mehr Gratis-Punkte durch Werbevideos oder sofortige Käufe nutze die Google-Play-Version. Mit demselben E-Mail-Konto anmelden – Punkte werden zwischen beiden Versionen geteilt.</string>
+    <string name="foss_cloud_quota_play_action">Auf Google Play laden</string>
+    <string name="foss_cloud_quota_byok_action">Eigenen API-Schlüssel nutzen</string>
+    <string name="foss_daily_reward_cap_toast">Tägliches FOSS-Testkontingent erreicht. Mehr Gratis-Punkte durch Werbevideos in der Google-Play-Version (Punkte sind kontoweit geteilt).</string>
 </resources>

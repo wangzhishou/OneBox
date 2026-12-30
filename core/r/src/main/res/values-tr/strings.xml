@@ -2284,7 +2284,7 @@
     <string name="points_reward_byok_tag">0 puan</string>
     <string name="points_tier_recommended">Önerilen</string>
     <string name="foss_donate_external_badge">Harici tarayıcı</string>
-    <string name="foss_donate_member_id_hint">Puanlarınızın tanımlanması için lütfen bağış notuna Üye ID\'nizi yazın.</string>
+    <string name="foss_donate_member_id_hint">Ko-fi notuna Üye ID\'nizi yazın. Puanlar doğrulama sonrası manuel olarak eklenir (anında değildir). Anında ve otomatik puan için Google Play uygulama içi satın alımları kullanın.</string>
     <string name="foss_donate_member_id_label">Üye ID: %s</string>
     <string name="foss_donate_login_to_view_id">Üye ID\'yi görmek için giriş yapın</string>
     <string name="foss_donate_open_browser">Tarayıcıda Bağış Yap</string>
@@ -2995,4 +2995,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">Şifresiz HTTP, ağ güvenlik politikası tarafından engellendi. HTTPS kullanın (ör. Tailscale Serve, Cloudflare Tunnel veya ters proxy).</string>
     <string name="ai_engine_fetch_models_error_timeout">Bağlantı zaman aşımına uğradı. Uç nokta URL’sini, sunucu durumunu ve yerel ağ iznini kontrol edin.</string>
     <string name="ai_engine_fetch_models_error_unreachable">Sunucuya ulaşılamıyor. Uç nokta URL’sini ve ağ bağlantısını kontrol edin.</string>
+    <string name="foss_cloud_quota_title">FOSS ücretsiz puanları ve bulut AI</string>
+    <string name="foss_cloud_quota_desc">FOSS reklamsızdır; tüm yerel araçlar ve kendi API anahtarlarınız (BYOK) tamamen ücretsiz kalır. Barındırılan bulut AI gerçek hesaplama maliyetine sahiptir, bu yüzden FOSS yalnızca küçük bir günlük deneme hakkı sunar (oyunlardan günde en fazla %1$d puan). Ödüllü reklamlarla daha fazla ücretsiz puan veya anında satın alma için Google Play sürümünü kullanın. Aynı e-posta hesabıyla giriş yapın — puanlar iki sürümde de ortaktır.</string>
+    <string name="foss_cloud_quota_play_action">Google Play\'den indir</string>
+    <string name="foss_cloud_quota_byok_action">Kendi API anahtarımı kullan</string>
+    <string name="foss_daily_reward_cap_toast">Günlük FOSS deneme puanı limiti doldu. Google Play\'de ödüllü reklamlarla daha fazla ücretsiz puan kazanın (puanlar aynı hesapta ortaktır).</string>
 </resources>

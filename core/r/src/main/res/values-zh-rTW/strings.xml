@@ -2276,7 +2276,7 @@
     <string name="points_reward_byok_tag">0 積分消耗</string>
     <string name="points_tier_recommended">推薦</string>
     <string name="foss_donate_external_badge">外部瀏覽器</string>
-    <string name="foss_donate_member_id_hint">打賞時請在留言中填上您的會員號，以便為您發放積分。</string>
+    <string name="foss_donate_member_id_hint">透過 Ko-fi 打賞時請在留言中填寫會員編號，積分將於人工核對後補入（非即時自動到帳）。如需即時自動到帳，建議使用 Google Play 版內購。</string>
     <string name="foss_donate_member_id_label">會員號：%s</string>
     <string name="foss_donate_login_to_view_id">登入查看會員號</string>
     <string name="foss_donate_open_browser">前往瀏覽器打賞</string>
@@ -2983,4 +2983,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">目前管道禁止明文 HTTP 請求，請改用 HTTPS（如 Tailscale Serve、Cloudflare Tunnel 或反向代理）。</string>
     <string name="ai_engine_fetch_models_error_timeout">連線逾時，請檢查端點位址、服務狀態或區域網路權限。</string>
     <string name="ai_engine_fetch_models_error_unreachable">無法連線到伺服器，請檢查端點位址與網路連線。</string>
+    <string name="foss_cloud_quota_title">FOSS 版免費積分與雲端 AI</string>
+    <string name="foss_cloud_quota_desc">FOSS 版無廣告，所有本機工具與自帶 API Key（BYOK）完全免費開放。雲端託管 AI 有實際算力成本，FOSS 版每天僅提供少量體驗積分（玩遊戲每日最高 %1$d 分）。如需透過獎勵廣告獲得更多免費積分或內購即時到帳，請使用 Google Play 版。使用同一電子郵件帳號登入，積分在兩個版本間互通。</string>
+    <string name="foss_cloud_quota_play_action">前往 Google Play</string>
+    <string name="foss_cloud_quota_byok_action">使用自帶 API Key</string>
+    <string name="foss_daily_reward_cap_toast">今日 FOSS 體驗積分已領完。可在 Google Play 版透過看廣告獲得更多免費積分（同一帳號積分互通）。</string>
 </resources>

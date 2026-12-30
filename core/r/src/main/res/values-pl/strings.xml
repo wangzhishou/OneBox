@@ -2226,7 +2226,7 @@
     <string name="points_reward_byok_tag">0 zużycia punktów</string>
     <string name="points_tier_recommended">Polecane</string>
     <string name="foss_donate_external_badge">Zewnętrzna przeglądarka</string>
-    <string name="foss_donate_member_id_hint">Podczas napiwku podaj w wiadomości swój numer członkowski, abyśmy mogli przyznać Ci punkty.</string>
+    <string name="foss_donate_member_id_hint">Podaj ID członka w notce Ko-fi. Punkty są dodawane ręcznie po weryfikacji (nie natychmiastowo). Aby otrzymać punkty automatycznie i od razu, użyj zakupów w aplikacji w Google Play.</string>
     <string name="foss_donate_member_id_label">Numer członkowski: %s</string>
     <string name="foss_donate_login_to_view_id">Zaloguj się, aby zobaczyć numer członkowski</string>
     <string name="foss_donate_open_browser">Przejdź do przeglądarki, aby przekazać napiwek</string>
@@ -2927,4 +2927,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">Nieszyfrowany ruch HTTP jest blokowany przez zasady bezpieczeństwa sieci. Użyj HTTPS (np. Tailscale Serve, Cloudflare Tunnel lub reverse proxy).</string>
     <string name="ai_engine_fetch_models_error_timeout">Przekroczono limit czasu połączenia. Sprawdź adres URL punktu końcowego, stan serwera i dostęp do sieci lokalnej.</string>
     <string name="ai_engine_fetch_models_error_unreachable">Nie można połączyć się z serwerem. Sprawdź adres URL punktu końcowego i połączenie sieciowe.</string>
+    <string name="foss_cloud_quota_title">Darmowe punkty i chmurowe AI w FOSS</string>
+    <string name="foss_cloud_quota_desc">FOSS nie ma reklam, a wszystkie lokalne narzędzia i własne klucze API (BYOK) pozostają całkowicie darmowe. Hostowane AI w chmurze generuje realne koszty, dlatego FOSS oferuje tylko niewielki dzienny limit próbny (do %1$d pkt dziennie z gier). Aby zdobyć więcej darmowych punktów z reklam z nagrodą lub kupić punkty od razu, użyj wersji Google Play. Zaloguj się na to samo konto e-mail — punkty są wspólne dla obu wersji.</string>
+    <string name="foss_cloud_quota_play_action">Pobierz z Google Play</string>
+    <string name="foss_cloud_quota_byok_action">Użyj mojego klucza API</string>
+    <string name="foss_daily_reward_cap_toast">Osiągnięto dzienny limit punktów próbnych FOSS. Więcej darmowych punktów z reklam z nagrodą w Google Play (punkty wspólne na koncie).</string>
 </resources>

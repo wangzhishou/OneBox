@@ -2284,7 +2284,7 @@
     <string name="points_reward_byok_tag">0 खर्च</string>
     <string name="points_tier_recommended">अनुशंसित</string>
     <string name="foss_donate_external_badge">बाहरी ब्राउज़र</string>
-    <string name="foss_donate_member_id_hint">पॉइंट पाने के लिए कृपया दान के संदेश में अपनी मेंबर आईडी लिखें।</string>
+    <string name="foss_donate_member_id_hint">Ko-fi नोट में अपनी सदस्य ID लिखें। सत्यापन के बाद पॉइंट मैन्युअल रूप से जोड़े जाते हैं (तुरंत नहीं)। तुरंत और स्वचालित पॉइंट के लिए Google Play के इन-ऐप खरीद उपयोग करें।</string>
     <string name="foss_donate_member_id_label">मेंबर आईडी: %s</string>
     <string name="foss_donate_login_to_view_id">मेंबर आईडी देखने के लिए साइन इन करें</string>
     <string name="foss_donate_open_browser">ब्राउज़र में दान करें</string>
@@ -2983,4 +2983,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">नेटवर्क सुरक्षा नीति द्वारा बिना एन्क्रिप्शन वाला HTTP अवरुद्ध है। HTTPS (जैसे Tailscale Serve, Cloudflare Tunnel या रिवर्स प्रॉक्सी) का उपयोग करें।</string>
     <string name="ai_engine_fetch_models_error_timeout">कनेक्शन का समय समाप्त हो गया। एंडपॉइंट URL, सर्वर स्थिति और लोकल नेटवर्क एक्सेस जांचें।</string>
     <string name="ai_engine_fetch_models_error_unreachable">सर्वर तक नहीं पहुंचा जा सका। एंडपॉइंट URL और नेटवर्क कनेक्शन जांचें।</string>
+    <string name="foss_cloud_quota_title">FOSS पर मुफ़्त पॉइंट और क्लाउड AI</string>
+    <string name="foss_cloud_quota_desc">FOSS में विज्ञापन नहीं हैं, और सभी लोकल टूल तथा आपकी अपनी API कुंजियाँ (BYOK) पूरी तरह मुफ़्त हैं। क्लाउड AI की वास्तविक कंप्यूट लागत होती है, इसलिए FOSS केवल छोटा दैनिक परीक्षण राशि देता है (गेम से प्रति दिन अधिकतम %1$d पॉइंट)। पुरस्कृत विज्ञापनों या तुरंत खरीद से अधिक मुफ़्त पॉइंट के लिए Google Play संस्करण लें। उसी ईमेल खाते से साइन इन करें — पॉइंट दोनों संस्करणों में साझा हैं।</string>
+    <string name="foss_cloud_quota_play_action">Google Play पर पाएँ</string>
+    <string name="foss_cloud_quota_byok_action">अपनी API कुंजी उपयोग करें</string>
+    <string name="foss_daily_reward_cap_toast">FOSS की दैनिक परीक्षण पॉइंट सीमा पूरी हुई। Google Play पर पुरस्कृत विज्ञापनों से अधिक मुफ़्त पॉइंट पाएँ (उसी खाते में पॉइंट साझा हैं)।</string>
 </resources>

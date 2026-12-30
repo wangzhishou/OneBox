@@ -2318,7 +2318,7 @@
     <string name="points_reward_byok_tag">0 баллов</string>
     <string name="points_tier_recommended">Рекомендуем</string>
     <string name="foss_donate_external_badge">Внешний браузер</string>
-    <string name="foss_donate_member_id_hint">Укажите ваш ID участника в комментарии к пожертвованию для начисления баллов.</string>
+    <string name="foss_donate_member_id_hint">Укажите ID участника в заметке Ko-fi. Баллы начисляются вручную после проверки (не мгновенно). Для автоматического и мгновенного начисления используйте покупки в приложении через Google Play.</string>
     <string name="foss_donate_member_id_label">ID участника: %s</string>
     <string name="foss_donate_login_to_view_id">Войдите, чтобы увидеть ID</string>
     <string name="foss_donate_open_browser">Поддержать в браузере</string>
@@ -3029,4 +3029,9 @@
     <string name="ai_engine_fetch_models_error_cleartext">Незашифрованный HTTP заблокирован политикой безопасности сети. Используйте HTTPS (например, Tailscale Serve, Cloudflare Tunnel или обратный прокси).</string>
     <string name="ai_engine_fetch_models_error_timeout">Время ожидания подключения истекло. Проверьте URL конечной точки, состояние сервера и доступ к локальной сети.</string>
     <string name="ai_engine_fetch_models_error_unreachable">Не удалось подключиться к серверу. Проверьте URL конечной точки и сетевое подключение.</string>
+    <string name="foss_cloud_quota_title">Бесплатные баллы и облачный ИИ в FOSS</string>
+    <string name="foss_cloud_quota_desc">В FOSS нет рекламы, все локальные инструменты и ваши собственные ключи API (BYOK) полностью бесплатны. Облачный ИИ требует реальных вычислительных затрат, поэтому FOSS даёт лишь небольшой ежедневный пробный лимит (до %1$d баллов в день в играх). Для большего количества бесплатных баллов за рекламу или мгновенных покупок используйте версию из Google Play. Войдите с тем же email-аккаунтом — баллы общие для обеих версий.</string>
+    <string name="foss_cloud_quota_play_action">Открыть в Google Play</string>
+    <string name="foss_cloud_quota_byok_action">Использовать мой ключ API</string>
+    <string name="foss_daily_reward_cap_toast">Ежедневный пробный лимит FOSS исчерпан. Больше бесплатных баллов за рекламу в Google Play (баллы общие для одного аккаунта).</string>
 </resources>
