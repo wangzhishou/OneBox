@@ -319,3 +319,8 @@
 
 # 备注：实测 -repackageclasses 对压缩后的 dex 体积无收益（25.17 vs 25.14 MB），
 # 为降低 release 反射路径风险不启用；反射入口已在上方单独 keep。
+
+# 3D 引擎透明 TextureView (GameSurface translucent=true)：R8 优化/混淆该类后，
+# release 包在部分 16KB 页面/GFXStream 环境下 SurfaceTexture 会被 HWUI 合成成全透明，
+# 引擎正常出帧但画面空白；保留该类及其成员可稳定恢复透明合成。
+-keep class com.wanbaohe.engine.android.surface.GameTextureView { *; }
