@@ -2261,4 +2261,9 @@
     <string name="scan_content_type_otp_auth">Clé 2FA</string>
     <string name="scan_action_import_to_2fa">Importer dans le coffre 2FA</string>
     <string name="scan_otp_secret_masked">Clé 2FA détectée (masquée par sécurité). Appuyez ci-dessous pour importer dans le coffre.</string>
+    <string name="unsaved_changes">Modifications non enregistrées</string>
+    <string name="saved_multiple_to">%1$d images enregistrées dans le dossier %2$s</string>
+    <string name="tag_present_in_image">Présent dans cette image</string>
+    <string name="total_image_size">Total %1$s</string>
+    <string name="current_image_size">Actuel %1$s</string>
 </resources>

@@ -2261,4 +2261,9 @@
     <string name="scan_content_type_otp_auth">2FA-Schlüssel</string>
     <string name="scan_action_import_to_2fa">In 2FA-Tresor importieren</string>
     <string name="scan_otp_secret_masked">2FA-Schlüssel erkannt (aus Sicherheitsgründen verborgen). Unten tippen zum Importieren.</string>
+    <string name="unsaved_changes">Nicht gespeicherte Änderungen</string>
+    <string name="saved_multiple_to">%1$d Bilder im Ordner %2$s gespeichert</string>
+    <string name="tag_present_in_image">In diesem Bild</string>
+    <string name="total_image_size">Gesamt %1$s</string>
+    <string name="current_image_size">Aktuell %1$s</string>
 </resources>

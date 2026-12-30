@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">이미지 추가</string>
     <string name="common_more_options">길게 눌러 더 보기</string>
+    <string name="common_more_short">더보기</string>
     <string name="common_delete">삭제</string>
     <string name="common_selected_images">선택한 이미지</string>
     <string name="common_selected_images_count">선택됨 (%d)</string>

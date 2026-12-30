@@ -41,6 +41,7 @@ import com.t8rin.imagetoolbox.core.domain.image.ShareProvider
 import com.t8rin.imagetoolbox.core.domain.image.clearAllAttributes
 import com.t8rin.imagetoolbox.core.domain.image.clearAttribute
 import com.t8rin.imagetoolbox.core.domain.image.clearAttributes
+import com.t8rin.imagetoolbox.core.domain.image.toMap
 import com.t8rin.imagetoolbox.core.domain.image.model.ImageFormat
 import com.t8rin.imagetoolbox.core.domain.image.model.MetadataTag
 import com.t8rin.imagetoolbox.core.domain.saving.FileController
@@ -122,6 +123,9 @@ class EditExifComponent @AssistedInject internal constructor(
 
     private val _selectedDeleteTags: MutableState<List<MetadataTag>> = mutableStateOf(emptyList())
     val selectedDeleteTags by _selectedDeleteTags
+
+    private val _currentDeleteTags: MutableState<Set<MetadataTag>> = mutableStateOf(emptySet())
+    val currentDeleteTags by _currentDeleteTags
 
     private val _done: MutableState<Int> = mutableIntStateOf(0)
     val done by _done
@@ -259,6 +263,7 @@ class EditExifComponent @AssistedInject internal constructor(
         _deleteUris.value = null
         _deleteUris.value = uris
         uris?.firstOrNull()?.let {
+            registerChanges()
             updateSelectedDeleteUri(it, onFailure)
         }
     }
@@ -275,12 +280,15 @@ class EditExifComponent @AssistedInject internal constructor(
                 }
                 if (nextUri != null) {
                     _selectedDeleteUri.value = nextUri
-                    _deleteBitmap.value =
-                        imageGetter.getImage(nextUri.toString(), originalSize = false)?.image
+                    imageGetter.getImage(nextUri.toString(), originalSize = false)?.let {
+                        _currentDeleteTags.value = it.metadata?.toMap()?.keys ?: emptySet()
+                        _deleteBitmap.value = it.image
+                    }
                 } else {
                     _selectedDeleteUri.value = null
                     _deleteBitmap.value = null
                     _deletePreviewBitmap.value = null
+                    _currentDeleteTags.value = emptySet()
                 }
             }
             _deleteUris.value = currentList?.toMutableList()?.apply {
@@ -309,6 +317,7 @@ class EditExifComponent @AssistedInject internal constructor(
             uri = uri.toString(),
             originalSize = false,
             onGetImage = {
+                _currentDeleteTags.value = it.metadata?.toMap()?.keys ?: emptySet()
                 updateDeleteBitmap(it.image)
             },
             onFailure = {
@@ -324,10 +333,12 @@ class EditExifComponent @AssistedInject internal constructor(
         } else {
             _selectedDeleteTags.update { it + tag }
         }
+        registerChanges()
     }
 
     fun clearDeleteTags() {
         _selectedDeleteTags.update { emptyList() }
+        registerChanges()
     }
 
     fun saveDeleteBitmaps(
@@ -365,6 +376,9 @@ class EditExifComponent @AssistedInject internal constructor(
                 )
 
                 _done.value += 1
+            }
+            if (results.isNotEmpty() && results.all { it is SaveResult.Success }) {
+                registerSave()
             }
             onResult(results)
             _isSaving.value = false

@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">Tambah gambar</string>
     <string name="common_more_options">Tekan lama untuk opsi lainnya</string>
+    <string name="common_more_short">Lainnya</string>
     <string name="common_delete">Hapus</string>
     <string name="common_selected_images">Gambar yang dipilih</string>
     <string name="common_selected_images_count">Dipilih (%d)</string>

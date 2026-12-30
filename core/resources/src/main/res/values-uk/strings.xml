@@ -2255,4 +2255,9 @@
     <string name="scan_content_type_otp_auth">Ключ 2FA</string>
     <string name="scan_action_import_to_2fa">Імпортувати до 2FA</string>
     <string name="scan_otp_secret_masked">Виявлено ключ 2FA (приховано для безпеки й не збережено в історії). Натисніть нижче для імпорту.</string>
+    <string name="unsaved_changes">Незбережені зміни</string>
+    <string name="saved_multiple_to">Збережено %1$d зображень у теку %2$s</string>
+    <string name="tag_present_in_image">Є в цьому зображенні</string>
+    <string name="total_image_size">Разом %1$s</string>
+    <string name="current_image_size">Поточне %1$s</string>
 </resources>

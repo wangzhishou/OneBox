@@ -2284,4 +2284,9 @@
     <string name="watermark_restore_preset">Restaurar predefinição</string>
     <string name="watermark_restore_preset_title">Restaurar esta predefinição?</string>
     <string name="watermark_restore_preset_sub">Voltar ao layout inicial da predefinição. Você pode desfazer esta ação.</string>
+    <string name="unsaved_changes">Alterações não salvas</string>
+    <string name="saved_multiple_to">%1$d imagens salvas na pasta %2$s</string>
+    <string name="tag_present_in_image">Presente nesta imagem</string>
+    <string name="total_image_size">Total %1$s</string>
+    <string name="current_image_size">Atual %1$s</string>
 </resources>

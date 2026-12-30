@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">छवि जोड़ें</string>
     <string name="common_more_options">अधिक के लिए लंबे समय तक दबाएं</string>
+    <string name="common_more_short">और</string>
     <string name="common_delete">हटाएं</string>
     <string name="common_selected_images">चयनित छवियां</string>
     <string name="common_selected_images_count">चयनित (%d)</string>

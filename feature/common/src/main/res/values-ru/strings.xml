@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">Добавить изображение</string>
     <string name="common_more_options">Долгое нажатие для дополнительных опций</string>
+    <string name="common_more_short">Ещё</string>
     <string name="common_delete">Удалить</string>
     <string name="common_selected_images">Выбранные изображения</string>
     <string name="common_selected_images_count">Выбрано (%d)</string>

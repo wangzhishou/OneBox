@@ -2255,4 +2255,9 @@
     <string name="scan_content_type_otp_auth">คีย์ยืนยันตัวตน 2FA</string>
     <string name="scan_action_import_to_2fa">นำเข้าสู่ตู้นิรภัย 2FA</string>
     <string name="scan_otp_secret_masked">ตรวจพบคีย์ลับ 2FA (ซ่อนไว้เพื่อความปลอดภัย) แตะด้านล่างเพื่อนำเข้าสู่ตู้นิรภัยรหัสผ่าน</string>
+    <string name="unsaved_changes">การเปลี่ยนแปลงที่ยังไม่ได้บันทึก</string>
+    <string name="saved_multiple_to">บันทึก %1$d ภาพไปยังโฟลเดอร์ %2$s แล้ว</string>
+    <string name="tag_present_in_image">มีในภาพนี้</string>
+    <string name="total_image_size">รวม %1$s</string>
+    <string name="current_image_size">ปัจจุบัน %1$s</string>
 </resources>

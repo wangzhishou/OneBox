@@ -2285,4 +2285,9 @@
     <string name="scan_content_type_otp_auth">2FA 两步验证密钥</string>
     <string name="scan_action_import_to_2fa">导入到密码本 2FA</string>
     <string name="scan_otp_secret_masked">已识别 2FA 密钥（为安全起见已隐藏原文，且不保存至扫码历史）。点击下方导入密码本。</string>
+    <string name="unsaved_changes">未保存的更改</string>
+    <string name="saved_multiple_to">已保存 %1$d 张到 %2$s 文件夹</string>
+    <string name="tag_present_in_image">本图有</string>
+    <string name="total_image_size">共 %1$s</string>
+    <string name="current_image_size">当前 %1$s</string>
 </resources>

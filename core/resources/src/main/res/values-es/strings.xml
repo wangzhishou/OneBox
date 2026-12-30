@@ -2261,4 +2261,9 @@
     <string name="scan_content_type_otp_auth">Clave 2FA</string>
     <string name="scan_action_import_to_2fa">Importar a bóveda 2FA</string>
     <string name="scan_otp_secret_masked">Clave 2FA detectada (oculta por seguridad). Toca abajo para importar a la bóveda.</string>
+    <string name="unsaved_changes">Cambios sin guardar</string>
+    <string name="saved_multiple_to">Se guardaron %1$d imágenes en la carpeta %2$s</string>
+    <string name="tag_present_in_image">En esta imagen</string>
+    <string name="total_image_size">Total %1$s</string>
+    <string name="current_image_size">Actual %1$s</string>
 </resources>

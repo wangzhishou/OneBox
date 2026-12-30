@@ -2284,4 +2284,9 @@
     <string name="watermark_restore_preset">Восстановить пресет</string>
     <string name="watermark_restore_preset_title">Восстановить пресет?</string>
     <string name="watermark_restore_preset_sub">Вернуться к исходной компоновке пресета. Изменение можно отменить.</string>
+    <string name="unsaved_changes">Несохранённые изменения</string>
+    <string name="saved_multiple_to">Сохранено %1$d изображений в папку %2$s</string>
+    <string name="tag_present_in_image">Есть в этом изображении</string>
+    <string name="total_image_size">Всего %1$s</string>
+    <string name="current_image_size">Текущее %1$s</string>
 </resources>

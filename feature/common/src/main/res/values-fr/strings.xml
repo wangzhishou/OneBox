@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">Ajouter une image</string>
     <string name="common_more_options">Appui long possible</string>
+    <string name="common_more_short">Plus</string>
     <string name="common_delete">Supprimer</string>
     <string name="common_selected_images">Images sélectionnées</string>
     <string name="common_selected_images_count">Images sélectionnées (%d)</string>

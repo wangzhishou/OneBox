@@ -90,6 +90,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSave
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShare
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
+import com.t8rin.imagetoolbox.core.utils.fileSize
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.wanbaohe.core.ui.utils.content_pickers.Picker
 import com.wanbaohe.core.ui.utils.content_pickers.rememberImagePicker
@@ -177,7 +178,7 @@ fun EditExifContent(
     val isExportEnabled = hasActiveData && !component.isSaving
 
     val onBack: () -> Unit = {
-        val shouldWarn = (hasEditImage && component.haveChanges) || hasDeleteData
+        val shouldWarn = (hasEditImage || hasDeleteData) && component.haveChanges
         if (shouldWarn) {
             showExitDialog = true
         } else {
@@ -365,6 +366,7 @@ fun EditExifContent(
         selectedTags = component.selectedDeleteTags,
         onTagSelected = component::addDeleteTag,
         isTagsRemovable = true,
+        presentTags = component.currentDeleteTags,
     )
 
     val isPortrait by isPortraitOrientationAsState()
@@ -389,6 +391,7 @@ fun EditExifContent(
         onExit = component.onGoBack,
         onDismiss = { showExitDialog = false },
         visible = showExitDialog,
+        title = stringResource(CoreRes.string.unsaved_changes),
     )
 
     if (selectedTab == ExifToolsTab.DELETE) {
@@ -577,6 +580,16 @@ private fun DeleteExifTabContent(
     }
     val fileSize = rememberFileSize(component.selectedDeleteUri)
     val humanSize = rememberHumanFileSize(fileSize)
+    val totalSize = remember(uris) { uris.sumOf { it.fileSize() ?: 0L } }
+    val humanTotalSize = rememberHumanFileSize(totalSize)
+    val sizeText = when {
+        uris.size > 1 && totalSize > 0 ->
+            "${stringResource(CoreRes.string.total_image_size, humanTotalSize)} · " +
+                stringResource(CoreRes.string.current_image_size, humanSize)
+
+        fileSize > 0 -> humanSize
+        else -> null
+    }
 
     val selectedTags = component.selectedDeleteTags
 
@@ -626,9 +639,9 @@ private fun DeleteExifTabContent(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        if (fileSize > 0) {
+                        if (sizeText != null) {
                             Text(
-                                text = humanSize,
+                                text = sizeText,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

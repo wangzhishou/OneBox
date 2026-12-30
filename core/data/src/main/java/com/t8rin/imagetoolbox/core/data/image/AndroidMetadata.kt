@@ -30,9 +30,12 @@ import com.t8rin.imagetoolbox.core.domain.image.Metadata
 import com.t8rin.imagetoolbox.core.domain.image.model.MetadataTag
 import java.io.FileDescriptor
 
-private data class ExifInterfaceMetadata(
+private class ExifInterfaceMetadata(
     private val exifInterface: ExifInterface
 ) : Metadata {
+
+    // 显式删除过的标签：copyTo 只删这些，源里读不出来的标签不碰目标
+    private val removed = mutableSetOf<MetadataTag>()
 
     override fun saveAttributes(): Metadata = apply {
         exifInterface.saveAttributes()
@@ -47,7 +50,14 @@ private data class ExifInterfaceMetadata(
         value: String?
     ): Metadata = apply {
         exifInterface.setAttribute(tag.key, value)
+        if (value == null) {
+            removed += tag
+        } else {
+            removed -= tag
+        }
     }
+
+    override fun removedTags(): Set<MetadataTag> = removed
 
 }
 

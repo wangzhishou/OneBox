@@ -38,6 +38,14 @@ interface Metadata {
         tag: MetadataTag,
         value: String?
     ): Metadata
+
+    /**
+     * 被显式删除（setAttribute(tag, null)）过的标签。
+     *
+     * [copyTo] 只删除这里记录的标签；源里读不出来的标签（例如解析失败的
+     * FNumber/ExposureTime）保持目标原值不动，避免"删一个 tag 连带清掉其它 tag"。
+     */
+    fun removedTags(): Set<MetadataTag> = emptySet()
 }
 
 inline operator fun Metadata.get(
@@ -74,8 +82,13 @@ inline fun Metadata.toMap(): Map<MetadataTag, String> = mutableMapOf<MetadataTag
 }
 
 inline fun Metadata.copyTo(metadata: Metadata): Metadata {
+    val removed = removedTags()
     MetadataTag.entries.forEach { attr ->
-        getAttribute(attr).let { metadata.setAttribute(attr, it) }
+        val value = getAttribute(attr)
+        when {
+            value != null -> metadata.setAttribute(attr, value)
+            attr in removed -> metadata.setAttribute(attr, null)
+        }
     }
     metadata.saveAttributes()
 

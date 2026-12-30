@@ -2261,4 +2261,9 @@
     <string name="scan_content_type_otp_auth">Susi ng 2FA Authenticator</string>
     <string name="scan_action_import_to_2fa">I-import sa 2FA Vault</string>
     <string name="scan_otp_secret_masked">Nakita ang 2FA secret (nakatago para sa seguridad). I-tap sa ibaba upang i-import.</string>
+    <string name="unsaved_changes">Mga hindi na-save na pagbabago</string>
+    <string name="saved_multiple_to">Na-save ang %1$d larawan sa folder na %2$s</string>
+    <string name="tag_present_in_image">Nasa larawang ito</string>
+    <string name="total_image_size">Kabuuan %1$s</string>
+    <string name="current_image_size">Kasalukuyan %1$s</string>
 </resources>

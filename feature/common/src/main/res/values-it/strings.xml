@@ -2,6 +2,7 @@
 <resources>
     <string name="common_add_image">Aggiungi immagine</string>
     <string name="common_more_options">Tieni premuto</string>
+    <string name="common_more_short">Altro</string>
     <string name="common_delete">Elimina</string>
     <string name="common_selected_images">Immagini selezionate</string>
     <string name="common_selected_images_count">Immagini selezionate (%d)</string>

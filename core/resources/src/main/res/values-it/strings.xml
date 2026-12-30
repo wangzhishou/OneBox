@@ -2255,4 +2255,9 @@
     <string name="scan_content_type_otp_auth">Chiave 2FA</string>
     <string name="scan_action_import_to_2fa">Importa nella cassaforte 2FA</string>
     <string name="scan_otp_secret_masked">Chiave 2FA rilevata (nascosta per sicurezza). Tocca sotto per importare nella cassaforte.</string>
+    <string name="unsaved_changes">Modifiche non salvate</string>
+    <string name="saved_multiple_to">%1$d immagini salvate nella cartella %2$s</string>
+    <string name="tag_present_in_image">In questa immagine</string>
+    <string name="total_image_size">Totale %1$s</string>
+    <string name="current_image_size">Attuale %1$s</string>
 </resources>

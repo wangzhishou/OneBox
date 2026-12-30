@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">Thêm ảnh</string>
     <string name="common_more_options">Nhấn giữ</string>
+    <string name="common_more_short">Thêm</string>
     <string name="common_delete">Xóa</string>
     <string name="common_selected_images">Ảnh đã chọn</string>
     <string name="common_selected_images_count">Ảnh đã chọn (%d)</string>

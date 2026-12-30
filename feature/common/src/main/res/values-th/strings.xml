@@ -2,6 +2,7 @@
 <resources>
     <string name="common_add_image">เพิ่มรูปภาพ</string>
     <string name="common_more_options">กดค้างได้</string>
+    <string name="common_more_short">เพิ่มเติม</string>
     <string name="common_delete">ลบ</string>
     <string name="common_selected_images">รูปภาพที่เลือก</string>
     <string name="common_selected_images_count">รูปภาพที่เลือก (%d)</string>

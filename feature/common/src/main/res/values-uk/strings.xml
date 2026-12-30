@@ -2,6 +2,7 @@
 <resources>
     <string name="common_add_image">Додати зображення</string>
     <string name="common_more_options">Можна утримувати</string>
+    <string name="common_more_short">Більше</string>
     <string name="common_delete">Видалити</string>
     <string name="common_selected_images">Вибране зображення</string>
     <string name="common_selected_images_count">Вибране зображення (%d)</string>

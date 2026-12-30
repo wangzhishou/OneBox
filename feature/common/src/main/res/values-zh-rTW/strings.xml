@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">新增圖片</string>
     <string name="common_more_options">可長按</string>
+    <string name="common_more_short">更多</string>
     <string name="common_delete">刪除</string>
     <string name="common_selected_images">已選圖片</string>
     <string name="common_selected_images_count">已選圖片 (%d)</string>

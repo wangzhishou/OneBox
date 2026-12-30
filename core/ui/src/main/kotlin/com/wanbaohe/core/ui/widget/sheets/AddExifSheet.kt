@@ -93,28 +93,51 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 
+/**
+ * RAW 专用标签（ORF / RW2 / DNG），普通图片没有这些字段，
+ * 混在通用标签列表里只会干扰选择。
+ */
+private val RAW_ONLY_TAGS: Set<MetadataTag> = setOf(
+    MetadataTag.OrfPreviewImageStart,
+    MetadataTag.OrfPreviewImageLength,
+    MetadataTag.OrfAspectFrame,
+    MetadataTag.Rw2SensorBottomBorder,
+    MetadataTag.Rw2SensorLeftBorder,
+    MetadataTag.Rw2SensorRightBorder,
+    MetadataTag.Rw2SensorTopBorder,
+    MetadataTag.Rw2Iso,
+    MetadataTag.DngVersion,
+    MetadataTag.DefaultCropSize,
+)
+
 @Composable
 fun AddExifSheet(
     visible: Boolean,
     onDismiss: (Boolean) -> Unit,
     selectedTags: List<MetadataTag>,
     onTagSelected: (MetadataTag) -> Unit,
-    isTagsRemovable: Boolean = false
+    isTagsRemovable: Boolean = false,
+    presentTags: Set<MetadataTag> = emptySet()
 ) {
-    val tags by remember(selectedTags, isTagsRemovable) {
+    val context = LocalContext.current
+    val tags by remember(selectedTags, isTagsRemovable, presentTags, context) {
         derivedStateOf {
-            if (isTagsRemovable) {
-                val addedTags = MetadataTag.entries.filter {
-                    it in selectedTags
-                }.sorted()
-                val notAddedTags = (MetadataTag.entries - addedTags.toSet()).sorted()
-
-                addedTags + notAddedTags
+            val candidates = MetadataTag.entries.filter { it !in RAW_ONLY_TAGS }
+            val visibleTags = if (isTagsRemovable) {
+                candidates
             } else {
-                MetadataTag.entries.filter {
-                    it !in selectedTags
-                }.sorted()
+                candidates.filter { it !in selectedTags }
             }
+            visibleTags.sortedWith(
+                compareBy<MetadataTag>(
+                    // 已勾选的排最前
+                    { it !in selectedTags },
+                    // 本图实际存在的标签靠前
+                    { it !in presentTags },
+                    // 按当前语言的显示名排序，不再按 tag key 字母序
+                    { it.localizedName(context).lowercase() }
+                )
+            )
         }
     }
     if (tags.isEmpty()) {
@@ -122,7 +145,6 @@ fun AddExifSheet(
             onDismiss(false)
         }
     }
-    val context = LocalContext.current
     var isSearching by rememberSaveable {
         mutableStateOf(false)
     }
@@ -206,7 +228,9 @@ fun AddExifSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TitleItem(
-                            text = stringResource(R.string.add_tag),
+                            text = stringResource(
+                                if (isTagsRemovable) R.string.tags_to_remove else R.string.add_tag
+                            ),
                             icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Exif
                         )
                         Spacer(modifier = Modifier.weight(1f))
@@ -255,6 +279,9 @@ fun AddExifSheet(
                             }
                             PreferenceItem(
                                 title = tag.localizedName,
+                                subtitle = if (tag in presentTags) {
+                                    stringResource(R.string.tag_present_in_image)
+                                } else null,
                                 modifier = Modifier,
                                 endIcon = endIcon,
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(

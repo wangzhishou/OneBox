@@ -2255,4 +2255,9 @@
     <string name="scan_content_type_otp_auth">Klucz 2FA</string>
     <string name="scan_action_import_to_2fa">Importuj do sejfu 2FA</string>
     <string name="scan_otp_secret_masked">Wykryto klucz 2FA (ukryty ze względów bezpieczeństwa). Dotknij poniżej, aby zaimportować.</string>
+    <string name="unsaved_changes">Niezapisane zmiany</string>
+    <string name="saved_multiple_to">Zapisano %1$d obrazów w folderze %2$s</string>
+    <string name="tag_present_in_image">W tym obrazie</string>
+    <string name="total_image_size">Łącznie %1$s</string>
+    <string name="current_image_size">Bieżący %1$s</string>
 </resources>

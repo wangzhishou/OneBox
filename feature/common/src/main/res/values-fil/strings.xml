@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">Magdagdag ng larawan</string>
     <string name="common_more_options">Pindutin nang matagal para sa higit pa</string>
+    <string name="common_more_short">Higit pa</string>
     <string name="common_delete">Tanggalin</string>
     <string name="common_selected_images">Mga napiling larawan</string>
     <string name="common_selected_images_count">Napili (%d)</string>

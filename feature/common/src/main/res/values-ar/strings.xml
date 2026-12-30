@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">إضافة صورة</string>
     <string name="common_more_options">اضغط مطوّلًا للمزيد</string>
+    <string name="common_more_short">المزيد</string>
     <string name="common_delete">حذف</string>
     <string name="common_selected_images">الصور المحددة</string>
     <string name="common_selected_images_count">المحدد (%d)</string>

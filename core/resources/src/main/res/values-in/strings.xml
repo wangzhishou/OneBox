@@ -2261,4 +2261,9 @@
     <string name="scan_content_type_otp_auth">Kunci Autentikator 2FA</string>
     <string name="scan_action_import_to_2fa">Impor ke Brankas 2FA</string>
     <string name="scan_otp_secret_masked">Kunci rahasia 2FA terdeteksi (disembunyikan demi keamanan). Ketuk di bawah untuk mengimpor.</string>
+    <string name="unsaved_changes">Perubahan belum disimpan</string>
+    <string name="saved_multiple_to">%1$d gambar disimpan ke folder %2$s</string>
+    <string name="tag_present_in_image">Ada di gambar ini</string>
+    <string name="total_image_size">Total %1$s</string>
+    <string name="current_image_size">Saat ini %1$s</string>
 </resources>

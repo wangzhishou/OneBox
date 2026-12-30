@@ -2260,4 +2260,9 @@
     <string name="scan_content_type_otp_auth">2FA 兩步驗證金鑰</string>
     <string name="scan_action_import_to_2fa">匯入至密碼本 2FA</string>
     <string name="scan_otp_secret_masked">已識別 2FA 金鑰（為安全起見已隱藏原文，且不存入掃碼紀錄）。請點擊下方匯入密碼保險箱。</string>
+    <string name="unsaved_changes">未儲存的變更</string>
+    <string name="saved_multiple_to">已儲存 %1$d 張到 %2$s 資料夾</string>
+    <string name="tag_present_in_image">本圖有</string>
+    <string name="total_image_size">共 %1$s</string>
+    <string name="current_image_size">目前 %1$s</string>
 </resources>

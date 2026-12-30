@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">Bild hinzufügen</string>
     <string name="common_more_options">Lange drücken für mehr</string>
+    <string name="common_more_short">Mehr</string>
     <string name="common_delete">Löschen</string>
     <string name="common_selected_images">Ausgewählte Bilder</string>
     <string name="common_selected_images_count">Ausgewählt (%d)</string>

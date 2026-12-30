@@ -170,11 +170,11 @@ internal object SaveResultHandlerImpl : SaveResultHandler {
                     )
                 } else {
                     AppToastHost.showToast(
-                        message = saveResult?.let { saveSuccessMessage(it) }
-                            ?: getString(
-                                R.string.saved_to_without_filename,
-                                getString(R.string.default_folder)
-                            ),
+                        message = getString(
+                            R.string.saved_multiple_to,
+                            done,
+                            folderLabel(saveResult?.savingPath)
+                        ),
                         icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSave,
                         duration = ToastDuration.Long
                     )

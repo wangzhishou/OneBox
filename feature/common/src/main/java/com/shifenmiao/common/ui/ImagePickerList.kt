@@ -21,7 +21,6 @@ package com.shifenmiao.common.ui
 
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -149,8 +148,7 @@ private fun AddImageButton(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                modifier = Modifier.basicMarquee(),
-                text = stringResource(R.string.common_more_options),
+                text = stringResource(R.string.common_more_short),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 9.sp,
                 lineHeight = 11.sp,

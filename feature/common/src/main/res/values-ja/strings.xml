@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">画像を追加</string>
     <string name="common_more_options">長押しで詳細</string>
+    <string name="common_more_short">その他</string>
     <string name="common_delete">削除</string>
     <string name="common_selected_images">選択した画像</string>
     <string name="common_selected_images_count">選択中 (%d)</string>

@@ -2283,4 +2283,9 @@
     <string name="watermark_restore_preset">Ön ayarı geri yükle</string>
     <string name="watermark_restore_preset_title">Bu ön ayar geri yüklensin mi?</string>
     <string name="watermark_restore_preset_sub">Ön ayarın ilk düzenine dönülür. Bu işlem geri alınabilir.</string>
+    <string name="unsaved_changes">Kaydedilmemiş değişiklikler</string>
+    <string name="saved_multiple_to">%1$d görsel %2$s klasörüne kaydedildi</string>
+    <string name="tag_present_in_image">Bu görselde var</string>
+    <string name="total_image_size">Toplam %1$s</string>
+    <string name="current_image_size">Geçerli %1$s</string>
 </resources>

@@ -22,6 +22,7 @@
     <!-- ImagePickerList -->
     <string name="common_add_image">Add image</string>
     <string name="common_more_options">Long-press for more</string>
+    <string name="common_more_short">More</string>
     <string name="common_delete">Delete</string>
     <string name="common_selected_images">Selected images</string>
     <string name="common_selected_images_count">Selected (%d)</string>

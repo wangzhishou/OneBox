@@ -2282,4 +2282,9 @@
     <string name="watermark_restore_preset">프리셋 복원</string>
     <string name="watermark_restore_preset_title">이 프리셋을 복원할까요?</string>
     <string name="watermark_restore_preset_sub">프리셋의 초기 배치로 돌아갑니다. 실행 취소할 수 있습니다.</string>
+    <string name="unsaved_changes">저장되지 않은 변경 사항</string>
+    <string name="saved_multiple_to">이미지 %1$d장을 %2$s 폴더에 저장했습니다</string>
+    <string name="tag_present_in_image">이 이미지에 있음</string>
+    <string name="total_image_size">총합 %1$s</string>
+    <string name="current_image_size">현재 %1$s</string>
 </resources>

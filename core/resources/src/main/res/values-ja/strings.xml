@@ -2260,4 +2260,9 @@
     <string name="scan_content_type_otp_auth">2FA 認証キー</string>
     <string name="scan_action_import_to_2fa">パスワード管理庫の 2FA へインポート</string>
     <string name="scan_otp_secret_masked">2FA シークレットキーを検出しました（保護のため非表示・履歴には保存されません）。下からインポートしてください。</string>
+    <string name="unsaved_changes">未保存の変更</string>
+    <string name="saved_multiple_to">%1$d 枚の画像を %2$s フォルダに保存しました</string>
+    <string name="tag_present_in_image">この画像にあり</string>
+    <string name="total_image_size">合計 %1$s</string>
+    <string name="current_image_size">現在 %1$s</string>
 </resources>

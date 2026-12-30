@@ -2284,4 +2284,9 @@
     <string name="watermark_filter_unsupported">لا يمكن تطبيق هذا الفلتر على الصورة</string>
     <string name="watermark_restore_preset_title">استعادة هذا الإعداد المسبق؟</string>
     <string name="watermark_restore_preset_sub">العودة إلى التخطيط الأولي للإعداد المسبق. يمكنك التراجع عن هذا الإجراء.</string>
+    <string name="unsaved_changes">تغييرات غير محفوظة</string>
+    <string name="saved_multiple_to">تم حفظ %1$d صورة في مجلد %2$s</string>
+    <string name="tag_present_in_image">موجود في هذه الصورة</string>
+    <string name="total_image_size">الإجمالي %1$s</string>
+    <string name="current_image_size">الحالي %1$s</string>
 </resources>

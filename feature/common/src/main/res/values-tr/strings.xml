@@ -21,6 +21,7 @@
 <resources>
     <string name="common_add_image">Resim ekle</string>
     <string name="common_more_options">Daha fazlası için uzun basın</string>
+    <string name="common_more_short">Daha fazla</string>
     <string name="common_delete">Sil</string>
     <string name="common_selected_images">Seçilen resimler</string>
     <string name="common_selected_images_count">Seçilen (%d)</string>

@@ -2261,4 +2261,9 @@
     <string name="scan_content_type_otp_auth">Khóa xác thực 2FA</string>
     <string name="scan_action_import_to_2fa">Nhập vào Két 2FA</string>
     <string name="scan_otp_secret_masked">Đã phát hiện khóa bí mật 2FA (được ẩn để bảo mật). Chạm bên dưới để nhập vào Két mật khẩu.</string>
+    <string name="unsaved_changes">Thay đổi chưa lưu</string>
+    <string name="saved_multiple_to">Đã lưu %1$d ảnh vào thư mục %2$s</string>
+    <string name="tag_present_in_image">Có trong ảnh này</string>
+    <string name="total_image_size">Tổng %1$s</string>
+    <string name="current_image_size">Hiện tại %1$s</string>
 </resources>
