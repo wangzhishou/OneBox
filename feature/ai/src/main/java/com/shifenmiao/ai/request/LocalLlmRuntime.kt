@@ -70,6 +70,9 @@ interface LocalLlmRuntime {
      * 主要调用方是内存压力(onTrimMemory)等保命路径,须保证任何时刻调用都安全(幂等)。
      */
     suspend fun releaseAll()
+
+    /** 删除或重装模型时清理该模型关联的持久化运行时状态（如 GPU 黑名单）。 */
+    fun clearModelRuntimeState(modelId: String) = Unit
 }
 
 sealed interface LocalLlmPrepareResult {

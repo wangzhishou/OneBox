@@ -19,13 +19,17 @@
 
 package com.shifenmiao.ai.request
 
+import android.content.Context
 import com.shifenmiao.common.localmodel.LocalModelRepository
+import com.wanbaohe.common.localmodel.LocalLlmDevicePolicy
 import com.wanbaohe.model.remote.LocalAsrModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class LocalModelDirectoryRegistry @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val localModelRepository: LocalModelRepository,
 ) : LocalLlmModelRegistry {
 
@@ -36,7 +40,7 @@ class LocalModelDirectoryRegistry @Inject constructor(
             id = modelName,
             displayName = modelName,
             modelPath = model.path,
-            contextWindowTokens = 4096,
+            contextWindowTokens = LocalLlmDevicePolicy.recommendedContextWindowTokens(context),
             maxOutputTokens = 1024,
             quantization = "unknown",
             estimatedMemoryMb = (model.sizeBytes / (1024 * 1024)).toInt(),

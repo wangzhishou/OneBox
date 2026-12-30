@@ -37,6 +37,7 @@ import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
 import com.shifenmiao.model.remote.LocalCutoutModel
 import com.shifenmiao.model.remote.LocalTranslationModel
+import com.wanbaohe.common.localmodel.LocalLlmDevicePolicy
 import com.wanbaohe.common.localmodel.LocalModelDeletionCoordinator
 import com.wanbaohe.model.remote.LocalAsrModel
 import com.shifenmiao.storage.RemoteConfigStorage
@@ -349,7 +350,7 @@ class LocalModelManagementComponent @AssistedInject internal constructor(
                     provider = AiProvider.Local,
                     supportToolCalls = false,
                     free = true,
-                    contextWindowTokens = 4096,
+                    contextWindowTokens = LocalLlmDevicePolicy.recommendedContextWindowTokens(context),
                 ),
                 onComplete = { success, saved ->
                     continuation.resume(saved.takeIf { success })

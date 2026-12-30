@@ -76,6 +76,7 @@ class LocalLlmSessionManager @Inject constructor(
         // 本地模型被删除时：已加载则立即释放；正在加载中则打标，待 prepare 完成后立即释放避免竞态泄漏
         scope.launch {
             localModelRepository.deletedModelEvents.collect { deletedModelName ->
+                runtime.clearModelRuntimeState(deletedModelName)
                 val normalized = deletedModelName.lowercase()
                 if (loadingModelId.equals(deletedModelName, ignoreCase = true)) {
                     deletedWhileLoading.add(normalized)

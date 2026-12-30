@@ -27,6 +27,7 @@ import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.ai.unified.LlmStreamEvent
 import com.shifenmiao.model.ai.unified.LlmTurnRequest
 import com.shifenmiao.model.channel.OnDeviceAiCapabilities
+import com.wanbaohe.common.localmodel.LocalLlmDevicePolicy
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -53,7 +54,7 @@ class LocalOnDeviceAdapter @Inject constructor(
         val modelName = request.model
         when (val prepared = onDeviceLlmService.prepare(modelName)) {
             is LocalLlmPrepareResult.Failure -> {
-                emit(LlmStreamEvent.Error(errorMessage = prepared.error.toMessage()))
+                emit(LlmStreamEvent.Error(errorMessage = prepared.error.toLocalizedMessage()))
                 return@flow
             }
 
@@ -70,12 +71,15 @@ class LocalOnDeviceAdapter @Inject constructor(
         val sessionId = "local-session-${conversation.id}"
         val model = conversation.engine.model
         val tools = LocalToolProtocol(request.tools)
-        val window = model.contextWindowTokens
+        val window = LocalLlmDevicePolicy.recommendedContextWindowTokens(
+            context = AppContext.getContext(),
+            requested = model.contextWindowTokens,
+        )
         val messages = tools.messages(request.messages, window)
         val maxTokens = if (messages !== request.messages && window > 0) {
             val remaining = window - TokenEstimator.estimateMessages(messages) - 64
             if (remaining <= 0) {
-                emit(LlmStreamEvent.Error(errorMessage = LocalLlmError.ContextTooLong.toMessage()))
+                emit(LlmStreamEvent.Error(errorMessage = LocalLlmError.ContextTooLong.toLocalizedMessage()))
                 return@flow
             }
             minOf(model.maxTokens.takeIf { it > 0 } ?: remaining, remaining)
@@ -122,7 +126,7 @@ class LocalOnDeviceAdapter @Inject constructor(
     }
 }
 
-private fun LocalLlmError.toMessage(): String = when (this) {
+fun LocalLlmError.toLocalizedMessage(): String = when (this) {
     LocalLlmError.ModelFileMissing -> AppContext.getString(R.string.ai_local_llm_error_model_missing)
     LocalLlmError.UnsupportedAbi -> AppContext.getString(R.string.ai_local_llm_error_unsupported_abi)
     LocalLlmError.NotEnoughMemory -> AppContext.getString(R.string.ai_local_llm_error_not_enough_memory)

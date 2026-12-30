@@ -33,6 +33,7 @@ import com.shifenmiao.network.downloader.BackgroundDownloadState
 import com.shifenmiao.network.downloader.DOWNLOAD_METADATA_SUFFIX
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.wanbaohe.common.localmodel.LocalLlmDevicePolicy
 import com.wanbaohe.core.storage.AppStorageRegistry
 import com.wanbaohe.core.storage.StorageDirectory
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -314,13 +315,32 @@ class DefaultLocalModelRepository @Inject constructor(
     }
 
     private suspend fun clearInferenceCaches(fileName: String) {
-        val dirs = listOf(
-            storageRegistry.prepare(StorageDirectory.LLM_INFERENCE_CACHE, createIfMissing = false),
+        val baseCacheDir = storageRegistry.prepare(StorageDirectory.LLM_INFERENCE_CACHE, createIfMissing = false)
+        // 清理新结构：按 (backend, modelKey) 隔离的子目录
+        listOf(true, false).forEach { isGpu ->
+            val modelDir = LocalLlmDevicePolicy.modelBackendCacheDir(baseCacheDir, fileName, isGpu)
+            if (modelDir.exists()) {
+                try {
+                    modelDir.deleteRecursively()
+                } catch (_: Exception) {
+                }
+            }
+        }
+        // 兼容清理旧扁平缓存（根目录、backend 子目录及旧 cacheDir 下的 ${fileName}_*）
+        val legacyDirs = listOf(
+            baseCacheDir,
+            File(baseCacheDir, LocalLlmDevicePolicy.CACHE_SUBDIR_GPU),
+            File(baseCacheDir, LocalLlmDevicePolicy.CACHE_SUBDIR_CPU),
             context.cacheDir,
         )
-        dirs.forEach { dir ->
+        legacyDirs.forEach { dir ->
             dir.listFiles { file -> file.name.startsWith("${fileName}_") }
-                ?.forEach { file -> runCatching { file.delete() } }
+                ?.forEach { file ->
+                    try {
+                        file.deleteRecursively()
+                    } catch (_: Exception) {
+                    }
+                }
         }
     }
 

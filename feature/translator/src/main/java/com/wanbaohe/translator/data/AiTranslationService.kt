@@ -23,6 +23,7 @@ import com.shifenmiao.ai.request.LocalLlmGenerateEvent
 import com.shifenmiao.ai.request.LocalLlmPrepareResult
 import com.shifenmiao.ai.request.OnDeviceLlmRequest
 import com.shifenmiao.ai.request.OnDeviceLlmService
+import com.shifenmiao.ai.request.toLocalizedMessage
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.TextTranslationService
 import com.shifenmiao.database.activity.ActivityLogRecorder
@@ -183,7 +184,7 @@ internal class AiTranslationService @Inject constructor(
         )
         when (val prepared = onDeviceLlmService.prepare(localModel.modelName)) {
             is LocalLlmPrepareResult.Failure -> return GeneratedTranslation.Failure(
-                TranslationOutcome.Failed(TranslationFailure.Message(prepared.error.toString()))
+                TranslationOutcome.Failed(TranslationFailure.Message(prepared.error.toLocalizedMessage()))
             )
 
             is LocalLlmPrepareResult.Success -> Unit
