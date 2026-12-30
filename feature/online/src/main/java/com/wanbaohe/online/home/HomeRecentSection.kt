@@ -64,13 +64,12 @@ internal fun HomeRecentSectionHeader(
     val action = stringResource(CoreR.string.recent_activity_title)
     OneBoxSectionHeader(
         title = stringResource(CoreR.string.home_recent_ribbon_title),
-        titleColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
             .padding(top = topPadding)
             .heightIn(min = 44.dp)
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClickLabel = action, onClick = { navigate(Screen.RecentActivity()) })
-            .padding(horizontal = 12.dp)
+            .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp)
             .semantics { heading() },
         trailing = {
             Row(

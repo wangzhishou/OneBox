@@ -144,7 +144,7 @@ private fun ProfileAccount(modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 22.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 20.sp),
             )
             if (login.isLogin) {
                 val level = vipLevelList.getOrNull(login.vipLevel) ?: vipLevelList.first()
@@ -178,7 +178,7 @@ private fun ProfileHeaderAction(
                 imageVector = icon,
                 contentDescription = if (compact) label else null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(22.dp),
             )
             if (unread) {
                 Box(
@@ -205,10 +205,10 @@ private fun ProfileHeaderAction(
             Text(
                 text = label,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 11.sp),
             )
         }
     }

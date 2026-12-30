@@ -186,35 +186,39 @@ private fun AssetCell(asset: Asset, index: Int, capsule: Boolean = false) {
             .fillMaxWidth()
             .clip(shape)
             .clickable(role = Role.Button, onClick = asset.open)
-            .heightIn(min = 76.dp)
-            .padding(horizontal = if (capsule) 16.dp else 3.dp, vertical = 10.dp),
+            .heightIn(min = 72.dp)
+            .padding(horizontal = if (capsule) 16.dp else 4.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Icon(asset.icon, null, Modifier.size(18.dp), palette.iconContentColor)
+            Icon(asset.icon, null, Modifier.size(16.dp), palette.iconContentColor)
             Text(
                 text = asset.label,
-                style = typography.labelMedium,
+                style = typography.labelSmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 13.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.5.sp, maxFontSize = 11.sp),
             )
         }
         Text(
             text = asset.value,
-            style = typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum"),
+            style = if (asset.isAction) {
+                typography.titleSmallEmphasized
+            } else {
+                typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum")
+            },
             color = if (index == 0) colors.primary else colors.onSurface,
             maxLines = 1,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
             autoSize = TextAutoSize.StepBased(
                 minFontSize = 10.sp,
-                maxFontSize = if (asset.isAction) 15.sp else 18.sp,
+                maxFontSize = if (asset.isAction) 14.sp else 18.sp,
             ),
         )
     }

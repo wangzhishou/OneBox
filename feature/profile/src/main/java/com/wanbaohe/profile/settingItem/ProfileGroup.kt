@@ -58,8 +58,8 @@ internal fun ProfileGroup(
         title = stringResource(group.groupTitle),
         expanded = expanded,
         modifier = Modifier.fillMaxWidth(),
-        topPadding = OneBoxDesignSystem.compactSpacing,
-        minHeight = 48.dp,
+        topPadding = OneBoxDesignSystem.itemSpacing,
+        minHeight = 44.dp,
         showActionLabel = false,
         onToggle = { expanded = !expanded },
     )

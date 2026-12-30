@@ -60,20 +60,23 @@ fun OneBoxExpandableSectionHeader(
         label = "SectionArrow",
     )
     val action = stringResource(if (expanded) R.string.home_catalog_collapse else R.string.expand)
-    val trailingColor = MaterialTheme.colorScheme.primary
+    val trailingColor = if (showActionLabel) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     OneBoxSectionHeader(
         title = title,
-        titleColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
             .padding(top = topPadding)
             .heightIn(min = minHeight)
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
-            .padding(horizontal = 12.dp)
+            .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp)
             .semantics { heading() },
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showActionLabel) {

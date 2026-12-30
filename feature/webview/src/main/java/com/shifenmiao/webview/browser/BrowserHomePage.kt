@@ -68,6 +68,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,15 +84,17 @@ import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineBookmark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineHistory
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineTravelExplore
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.glassBackground
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.webview.browser.audio.BrowserSoundCue
 import com.wanbaohe.webview.browser.ui.BrowserSpeedDialEditDialog
 import com.wanbaohe.webview.browser.ui.SiteMonogramBadge
@@ -278,13 +283,13 @@ fun BrowserHomePage(
                     Icon(
                         imageVector = Icons.Outlined.LineSearch,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                         tint = scheme.onSurfaceVariant,
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.browser_search_or_url),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -338,44 +343,27 @@ fun BrowserHomePage(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.browser_popular_sites),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = scheme.onSurface,
-                    )
-                    Row(
-                        modifier = Modifier
-                            .clip(ThemeCorners(10.dp))
-                            .clickable {
+                OneBoxSectionHeader(
+                    title = stringResource(R.string.browser_popular_sites),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp)
+                        .semantics { heading() },
+                    trailing = {
+                        BrowserSectionActionLink(
+                            label = stringResource(R.string.browser_speed_dial_add),
+                            icon = Icons.Outlined.LineAddCircleOutline,
+                            iconBeforeLabel = true,
+                            onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onPlaySound(BrowserSoundCue.TAP)
                                 showAddDial = true
-                            }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineAddCircleOutline,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = scheme.primary,
+                            },
                         )
-                        Text(
-                            text = stringResource(R.string.browser_speed_dial_add),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = scheme.primary,
-                        )
-                    }
-                }
+                    },
+                )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // 常用网站无框浮岛矩阵（支持长按编辑/删除与自由添加自定义站点）
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -384,7 +372,7 @@ fun BrowserHomePage(
                     val displayItems = speedDials
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         displayItems.chunked(cols).forEachIndexed { rowIdx, rowSites ->
                             Row(
@@ -424,7 +412,7 @@ fun BrowserHomePage(
                 }
 
                 if (recentBookmarks.isNotEmpty() || recentHistory.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(30.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
                     RecentShortcutsStrip(
                         bookmarks = recentBookmarks,
                         history = recentHistory,
@@ -442,7 +430,7 @@ fun BrowserHomePage(
 
                 // 复用首页「网址」Tab 的全量网址导航（云端精选 + 本地网址同源同步）
                 if (state.catalogSites.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
                     SiteDirectoryPreviewSection(
                         sites = state.catalogSites,
                         isWideLayout = isWideLayout,
@@ -527,7 +515,6 @@ private fun RecentShortcutsStrip(
     onOpenUrl: (String) -> Unit,
     onOpenAll: (initialSegment: Int) -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
     val hasBoth = bookmarks.isNotEmpty() && history.isNotEmpty()
     var selectedTab by remember(bookmarks.isNotEmpty(), history.isNotEmpty()) {
         mutableIntStateOf(if (bookmarks.isNotEmpty()) 0 else 1)
@@ -535,14 +522,14 @@ private fun RecentShortcutsStrip(
     val showingBookmarks = if (hasBoth) selectedTab == 0 else bookmarks.isNotEmpty()
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (hasBoth) {
+        if (hasBoth) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -560,34 +547,28 @@ private fun RecentShortcutsStrip(
                         onClick = { selectedTab = 1 },
                     )
                 }
-            } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = if (showingBookmarks) Icons.Outlined.LineBookmark else Icons.Outlined.LineHistory,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = scheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = stringResource(
-                            if (showingBookmarks) R.string.browser_bookmarks else R.string.browser_history_records
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = scheme.onSurfaceVariant,
-                    )
-                }
+                BrowserSectionActionLink(
+                    label = stringResource(R.string.browser_view_all),
+                    icon = Icons.Outlined.LineKeyboardArrowRight,
+                    onClick = { onOpenAll(if (showingBookmarks) 0 else 1) },
+                )
             }
-            Text(
-                text = stringResource(R.string.browser_view_all),
-                style = MaterialTheme.typography.labelMedium,
-                color = scheme.onPrimaryContainer,
+        } else {
+            OneBoxSectionHeader(
+                title = stringResource(
+                    if (showingBookmarks) R.string.browser_bookmarks else R.string.browser_history_records
+                ),
                 modifier = Modifier
-                    .clip(ThemeCorners(10.dp))
-                    .clickable { onOpenAll(if (showingBookmarks) 0 else 1) }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, bottom = 8.dp)
+                    .semantics { heading() },
+                trailing = {
+                    BrowserSectionActionLink(
+                        label = stringResource(R.string.browser_view_all),
+                        icon = Icons.Outlined.LineKeyboardArrowRight,
+                        onClick = { onOpenAll(if (showingBookmarks) 0 else 1) },
+                    )
+                },
             )
         }
 
@@ -718,7 +699,6 @@ private fun SiteDirectoryPreviewSection(
     onSiteClick: (SiteDirectoryEntry) -> Unit,
     onOpenAll: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
     val categories = remember(sites) {
         sites.mapNotNull { it.categoryName.takeIf { name -> name.isNotBlank() } }.distinct()
     }
@@ -733,39 +713,20 @@ private fun SiteDirectoryPreviewSection(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
+        OneBoxSectionHeader(
+            title = stringResource(R.string.browser_site_directory),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LineTravelExplore,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = scheme.onSurfaceVariant,
+                .padding(start = 4.dp, bottom = 8.dp)
+                .semantics { heading() },
+            trailing = {
+                BrowserSectionActionLink(
+                    label = stringResource(R.string.browser_view_all),
+                    icon = Icons.Outlined.LineKeyboardArrowRight,
+                    onClick = onOpenAll,
                 )
-                Text(
-                    text = stringResource(R.string.browser_site_directory),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = scheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                text = stringResource(R.string.browser_view_all),
-                style = MaterialTheme.typography.labelMedium,
-                color = scheme.onPrimaryContainer,
-                modifier = Modifier
-                    .clip(ThemeCorners(10.dp))
-                    .clickable(onClick = onOpenAll)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            )
-        }
+            },
+        )
 
         if (categories.size > 1) {
             Row(
@@ -813,6 +774,46 @@ private fun SiteDirectoryPreviewSection(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BrowserSectionActionLink(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    iconBeforeLabel: Boolean = false,
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        modifier = Modifier
+            .clip(ThemeCorners(10.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (iconBeforeLabel) 4.dp else 2.dp),
+    ) {
+        if (iconBeforeLabel) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
+                tint = accent,
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = accent,
+        )
+        if (!iconBeforeLabel) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
+                tint = accent,
+            )
         }
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 
@@ -50,19 +51,21 @@ internal fun ProfileGridCell(
     val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
     val colors = MaterialTheme.colorScheme
     Column(
-        modifier = modifier.fillMaxWidth().heightIn(min = 76.dp)
+        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp)
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 1.dp, vertical = 8.dp),
+            .padding(horizontal = 4.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
-        Icon(icon, null, Modifier.size(24.dp), palette.iconContentColor)
+        Icon(icon, null, Modifier.size(22.dp), palette.iconContentColor)
         Text(
             text,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             color = colors.onSurface,
             textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

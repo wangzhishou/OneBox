@@ -19,7 +19,9 @@
 
 package com.wanbaohe.core.ui.widget.system
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
@@ -57,17 +59,24 @@ fun OneBoxSettingRow(
         onClick = onClick,
         leadingContent = {
             if (featured) {
-                TonalCardIcon(TonalCardPaletteDefaults.forIndex(0)) { size, tint ->
-                    Icon(icon, null, size, tint)
+                Box(Modifier.padding(end = 4.dp)) {
+                    TonalCardIcon(TonalCardPaletteDefaults.forIndex(0)) { size, tint ->
+                        Icon(icon, null, size, tint)
+                    }
                 }
             } else {
-                Icon(icon, null, Modifier.size(22.dp), tint = colors.onSurfaceVariant)
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 4.dp).size(20.dp),
+                    tint = colors.onSurfaceVariant,
+                )
             }
         },
         headlineContent = {
             Text(
                 title,
-                style = if (featured) type.titleMediumEmphasized else type.bodyLarge,
+                style = if (featured) type.titleMediumEmphasized else type.bodyMediumEmphasized,
                 color = colors.onSurface,
             )
         },
@@ -75,11 +84,7 @@ fun OneBoxSettingRow(
             {
                 Text(
                     subtitle,
-                    style = when {
-                        emphasizeSubtitle -> type.labelMediumEmphasized
-                        featured -> type.bodyMedium
-                        else -> type.bodySmall
-                    },
+                    style = if (emphasizeSubtitle) type.labelMediumEmphasized else type.bodySmall,
                     color = if (emphasizeSubtitle) colors.primary else colors.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -92,7 +97,7 @@ fun OneBoxSettingRow(
                     Text(
                         endValue,
                         modifier = Modifier.widthIn(max = 128.dp),
-                        style = type.bodyMedium,
+                        style = type.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
                 }
