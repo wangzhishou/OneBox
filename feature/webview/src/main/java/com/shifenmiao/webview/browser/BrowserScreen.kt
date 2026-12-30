@@ -304,21 +304,28 @@ fun BrowserScreen(
         }
     }
 
-    val openAiForPage: (prefix: String, label: String) -> Unit = { prefix, label ->
-        component.extractPageContextForAi(prefix) { prompt ->
-            if (prompt != null) {
-                if (onSendToAssistant != null) {
+    val openAiForPage: (prefix: String, label: String, source: String) -> Unit = { prefix, label, source ->
+        if (onSendToAssistant != null) {
+            // 横屏常驻助手栏仅将网页上下文填入草稿框，不立即发请求；
+            // 登录/核验/积分门控交给助手栏真正点发送时执行，避免重复门控与阻断草稿。
+            component.extractPageContextForAi(prefix) { prompt ->
+                if (prompt != null) {
                     onSendToAssistant(prompt)
                 } else {
-                    onNavigate(
-                        Screen.AIStreamAnswer(
-                            question = prompt,
-                            label = label,
-                        )
-                    )
+                    AppToastHost.showToast(context.getString(R.string.browser_share_unavailable))
                 }
-            } else {
-                AppToastHost.showToast(context.getString(R.string.browser_share_unavailable))
+            }
+        } else {
+            component.runWithAiPageGate(
+                instructionPrefix = prefix,
+                source = source,
+            ) { prompt ->
+                onNavigate(
+                    Screen.AIStreamAnswer(
+                        question = prompt,
+                        label = label,
+                    )
+                )
             }
         }
     }
@@ -469,7 +476,7 @@ fun BrowserScreen(
                     onOpenPageInfo = { showPageInfoSheet = true },
                     onOpenQrScanner = { onNavigate(Screen.ScanCode) },
                     onOpenMore = { showMoreSheet = true },
-                    onAskAi = { openAiForPage(askAiPromptPrefix, askAiLabel) },
+                    onAskAi = { openAiForPage(askAiPromptPrefix, askAiLabel, "browser_ask_ai") },
                 )
             } else if (!isBottomAddressBar) {
                 // 非浏览网页态（起始页/书签/设置/标签）由 Column 布局自然占位；
@@ -934,8 +941,8 @@ fun BrowserScreen(
             onBookmarkToggle = component::toggleBookmark,
             onPinToHome = { component.pinCurrentPageToHome(defaultDials) },
             onFindInPage = component::toggleFindInPage,
-            onAskAiPage = { openAiForPage(askAiPromptPrefix, askAiLabel) },
-            onTranslatePage = { openAiForPage(translateAiPromptPrefix, translateAiLabel) },
+            onAskAiPage = { openAiForPage(askAiPromptPrefix, askAiLabel, "browser_ask_ai") },
+            onTranslatePage = { openAiForPage(translateAiPromptPrefix, translateAiLabel, "browser_translate_ai") },
             onExportPng = { savePngLauncher.make(component.getExportFileName() + ".png") },
             onExportPdf = {
                 component.playSound(BrowserSoundCue.SHUTTER)

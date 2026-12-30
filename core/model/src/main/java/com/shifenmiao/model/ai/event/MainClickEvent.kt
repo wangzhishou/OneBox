@@ -47,4 +47,5 @@ enum class MainClickEventFrom(val value: String) {
     VOICE_STUDIO("VoiceStudio"),
     DECISION_WHEEL("DecisionWheel"),
     WEIQI("Weiqi"),
+    BROWSER("Browser"),
 }

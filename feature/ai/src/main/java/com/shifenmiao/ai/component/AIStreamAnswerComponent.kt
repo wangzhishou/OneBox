@@ -25,6 +25,7 @@ import com.shifenmiao.ai.history.withSummaryTitle
 import com.shifenmiao.ai.mediator.MessageRemoteMediator
 import com.shifenmiao.ai.service.ConversationTitleSummaryService
 import com.shifenmiao.ai.usecase.MessageListUseCase
+import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.StringUtils
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.manager.AIEngineManager
@@ -39,8 +40,13 @@ import com.shifenmiao.model.ai.AiEngine
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.ai.RoleType
 import com.shifenmiao.model.ai.StreamAnswerCachePolicy
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.ai.unified.LlmStreamEvent
+import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.network.AiRequestUrlResolver
+import com.shifenmiao.storage.AppSharedStorage
 import com.shifenmiao.storage.TokenStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.review.ReviewPromptHost
@@ -52,9 +58,15 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Date
 import java.util.UUID
@@ -117,13 +129,41 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
 
     // ── 公开操作 ──────────────────────────────────────────────────────
 
-    /** 重试 / 重新生成：强制绕过缓存重新请求 */
+    /** 重试 / 重新生成：强制绕过缓存重新请求；代理路由走标准登录+核验+积分门控 */
     fun retry() {
+        val engine = aiEngineManager.getCurrentAiEngine()
+        if (AiRequestUrlResolver.shouldUseProxyRequest(engine)) {
+            val estimatedPoints = (
+                BaseUtils.tokenToPoints(StringUtils.calculateTokens(screen.systemPrompt + screen.question)) * 3
+            ).coerceAtLeast(1)
+            ActionUtils.ensureLoginAndCheckPoints(
+                source = "ai_stream_answer_retry",
+                point = estimatedPoints,
+                requireVerified = true,
+                onPointsFailure = {
+                    ActionUtils.showToast(R.string.no_points)
+                    AppEventBus.emit(
+                        MainClickEvent(
+                            from = MainClickEventFrom.AI_START_CHAT,
+                            type = MainShowType.BUY_COFFEE,
+                        )
+                    )
+                },
+                onSuccess = {
+                    resetAndStart(skipCache = true)
+                },
+            )
+            return
+        }
+        resetAndStart(skipCache = true)
+    }
+
+    private fun resetAndStart(skipCache: Boolean) {
         _accumulatedText.value = ""
         _reasoningText.value = ""
         _status.value = AIStreamAnswerStatus.LOADING
         _errorMessage.value = ""
-        startAnswer(skipCache = true)
+        startAnswer(skipCache = skipCache)
     }
 
     fun cancelAnswer() {
@@ -150,13 +190,14 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
     }
 
     /**
-     * 登录/积分预检:代理路由要求「已登录 + 积分够」,不满足则直接在页面内报错返回;
+     * 登录/核验/积分预检:代理路由要求「已登录 + 已核验 + 积分够」,不满足则直接在页面内报错返回;
      * BYOK 直连与端侧引擎免费放行。命中缓存的回答不花 AI 费用,不在此校验。
      */
     private fun canAffordAnswer(engine: AiEngine): Boolean {
         if (!AiRequestUrlResolver.shouldUseProxyRequest(engine)) return true
         val message = when {
             !TokenStorage.isLogin() -> AppContext.getContext().getString(R.string.login_first)
+            !TokenStorage.isVerified() -> AppContext.getContext().getString(R.string.verify_contact_ai_desc)
             !BaseUtils.canConsumePoints(screen.systemPrompt + screen.question) ->
                 AppContext.getContext().getString(R.string.no_points)
 
@@ -217,26 +258,104 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
 
     // ── 流式路径 ──────────────────────────────────────────────────────
 
-    private suspend fun runStreamingAnswer(engine: AiEngine) {
+    private suspend fun runStreamingAnswer(engine: AiEngine) = coroutineScope {
         val conversation = buildConversation(engine)
         val questionMessage = buildQuestionMessage(engine, conversation)
 
         // 注意：不要在一开始就切到 STREAMING。
-        // 深度思考模式下模型会先长时间只输出 ReasoningDelta，若提前切换状态，
-        // UI 会停留在空白内容区（看起来没有 loading）。
         // 等首个正文/思考增量到达后再切换。
         var lastUsagePromptTokens = 0
         var lastUsageCompletionTokens = 0
         var lastUsageTotalTokens = 0
 
+        // 网络读流与 UI 展示解耦的平滑打字机节拍器（对齐 StreamContentProcessor）：
+        // SSE 收集协程零阻塞全速写入缓冲区，独立吐字协程按帧自适应推进展示前缀，
+        // 避免代理输出审核整包返回或快模型粘包时"整段瞬间弹出"丢失打字机观感。
+        val bufferLock = Any()
         val textBuffer = StringBuilder()
         val reasoningBuffer = StringBuilder()
+        var displayedTextLength = 0
+        var displayedReasoningLength = 0
+        var draining = false
+        var drainDeadlineMs = 0L
+        val typewriterSignal = Channel<Unit>(Channel.CONFLATED)
 
-        // UI 刷新节流：SSE chunk 可能极碎（逐字），每个 chunk 都触发
-        // StateFlow 更新会导致整页 Markdown 反复重解析重组，观感又慢又卡。
-        // 正文/思考分别按间隔节流，流结束时再 flush 余量。
-        var lastTextEmitAt = 0L
-        var lastReasoningEmitAt = 0L
+        fun advanceDisplayedFrame(): TypewriterFrame {
+            val reasoningExpanded = AppSharedStorage.isExpandedReasoningChat.value
+            return synchronized(bufferLock) {
+                val totalReasoning = reasoningBuffer.length
+                val totalText = textBuffer.length
+                val prevReasoning = displayedReasoningLength
+                val prevText = displayedTextLength
+
+                // 思考卡片折叠且正文已到达时，直接同步思考区全文，把打字机节奏留给可见正文
+                if (!reasoningExpanded && totalText > 0 && displayedReasoningLength < totalReasoning) {
+                    displayedReasoningLength = totalReasoning
+                }
+
+                val reasoningBacklog = (totalReasoning - displayedReasoningLength).coerceAtLeast(0)
+                val textBacklog = (totalText - displayedTextLength).coerceAtLeast(0)
+                val totalBacklog = reasoningBacklog + textBacklog
+
+                if (totalBacklog > 0) {
+                    val displayedTotal = displayedReasoningLength + displayedTextLength
+                    val step = computeRevealStep(
+                        backlog = totalBacklog,
+                        draining = draining,
+                        drainDeadlineMs = drainDeadlineMs,
+                        displayedLength = displayedTotal,
+                    )
+                    if (reasoningBacklog > 0) {
+                        displayedReasoningLength = advanceIndexSafely(
+                            buffer = reasoningBuffer,
+                            currentIndex = displayedReasoningLength,
+                            step = step,
+                        )
+                    } else {
+                        displayedTextLength = advanceIndexSafely(
+                            buffer = textBuffer,
+                            currentIndex = displayedTextLength,
+                            step = step,
+                        )
+                    }
+                }
+
+                val reasoningChanged = displayedReasoningLength != prevReasoning
+                val textChanged = displayedTextLength != prevText
+                val remaining = (totalReasoning - displayedReasoningLength).coerceAtLeast(0) +
+                    (totalText - displayedTextLength).coerceAtLeast(0)
+
+                TypewriterFrame(
+                    textChanged = textChanged,
+                    reasoningChanged = reasoningChanged,
+                    text = if (textChanged) textBuffer.substring(0, displayedTextLength) else "",
+                    reasoning = if (reasoningChanged) reasoningBuffer.substring(0, displayedReasoningLength) else "",
+                    remainingBacklog = remaining,
+                    totalDisplayedLength = displayedReasoningLength + displayedTextLength,
+                    isDraining = draining,
+                )
+            }
+        }
+
+        val typewriterJob = launch(Dispatchers.Default) {
+            while (currentCoroutineContext().isActive) {
+                val frame = advanceDisplayedFrame()
+                if (frame.reasoningChanged) {
+                    _reasoningText.value = frame.reasoning
+                }
+                if (frame.textChanged) {
+                    _accumulatedText.value = frame.text
+                }
+                if (frame.remainingBacklog > 0) {
+                    delay(computeFrameIntervalMs(frame.totalDisplayedLength))
+                    continue
+                }
+                if (frame.isDraining) {
+                    break
+                }
+                typewriterSignal.receiveCatching().getOrNull() ?: break
+            }
+        }
 
         try {
             messageRemoteMediator.fetchAndSaveMessages(
@@ -246,6 +365,7 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
             ).collect { event ->
                 when (event) {
                     is LlmStreamEvent.Error -> {
+                        typewriterJob.cancel()
                         _status.value = AIStreamAnswerStatus.ERROR
                         _errorMessage.value = event.errorMessage.ifBlank {
                             AppContext.getContext().getString(R.string.ai_error_unknown)
@@ -253,22 +373,26 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
                     }
 
                     is LlmStreamEvent.TextDelta -> {
-                        _status.value = AIStreamAnswerStatus.STREAMING
-                        textBuffer.append(event.text)
-                        val now = System.currentTimeMillis()
-                        if (now - lastTextEmitAt >= STREAM_UI_EMIT_INTERVAL_MS) {
-                            lastTextEmitAt = now
-                            _accumulatedText.value = textBuffer.toString()
+                        if (event.text.isNotEmpty()) {
+                            if (_status.value == AIStreamAnswerStatus.LOADING) {
+                                _status.value = AIStreamAnswerStatus.STREAMING
+                            }
+                            synchronized(bufferLock) {
+                                textBuffer.append(event.text)
+                            }
+                            typewriterSignal.trySend(Unit)
                         }
                     }
 
                     is LlmStreamEvent.ReasoningDelta -> {
-                        _status.value = AIStreamAnswerStatus.STREAMING
-                        reasoningBuffer.append(event.text)
-                        val now = System.currentTimeMillis()
-                        if (now - lastReasoningEmitAt >= STREAM_UI_EMIT_INTERVAL_MS) {
-                            lastReasoningEmitAt = now
-                            _reasoningText.value = reasoningBuffer.toString()
+                        if (event.text.isNotEmpty()) {
+                            if (_status.value == AIStreamAnswerStatus.LOADING) {
+                                _status.value = AIStreamAnswerStatus.STREAMING
+                            }
+                            synchronized(bufferLock) {
+                                reasoningBuffer.append(event.text)
+                            }
+                            typewriterSignal.trySend(Unit)
                         }
                     }
 
@@ -286,26 +410,34 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
                     // 流异常中断(未收到结束标记连接即关闭): 按错误处理,
                     // 不把残缺内容当完整回答持久化/计费
                     is LlmStreamEvent.StreamAborted -> {
+                        typewriterJob.cancel()
                         _status.value = AIStreamAnswerStatus.ERROR
                         _errorMessage.value = AppContext.getContext().getString(R.string.ai_chat_stream_interrupted)
                     }
                 }
             }
 
-            // Flow 正常结束，若未出错则视为完成
+            // Flow 正常结束，若未出错则平滑打完剩余积压后再落库并切换完成态
             if (_status.value == AIStreamAnswerStatus.STREAMING ||
                 _status.value == AIStreamAnswerStatus.LOADING
             ) {
-                // flush 节流期间的余量，保证最终内容完整
-                _accumulatedText.value = textBuffer.toString()
-                _reasoningText.value = reasoningBuffer.toString()
-                val answer = textBuffer.toString()
+                val (answer, reasoning) = synchronized(bufferLock) {
+                    draining = true
+                    drainDeadlineMs = System.currentTimeMillis() + TYPEWRITER_MAX_DRAIN_MS
+                    textBuffer.toString() to reasoningBuffer.toString()
+                }
+                typewriterSignal.trySend(Unit)
+
                 if (answer.isNotEmpty()) {
+                    typewriterJob.join()
+                    // 兜底 flush，保证最终内容与完整缓冲区完全一致
+                    _accumulatedText.value = answer
+                    _reasoningText.value = reasoning
                     persistMessages(
                         conversation = conversation,
                         questionMessage = questionMessage,
                         answer = answer,
-                        reasoningContent = reasoningBuffer.toString(),
+                        reasoningContent = reasoning,
                         promptTokens = lastUsagePromptTokens,
                         completionTokens = lastUsageCompletionTokens,
                         totalTokens = lastUsageTotalTokens,
@@ -313,6 +445,7 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
                     _status.value = AIStreamAnswerStatus.SUCCESS
                     chargeAnswerPoints(engine, lastUsageTotalTokens, answer)
                 } else {
+                    typewriterJob.cancel()
                     _status.value = AIStreamAnswerStatus.ERROR
                     _errorMessage.value = AppContext.getContext().getString(R.string.ai_chat_empty_response_error)
                 }
@@ -322,8 +455,66 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
         } catch (e: Exception) {
             _status.value = AIStreamAnswerStatus.ERROR
             _errorMessage.value = e.message ?: AppContext.getContext().getString(R.string.ai_chat_error_desc_network)
+        } finally {
+            typewriterJob.cancel()
+            typewriterSignal.close()
         }
     }
+
+    private fun computeFrameIntervalMs(displayedLength: Int): Long = when {
+        displayedLength >= TYPEWRITER_LONG_LENGTH -> TYPEWRITER_LONG_FRAME_INTERVAL_MS
+        displayedLength >= TYPEWRITER_MEDIUM_LENGTH -> TYPEWRITER_MEDIUM_FRAME_INTERVAL_MS
+        else -> TYPEWRITER_FRAME_INTERVAL_MS
+    }
+
+    private fun computeRevealStep(
+        backlog: Int,
+        draining: Boolean,
+        drainDeadlineMs: Long,
+        displayedLength: Int,
+    ): Int {
+        if (backlog <= 0) return 0
+        val baseStep = when {
+            backlog <= 4 -> if (draining) 2 else 1
+            backlog <= 12 -> 2
+            backlog <= 24 -> 3
+            backlog <= 48 -> 5
+            backlog <= 96 -> 8
+            backlog <= 200 -> 12
+            else -> ((backlog + 29) / 30).coerceIn(14, 72)
+        }
+        if (!draining) return baseStep
+
+        val remainingMs = (drainDeadlineMs - System.currentTimeMillis()).coerceAtLeast(0L)
+        if (remainingMs <= 0L) return backlog
+        val frameMs = computeFrameIntervalMs(displayedLength)
+        val remainingFrames = (remainingMs / frameMs).coerceAtLeast(1L).toInt()
+        val deadlineStep = (backlog + remainingFrames - 1) / remainingFrames
+        return maxOf(baseStep, deadlineStep)
+    }
+
+    /** 推进索引并避免切开 UTF-16 代理对（emoji）或 CRLF 换行对。 */
+    private fun advanceIndexSafely(buffer: StringBuilder, currentIndex: Int, step: Int): Int {
+        val total = buffer.length
+        var next = (currentIndex + step).coerceAtMost(total)
+        if (next in 1 until total) {
+            val lastChar = buffer[next - 1]
+            if (Character.isHighSurrogate(lastChar) || (lastChar == '\r' && buffer[next] == '\n')) {
+                next++
+            }
+        }
+        return next.coerceAtMost(total)
+    }
+
+    private data class TypewriterFrame(
+        val textChanged: Boolean,
+        val reasoningChanged: Boolean,
+        val text: String,
+        val reasoning: String,
+        val remainingBacklog: Int,
+        val totalDisplayedLength: Int,
+        val isDraining: Boolean,
+    )
 
     // ── 同步路径 ──────────────────────────────────────────────────────
 
@@ -476,8 +667,15 @@ class AIStreamAnswerComponent @AssistedInject internal constructor(
     }
 
     private companion object {
-        /** 流式内容刷新到 UI 的最小间隔（毫秒） */
-        const val STREAM_UI_EMIT_INTERVAL_MS = 80L
+        /** 平滑打字机默认帧间隔（短文约 28fps，中长文自动降频降低 Markdown 重组与 GC 压力） */
+        const val TYPEWRITER_FRAME_INTERVAL_MS = 36L
+        const val TYPEWRITER_MEDIUM_LENGTH = 2_000
+        const val TYPEWRITER_LONG_LENGTH = 6_000
+        const val TYPEWRITER_MEDIUM_FRAME_INTERVAL_MS = 64L
+        const val TYPEWRITER_LONG_FRAME_INTERVAL_MS = 96L
+
+        /** 流结束后排空剩余积压的最大收尾时长上限 */
+        const val TYPEWRITER_MAX_DRAIN_MS = 2_400L
     }
 }
 

@@ -34,7 +34,12 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.doOnStart
 import com.arkivanov.essenty.lifecycle.doOnStop
+import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.base.utils.ImageUtils
+import com.shifenmiao.base.utils.StringUtils
+import com.shifenmiao.common.manager.AIEngineManager
+import com.shifenmiao.common.utils.BaseUtils
+import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.database.AppDatabase
 import com.shifenmiao.database.activity.ActivityLogRecorder
 import com.shifenmiao.database.data_draft.DataDraftHelper
@@ -48,7 +53,12 @@ import com.shifenmiao.interfaces.browser.BrowserExportResult
 import com.shifenmiao.interfaces.browser.BrowserTabInfo
 import com.shifenmiao.model.ListItemType
 import com.shifenmiao.model.activity.ActivityCategory
+import com.shifenmiao.model.ai.AiRequestProtocol
+import com.shifenmiao.model.ai.event.MainClickEvent
+import com.shifenmiao.model.ai.event.MainClickEventFrom
+import com.shifenmiao.model.ai.event.MainShowType
 import com.shifenmiao.model.event.AppEventBus
+import com.shifenmiao.network.AiRequestUrlResolver
 import com.shifenmiao.webview.R
 import com.shifenmiao.webview.resource.WebResourceEngine
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -111,6 +121,7 @@ class BrowserComponent @AssistedInject internal constructor(
     val resourceEngine: WebResourceEngine,
     private val storageRegistry: AppStorageRegistry,
     private val activityLogRecorder: ActivityLogRecorder,
+    private val aiEngineManager: AIEngineManager,
     appDatabase: AppDatabase,
     @ApplicationContext private val applicationContext: Context,
 ) : BaseComponent(dispatchersHolder, componentContext), BrowserController {
@@ -138,6 +149,9 @@ class BrowserComponent @AssistedInject internal constructor(
     /** init 载入过目标收藏：可见时跳过首次重复加载。 */
     @Volatile
     private var isInitialBookmarkLoaded = false
+
+    @Volatile
+    private var isDestroyed = false
 
     private var isFirstLifecycleStart = true
     private val dismissedExternalSchemesForPage = mutableSetOf<String>()
@@ -207,6 +221,7 @@ class BrowserComponent @AssistedInject internal constructor(
             tabWebViewPool.pauseAllIfNeeded()
         }
         componentContext.lifecycle.doOnDestroy {
+            isDestroyed = true
             automationService.detach()
             dismissPendingNativeDialogs()
             val clearOnExit = _state.value.settings.clearCacheOnExit
@@ -256,6 +271,70 @@ class BrowserComponent @AssistedInject internal constructor(
         s.pendingJsDialog?.promptResult?.cancel()
         s.pendingPermission?.geoCallback?.invoke(s.pendingPermission.origin, false, false)
         s.pendingPermission?.webPermissionRequest?.deny()
+    }
+
+    /**
+     * 浏览器 AI 解读/翻译统一门控入口：
+     * - 端侧本地引擎 / BYOK 直连引擎：免登录、免核验、免积分直接放行；
+     * - 无可用路由：提示配置 AI 引擎；
+     * - 自有代理路由：提取页面上下文估算积分后，走标准「登录 → 联系方式核验 → 积分预检」闭环，
+     *   积分不足提示并引导充值，通过后再执行 [onAllowed]。
+     */
+    fun runWithAiPageGate(
+        instructionPrefix: String,
+        source: String = "browser_ask_ai",
+        onUnavailable: () -> Unit = {
+            AppToastHost.showToast(applicationContext.getString(R.string.browser_share_unavailable))
+        },
+        onAllowed: (String) -> Unit,
+    ) {
+        if (_state.value.isHomePage) {
+            onUnavailable()
+            return
+        }
+        val engine = aiEngineManager.getCurrentAiEngine()
+        val isLocal = engine.requestProtocol == AiRequestProtocol.LOCAL_ON_DEVICE
+        val route = if (isLocal) null else AiRequestUrlResolver.resolveRequestRoute(engine)
+        if (!isLocal && route == AiRequestUrlResolver.RequestRoute.UNAVAILABLE) {
+            ActionUtils.showError(CoreR.string.ai_chat_engine_unavailable_toast)
+            return
+        }
+
+        extractPageContextForAi(instructionPrefix) { prompt ->
+            if (isDestroyed) return@extractPageContextForAi
+            if (prompt == null) {
+                onUnavailable()
+                return@extractPageContextForAi
+            }
+            if (isLocal || route == AiRequestUrlResolver.RequestRoute.DIRECT) {
+                onAllowed(prompt)
+                return@extractPageContextForAi
+            }
+            val estimatedPoints = (
+                BaseUtils.tokenToPoints(StringUtils.calculateTokens(prompt)) * 3
+            ).coerceAtLeast(1)
+            ActionUtils.ensureLoginAndCheckPoints(
+                source = source,
+                point = estimatedPoints,
+                requireVerified = true,
+                onPointsFailure = {
+                    if (!isDestroyed) {
+                        ActionUtils.showToast(CoreR.string.no_points)
+                        AppEventBus.emit(
+                            MainClickEvent(
+                                from = MainClickEventFrom.BROWSER,
+                                type = MainShowType.BUY_COFFEE,
+                            )
+                        )
+                    }
+                },
+                onSuccess = {
+                    if (!isDestroyed) {
+                        onAllowed(prompt)
+                    }
+                },
+            )
+        }
     }
 
     /**

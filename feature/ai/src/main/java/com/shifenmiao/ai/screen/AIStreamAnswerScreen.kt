@@ -32,6 +32,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -55,23 +56,30 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.ai.component.AIStreamAnswerComponent
 import com.shifenmiao.ai.component.AIStreamAnswerStatus
 import com.shifenmiao.common.markdown.oneBoxMarkdownComponents
 import com.shifenmiao.common.markdown.rememberInAppLinkHandler
 import com.wanbaohe.base.ui.AILoadingRow
-import com.wanbaohe.base.ui.ExpandableMarkdownContent
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ai.AIConversationEntryType
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedAlertDialog
+import com.wanbaohe.core.ui.widget.text.ReasoningCollapseSection
 import com.wanbaohe.markdown.OneBoxMarkdown
 import kotlinx.coroutines.delay
 import com.t8rin.imagetoolbox.core.resources.icons.Refresh
@@ -150,77 +158,92 @@ fun AIStreamAnswerScreen(
             }
         },
     ) {
-val enterFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-val exitFadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-AnimatedContent(
-    targetState = status,
-    transitionSpec = {
-        fadeIn(enterFadeSpec)
-            .togetherWith(fadeOut(exitFadeSpec))
-    },
-    label = "AIStreamAnswerContent",
-    modifier = Modifier
-        .weight(1f)
-        .fillMaxWidth(),
-) { currentStatus ->
-    when (currentStatus) {
-        AIStreamAnswerStatus.LOADING -> {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-            ) {
-                AILoadingRow()
+        val enterFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+        val exitFadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+        // STREAMING 与流式 SUCCESS 共用同一分支，避免流结束时 AnimatedContent 销毁重建
+        // OneBoxMarkdown 与 ScrollState（造成闪烁、重解析与滚回顶部）。
+        val uiPhase = when (status) {
+            AIStreamAnswerStatus.LOADING -> StreamAnswerUiPhase.LOADING
+            AIStreamAnswerStatus.STREAMING -> StreamAnswerUiPhase.STREAMING_CONTENT
+            AIStreamAnswerStatus.SUCCESS -> if (component.useStreaming) {
+                StreamAnswerUiPhase.STREAMING_CONTENT
+            } else {
+                StreamAnswerUiPhase.SYNC_TYPEWRITER
             }
+            AIStreamAnswerStatus.ERROR -> StreamAnswerUiPhase.ERROR
         }
 
-        AIStreamAnswerStatus.STREAMING -> {
-            MarkdownScrollContainer(
-                modifier = Modifier.fillMaxSize(),
-                autoScroll = true,
-                scrollTrigger = accumulatedText.length + reasoningText.length,
-            ) {
-                if (reasoningText.isNotEmpty()) {
-                    ExpandableMarkdownContent(reasoningText)
-                }
-                MarkdownBlocksContent(
-                    text = accumulatedText,
-                    isStreaming = true,
-                )
-            }
-        }
-
-        AIStreamAnswerStatus.SUCCESS -> {
-            if (component.useStreaming) {
-                // 流式路径：文本已实时显示过，由 KMP 统一渲染完整正文（无 cursor）
-                MarkdownScrollContainer(modifier = Modifier.fillMaxSize()) {
-                    if (reasoningText.isNotEmpty()) {
-                        ExpandableMarkdownContent(reasoningText)
+        AnimatedContent(
+            targetState = uiPhase,
+            transitionSpec = {
+                fadeIn(enterFadeSpec)
+                    .togetherWith(fadeOut(exitFadeSpec))
+            },
+            label = "AIStreamAnswerContent",
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) { phase ->
+            when (phase) {
+                StreamAnswerUiPhase.LOADING -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                    ) {
+                        AILoadingRow()
                     }
-                    MarkdownBlocksContent(
-                        text = accumulatedText,
-                        isStreaming = false,
+                }
+
+                StreamAnswerUiPhase.STREAMING_CONTENT -> {
+                    val isStreaming = status == AIStreamAnswerStatus.STREAMING
+                    MarkdownScrollContainer(
+                        modifier = Modifier.fillMaxSize(),
+                        autoScroll = isStreaming,
+                    ) {
+                        if (reasoningText.isNotEmpty()) {
+                            ReasoningCollapseSection(
+                                reasoning = reasoningText,
+                                isStreaming = isStreaming && accumulatedText.isEmpty(),
+                            )
+                        }
+                        if (accumulatedText.isNotEmpty()) {
+                            MarkdownBlocksContent(
+                                text = accumulatedText,
+                                isStreaming = isStreaming,
+                            )
+                        } else if (isStreaming) {
+                            AILoadingRow()
+                        }
+                        if (!isStreaming && engineInfo.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = engineInfo,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                            )
+                        }
+                    }
+                }
+
+                StreamAnswerUiPhase.SYNC_TYPEWRITER -> {
+                    // 同步路径：一次性返回，需打字机动画
+                    TypewriterMarkdownBlock(
+                        targetText = accumulatedText,
+                        engineInfo = engineInfo,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
-            } else {
-                // 同步路径：一次性返回，需打字机动画
-                TypewriterMarkdownBlock(
-                    targetText = accumulatedText,
-                    engineInfo = engineInfo,
-                    modifier = Modifier.fillMaxSize(),
-                )
+
+                StreamAnswerUiPhase.ERROR -> {
+                    StreamAnswerErrorBlock(
+                        error = errorMessage,
+                        onRetry = component::retry,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
-
-        AIStreamAnswerStatus.ERROR -> {
-            StreamAnswerErrorBlock(
-                error = errorMessage,
-                onRetry = component::retry,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
-}
     }
 
     if (showInterruptDialog) {
@@ -251,23 +274,90 @@ AnimatedContent(
 
 // ── 通用滚动容器 ──────────────────────────────────────────────────────
 
+private enum class StreamAnswerUiPhase {
+    LOADING,
+    STREAMING_CONTENT,
+    SYNC_TYPEWRITER,
+    ERROR,
+}
+
 @Composable
 private fun MarkdownScrollContainer(
     modifier: Modifier = Modifier,
     autoScroll: Boolean = false,
-    scrollTrigger: Any = Unit,
     content: @Composable () -> Unit,
 ) {
     val scrollState = rememberScrollState()
+    val isUserDragging by scrollState.interactionSource.collectIsDraggedAsState()
+    val bottomThresholdPx = with(LocalDensity.current) { 48.dp.roundToPx() }
+    var autoFollow by remember { mutableStateOf(true) }
+    var isUserFlinging by remember { mutableStateOf(false) }
 
-    LaunchedEffect(scrollTrigger) {
-        if (autoScroll) {
-            scrollState.animateScrollTo(scrollState.maxValue)
+    // 兜底防 fling 被中断时 isUserFlinging 滞留为 true
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (!scrollState.isScrollInProgress && isUserFlinging) {
+            isUserFlinging = false
         }
+    }
+
+    // 流结束（autoScroll: true → false）后短暂保持跟底窗口，覆盖 endStream() 终态重排
+    // 与底部 engineInfo 标签插入带来的 maxValue 增量；缓存直出页（初始 false）不触发跟底。
+    var followActive by remember { mutableStateOf(autoScroll) }
+    LaunchedEffect(autoScroll) {
+        if (autoScroll) {
+            followActive = true
+        } else if (followActive) {
+            delay(400L)
+            followActive = false
+        }
+    }
+
+    // 仅通过 NestedScrollConnection 感知真实用户滑动（程序 scrollTo 不触发），
+    // 并按实际距底距离统一判定 autoFollow，避免底部微拉锁死或单帧增高误判。
+    val userScrollObserver = remember(scrollState, bottomThresholdPx) {
+        object : NestedScrollConnection {
+            private fun updateAutoFollowFromPosition() {
+                autoFollow = scrollState.maxValue - scrollState.value <= bottomThresholdPx
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (source == NestedScrollSource.UserInput || source == NestedScrollSource.SideEffect) {
+                    updateAutoFollowFromPosition()
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                isUserFlinging = true
+                return Velocity.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                isUserFlinging = false
+                updateAutoFollowFromPosition()
+                return Velocity.Zero
+            }
+        }
+    }
+
+    val shouldFollow = followActive && autoFollow && !isUserDragging && !isUserFlinging
+    LaunchedEffect(shouldFollow) {
+        if (!shouldFollow) return@LaunchedEffect
+        snapshotFlow { scrollState.maxValue }
+            .collect { max ->
+                if (max > 0 && scrollState.value < max) {
+                    scrollState.scrollTo(max)
+                }
+            }
     }
 
     Column(
         modifier = modifier
+            .nestedScroll(userScrollObserver)
             .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
