@@ -2315,7 +2315,7 @@
     <string name="points_free_badge">Бесплатно</string>
     <string name="points_paid_badge">Мгновенно · VIP</string>
     <string name="play_game_earn_subtitle">Продержитесь 30 секунд и получите бонусные баллы</string>
-    <string name="profile_stats_points_earn_hint">Получить баллы</string>
+    <string name="profile_stats_earn">Получить</string>
     <string name="points_reward_game_tag">+%d</string>
     <string name="points_reward_ad_tag">+%d / раз</string>
     <string name="points_reward_byok_tag">0 баллов</string>

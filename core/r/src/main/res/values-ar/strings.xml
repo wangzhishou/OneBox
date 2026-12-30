@@ -2343,7 +2343,7 @@
     <string name="points_free_badge">مجاني</string>
     <string name="points_paid_badge">فوري · VIP</string>
     <string name="play_game_earn_subtitle">اصمد 30 ثانية لتربح نقاطاً إضافية</string>
-    <string name="profile_stats_points_earn_hint">اكسب النقاط</string>
+    <string name="profile_stats_earn">اكسب</string>
     <string name="points_reward_game_tag">+%d نقطة</string>
     <string name="points_reward_ad_tag">+%d / إعلان</string>
     <string name="points_reward_byok_tag">0 نقاط</string>

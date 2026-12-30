@@ -2273,7 +2273,7 @@
     <string name="points_free_badge">免費</string>
     <string name="points_paid_badge">即時到帳 · VIP</string>
     <string name="play_game_earn_subtitle">撐過 30 秒挑戰，通關即領積分</string>
-    <string name="profile_stats_points_earn_hint">獲取積分</string>
+    <string name="profile_stats_earn">獲取</string>
     <string name="points_reward_game_tag">通關 +%d</string>
     <string name="points_reward_ad_tag">每次 +%d</string>
     <string name="points_reward_byok_tag">0 積分消耗</string>

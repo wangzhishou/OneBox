@@ -2282,7 +2282,7 @@
     <string name="points_free_badge">Gratis</string>
     <string name="points_paid_badge">Al instante · VIP</string>
     <string name="play_game_earn_subtitle">Sobrevive 30 s para ganar puntos extra</string>
-    <string name="profile_stats_points_earn_hint">Obtener puntos</string>
+    <string name="profile_stats_earn">Obtener</string>
     <string name="points_reward_game_tag">+%d pts</string>
     <string name="points_reward_ad_tag">+%d / anuncio</string>
     <string name="points_reward_byok_tag">0 pts</string>

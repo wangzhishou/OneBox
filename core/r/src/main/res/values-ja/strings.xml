@@ -2274,7 +2274,7 @@
     <string name="points_free_badge">無料</string>
     <string name="points_paid_badge">即時付与 · VIP</string>
     <string name="play_game_earn_subtitle">30秒生き残ってボーナスポイントを獲得</string>
-    <string name="profile_stats_points_earn_hint">ポイントを獲得</string>
+    <string name="profile_stats_earn">獲得</string>
     <string name="points_reward_game_tag">+%d pt</string>
     <string name="points_reward_ad_tag">+%d / 回</string>
     <string name="points_reward_byok_tag">消費 0</string>

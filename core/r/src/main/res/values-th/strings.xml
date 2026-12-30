@@ -2179,7 +2179,7 @@
     <string name="points_free_badge">ฟรี</string>
     <string name="points_paid_badge">เข้าบัญชีทันที · VIP</string>
     <string name="play_game_earn_subtitle">ผ่านการท้าทาย 30 วินาที ผ่านด่านรับคะแนนทันที</string>
-    <string name="profile_stats_points_earn_hint">รับคะแนน</string>
+    <string name="profile_stats_earn">รับ</string>
     <string name="points_reward_game_tag">ผ่านด่าน +%d</string>
     <string name="points_reward_ad_tag">ทุกครั้ง +%d</string>
     <string name="points_reward_byok_tag">ใช้ 0 คะแนน</string>

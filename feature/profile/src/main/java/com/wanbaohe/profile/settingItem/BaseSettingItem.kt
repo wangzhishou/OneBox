@@ -32,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import com.shifenmiao.common.components.CompactSetting
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.core.R as CoreR
@@ -65,7 +64,7 @@ fun BaseSettingItem(
         val short = setting == ProfileSetting.AIPersonalization
         val label = if (short) stringResource(CoreR.string.profile_prompts_short) else title
         ProfileGridCell(
-            text = remember(label) { AnnotatedString(label) },
+            text = label,
             icon = icon,
             themeIndex = themeIndex,
             modifier = if (short) modifier.semantics { contentDescription = title } else modifier,

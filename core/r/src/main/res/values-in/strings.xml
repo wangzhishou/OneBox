@@ -2270,7 +2270,7 @@
     <string name="points_free_badge">Gratis</string>
     <string name="points_paid_badge">Instan · VIP</string>
     <string name="play_game_earn_subtitle">Bertahan 30 detik untuk dapat poin bonus</string>
-    <string name="profile_stats_points_earn_hint">Dapatkan poin</string>
+    <string name="profile_stats_earn">Dapatkan</string>
     <string name="points_reward_game_tag">+%d poin</string>
     <string name="points_reward_ad_tag">+%d / iklan</string>
     <string name="points_reward_byok_tag">0 poin</string>

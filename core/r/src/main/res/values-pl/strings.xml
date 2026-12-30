@@ -2224,7 +2224,7 @@
     <string name="points_free_badge">Za darmo</string>
     <string name="points_paid_badge">Natychmiastowe zasilenie · VIP</string>
     <string name="play_game_earn_subtitle">Przetrwaj 30-sekundowe wyzwanie i odbierz punkty po ukończeniu</string>
-    <string name="profile_stats_points_earn_hint">Odbierz punkty</string>
+    <string name="profile_stats_earn">Zdobądź</string>
     <string name="points_reward_game_tag">Ukończenie +%d</string>
     <string name="points_reward_ad_tag">Za każdym razem +%d</string>
     <string name="points_reward_byok_tag">0 zużycia punktów</string>

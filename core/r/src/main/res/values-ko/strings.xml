@@ -2270,7 +2270,7 @@
     <string name="points_free_badge">무료</string>
     <string name="points_paid_badge">즉시 지급 · VIP</string>
     <string name="play_game_earn_subtitle">30초 생존에 성공하고 보너스 포인트 받기</string>
-    <string name="profile_stats_points_earn_hint">포인트 받기</string>
+    <string name="profile_stats_earn">받기</string>
     <string name="points_reward_game_tag">+%d P</string>
     <string name="points_reward_ad_tag">+%d / 회</string>
     <string name="points_reward_byok_tag">소모 0</string>

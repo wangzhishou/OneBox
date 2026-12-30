@@ -2281,7 +2281,7 @@
     <string name="points_free_badge">Libre</string>
     <string name="points_paid_badge">Agaran · VIP</string>
     <string name="play_game_earn_subtitle">Makaligtas ng 30 segundo para manalo ng puntos</string>
-    <string name="profile_stats_points_earn_hint">Kumita ng puntos</string>
+    <string name="profile_stats_earn">Kumita</string>
     <string name="points_reward_game_tag">+%d pts</string>
     <string name="points_reward_ad_tag">+%d / ad</string>
     <string name="points_reward_byok_tag">0 gastos</string>

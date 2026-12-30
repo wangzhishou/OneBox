@@ -2281,7 +2281,7 @@
     <string name="points_free_badge">Ücretsiz</string>
     <string name="points_paid_badge">Anında · VIP</string>
     <string name="play_game_earn_subtitle">Bonus puan kazanmak için 30 saniye dayan</string>
-    <string name="profile_stats_points_earn_hint">Puan kazan</string>
+    <string name="profile_stats_earn">Kazan</string>
     <string name="points_reward_game_tag">+%d puan</string>
     <string name="points_reward_ad_tag">+%d / reklam</string>
     <string name="points_reward_byok_tag">0 puan</string>

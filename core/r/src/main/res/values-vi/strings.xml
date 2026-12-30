@@ -2268,7 +2268,7 @@
     <string name="points_free_badge">Miễn phí</string>
     <string name="points_paid_badge">Tức thì · VIP</string>
     <string name="play_game_earn_subtitle">Trụ vững 30 giây để nhận điểm thưởng</string>
-    <string name="profile_stats_points_earn_hint">Nhận điểm</string>
+    <string name="profile_stats_earn">Nhận</string>
     <string name="points_reward_game_tag">+%d điểm</string>
     <string name="points_reward_ad_tag">+%d / lượt</string>
     <string name="points_reward_byok_tag">0 tốn điểm</string>

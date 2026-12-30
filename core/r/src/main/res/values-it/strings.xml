@@ -2179,7 +2179,7 @@
     <string name="points_free_badge">Gratis</string>
     <string name="points_paid_badge">Accredito immediato · VIP</string>
     <string name="play_game_earn_subtitle">Supera la sfida di 30 secondi e ottieni punti al completamento</string>
-    <string name="profile_stats_points_earn_hint">Ottieni punti</string>
+    <string name="profile_stats_earn">Ottieni</string>
     <string name="points_reward_game_tag">Completato +%d</string>
     <string name="points_reward_ad_tag">Ogni volta +%d</string>
     <string name="points_reward_byok_tag">0 punti consumati</string>

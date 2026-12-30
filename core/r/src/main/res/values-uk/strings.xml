@@ -2224,7 +2224,7 @@
     <string name="points_free_badge">Безкоштовно</string>
     <string name="points_paid_badge">Миттєве зарахування · VIP</string>
     <string name="play_game_earn_subtitle">Пройдіть 30-секундний виклик і отримайте бали</string>
-    <string name="profile_stats_points_earn_hint">Отримати бали</string>
+    <string name="profile_stats_earn">Отримати</string>
     <string name="points_reward_game_tag">Пройдено +%d</string>
     <string name="points_reward_ad_tag">Щоразу +%d</string>
     <string name="points_reward_byok_tag">0 балів витрачено</string>

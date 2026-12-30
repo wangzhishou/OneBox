@@ -2437,7 +2437,7 @@
     <string name="points_free_badge">免费</string>
     <string name="points_paid_badge">即时到账 · VIP</string>
     <string name="play_game_earn_subtitle">撑过 30 秒挑战，通关即领积分</string>
-    <string name="profile_stats_points_earn_hint">获取积分</string>
+    <string name="profile_stats_earn">获取</string>
     <string name="points_reward_game_tag">通关 +%d</string>
     <string name="points_reward_ad_tag">每次 +%d</string>
     <string name="points_reward_byok_tag">0 积分消耗</string>

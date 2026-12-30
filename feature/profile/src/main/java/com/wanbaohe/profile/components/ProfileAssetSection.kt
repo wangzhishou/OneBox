@@ -21,6 +21,7 @@ package com.wanbaohe.profile.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,10 +35,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shifenmiao.common.components.CompactItemGroup
+import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFavorite
@@ -69,7 +70,8 @@ internal interface ProfileAssetStatsEntryPoint {
 private data class Asset(
     val label: String,
     val icon: ImageVector,
-    val value: String?,
+    val value: String,
+    val isAction: Boolean = false,
     val open: () -> Unit,
 )
 
@@ -90,69 +92,84 @@ internal fun ProfileAssetSection() {
     }
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormat.getIntegerInstance(locale) }
-    val pointsLabel = if (login.isLogin) R.string.profile_stats_points else R.string.profile_stats_points_earn_hint
+    val pending = stringResource(R.string.profile_asset_unavailable)
+    val fileCount = folder?.count
     val assets = listOf(
         Asset(
-            stringResource(pointsLabel), Icons.Outlined.LineMedal,
-            if (login.isLogin) formatter.format(login.points) else null,
+            stringResource(R.string.profile_stats_points), Icons.Outlined.LineMedal,
+            if (login.isLogin) formatter.format(login.points) else stringResource(R.string.profile_stats_earn),
+            isAction = !login.isLogin,
         ) { navigate(Screen.BuyCoffee()) },
         Asset(
             stringResource(R.string.profile_stats_files), Icons.Outlined.LineFolder,
-            folder?.let { it.count?.let(formatter::format) ?: stringResource(R.string.profile_asset_unavailable) },
+            when {
+                fileCount != null -> formatter.format(fileCount)
+                folder == null -> pending
+                else -> stringResource(R.string.manage)
+            },
+            isAction = folder != null && fileCount == null,
         ) {
             // 核验失败时打开浏览器默认位置，避免再次访问已失效的授权目录。
             navigate(Screen.FileBrowser(if (folder == null) settings.saveFolderUri else folder?.uri))
         },
         Asset(
             stringResource(R.string.favorite_description), Icons.Outlined.LineFavorite,
-            favorites?.let(formatter::format),
+            favorites?.let(formatter::format) ?: pending,
         ) { navigate(Screen.Favorites()) },
         Asset(
             stringResource(R.string.recent_activity_title), Icons.Outlined.LineHistory,
-            recent?.let(formatter::format),
+            recent?.let(formatter::format) ?: pending,
         ) { navigate(Screen.RecentActivity()) },
     )
-    if (settings.itemListStyle == ItemListStyle.Columns) {
-        AssetStrip(assets)
-    } else {
-        val capsule = settings.itemListStyle == ItemListStyle.Capsule
-        CompactItemGroup(count = assets.size) { index, cell ->
-            val palette = TonalCardPaletteDefaults.forIndex(index)
-            GlassSurface(
-                modifier = cell,
-                shape = if (capsule) OneBoxDesignSystem.pillShape else TonalCardPaletteDefaults.shape,
-                style = if (capsule) GlassStyle.Regular else GlassStyle.Thin,
-                color = palette.containerColor,
-                borderWidth = 0.dp,
-            ) {
-                AssetCell(assets[index], index, capsule)
-            }
+    val style = settings.itemListStyle
+    if (style == ItemListStyle.Columns) {
+        GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            color = TonalCardPaletteDefaults.forIndex(0).containerColor,
+            style = GlassStyle.Thin,
+            shape = OneBoxDesignSystem.sectionCardShape,
+            borderWidth = 0.dp,
+        ) {
+            AssetGrid(assets, style, Modifier.padding(4.dp))
         }
+    } else {
+        AssetGrid(assets, style)
     }
 }
 
 @Composable
-private fun AssetStrip(assets: List<Asset>) {
-    GlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        color = TonalCardPaletteDefaults.forIndex(0).containerColor,
-        style = GlassStyle.Thin,
-        shape = OneBoxDesignSystem.sectionCardShape,
-        borderWidth = 0.dp,
-    ) {
-        BoxWithConstraints(Modifier.padding(4.dp)) {
-            val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-            val minWidth = maxOf(80.dp, 16.dp + 9.dp * assets.maxOf { it.value?.length ?: 0 }) * scale
-            val count = when {
-                maxWidth >= minWidth * 4 -> 4
-                maxWidth >= minWidth * 2 -> 2
-                else -> 1
-            }
-            Grid(
-                modifier = Modifier.fillMaxWidth(),
-                config = { repeat(count) { column(1.fr) } },
-            ) {
-                assets.forEachIndexed { index, asset -> AssetCell(asset, index) }
+private fun AssetGrid(assets: List<Asset>, style: ItemListStyle, modifier: Modifier = Modifier) {
+    val strip = style == ItemListStyle.Columns
+    val capsule = style == ItemListStyle.Capsule
+    val spacing = if (strip) 0.dp else 8.dp
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // 按可用宽度和字号成对换行，计数加载或位数改变时不移动入口。
+        val minWidth = (if (capsule) 112.dp else 76.dp) * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val columns = when {
+            maxWidth >= minWidth * 4 + spacing * 3 -> 4
+            maxWidth >= minWidth * 2 + spacing -> 2
+            else -> 1
+        }
+        Grid(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                repeat(columns) { column(minmax(0.dp, 1.fr)) }
+                gap(spacing)
+            },
+        ) {
+            assets.forEachIndexed { index, asset ->
+                if (strip) {
+                    AssetCell(asset, index)
+                } else {
+                    GlassSurface(
+                        shape = if (capsule) OneBoxDesignSystem.pillShape else TonalCardPaletteDefaults.shape,
+                        style = if (capsule) GlassStyle.Regular else GlassStyle.Thin,
+                        color = TonalCardPaletteDefaults.forIndex(index).containerColor,
+                        borderWidth = 0.dp,
+                    ) {
+                        AssetCell(asset, index, capsule)
+                    }
+                }
             }
         }
     }
@@ -161,40 +178,44 @@ private fun AssetStrip(assets: List<Asset>) {
 @Composable
 private fun AssetCell(asset: Asset, index: Int, capsule: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    val secondary = MaterialTheme.typography.bodySmall.copy(
-        color = colors.onSurfaceVariant, fontFeatureSettings = "tnum",
-    ).toSpanStyle()
-    val text = remember(asset.label, asset.value, secondary) {
-        buildAnnotatedString {
-            append(asset.label)
-            asset.value?.let { value ->
-                withStyle(secondary) {
-                    append("  ")
-                    append(value)
-                }
-            }
-        }
-    }
-    if (capsule) {
-        val palette = TonalCardPaletteDefaults.forIndex(index)
-        val tint = if (index == 0) colors.primary else colors.onSurface
+    val palette = TonalCardPaletteDefaults.forIndex(index)
+    val typography = MaterialTheme.typography
+    val shape = if (capsule) OneBoxDesignSystem.pillShape else MaterialTheme.shapes.medium
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable(role = Role.Button, onClick = asset.open)
+            .heightIn(min = 76.dp)
+            .padding(horizontal = if (capsule) 16.dp else 3.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+    ) {
         Row(
-            modifier = Modifier.clip(OneBoxDesignSystem.pillShape)
-                .clickable(role = Role.Button, onClick = asset.open)
-                .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(asset.icon, null, Modifier.size(18.dp), palette.iconContentColor)
-            Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
+            Text(
+                text = asset.label,
+                style = typography.labelMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 13.sp),
+            )
         }
-    } else {
-        ProfileGridCell(
-            text = text,
-            icon = asset.icon,
-            themeIndex = index,
-            emphasized = index == 0,
-            onClick = asset.open,
+        Text(
+            text = asset.value,
+            style = typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum"),
+            color = if (index == 0) colors.primary else colors.onSurface,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 10.sp,
+                maxFontSize = if (asset.isAction) 15.sp else 18.sp,
+            ),
         )
     }
 }

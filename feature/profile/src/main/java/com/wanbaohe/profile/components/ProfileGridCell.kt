@@ -35,18 +35,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wanbaohe.base.ui.card.TonalCardPaletteDefaults
 
 @Composable
 internal fun ProfileGridCell(
-    text: AnnotatedString,
+    text: String,
     icon: ImageVector,
     themeIndex: Int,
     modifier: Modifier = Modifier,
-    emphasized: Boolean = false,
     onClick: () -> Unit,
 ) {
     val palette = TonalCardPaletteDefaults.forIndex(themeIndex)
@@ -63,7 +61,7 @@ internal fun ProfileGridCell(
         Text(
             text,
             style = MaterialTheme.typography.labelLarge,
-            color = if (emphasized) colors.primary else colors.onSurface,
+            color = colors.onSurface,
             textAlign = TextAlign.Center,
         )
     }
