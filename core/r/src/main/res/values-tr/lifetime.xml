@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Geçen</string>
+    <string name="lifetime_to_goal">Hedefe kalan</string>
+    <string name="lifetime_demo_date">Örnek · Doğum tarihini ayarla</string>
+    <string name="lifetime_goal_age">Hedef · %1$d yaş</string>
+    <string name="lifetime_goal_remaining">Hedefe yaklaşık %1$d yıl kaldı</string>
+    <string name="lifetime_sand_sound">Kum saati sesi</string>
+    <string name="lifetime_sand_motion">Kum animasyonu</string>
+</resources>

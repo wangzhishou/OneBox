@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Đã qua</string>
+    <string name="lifetime_to_goal">Còn lại</string>
+    <string name="lifetime_demo_date">Dữ liệu mẫu · Đặt ngày sinh</string>
+    <string name="lifetime_goal_age">Mục tiêu · %1$d tuổi</string>
+    <string name="lifetime_goal_remaining">Còn khoảng %1$d năm đến mục tiêu</string>
+    <string name="lifetime_sand_sound">Âm thanh đồng hồ cát</string>
+    <string name="lifetime_sand_motion">Hiệu ứng cát chảy</string>
+</resources>

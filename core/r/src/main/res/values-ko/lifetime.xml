@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">지난 시간</string>
+    <string name="lifetime_to_goal">목표까지</string>
+    <string name="lifetime_demo_date">예시 데이터 · 생년월일 설정</string>
+    <string name="lifetime_goal_age">목표 %1$d세</string>
+    <string name="lifetime_goal_remaining">목표까지 약 %1$d년</string>
+    <string name="lifetime_sand_sound">모래시계 효과음</string>
+    <string name="lifetime_sand_motion">모래 애니메이션</string>
+</resources>

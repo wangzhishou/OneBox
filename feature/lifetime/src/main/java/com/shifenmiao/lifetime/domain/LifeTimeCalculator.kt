@@ -63,6 +63,8 @@ class LifeTimeCalculator {
     companion object {
         private const val EXPECTED_LIFESPAN_YEARS = 100
 
+        fun demoBirthDate(): LocalDate = LocalDate.now().minusYears(25).minusDays(137)
+
         fun calculatePastTime(birthDate: LocalDate): LifeTimeData {
             val now = LocalDateTime.now()
             val birthDateTime = birthDate.atStartOfDay()
@@ -108,7 +110,7 @@ class LifeTimeCalculator {
             val expectedDeathDate = birthDate.plusYears(expectedAge.toLong()).atStartOfDay()
 
             if (!now.isBefore(expectedDeathDate)) {
-                return RemainingLifeData()
+                return RemainingLifeData(progress = 1f)
             }
 
             val years = ChronoUnit.YEARS.between(now, expectedDeathDate)

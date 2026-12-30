@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.ui
+package com.wanbaohe.lifetime.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,23 +25,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.NoteAdd
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,13 +42,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.lifetime.R
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
-import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
-import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
 import com.t8rin.imagetoolbox.core.resources.icons.NoteAdd
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
+import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 
 /**
  * 备注区域：默认展示备注文本，提供「编辑 / 删除」按钮；空态显示「添加备注」。
@@ -77,12 +70,7 @@ fun NoteSection(
     placeholder: String = stringResource(R.string.lifetime_milestone_note_placeholder),
 ) {
     var isEditing by rememberSaveable { mutableStateOf(false) }
-    var draft by rememberSaveable { mutableStateOf(note.orEmpty()) }
-
-    // 当外部 note 变化（保存成功、首次加载等）且不在编辑态时同步草稿
-    LaunchedEffect(note, isEditing) {
-        if (!isEditing) draft = note.orEmpty()
-    }
+    val draft = rememberTextFieldState()
 
     Column(
         modifier = modifier,
@@ -96,14 +84,14 @@ fun NoteSection(
                 OneBoxSectionHeader(title = sectionTitle)
             }
             if (isEditing) {
-                TextButton(onClick = { isEditing = false }) {
+                GlassTextButton(onClick = { isEditing = false }) {
                     Text(
                         text = stringResource(R.string.lifetime_cancel),
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
-                TextButton(onClick = {
-                    onSave(draft.trim())
+                GlassTextButton(onClick = {
+                    onSave(draft.text.toString().trim())
                     isEditing = false
                 }) {
                     Text(
@@ -115,7 +103,10 @@ fun NoteSection(
                 }
             } else {
                 if (note.isNullOrBlank()) {
-                    TextButton(onClick = { isEditing = true }) {
+                    GlassTextButton(onClick = {
+                        draft.setTextAndPlaceCursorAtEnd("")
+                        isEditing = true
+                    }) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.NoteAdd,
                             contentDescription = null,
@@ -128,8 +119,8 @@ fun NoteSection(
                         )
                     }
                 } else {
-                    IconButton(onClick = {
-                        draft = note
+                    GlassIconButton(onClick = {
+                        draft.setTextAndPlaceCursorAtEnd(note)
                         isEditing = true
                     }) {
                         Icon(
@@ -138,7 +129,7 @@ fun NoteSection(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    IconButton(onClick = onDelete) {
+                    GlassIconButton(onClick = onDelete) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                             contentDescription = stringResource(R.string.lifetime_note_delete),
@@ -151,32 +142,17 @@ fun NoteSection(
 
         if (isEditing) {
             OneBoxOutlinedTextField(
-                value = draft,
-                onValueChange = { draft = it },
+                state = draft,
                 placeholder = { Text(placeholder) },
                 modifier = Modifier.fillMaxWidth(),
             )
-        } else {
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = OneBoxDesignSystem.sectionCardShape,
-            ) {
-                Text(
-                    text = note?.takeIf { it.isNotBlank() } ?: stringResource(R.string.lifetime_note_empty),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = if (note.isNullOrBlank()) FontWeight.Normal else FontWeight.Medium
-                    ),
-                    color = if (note.isNullOrBlank()) {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(72.dp)
-                        .padding(OneBoxDesignSystem.cardPadding),
-                )
-            }
+        } else if (!note.isNullOrBlank()) {
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

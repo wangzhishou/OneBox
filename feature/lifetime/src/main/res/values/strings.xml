@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">Time Hourglass</string>
     <string name="lifetime_loading">Calculating your time…</string>
-    <string name="lifetime_time_card_label">Journey So Far</string>
-    <string name="lifetime_remaining_time_label">Time Remaining</string>
     <string name="lifetime_unit_years">Years</string>
     <string name="lifetime_unit_months">Months</string>
     <string name="lifetime_unit_days">Days</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">Minutes</string>
     <string name="lifetime_unit_seconds">Seconds</string>
     <string name="lifetime_life_journey">Life Journey</string>
-    <string name="lifetime_progress_label">Progress</string>
-    <string name="lifetime_remaining_estimate">Approximately %1$d years remaining</string>
     <string name="lifetime_milestone_section">Memorials</string>
     <string name="lifetime_countdown_section">Countdowns</string>
     <string name="lifetime_frequency_section">Life Frequency</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">Time Hourglass</string>
     <string name="lifetime_welcome_subtitle">Time waits for no one, but you can remember it.</string>
     <string name="lifetime_welcome_start">Start</string>
-    <string name="lifetime_demo_hint">Demo data — tap to set your real birth date</string>
-    <string name="lifetime_demo_action">Set</string>
-    <string name="lifetime_empty_events_title">No life marks yet</string>
-    <string name="lifetime_empty_events_subtitle">Add things you care about, like eating, reading, traveling…</string>
-    <string name="lifetime_empty_milestones_title">No memorials yet</string>
-    <string name="lifetime_empty_milestones_subtitle">Graduation + 1000 days, 30th birthday… Record your important moments</string>
-    <string name="lifetime_empty_countdown_title">No countdowns yet</string>
-    <string name="lifetime_empty_countdown_subtitle">Future 3-month holidays are seeded automatically. Add your own important days.</string>
     <string name="lifetime_recommend_events_title">Recommended life marks for you</string>
     <string name="lifetime_event_date">Event Date</string>
     <string name="lifetime_select_date">Select date</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">Add note</string>
     <string name="lifetime_note_dialog_title">Note</string>
     <string name="lifetime_note_save">Save</string>
-    <string name="lifetime_note_empty">No note</string>
     <string name="lifetime_insight_current_title">Today\'s Insight</string>
     <string name="lifetime_insight_refresh">Refresh</string>
     <string name="lifetime_insight_loading">AI is thinking…</string>

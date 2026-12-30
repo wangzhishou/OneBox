@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Минуло</string>
+    <string name="lifetime_to_goal">До мети</string>
+    <string name="lifetime_demo_date">Приклад · Укажіть дату народження</string>
+    <string name="lifetime_goal_age">Цільовий вік · %1$d</string>
+    <string name="lifetime_goal_remaining">До мети приблизно %1$d років</string>
+    <string name="lifetime_sand_sound">Звук піскового годинника</string>
+    <string name="lifetime_sand_motion">Анімація піску</string>
+</resources>

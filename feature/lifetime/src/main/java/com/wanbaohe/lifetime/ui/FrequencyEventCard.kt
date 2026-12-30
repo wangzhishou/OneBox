@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.ui
+package com.wanbaohe.lifetime.ui
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,14 +37,15 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,28 +53,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shifenmiao.common.components.sectionGradient
-import com.shifenmiao.common.components.sectionIconColor
-import com.shifenmiao.common.components.sectionIconContainerColor
-import com.shifenmiao.common.components.sectionThemeForIndex
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.theme.AppFontMode
 import com.shifenmiao.theme.AppTheme
 import com.wanbaohe.base.ui.icon.IconAvatar
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-/**
- * 频率事件卡片（点击翻转显示「已完成 / 待完成」，长按进入编辑）。
- *
- * 布局约束：
- * - 不再使用 `fillMaxSize()` + `Arrangement.SpaceBetween`（在 FlexBox + 大字体无界高度下会导致尾行卡片被拉爆）
- * - 去掉每张卡底部重复无差异的「已过人生 XX%」进度条，改为底部一行对比信息（如「待完成 · 6.1万 顿」），
- *   同时兼顾情感冲击力与翻转可发现性。
- */
 @Composable
 fun FrequencyEventCard(
     iconKey: String,
@@ -83,22 +71,15 @@ fun FrequencyEventCard(
     unit: String,
     frequencyLabel: String,
     modifier: Modifier = Modifier,
-    themeIndex: Int = 0,
     onLongClick: () -> Unit = {},
 ) {
-    var isFlipped by remember { mutableStateOf(false) }
+    var isFlipped by rememberSaveable { mutableStateOf(false) }
 
     val rotation by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
         animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
         label = "card_flip"
     )
-
-    val theme = sectionThemeForIndex(themeIndex)
-    val containerColor = sectionGradient(theme)
-    val onContainerColor = tintedGlassContentColor(containerColor)
-    val iconTint = sectionIconColor(theme)
-    val iconContainer = sectionIconContainerColor(theme)
 
     val completedLabel = stringResource(R.string.lifetime_completed_label)
     val remainingLabel = stringResource(R.string.lifetime_remaining_label)
@@ -115,36 +96,17 @@ fun FrequencyEventCard(
                 onLongClick = onLongClick,
             )
     ) {
-        if (rotation <= 90f) {
-            FrequencyCardFace(
-                iconKey = iconKey,
-                eventName = eventName,
-                count = completedCount,
-                unit = unit,
-                frequencyLabel = frequencyLabel,
-                containerColor = containerColor,
-                onContainerColor = onContainerColor,
-                iconTint = iconTint,
-                iconContainer = iconContainer,
-                labelText = completedLabel,
-                contrastText = "$remainingLabel · $remainingCount $unit",
-            )
-        } else {
-            FrequencyCardFace(
-                iconKey = iconKey,
-                eventName = eventName,
-                count = remainingCount,
-                unit = unit,
-                frequencyLabel = frequencyLabel,
-                containerColor = containerColor,
-                onContainerColor = onContainerColor,
-                iconTint = iconTint,
-                iconContainer = iconContainer,
-                labelText = remainingLabel,
-                contrastText = "$completedLabel · $completedCount $unit",
-                modifier = Modifier.graphicsLayer { rotationY = 180f }
-            )
-        }
+        val back by remember { derivedStateOf { rotation > 90f } }
+        FrequencyCardFace(
+            iconKey = iconKey,
+            eventName = eventName,
+            count = if (back) remainingCount else completedCount,
+            unit = unit,
+            frequencyLabel = frequencyLabel,
+            labelText = if (back) remainingLabel else completedLabel,
+            contrastText = if (back) "$completedLabel · $completedCount $unit" else "$remainingLabel · $remainingCount $unit",
+            modifier = if (back) Modifier.graphicsLayer { rotationY = 180f } else Modifier
+        )
     }
 }
 
@@ -155,30 +117,27 @@ private fun FrequencyCardFace(
     count: String,
     unit: String,
     frequencyLabel: String,
-    containerColor: Color,
-    onContainerColor: Color,
-    iconTint: Color,
-    iconContainer: Color,
     labelText: String,
     contrastText: String,
     modifier: Modifier = Modifier
 ) {
+    val scheme = MaterialTheme.colorScheme
     val isLargeFont = AppTheme.uiProfile.fontMode != AppFontMode.Regular
 
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = if (isLargeFont) 172.dp else 154.dp),
+            .heightIn(min = if (isLargeFont) 156.dp else 128.dp),
         shape = OneBoxDesignSystem.sectionCardShape,
-        style = GlassStyle.Regular,
+        style = GlassStyle.Thin,
         colors = CardDefaults.cardColors(
-            containerColor = containerColor
+            containerColor = scheme.surfaceContainer
         )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(OneBoxDesignSystem.cardPadding),
+                .padding(14.dp),
         ) {
             // 顶行：图标 + 频率标签
             Row(
@@ -189,9 +148,9 @@ private fun FrequencyCardFace(
                 IconAvatar(
                     iconName = iconKey,
                     fallbackName = eventName,
-                    size = 36.dp,
-                    containerColor = iconContainer,
-                    tint = iconTint,
+                    size = 28.dp,
+                    containerColor = scheme.primaryContainer,
+                    tint = scheme.onPrimaryContainer,
                     shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
                     iconSizeRatio = 0.58f,
                 )
@@ -202,15 +161,15 @@ private fun FrequencyCardFace(
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 0.2.sp
                     ),
-                    color = onContainerColor.copy(alpha = 0.68f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.End,
-                    maxLines = if (isLargeFont) 2 else 1,
+                    maxLines = if (isLargeFont) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // 中段：事件名 + 核心数字 + 当前态标签
             Text(
@@ -218,8 +177,8 @@ private fun FrequencyCardFace(
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontWeight = FontWeight.Bold
                 ),
-                color = onContainerColor,
-                maxLines = if (isLargeFont) 2 else 1,
+                color = scheme.onSurface,
+                maxLines = if (isLargeFont) 3 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
 
@@ -228,7 +187,7 @@ private fun FrequencyCardFace(
             Text(
                 text = "$count $unit",
                 style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Medium,
                     letterSpacing = (-0.5).sp
                 ),
                 autoSize = if (isLargeFont) null else TextAutoSize.StepBased(
@@ -236,8 +195,8 @@ private fun FrequencyCardFace(
                     maxFontSize = 24.sp,
                     stepSize = 1.sp,
                 ),
-                color = iconTint,
-                maxLines = if (isLargeFont) Int.MAX_VALUE else 1,
+                color = scheme.primary,
+                maxLines = if (isLargeFont) Int.MAX_VALUE else 2,
                 overflow = if (isLargeFont) TextOverflow.Clip else TextOverflow.Ellipsis
             )
 
@@ -245,23 +204,23 @@ private fun FrequencyCardFace(
 
             Text(
                 text = labelText,
-                style = MaterialTheme.typography.labelSmall.copy(
+                style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = FontWeight.Medium
                 ),
-                color = onContainerColor.copy(alpha = 0.62f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // 底部：另一面对比数值（替代每张卡都一样的 31% 进度条，同时提示可翻转）
             Text(
                 text = contrastText,
-                style = MaterialTheme.typography.labelSmall.copy(
+                style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = FontWeight.Medium
                 ),
-                color = onContainerColor.copy(alpha = 0.58f),
-                maxLines = if (isLargeFont) 2 else 1,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (isLargeFont) 3 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

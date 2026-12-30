@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">Песочные часы времени</string>
     <string name="lifetime_loading">Расчет вашего времени…</string>
-    <string name="lifetime_time_card_label">Путь, пройденный до сих пор</string>
-    <string name="lifetime_remaining_time_label">Оставшееся время</string>
     <string name="lifetime_unit_years">Годы</string>
     <string name="lifetime_unit_months">Месяцы</string>
     <string name="lifetime_unit_days">Дни</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">Минуты</string>
     <string name="lifetime_unit_seconds">Секунды</string>
     <string name="lifetime_life_journey">Жизненный путь</string>
-    <string name="lifetime_progress_label">Прогресс</string>
-    <string name="lifetime_remaining_estimate">Приблизительно %1$d лет осталось</string>
     <string name="lifetime_milestone_section">Памятные даты</string>
     <string name="lifetime_countdown_section">Обратный отсчет</string>
     <string name="lifetime_frequency_section">Частота жизни</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">Песочные часы времени</string>
     <string name="lifetime_welcome_subtitle">Время не ждет, но вы можете его помнить.</string>
     <string name="lifetime_welcome_start">Начать</string>
-    <string name="lifetime_demo_hint">Демо-данные — нажмите, чтобы указать реальную дату рождения</string>
-    <string name="lifetime_demo_action">Установить</string>
-    <string name="lifetime_empty_events_title">Пока нет жизненных меток</string>
-    <string name="lifetime_empty_events_subtitle">Добавьте то, что вам важно: еда, чтение, путешествия…</string>
-    <string name="lifetime_empty_milestones_title">Пока нет памятных дат</string>
-    <string name="lifetime_empty_milestones_subtitle">Выпускной + 1000 дней, 30-летие… Записывайте важные моменты</string>
-    <string name="lifetime_empty_countdown_title">Пока нет обратных отсчетов</string>
-    <string name="lifetime_empty_countdown_subtitle">Будущие праздники на 3 месяца добавляются автоматически. Добавьте свои важные дни.</string>
     <string name="lifetime_recommend_events_title">Рекомендуемые жизненные метки для вас</string>
     <string name="lifetime_event_date">Дата события</string>
     <string name="lifetime_select_date">Выберите дату</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">Добавить заметку</string>
     <string name="lifetime_note_dialog_title">Заметка</string>
     <string name="lifetime_note_save">Сохранить</string>
-    <string name="lifetime_note_empty">Нет заметки</string>
     <string name="lifetime_insight_current_title">Мысль дня</string>
     <string name="lifetime_insight_refresh">Обновить</string>
     <string name="lifetime_insight_loading">ИИ думает…</string>

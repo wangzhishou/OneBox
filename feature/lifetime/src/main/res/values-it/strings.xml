@@ -8,11 +8,7 @@
     <string name="lifetime_unit_hours">ore</string>
     <string name="lifetime_unit_minutes">minuti</string>
     <string name="lifetime_unit_seconds">secondi</string>
-    <string name="lifetime_time_card_label">Vita trascorsa</string>
-    <string name="lifetime_remaining_time_label">Vita rimanente</string>
     <string name="lifetime_life_journey">Viaggio della vita</string>
-    <string name="lifetime_progress_label">Progresso</string>
-    <string name="lifetime_remaining_estimate">Circa %1$d anni rimanenti</string>
     <string name="lifetime_milestone_section">Anniversario</string>
     <string name="lifetime_countdown_section">Conto alla rovescia</string>
     <string name="lifetime_frequency_section">Frequenza del tempo</string>
@@ -47,14 +43,6 @@
     <string name="lifetime_welcome_title">Clessidra del Tempo</string>
     <string name="lifetime_welcome_subtitle">Il tempo non aspetta mai, ma tu puoi ricordarlo.</string>
     <string name="lifetime_welcome_start">Inizia</string>
-    <string name="lifetime_demo_hint">Dati dimostrativi — Tocca per impostare la tua vera data di nascita</string>
-    <string name="lifetime_demo_action">Vai alle impostazioni</string>
-    <string name="lifetime_empty_events_title">Nessuna frequenza temporale</string>
-    <string name="lifetime_empty_events_subtitle">Aggiungi le cose che ti stanno a cuore, come mangiare, leggere, viaggiare…</string>
-    <string name="lifetime_empty_milestones_title">Nessun anniversario</string>
-    <string name="lifetime_empty_milestones_subtitle">1000 giorni dalla laurea, 30° compleanno… Registra i tuoi momenti importanti</string>
-    <string name="lifetime_empty_countdown_title">Nessun conto alla rovescia</string>
-    <string name="lifetime_empty_countdown_subtitle">Il sistema ha già impostato automaticamente le festività dei prossimi 3 mesi, aggiungi i tuoi giorni importanti</string>
     <string name="lifetime_recommend_events_title">Ti consigliamo le seguenti frequenze temporali</string>
     <string name="lifetime_event_date">Data evento</string>
     <string name="lifetime_select_date">Seleziona data</string>
@@ -96,7 +84,6 @@
     <string name="lifetime_note_add">Aggiungi nota</string>
     <string name="lifetime_note_dialog_title">Nota</string>
     <string name="lifetime_note_save">Salva</string>
-    <string name="lifetime_note_empty">Nessuna nota</string>
     <string name="lifetime_insight_current_title">Ispirazione di oggi</string>
     <string name="lifetime_insight_refresh">Cambia</string>
     <string name="lifetime_insight_loading">L\'AI sta pensando…</string>

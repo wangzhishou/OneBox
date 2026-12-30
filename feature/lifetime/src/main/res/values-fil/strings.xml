@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">Hourglass ng Oras</string>
     <string name="lifetime_loading">Kinakalkula ang iyong oras…</string>
-    <string name="lifetime_time_card_label">Paglalakbay Hanggang Ngayon</string>
-    <string name="lifetime_remaining_time_label">Natitirang Oras</string>
     <string name="lifetime_unit_years">Taon</string>
     <string name="lifetime_unit_months">Buwan</string>
     <string name="lifetime_unit_days">Araw</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">Minuto</string>
     <string name="lifetime_unit_seconds">Segundo</string>
     <string name="lifetime_life_journey">Paglalakbay ng Buhay</string>
-    <string name="lifetime_progress_label">Progreso</string>
-    <string name="lifetime_remaining_estimate">Tinatayang %1$d taon ang natitira</string>
     <string name="lifetime_milestone_section">Mga Alaala</string>
     <string name="lifetime_countdown_section">Mga Countdown</string>
     <string name="lifetime_frequency_section">Dalas ng Buhay</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">Time Hourglass</string>
     <string name="lifetime_welcome_subtitle">Ang oras ay hindi naghihintay sa sinuman, ngunit maaari mo itong alalahanin.</string>
     <string name="lifetime_welcome_start">Simulan</string>
-    <string name="lifetime_demo_hint">Demo data — i-tap upang itakda ang iyong tunay na petsa ng kapanganakan</string>
-    <string name="lifetime_demo_action">Itakda</string>
-    <string name="lifetime_empty_events_title">Wala pang life marks</string>
-    <string name="lifetime_empty_events_subtitle">Magdagdag ng mga bagay na mahalaga sa iyo, tulad ng pagkain, pagbabasa, paglalakbay…</string>
-    <string name="lifetime_empty_milestones_title">Wala pang mga alaala</string>
-    <string name="lifetime_empty_milestones_subtitle">Graduation + 1000 araw, ika-30 kaarawan… Itala ang iyong mahahalagang sandali</string>
-    <string name="lifetime_empty_countdown_title">Wala pang countdowns</string>
-    <string name="lifetime_empty_countdown_subtitle">Ang mga hinaharap na 3-buwang holiday ay awtomatikong naka-seed. Idagdag ang iyong sariling mahahalagang araw.</string>
     <string name="lifetime_recommend_events_title">Mga inirerekomendang life marks para sa iyo</string>
     <string name="lifetime_event_date">Petsa ng Kaganapan</string>
     <string name="lifetime_select_date">Pumili ng petsa</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">Magdagdag ng tala</string>
     <string name="lifetime_note_dialog_title">Tala</string>
     <string name="lifetime_note_save">I-save</string>
-    <string name="lifetime_note_empty">Walang tala</string>
     <string name="lifetime_insight_current_title">Pananaw Ngayon</string>
     <string name="lifetime_insight_refresh">I-refresh</string>
     <string name="lifetime_insight_loading">Nag-iisip ang AI…</string>

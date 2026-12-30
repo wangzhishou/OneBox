@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">Zeit Sanduhr</string>
     <string name="lifetime_loading">Ihre Zeit wird berechnet…</string>
-    <string name="lifetime_time_card_label">Bisherige Reise</string>
-    <string name="lifetime_remaining_time_label">Verbleibende Zeit</string>
     <string name="lifetime_unit_years">Jahre</string>
     <string name="lifetime_unit_months">Monate</string>
     <string name="lifetime_unit_days">Tage</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">Minuten</string>
     <string name="lifetime_unit_seconds">Sekunden</string>
     <string name="lifetime_life_journey">Lebensreise</string>
-    <string name="lifetime_progress_label">Fortschritt</string>
-    <string name="lifetime_remaining_estimate">Ungefähr %1$d Jahre verbleibend</string>
     <string name="lifetime_milestone_section">Gedenkstätten</string>
     <string name="lifetime_countdown_section">Countdowns</string>
     <string name="lifetime_frequency_section">Lebensfrequenz</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">Zeit-Sanduhr</string>
     <string name="lifetime_welcome_subtitle">Die Zeit wartet auf niemanden, aber Sie können sich an sie erinnern.</string>
     <string name="lifetime_welcome_start">Start</string>
-    <string name="lifetime_demo_hint">Demodaten – tippen Sie, um Ihr echtes Geburtsdatum festzulegen</string>
-    <string name="lifetime_demo_action">Festlegen</string>
-    <string name="lifetime_empty_events_title">Noch keine Lebensmarkierungen</string>
-    <string name="lifetime_empty_events_subtitle">Fügen Sie Dinge hinzu, die Ihnen wichtig sind, wie Essen, Lesen, Reisen …</string>
-    <string name="lifetime_empty_milestones_title">Noch keine Gedenktage</string>
-    <string name="lifetime_empty_milestones_subtitle">Abschluss + 1000 Tage, 30. Geburtstag … Halten Sie Ihre wichtigen Momente fest</string>
-    <string name="lifetime_empty_countdown_title">Noch keine Countdowns</string>
-    <string name="lifetime_empty_countdown_subtitle">Zukünftige 3-Monats-Ferien werden automatisch angelegt. Fügen Sie Ihre eigenen wichtigen Tage hinzu.</string>
     <string name="lifetime_recommend_events_title">Empfohlene Lebensmarkierungen für Sie</string>
     <string name="lifetime_event_date">Ereignisdatum</string>
     <string name="lifetime_select_date">Datum auswählen</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">Notiz hinzufügen</string>
     <string name="lifetime_note_dialog_title">Notiz</string>
     <string name="lifetime_note_save">Speichern</string>
-    <string name="lifetime_note_empty">Keine Notiz</string>
     <string name="lifetime_insight_current_title">Heutige Erkenntnis</string>
     <string name="lifetime_insight_refresh">Aktualisieren</string>
     <string name="lifetime_insight_loading">KI denkt nach…</string>

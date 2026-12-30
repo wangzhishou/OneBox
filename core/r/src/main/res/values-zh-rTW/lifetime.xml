@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">已走過</string>
+    <string name="lifetime_to_goal">距目標</string>
+    <string name="lifetime_demo_date">示範資料 · 設定出生日期</string>
+    <string name="lifetime_goal_age">目標 %1$d 歲</string>
+    <string name="lifetime_goal_remaining">距目標約 %1$d 年</string>
+    <string name="lifetime_sand_sound">沙漏音效</string>
+    <string name="lifetime_sand_motion">流沙動效</string>
+</resources>

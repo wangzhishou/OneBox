@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.ui
+package com.wanbaohe.lifetime.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -27,42 +27,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.shifenmiao.common.components.sectionGradient
-import com.shifenmiao.common.components.sectionIconColor
-import com.shifenmiao.common.components.sectionIconContainerColor
-import com.shifenmiao.common.components.sectionThemeForIndex
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.domain.model.CountdownStatus
 import com.shifenmiao.lifetime.util.localizedPresetEventName
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
-/**
- * 倒数日卡片。
- *
- * 主题色：今天 → SECONDARY，已过期 → SURFACE，其余轮转。
- * 版式与纪念日卡共用 [LifeEntryCard]：大数字只放天数，方向由单位（天后 / 天前）表达。
- */
 @Composable
 fun CountdownEventCard(
     status: CountdownStatus,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    themeIndex: Int = 0,
 ) {
     val event = status.event
-    val theme = when {
-        status.isToday -> sectionThemeForIndex(1) // SECONDARY
-        status.isPast -> sectionThemeForIndex(3)  // SURFACE
-        else -> sectionThemeForIndex(themeIndex)
+    val accent = when {
+        status.isToday -> MaterialTheme.colorScheme.tertiary
+        status.isPast -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.primary
     }
-    val containerColor = sectionGradient(theme)
-    val accent = sectionIconColor(theme)
-    val iconBg = sectionIconContainerColor(theme)
-    val contentColor = tintedGlassContentColor(containerColor)
-
     val (value, unit) = countdownRelativeValue(status)
 
     LifeEntryCard(
@@ -72,10 +55,7 @@ fun CountdownEventCard(
         value = value,
         unit = unit,
         dateLabel = formatDateWithWeekday(status.nextOccurrence),
-        containerColor = containerColor,
-        contentColor = contentColor,
         accent = accent,
-        iconContainer = iconBg,
         onClick = onClick,
         modifier = modifier,
         badge = if (event.isFromHoliday) {
@@ -90,6 +70,7 @@ fun CountdownEventCard(
 private fun countdownRelativeValue(status: CountdownStatus): Pair<String, String?> {
     val days = status.daysUntil
     return when {
+        status.nextOccurrence == null -> "—" to null
         status.isToday -> stringResource(R.string.lifetime_status_today) to null
         status.isPast -> days.toString() to stringResource(R.string.lifetime_unit_days_past)
         days == 1L -> stringResource(R.string.lifetime_status_tomorrow) to null

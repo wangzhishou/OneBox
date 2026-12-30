@@ -31,14 +31,8 @@
     <string name="lifetime_unit_minutes">分钟</string>
     <string name="lifetime_unit_seconds">秒</string>
 
-    <!-- Main Time Card -->
-    <string name="lifetime_time_card_label">已走过的人生</string>
-    <string name="lifetime_remaining_time_label">还剩余的人生</string>
-
     <!-- Life Journey -->
     <string name="lifetime_life_journey">人生旅程</string>
-    <string name="lifetime_progress_label">进度</string>
-    <string name="lifetime_remaining_estimate">预计还有 %1$d 年</string>
 
     <!-- Sections -->
     <string name="lifetime_milestone_section">纪念日</string>
@@ -81,18 +75,6 @@
     <string name="lifetime_welcome_title">时光沙漏</string>
     <string name="lifetime_welcome_subtitle">时间从不等人，但你可以记住它。</string>
     <string name="lifetime_welcome_start">开始</string>
-
-    <!-- Demo Mode -->
-    <string name="lifetime_demo_hint">演示数据 — 点击设置你的真实出生日期</string>
-    <string name="lifetime_demo_action">去设置</string>
-
-    <!-- Empty States -->
-    <string name="lifetime_empty_events_title">还没有时光频率</string>
-    <string name="lifetime_empty_events_subtitle">添加你关心的事情，比如吃饭、看书、旅行…</string>
-    <string name="lifetime_empty_milestones_title">还没有纪念日</string>
-    <string name="lifetime_empty_milestones_subtitle">毕业 1000 天、30 岁生日… 记录属于你的重要时刻</string>
-    <string name="lifetime_empty_countdown_title">还没有倒数日</string>
-    <string name="lifetime_empty_countdown_subtitle">系统已自动兜底未来 3 个月节日，添加你自己的重要日子</string>
 
     <!-- Recommend -->
     <string name="lifetime_recommend_events_title">为你推荐以下时光频率</string>
@@ -148,7 +130,6 @@
     <string name="lifetime_note_add">添加备注</string>
     <string name="lifetime_note_dialog_title">备注</string>
     <string name="lifetime_note_save">保存</string>
-    <string name="lifetime_note_empty">暂无备注</string>
 
     <!-- AI Insight History -->
     <string name="lifetime_insight_current_title">今日灵感</string>

@@ -27,11 +27,7 @@
     <string name="lifetime_unit_hours">Giờ</string>
     <string name="lifetime_unit_minutes">Phút</string>
     <string name="lifetime_unit_seconds">Giây</string>
-    <string name="lifetime_time_card_label">Cuộc đời đã qua</string>
-    <string name="lifetime_remaining_time_label">Cuộc đời còn lại</string>
     <string name="lifetime_life_journey">Hành trình cuộc đời</string>
-    <string name="lifetime_progress_label">Tiến độ</string>
-    <string name="lifetime_remaining_estimate">Dự kiến còn %1$d năm</string>
     <string name="lifetime_milestone_section">Ngày kỷ niệm</string>
     <string name="lifetime_countdown_section">Ngày đếm ngược</string>
     <string name="lifetime_frequency_section">Tần suất thời gian</string>
@@ -66,14 +62,6 @@
     <string name="lifetime_welcome_title">Đồng hồ cát thời gian</string>
     <string name="lifetime_welcome_subtitle">Thời gian không chờ ai, nhưng bạn có thể ghi nhớ nó.</string>
     <string name="lifetime_welcome_start">Bắt đầu</string>
-    <string name="lifetime_demo_hint">Dữ liệu demo — Nhấn để đặt ngày sinh thật của bạn</string>
-    <string name="lifetime_demo_action">Đi tới cài đặt</string>
-    <string name="lifetime_empty_events_title">Chưa có tần số thời gian</string>
-    <string name="lifetime_empty_events_subtitle">Thêm những điều bạn quan tâm, như ăn uống, đọc sách, du lịch…</string>
-    <string name="lifetime_empty_milestones_title">Chưa có ngày kỷ niệm</string>
-    <string name="lifetime_empty_milestones_subtitle">Tốt nghiệp 1000 ngày, sinh nhật 30 tuổi… Ghi lại những khoảnh khắc quan trọng của bạn</string>
-    <string name="lifetime_empty_countdown_title">Chưa có ngày đếm ngược</string>
-    <string name="lifetime_empty_countdown_subtitle">Hệ thống đã tự động dự phòng các ngày lễ trong 3 tháng tới, hãy thêm ngày quan trọng của riêng bạn</string>
     <string name="lifetime_recommend_events_title">Đề xuất cho bạn các tần số thời gian sau</string>
     <string name="lifetime_event_date">Ngày sự kiện</string>
     <string name="lifetime_select_date">Chọn ngày</string>
@@ -115,7 +103,6 @@
     <string name="lifetime_note_add">Thêm ghi chú</string>
     <string name="lifetime_note_dialog_title">Ghi chú</string>
     <string name="lifetime_note_save">Lưu</string>
-    <string name="lifetime_note_empty">Chưa có ghi chú</string>
     <string name="lifetime_insight_current_title">Cảm hứng hôm nay</string>
     <string name="lifetime_insight_refresh">Đổi cái khác</string>
     <string name="lifetime_insight_loading">AI đang suy nghĩ…</string>

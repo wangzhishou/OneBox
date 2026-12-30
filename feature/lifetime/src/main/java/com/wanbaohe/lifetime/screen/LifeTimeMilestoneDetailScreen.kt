@@ -17,9 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.screen
-
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+package com.wanbaohe.lifetime.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,26 +26,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -59,27 +51,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.icon.IconAvatar
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.lifetime.R
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.component.LifeTimeMilestoneDetailComponent
-import com.shifenmiao.lifetime.domain.PersonalMilestoneCalculator
-import com.shifenmiao.lifetime.ui.NoteSection
+import com.t8rin.imagetoolbox.core.resources.icons.Delete
+import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.t8rin.imagetoolbox.core.resources.icons.Refresh
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
+import com.wanbaohe.base.ui.StreamingMarkdownContent
 import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
+import com.wanbaohe.lifetime.ui.EventHeading
+import com.wanbaohe.lifetime.ui.NoteSection
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import com.t8rin.imagetoolbox.core.resources.icons.Delete
-import com.t8rin.imagetoolbox.core.resources.icons.Edit
-import com.t8rin.imagetoolbox.core.resources.icons.Refresh
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineMagic
 
 @Composable
 fun LifeTimeMilestoneDetailScreen(
@@ -106,6 +99,7 @@ fun LifeTimeMilestoneDetailScreen(
     BaseScreen(
         title = milestone?.name ?: stringResource(R.string.lifetime_edit_milestone),
         onGoBack = { component.onGoBack() },
+        consumeImeInsets = true,
         actions = {
             GlassIconButton(onClick = { component.editMilestone() }) {
                 Icon(
@@ -135,69 +129,26 @@ fun LifeTimeMilestoneDetailScreen(
         } else {
             Column(
                 modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = 680.dp)
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .imePadding()
                     .padding(
                         horizontal = OneBoxDesignSystem.screenPadding,
                         vertical = OneBoxDesignSystem.compactSpacing
                     ),
                 verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.sectionSpacing)
             ) {
-                // Header card
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = OneBoxDesignSystem.sectionCardShape,
-                    colors = androidx.compose.material3.CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(OneBoxDesignSystem.cardPadding),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing)
-                    ) {
-                        IconAvatar(
-                            iconName = milestone.iconKey,
-                            size = 64.dp,
-                            shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
-                            iconSizeRatio = 0.6f,
-                        )
-                        Text(
-                            text = milestone.name,
-                            style = MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        val daysUntil = milestone.targetDate?.let {
-                            ChronoUnit.DAYS.between(LocalDate.now(), it)
-                        }
-                        val daysText = when {
-                            daysUntil == null -> ""
-                            daysUntil > 0 -> stringResource(R.string.lifetime_milestone_days_until, daysUntil)
-                            daysUntil == 0L -> stringResource(R.string.lifetime_milestone_days_today)
-                            else -> stringResource(R.string.lifetime_milestone_days_past, -daysUntil)
-                        }
-                        if (daysText.isNotBlank()) {
-                            Text(
-                                text = daysText,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                        Text(
-                            text = milestone.targetDate?.let {
-                                stringResource(R.string.lifetime_date_ymd, it.year, it.monthValue, it.dayOfMonth)
-                            } ?: "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                val date = milestone.targetDate
+                val days = date?.let { ChronoUnit.DAYS.between(LocalDate.now(), it) }
+                val label = when {
+                    days == null -> stringResource(R.string.lifetime_milestone_target_date)
+                    days > 0 -> stringResource(R.string.lifetime_milestone_days_until, days)
+                    days == 0L -> stringResource(R.string.lifetime_milestone_days_today)
+                    else -> stringResource(R.string.lifetime_milestone_days_past, -days)
                 }
+                EventHeading(milestone.iconKey, milestone.name, label, date)
 
                 // Current AI insight
                 CurrentInsightCard(
@@ -266,7 +217,7 @@ private fun CurrentInsightCard(
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
-                TextButton(
+                GlassTextButton(
                     onClick = onRefresh,
                     enabled = !isLoading,
                 ) {
@@ -296,22 +247,16 @@ private fun CurrentInsightCard(
                 Text(
                     text = stringResource(R.string.lifetime_insight_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             } else if (isLoading && currentInsight.isBlank()) {
                 Text(
                     text = stringResource(R.string.lifetime_insight_loading),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.6f)
-                )
-            } else {
-                Text(
-                    text = currentInsight,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.Medium
-                    ),
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
+            } else {
+                StreamingMarkdownContent(currentInsight, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)
             }
         }
     }
@@ -385,18 +330,14 @@ private fun InsightHistoryItem(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(
-                text = content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            StreamingMarkdownContent(content)
             Text(
                 text = dateText,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        IconButton(onClick = onDelete) {
+        GlassIconButton(onClick = onDelete) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Delete,
                 contentDescription = stringResource(R.string.lifetime_delete),

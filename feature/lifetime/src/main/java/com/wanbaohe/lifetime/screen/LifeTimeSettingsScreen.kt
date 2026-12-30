@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.screen
+package com.wanbaohe.lifetime.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,31 +27,37 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.component.LifeTimeSettingsComponent
+import com.shifenmiao.lifetime.domain.LifeTimeCalculator
+import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.sliders.custom_slider.CustomSlider
+import com.wanbaohe.core.ui.widget.glass.GlassCustomSlider
+import com.wanbaohe.core.ui.widget.glass.GlassSwitch
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionCard
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
 import com.wanbaohe.core.ui.widget.system.OnePrimaryButton
+import com.wanbaohe.lifetime.rendering.LifetimeHourglass
 import java.time.LocalDate
 
 @Composable
@@ -66,6 +72,8 @@ fun LifeTimeSettingsScreen(
     ) {
         Column(
             modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = 640.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(
@@ -74,6 +82,11 @@ fun LifeTimeSettingsScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.sectionSpacing)
         ) {
+            val progress = remember(uiState.startDate, uiState.targetAge) {
+                val start = uiState.startDate ?: LifeTimeCalculator.demoBirthDate()
+                LifeTimeCalculator.calculateRemainingLife(start, uiState.targetAge).progress
+            }
+            LifetimeHourglass(progress, Modifier.fillMaxWidth().height(160.dp), animate = uiState.motionEnabled)
             BirthDateSection(
                 startDate = uiState.startDate,
                 onShowDatePicker = { component.showDatePicker() }
@@ -84,14 +97,17 @@ fun LifeTimeSettingsScreen(
                 onTargetAgeChange = { component.saveTargetAge(it) }
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Column {
+                HourglassOption(stringResource(CoreR.string.lifetime_sand_motion), uiState.motionEnabled, component::setMotionEnabled)
+                HourglassOption(stringResource(CoreR.string.lifetime_sand_sound), uiState.soundEnabled, component::setSoundEnabled)
+            }
 
             OnePrimaryButton(
                 text = stringResource(R.string.lifetime_update_settings),
                 onClick = { component.saveAndGoBack() },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 32.dp)
+                    .align(Alignment.End)
+                    .padding(bottom = 12.dp)
             )
         }
     }
@@ -197,9 +213,9 @@ private fun TargetAgeSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(OneBoxDesignSystem.blockSpacing * 2)
+                    .padding(OneBoxDesignSystem.blockSpacing)
             ) {
-                CustomSlider(
+                GlassCustomSlider(
                     value = targetAge.toFloat(),
                     onValueChange = { onTargetAgeChange(it.toInt()) },
                     valueRange = 50f..120f,
@@ -218,13 +234,6 @@ private fun TargetAgeSection(
                         color = MaterialTheme.colorScheme.outline
                     )
                     Text(
-                        text = targetAge.toString(),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    Text(
                         text = "120",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Medium
@@ -241,5 +250,18 @@ private fun TargetAgeSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = OneBoxDesignSystem.microSpacing)
         )
+    }
+}
+
+@Composable
+private fun HourglassOption(label: String, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface)
+        GlassSwitch(enabled, onCheckedChange = null)
     }
 }

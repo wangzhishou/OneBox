@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Écoulé</string>
+    <string name="lifetime_to_goal">Avant le but</string>
+    <string name="lifetime_demo_date">Démo · Définir la date de naissance</string>
+    <string name="lifetime_goal_age">Objectif · %1$d ans</string>
+    <string name="lifetime_goal_remaining">Encore environ %1$d ans avant le but</string>
+    <string name="lifetime_sand_sound">Son du sablier</string>
+    <string name="lifetime_sand_motion">Animation du sable</string>
+</resources>

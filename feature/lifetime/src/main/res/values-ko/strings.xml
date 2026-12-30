@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">시간 모래시계</string>
     <string name="lifetime_loading">시간 계산 중…</string>
-    <string name="lifetime_time_card_label">지금까지의 여정</string>
-    <string name="lifetime_remaining_time_label">남은 시간</string>
     <string name="lifetime_unit_years">년</string>
     <string name="lifetime_unit_months">개월</string>
     <string name="lifetime_unit_days">일</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">분</string>
     <string name="lifetime_unit_seconds">초</string>
     <string name="lifetime_life_journey">인생 여정</string>
-    <string name="lifetime_progress_label">진행 상황</string>
-    <string name="lifetime_remaining_estimate">약 %1$d년 남음</string>
     <string name="lifetime_milestone_section">추모</string>
     <string name="lifetime_countdown_section">카운트다운</string>
     <string name="lifetime_frequency_section">생활 빈도</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">시간 모래시계</string>
     <string name="lifetime_welcome_subtitle">시간은 누구도 기다려 주지 않지만, 당신은 기억할 수 있습니다.</string>
     <string name="lifetime_welcome_start">시작</string>
-    <string name="lifetime_demo_hint">데모 데이터 — 탭하여 실제 생년월일 설정</string>
-    <string name="lifetime_demo_action">설정</string>
-    <string name="lifetime_empty_events_title">아직 인생 표식이 없습니다</string>
-    <string name="lifetime_empty_events_subtitle">먹기, 읽기, 여행 등 관심 있는 것을 추가하세요…</string>
-    <string name="lifetime_empty_milestones_title">아직 기념일이 없습니다</string>
-    <string name="lifetime_empty_milestones_subtitle">졸업 + 1000일, 30번째 생일… 중요한 순간을 기록하세요</string>
-    <string name="lifetime_empty_countdown_title">아직 카운트다운이 없습니다</string>
-    <string name="lifetime_empty_countdown_subtitle">향후 3개월의 휴일이 자동으로 채워집니다. 중요한 날을 직접 추가하세요.</string>
     <string name="lifetime_recommend_events_title">추천 인생 표식</string>
     <string name="lifetime_event_date">이벤트 날짜</string>
     <string name="lifetime_select_date">날짜 선택</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">메모 추가</string>
     <string name="lifetime_note_dialog_title">메모</string>
     <string name="lifetime_note_save">저장</string>
-    <string name="lifetime_note_empty">메모 없음</string>
     <string name="lifetime_insight_current_title">오늘의 인사이트</string>
     <string name="lifetime_insight_refresh">새로고침</string>
     <string name="lifetime_insight_loading">AI가 생각하는 중…</string>

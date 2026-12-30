@@ -17,46 +17,23 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.ui
+package com.wanbaohe.lifetime.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.shifenmiao.common.components.sectionGradient
-import com.shifenmiao.common.components.sectionIconColor
-import com.shifenmiao.common.components.sectionIconContainerColor
-import com.shifenmiao.common.components.sectionThemeForIndex
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.domain.model.MilestoneStatus
-import com.wanbaohe.core.ui.widget.glass.tintedGlassContentColor
 
-/**
- * 纪念日卡片。
- *
- * 主题色：按 [themeIndex] 在 PRIMARY / SECONDARY / TERTIARY / SURFACE 中轮转；
- * 已达成（[MilestoneStatus.isReached]）强制 SECONDARY 突出。
- * 版式与倒数日卡共用 [LifeEntryCard]，两张卡在列表里尺寸一致。
- */
 @Composable
 fun PersonalMilestoneCard(
     status: MilestoneStatus,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    themeIndex: Int = 0,
 ) {
     val milestone = status.milestone
-    val theme = if (status.isReached) {
-        sectionThemeForIndex(1) // SECONDARY
-    } else {
-        sectionThemeForIndex(themeIndex)
-    }
-    val containerColor = sectionGradient(theme)
-    val iconTint = sectionIconColor(theme)
-    val iconBg = sectionIconContainerColor(theme)
-    val contentColor = tintedGlassContentColor(containerColor)
-
-    // 距离 / 已过的相对时间；方向交给单位文案，避免"7 天"读不出前后
+    val accent = if (status.isReached) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
     val (value, unit) = milestoneRelativeValue(status)
 
     LifeEntryCard(
@@ -66,10 +43,7 @@ fun PersonalMilestoneCard(
         value = value,
         unit = unit,
         dateLabel = formatDateWithWeekday(milestone.targetDate),
-        containerColor = containerColor,
-        contentColor = contentColor,
-        accent = iconTint,
-        iconContainer = iconBg,
+        accent = accent,
         onClick = onClick,
         modifier = modifier,
     )

@@ -21,6 +21,8 @@ package com.shifenmiao.lifetime.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -38,9 +40,23 @@ class LifeTimeRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     companion object {
+        private val MOTION = booleanPreferencesKey("hourglass_motion")
+        private val SOUND = booleanPreferencesKey("hourglass_sound")
         private val BIRTH_DATE_KEY = longPreferencesKey("birth_date_epoch_day")
         private val END_DATE_KEY = longPreferencesKey("end_date_epoch_day")
         private val TARGET_AGE_KEY = intPreferencesKey("target_age")
+    }
+
+    val motionEnabled = context.lifetimeDataStore.data.map { it[MOTION] ?: true }.distinctUntilChanged()
+
+    suspend fun saveMotion(enabled: Boolean) {
+        context.lifetimeDataStore.edit { it[MOTION] = enabled }
+    }
+
+    val soundEnabled = context.lifetimeDataStore.data.map { it[SOUND] ?: false }.distinctUntilChanged()
+
+    suspend fun saveSound(enabled: Boolean) {
+        context.lifetimeDataStore.edit { it[SOUND] = enabled }
     }
 
     val birthDateFlow: Flow<LocalDate?> = context.lifetimeDataStore.data
@@ -48,7 +64,7 @@ class LifeTimeRepository @Inject constructor(
             preferences[BIRTH_DATE_KEY]?.let { epochDay ->
                 LocalDate.ofEpochDay(epochDay)
             }
-        }
+        }.distinctUntilChanged()
 
     val endDateFlow: Flow<LocalDate?> = context.lifetimeDataStore.data
         .map { preferences ->
@@ -60,7 +76,7 @@ class LifeTimeRepository @Inject constructor(
     val targetAgeFlow: Flow<Int> = context.lifetimeDataStore.data
         .map { preferences ->
             preferences[TARGET_AGE_KEY] ?: 80
-        }
+        }.distinctUntilChanged()
 
     suspend fun saveBirthDate(date: LocalDate) {
         context.lifetimeDataStore.edit { preferences ->

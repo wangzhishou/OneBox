@@ -17,20 +17,15 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.screen
-
-import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+package com.wanbaohe.lifetime.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,24 +38,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.icon.IconAvatar
 import com.shifenmiao.common.ui.BaseScreen
-import com.shifenmiao.lifetime.R
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.component.LifeTimeCountdownDetailComponent
 import com.shifenmiao.lifetime.domain.CountdownCalculator
-import com.shifenmiao.lifetime.domain.model.CountdownStatus
-import com.shifenmiao.lifetime.ui.NoteSection
 import com.shifenmiao.lifetime.util.countdownStatusLabel
 import com.shifenmiao.lifetime.util.localizedPresetEventName
-import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
-import com.wanbaohe.core.ui.widget.glass.GlassCard
-import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
-import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.t8rin.imagetoolbox.core.resources.icons.Delete
 import com.t8rin.imagetoolbox.core.resources.icons.Edit
+import com.wanbaohe.core.ui.widget.dialogs.ExitWithoutSavingDialog
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
+import com.wanbaohe.lifetime.ui.EventHeading
+import com.wanbaohe.lifetime.ui.NoteSection
 
 @Composable
 fun LifeTimeCountdownDetailScreen(
@@ -88,6 +80,7 @@ fun LifeTimeCountdownDetailScreen(
         title = item?.let { localizedPresetEventName(it.name, it.isPreset) }
             ?: stringResource(R.string.lifetime_countdown_detail_title),
         onGoBack = { component.onGoBack() },
+        consumeImeInsets = true,
         actions = {
             GlassIconButton(onClick = { component.editCountdown() }) {
                 Icon(
@@ -121,30 +114,24 @@ fun LifeTimeCountdownDetailScreen(
 
             Column(
                 modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = 680.dp)
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .imePadding()
                     .padding(
                         horizontal = OneBoxDesignSystem.screenPadding,
                         vertical = OneBoxDesignSystem.compactSpacing
                     ),
                 verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.sectionSpacing)
             ) {
-                CountdownHeroCard(status = status)
-
+                EventHeading(item.iconKey, item.name, countdownStatusLabel(status), status.nextOccurrence)
                 if (item.isFromHoliday) {
-                    GlassCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = OneBoxDesignSystem.sectionCardShape,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.lifetime_countdown_holiday_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(OneBoxDesignSystem.cardPadding)
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.lifetime_countdown_holiday_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
                 NoteSection(
@@ -152,88 +139,6 @@ fun LifeTimeCountdownDetailScreen(
                     onSave = { component.updateNote(it) },
                     onDelete = { component.updateNote("") },
                     placeholder = stringResource(R.string.lifetime_countdown_note_placeholder),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CountdownHeroCard(status: CountdownStatus) {
-    val item = status.event
-    val accent = when {
-        status.isToday -> MaterialTheme.colorScheme.onSecondaryContainer
-        status.isPast -> MaterialTheme.colorScheme.onSurfaceVariant
-        else -> MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    val accentContainer = when {
-        status.isToday -> MaterialTheme.colorScheme.secondaryContainer
-        status.isPast -> MaterialTheme.colorScheme.surfaceContainer
-        else -> MaterialTheme.colorScheme.primaryContainer
-    }
-
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = OneBoxDesignSystem.sectionCardShape,
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(OneBoxDesignSystem.cardPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing)
-        ) {
-            IconAvatar(
-                iconName = item.iconKey,
-                fallbackName = item.name,
-                size = 56.dp,
-                containerColor = accentContainer,
-                tint = accent,
-                shape = ThemeCorners(OneBoxDesignSystem.smallRadius),
-                iconSizeRatio = 0.6f,
-            )
-            Text(
-                text = localizedPresetEventName(item.name, item.isPreset),
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Bold
-                ),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Row(
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = if (status.isToday) "0" else status.daysUntil.toString(),
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = androidx.compose.ui.unit.TextUnit(64f, androidx.compose.ui.unit.TextUnitType.Sp)
-                    ),
-                    color = accent
-                )
-                Text(
-                    text = stringResource(R.string.lifetime_unit_days),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = accent.copy(alpha = 0.7f),
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
-            Text(
-                text = countdownStatusLabel(status),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            if (status.nextOccurrence != null) {
-                val next = status.nextOccurrence
-                Text(
-                    text = stringResource(R.string.lifetime_date_ymd, next.year, next.monthValue, next.dayOfMonth),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

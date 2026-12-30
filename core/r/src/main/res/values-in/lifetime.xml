@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Berlalu</string>
+    <string name="lifetime_to_goal">Ke target</string>
+    <string name="lifetime_demo_date">Demo · Atur tanggal lahir</string>
+    <string name="lifetime_goal_age">Target · %1$d tahun</string>
+    <string name="lifetime_goal_remaining">Sekitar %1$d tahun menuju target</string>
+    <string name="lifetime_sand_sound">Suara jam pasir</string>
+    <string name="lifetime_sand_motion">Animasi pasir</string>
+</resources>

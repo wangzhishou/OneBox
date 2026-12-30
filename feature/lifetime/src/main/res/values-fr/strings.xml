@@ -27,11 +27,7 @@
     <string name="lifetime_unit_hours">heure(s)</string>
     <string name="lifetime_unit_minutes">minute(s)</string>
     <string name="lifetime_unit_seconds">seconde(s)</string>
-    <string name="lifetime_time_card_label">Vie écoulée</string>
-    <string name="lifetime_remaining_time_label">Vie restante</string>
     <string name="lifetime_life_journey">Voyage de la vie</string>
-    <string name="lifetime_progress_label">Progression</string>
-    <string name="lifetime_remaining_estimate">Encore environ %1$d ans</string>
     <string name="lifetime_milestone_section">Anniversaire</string>
     <string name="lifetime_countdown_section">Compte à rebours</string>
     <string name="lifetime_frequency_section">Fréquence temporelle</string>
@@ -66,14 +62,6 @@
     <string name="lifetime_welcome_title">Sablier du Temps</string>
     <string name="lifetime_welcome_subtitle">Le temps n\'attend personne, mais vous pouvez vous en souvenir.</string>
     <string name="lifetime_welcome_start">Commencer</string>
-    <string name="lifetime_demo_hint">Données de démonstration — Appuyez pour définir votre vraie date de naissance</string>
-    <string name="lifetime_demo_action">Configurer</string>
-    <string name="lifetime_empty_events_title">Aucune fréquence temporelle</string>
-    <string name="lifetime_empty_events_subtitle">Ajoutez ce qui vous tient à cœur, comme manger, lire, voyager…</string>
-    <string name="lifetime_empty_milestones_title">Aucun anniversaire</string>
-    <string name="lifetime_empty_milestones_subtitle">1000 jours après le diplôme, 30e anniversaire… Enregistrez vos moments importants</string>
-    <string name="lifetime_empty_countdown_title">Aucun compte à rebours</string>
-    <string name="lifetime_empty_countdown_subtitle">Le système couvre automatiquement les fêtes des 3 prochains mois, ajoutez vos propres jours importants</string>
     <string name="lifetime_recommend_events_title">Voici les fréquences temporelles recommandées pour vous</string>
     <string name="lifetime_event_date">Date de l\'événement</string>
     <string name="lifetime_select_date">Sélectionner une date</string>
@@ -115,7 +103,6 @@
     <string name="lifetime_note_add">Ajouter une note</string>
     <string name="lifetime_note_dialog_title">Note</string>
     <string name="lifetime_note_save">Enregistrer</string>
-    <string name="lifetime_note_empty">Aucune note</string>
     <string name="lifetime_insight_current_title">Inspiration du jour</string>
     <string name="lifetime_insight_refresh">Changer</string>
     <string name="lifetime_insight_loading">L\'IA réfléchit…</string>

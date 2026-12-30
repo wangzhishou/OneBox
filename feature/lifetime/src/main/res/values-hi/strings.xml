@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">समय घंटाघर</string>
     <string name="lifetime_loading">आपका समय गणना हो रहा है…</string>
-    <string name="lifetime_time_card_label">अब तक की यात्रा</string>
-    <string name="lifetime_remaining_time_label">शेष समय</string>
     <string name="lifetime_unit_years">वर्ष</string>
     <string name="lifetime_unit_months">महीने</string>
     <string name="lifetime_unit_days">दिन</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">मिनट</string>
     <string name="lifetime_unit_seconds">सेकंड</string>
     <string name="lifetime_life_journey">जीवन यात्रा</string>
-    <string name="lifetime_progress_label">प्रगति</string>
-    <string name="lifetime_remaining_estimate">लगभग %1$d वर्ष शेष</string>
     <string name="lifetime_milestone_section">स्मारक</string>
     <string name="lifetime_countdown_section">उलटी गिनती</string>
     <string name="lifetime_frequency_section">जीवन आवृत्ति</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">टाइम आवरग्लास</string>
     <string name="lifetime_welcome_subtitle">समय किसी की प्रतीक्षा नहीं करता, लेकिन आप इसे याद रख सकते हैं।</string>
     <string name="lifetime_welcome_start">प्रारंभ</string>
-    <string name="lifetime_demo_hint">डेमो डेटा — अपनी वास्तविक जन्म तिथि सेट करने के लिए टैप करें</string>
-    <string name="lifetime_demo_action">सेट करें</string>
-    <string name="lifetime_empty_events_title">अभी तक कोई जीवन चिह्न नहीं</string>
-    <string name="lifetime_empty_events_subtitle">जो चीज़ें आपको पसंद हैं, जैसे खाना, पढ़ना, यात्रा करना… जोड़ें</string>
-    <string name="lifetime_empty_milestones_title">अभी तक कोई स्मृति नहीं</string>
-    <string name="lifetime_empty_milestones_subtitle">स्नातक + 1000 दिन, 30वां जन्मदिन… अपने महत्वपूर्ण क्षण रिकॉर्ड करें</string>
-    <string name="lifetime_empty_countdown_title">अभी तक कोई काउंटडाउन नहीं</string>
-    <string name="lifetime_empty_countdown_subtitle">भविष्य के 3 महीने की छुट्टियाँ स्वचालित रूप से जोड़ी जाती हैं। अपने महत्वपूर्ण दिन जोड़ें।</string>
     <string name="lifetime_recommend_events_title">आपके लिए अनुशंसित जीवन चिह्न</string>
     <string name="lifetime_event_date">घटना तिथि</string>
     <string name="lifetime_select_date">तिथि चुनें</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">नोट जोड़ें</string>
     <string name="lifetime_note_dialog_title">नोट</string>
     <string name="lifetime_note_save">सहेजें</string>
-    <string name="lifetime_note_empty">कोई नोट नहीं</string>
     <string name="lifetime_insight_current_title">आज की अंतर्दृष्टि</string>
     <string name="lifetime_insight_refresh">रीफ्रेश करें</string>
     <string name="lifetime_insight_loading">AI सोच रहा है…</string>

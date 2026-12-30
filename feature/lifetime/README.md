@@ -5,8 +5,8 @@ remaining, plus frequency-event stats, personal milestones and holiday countdown
 
 ## Features
 
-- **Hourglass hero card**: animated hourglass with time lived / time remaining, refreshed every second
-- **Life progress**: battery-style progress toward the expected lifespan (configurable in Settings)
+- **Hourglass** shows elapsed or remaining time on the app backdrop. Tap the glass or use the segmented control to switch views.
+- **Life progress** uses a collapsible scale. Settings let you preview a target age, pause the sand and enable a synthesized sound when switching views.
 - **Frequency events**: track how often you do things (eating, sleeping, exercise, festivals…)
 - **Personal milestones**: memorable days and goal dates with reached / days-left states
 - **Countdown events**: one-time or annually recurring targets, including lunar-calendar recurrence
@@ -25,12 +25,14 @@ feature/lifetime/
 ├── component/          # Decompose components (business logic)
 ├── data/               # Repositories (DataStore + Room), holiday providers
 ├── domain/             # Pure calculators (LifeTime / Frequency / Countdown / PersonalMilestone)
+├── audio/              # Optional synthesized mode-switch cue
+├── rendering/          # Volume samples, cached glass and sand, visible-only particle layer
 ├── screen/             # UI screens (main + add/detail per entry type, welcome, settings)
 ├── ui/                 # Reusable UI components (cards, hero hourglass)
 └── util/               # PresetDisplayNames: preset Chinese keys → localized strings
 ```
 
-- **Persistence**: birth date & expected age in DataStore (`LifeTimeRepository`);
+- **Persistence**: birth date, target age, motion and sound preferences in DataStore (`LifeTimeRepository`);
   frequency events / countdowns / milestones in Room (`FeatureDatabase`)
 - **Preset display names**: preset entries are seeded with Chinese `name` values that double as
   stable mapping keys; the UI maps them to string resources via `util/PresetDisplayNames.kt`
@@ -49,7 +51,7 @@ feature/lifetime/
 ## Technical Highlights
 
 - ✅ Decompose navigation + Hilt DI
-- ✅ Uses `AppTheme.colors` for all colors (no hardcoded values)
+- ✅ Glass controls and Canvas materials follow the active Material color scheme
 - ✅ Real-time countdown with 1-second refresh rate
 - ✅ Immutable data classes for Compose optimization
-- ✅ 12 locales; preset names localized via string-resource mapping
+- ✅ 20 locales with preset names localized via string-resource mapping

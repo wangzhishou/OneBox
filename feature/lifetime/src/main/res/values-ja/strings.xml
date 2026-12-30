@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">時間の砂時計</string>
     <string name="lifetime_loading">あなたの時間を計算中…</string>
-    <string name="lifetime_time_card_label">これまでの旅</string>
-    <string name="lifetime_remaining_time_label">残り時間</string>
     <string name="lifetime_unit_years">年</string>
     <string name="lifetime_unit_months">月</string>
     <string name="lifetime_unit_days">日</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">分</string>
     <string name="lifetime_unit_seconds">秒</string>
     <string name="lifetime_life_journey">人生の旅</string>
-    <string name="lifetime_progress_label">進捗</string>
-    <string name="lifetime_remaining_estimate">約%1$d年が残っています</string>
     <string name="lifetime_milestone_section">記念</string>
     <string name="lifetime_countdown_section">カウントダウン</string>
     <string name="lifetime_frequency_section">生活頻度</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">時間の砂時計</string>
     <string name="lifetime_welcome_subtitle">時は誰も待たないが、あなたはそれを覚えていられる。</string>
     <string name="lifetime_welcome_start">開始</string>
-    <string name="lifetime_demo_hint">デモデータ — タップして実際の生年月日を設定</string>
-    <string name="lifetime_demo_action">設定</string>
-    <string name="lifetime_empty_events_title">ライフマークはまだありません</string>
-    <string name="lifetime_empty_events_subtitle">食事、読書、旅行など、気になることを追加しましょう…</string>
-    <string name="lifetime_empty_milestones_title">記念日はまだありません</string>
-    <string name="lifetime_empty_milestones_subtitle">卒業から1000日、30歳の誕生日…大切な瞬間を記録しましょう</string>
-    <string name="lifetime_empty_countdown_title">カウントダウンはまだありません</string>
-    <string name="lifetime_empty_countdown_subtitle">今後3ヶ月の祝日は自動的に追加されます。自分にとって大切な日を追加しましょう。</string>
     <string name="lifetime_recommend_events_title">おすすめのライフマーク</string>
     <string name="lifetime_event_date">イベント日</string>
     <string name="lifetime_select_date">日付を選択</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">メモを追加</string>
     <string name="lifetime_note_dialog_title">メモ</string>
     <string name="lifetime_note_save">保存</string>
-    <string name="lifetime_note_empty">メモなし</string>
     <string name="lifetime_insight_current_title">今日の洞察</string>
     <string name="lifetime_insight_refresh">更新</string>
     <string name="lifetime_insight_loading">AIが考えています…</string>

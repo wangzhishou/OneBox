@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Lumipas</string>
+    <string name="lifetime_to_goal">Natitira</string>
+    <string name="lifetime_demo_date">Demo · Itakda ang petsa ng kapanganakan</string>
+    <string name="lifetime_goal_age">Target · %1$d taon</string>
+    <string name="lifetime_goal_remaining">Mga %1$d taon pa sa target</string>
+    <string name="lifetime_sand_sound">Tunog ng orasan</string>
+    <string name="lifetime_sand_motion">Galaw ng buhangin</string>
+</resources>

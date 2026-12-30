@@ -8,11 +8,7 @@
     <string name="lifetime_unit_hours">ชั่วโมง</string>
     <string name="lifetime_unit_minutes">นาที</string>
     <string name="lifetime_unit_seconds">วินาที</string>
-    <string name="lifetime_time_card_label">ชีวิตที่ผ่านมา</string>
-    <string name="lifetime_remaining_time_label">ชีวิตที่เหลืออยู่</string>
     <string name="lifetime_life_journey">การเดินทางของชีวิต</string>
-    <string name="lifetime_progress_label">ความคืบหน้า</string>
-    <string name="lifetime_remaining_estimate">คาดว่าอีก %1$d ปี</string>
     <string name="lifetime_milestone_section">วันครบรอบ</string>
     <string name="lifetime_countdown_section">วันนับถอยหลัง</string>
     <string name="lifetime_frequency_section">ความถี่ของเวลา</string>
@@ -47,14 +43,6 @@
     <string name="lifetime_welcome_title">นาฬิกาทรายแห่งเวลา</string>
     <string name="lifetime_welcome_subtitle">เวลาไม่เคยรอใคร แต่คุณจดจำมันได้</string>
     <string name="lifetime_welcome_start">เริ่ม</string>
-    <string name="lifetime_demo_hint">ข้อมูลตัวอย่าง — แตะเพื่อตั้งวันเกิดจริงของคุณ</string>
-    <string name="lifetime_demo_action">ไปตั้งค่า</string>
-    <string name="lifetime_empty_events_title">ยังไม่มีความถี่ของเวลา</string>
-    <string name="lifetime_empty_events_subtitle">เพิ่มสิ่งที่คุณใส่ใจ เช่น กินข้าว อ่านหนังสือ ท่องเที่ยว…</string>
-    <string name="lifetime_empty_milestones_title">ยังไม่มีวันครบรอบ</string>
-    <string name="lifetime_empty_milestones_subtitle">เรียนจบ 1000 วัน วันเกิด 30 ปี… บันทึกช่วงเวลาสำคัญของคุณ</string>
-    <string name="lifetime_empty_countdown_title">ยังไม่มีวันนับถอยหลัง</string>
-    <string name="lifetime_empty_countdown_subtitle">ระบบได้เพิ่มวันหยุดใน 3 เดือนข้างหน้าให้อัตโนมัติแล้ว เพิ่มวันสำคัญของคุณเอง</string>
     <string name="lifetime_recommend_events_title">แนะนำความถี่ของเวลาต่อไปนี้ให้คุณ</string>
     <string name="lifetime_event_date">วันที่ของเหตุการณ์</string>
     <string name="lifetime_select_date">เลือกวันที่</string>
@@ -96,7 +84,6 @@
     <string name="lifetime_note_add">เพิ่มบันทึก</string>
     <string name="lifetime_note_dialog_title">บันทึก</string>
     <string name="lifetime_note_save">บันทึก</string>
-    <string name="lifetime_note_empty">ยังไม่มีบันทึก</string>
     <string name="lifetime_insight_current_title">แรงบันดาลใจวันนี้</string>
     <string name="lifetime_insight_refresh">เปลี่ยนรายการ</string>
     <string name="lifetime_insight_loading">AI กำลังคิด…</string>

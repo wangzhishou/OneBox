@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">เวลาที่ผ่านไป</string>
+    <string name="lifetime_to_goal">ถึงเป้าหมาย</string>
+    <string name="lifetime_demo_date">ตัวอย่าง · ตั้งวันเกิด</string>
+    <string name="lifetime_goal_age">เป้าหมาย %1$d ปี</string>
+    <string name="lifetime_goal_remaining">อีกประมาณ %1$d ปีถึงเป้าหมาย</string>
+    <string name="lifetime_sand_sound">เสียงนาฬิกาทราย</string>
+    <string name="lifetime_sand_motion">ภาพเคลื่อนไหวของทราย</string>
+</resources>

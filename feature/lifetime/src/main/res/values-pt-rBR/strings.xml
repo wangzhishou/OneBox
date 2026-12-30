@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">Ampulheta do Tempo</string>
     <string name="lifetime_loading">Calculando seu tempo…</string>
-    <string name="lifetime_time_card_label">Jornada até Agora</string>
-    <string name="lifetime_remaining_time_label">Tempo Restante</string>
     <string name="lifetime_unit_years">Anos</string>
     <string name="lifetime_unit_months">Meses</string>
     <string name="lifetime_unit_days">Dias</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">Minutos</string>
     <string name="lifetime_unit_seconds">Segundos</string>
     <string name="lifetime_life_journey">Jornada da Vida</string>
-    <string name="lifetime_progress_label">Progresso</string>
-    <string name="lifetime_remaining_estimate">Aproximadamente %1$d anos restantes</string>
     <string name="lifetime_milestone_section">Memoriais</string>
     <string name="lifetime_countdown_section">Contagens Regressivas</string>
     <string name="lifetime_frequency_section">Frequência de Vida</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">Ampulheta do Tempo</string>
     <string name="lifetime_welcome_subtitle">O tempo não espera por ninguém, mas você pode lembrá-lo.</string>
     <string name="lifetime_welcome_start">Iniciar</string>
-    <string name="lifetime_demo_hint">Dados de demonstração — toque para definir sua data de nascimento real</string>
-    <string name="lifetime_demo_action">Definir</string>
-    <string name="lifetime_empty_events_title">Ainda sem marcos de vida</string>
-    <string name="lifetime_empty_events_subtitle">Adicione coisas que você se importa, como comer, ler, viajar…</string>
-    <string name="lifetime_empty_milestones_title">Ainda sem memórias</string>
-    <string name="lifetime_empty_milestones_subtitle">Formatura + 1000 dias, aniversário de 30 anos… Registre seus momentos importantes</string>
-    <string name="lifetime_empty_countdown_title">Ainda sem contagens regressivas</string>
-    <string name="lifetime_empty_countdown_subtitle">Feriados futuros de 3 meses são semeados automaticamente. Adicione seus próprios dias importantes.</string>
     <string name="lifetime_recommend_events_title">Marcos de vida recomendados para você</string>
     <string name="lifetime_event_date">Data do evento</string>
     <string name="lifetime_select_date">Selecionar data</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">Adicionar nota</string>
     <string name="lifetime_note_dialog_title">Nota</string>
     <string name="lifetime_note_save">Salvar</string>
-    <string name="lifetime_note_empty">Sem nota</string>
     <string name="lifetime_insight_current_title">Insight de Hoje</string>
     <string name="lifetime_insight_refresh">Atualizar</string>
     <string name="lifetime_insight_loading">IA está pensando…</string>

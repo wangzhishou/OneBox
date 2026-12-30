@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Vergangen</string>
+    <string name="lifetime_to_goal">Bis zum Ziel</string>
+    <string name="lifetime_demo_date">Demo · Geburtsdatum festlegen</string>
+    <string name="lifetime_goal_age">Ziel · %1$d Jahre</string>
+    <string name="lifetime_goal_remaining">Noch ca. %1$d Jahre bis zum Ziel</string>
+    <string name="lifetime_sand_sound">Sanduhrklang</string>
+    <string name="lifetime_sand_motion">Sandanimation</string>
+</resources>

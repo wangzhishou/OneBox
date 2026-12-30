@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Decorrido</string>
+    <string name="lifetime_to_goal">Até a meta</string>
+    <string name="lifetime_demo_date">Exemplo · Definir data de nascimento</string>
+    <string name="lifetime_goal_age">Meta · %1$d anos</string>
+    <string name="lifetime_goal_remaining">Cerca de %1$d anos até a meta</string>
+    <string name="lifetime_sand_sound">Som da ampulheta</string>
+    <string name="lifetime_sand_motion">Animação de areia</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">مضى</string>
+    <string name="lifetime_to_goal">حتى الهدف</string>
+    <string name="lifetime_demo_date">بيانات تجريبية · حدّد تاريخ الميلاد</string>
+    <string name="lifetime_goal_age">الهدف %1$d سنة</string>
+    <string name="lifetime_goal_remaining">المتبقي للهدف نحو %1$d سنة</string>
+    <string name="lifetime_sand_sound">صوت الساعة الرملية</string>
+    <string name="lifetime_sand_motion">حركة الرمال</string>
+</resources>

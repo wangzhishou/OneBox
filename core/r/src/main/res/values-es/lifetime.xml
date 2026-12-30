@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Transcurrido</string>
+    <string name="lifetime_to_goal">Hasta la meta</string>
+    <string name="lifetime_demo_date">Demo · Elegir fecha de nacimiento</string>
+    <string name="lifetime_goal_age">Meta · %1$d años</string>
+    <string name="lifetime_goal_remaining">Faltan unos %1$d años para la meta</string>
+    <string name="lifetime_sand_sound">Sonido del reloj de arena</string>
+    <string name="lifetime_sand_motion">Animación de arena</string>
+</resources>

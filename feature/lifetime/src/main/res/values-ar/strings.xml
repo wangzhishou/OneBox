@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">الساعة الرملية للزمن</string>
     <string name="lifetime_loading">جارٍ حساب وقتك…</string>
-    <string name="lifetime_time_card_label">الرحلة حتى الآن</string>
-    <string name="lifetime_remaining_time_label">الوقت المتبقي</string>
     <string name="lifetime_unit_years">سنوات</string>
     <string name="lifetime_unit_months">أشهر</string>
     <string name="lifetime_unit_days">أيام</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">دقائق</string>
     <string name="lifetime_unit_seconds">ثوانٍ</string>
     <string name="lifetime_life_journey">رحلة الحياة</string>
-    <string name="lifetime_progress_label">التقدّم</string>
-    <string name="lifetime_remaining_estimate">يتبقى نحو %1$d سنة</string>
     <string name="lifetime_milestone_section">الذكريات</string>
     <string name="lifetime_countdown_section">العدّ التنازلي</string>
     <string name="lifetime_frequency_section">تكرار الحياة</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">الساعة الرملية للزمن</string>
     <string name="lifetime_welcome_subtitle">الوقت لا ينتظر أحدًا، لكن يمكنك أن تخلّده.</string>
     <string name="lifetime_welcome_start">ابدأ</string>
-    <string name="lifetime_demo_hint">بيانات تجريبية — انقر لتعيين تاريخ ميلادك الحقيقي</string>
-    <string name="lifetime_demo_action">تعيين</string>
-    <string name="lifetime_empty_events_title">لا توجد علامات حياة بعد</string>
-    <string name="lifetime_empty_events_subtitle">أضف الأشياء التي تهمّك، مثل الأكل والقراءة والسفر…</string>
-    <string name="lifetime_empty_milestones_title">لا توجد ذكريات بعد</string>
-    <string name="lifetime_empty_milestones_subtitle">التخرّج + 1000 يوم، عيد الميلاد الثلاثين… سجّل لحظاتك المهمة</string>
-    <string name="lifetime_empty_countdown_title">لا يوجد عدّ تنازلي بعد</string>
-    <string name="lifetime_empty_countdown_subtitle">تُضاف أعياد الأشهر الثلاثة القادمة تلقائيًا. أضف أيامك المهمة بنفسك.</string>
     <string name="lifetime_recommend_events_title">علامات حياة مقترحة لك</string>
     <string name="lifetime_event_date">تاريخ الحدث</string>
     <string name="lifetime_select_date">اختر التاريخ</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">إضافة ملاحظة</string>
     <string name="lifetime_note_dialog_title">ملاحظة</string>
     <string name="lifetime_note_save">حفظ</string>
-    <string name="lifetime_note_empty">لا توجد ملاحظة</string>
     <string name="lifetime_insight_current_title">رؤية اليوم</string>
     <string name="lifetime_insight_refresh">تحديث</string>
     <string name="lifetime_insight_loading">الذكاء الاصطناعي يفكّر…</string>

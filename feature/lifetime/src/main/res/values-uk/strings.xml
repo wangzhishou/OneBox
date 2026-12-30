@@ -8,11 +8,7 @@
     <string name="lifetime_unit_hours">годин</string>
     <string name="lifetime_unit_minutes">хвилин</string>
     <string name="lifetime_unit_seconds">секунд</string>
-    <string name="lifetime_time_card_label">Прожите життя</string>
-    <string name="lifetime_remaining_time_label">Залишок життя</string>
     <string name="lifetime_life_journey">Життєвий шлях</string>
-    <string name="lifetime_progress_label">Прогрес</string>
-    <string name="lifetime_remaining_estimate">Очікується ще %1$d років</string>
     <string name="lifetime_milestone_section">Річниця</string>
     <string name="lifetime_countdown_section">Зворотний відлік</string>
     <string name="lifetime_frequency_section">Частота часу</string>
@@ -47,14 +43,6 @@
     <string name="lifetime_welcome_title">Пісковий годинник часу</string>
     <string name="lifetime_welcome_subtitle">Час ніколи не чекає, але ви можете його запам\'ятати.</string>
     <string name="lifetime_welcome_start">Почати</string>
-    <string name="lifetime_demo_hint">Демонстраційні дані — натисніть, щоб встановити справжню дату народження</string>
-    <string name="lifetime_demo_action">Налаштувати</string>
-    <string name="lifetime_empty_events_title">Ще немає частот часу</string>
-    <string name="lifetime_empty_events_subtitle">Додайте те, що вас цікавить, наприклад їжа, читання, подорожі…</string>
-    <string name="lifetime_empty_milestones_title">Ще немає річниць</string>
-    <string name="lifetime_empty_milestones_subtitle">1000 днів після випуску, 30-й день народження… Записуйте свої важливі моменти</string>
-    <string name="lifetime_empty_countdown_title">Ще немає зворотних відліків</string>
-    <string name="lifetime_empty_countdown_subtitle">Система автоматично додала свята на наступні 3 місяці — додайте свої важливі дати</string>
     <string name="lifetime_recommend_events_title">Рекомендуємо вам такі частоти часу</string>
     <string name="lifetime_event_date">Дата події</string>
     <string name="lifetime_select_date">Виберіть дату</string>
@@ -96,7 +84,6 @@
     <string name="lifetime_note_add">Додати нотатку</string>
     <string name="lifetime_note_dialog_title">Нотатка</string>
     <string name="lifetime_note_save">Зберегти</string>
-    <string name="lifetime_note_empty">Нотаток немає</string>
     <string name="lifetime_insight_current_title">Натхнення дня</string>
     <string name="lifetime_insight_refresh">Ще одна</string>
     <string name="lifetime_insight_loading">ШІ думає…</string>

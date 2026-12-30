@@ -37,7 +37,7 @@ import com.shifenmiao.lifetime.domain.model.FrequencyEvent
 import com.shifenmiao.lifetime.domain.model.FrequencyEventStats
 import com.shifenmiao.lifetime.domain.model.MilestoneStatus
 import com.shifenmiao.lifetime.domain.model.PersonalMilestone
-import com.shifenmiao.lifetime.ui.TimeDisplayMode
+import com.wanbaohe.lifetime.ui.TimeDisplayMode
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -54,8 +54,8 @@ import kotlinx.coroutines.isActive
 import java.time.LocalDate
 
 /**
- * 秒级时钟状态：独立于 [LifeTimeUiState]，仅由沙漏主卡与人生进度卡订阅，
- * 避免每秒 tick 触发整个主页（倒数日、纪念日、频率网格、FAB）跟着重组。
+ * 秒级时钟状态：独立于 [LifeTimeUiState]，仅由沙漏与时间读数订阅，
+ * 避免每秒 tick 触发整个主页（倒数日、纪念日、频率网格）跟着重组。
  */
 @Immutable
 data class LifeTimeClockState(
@@ -67,6 +67,8 @@ data class LifeTimeClockState(
 data class LifeTimeUiState(
     val startDate: LocalDate? = null,
     val targetAge: Int = 80,
+    val motionEnabled: Boolean = true,
+    val soundEnabled: Boolean = false,
     val frequencyEventStats: List<FrequencyEventStats> = emptyList(),
     val allEvents: List<FrequencyEvent> = emptyList(),
     val personalMilestones: List<MilestoneStatus> = emptyList(),
@@ -103,6 +105,13 @@ class LifeTimeComponent @AssistedInject internal constructor(
     private var currentMilestones: List<PersonalMilestone> = emptyList()
 
     init {
+        repository.motionEnabled
+            .onEach { enabled -> _uiState.update { it.copy(motionEnabled = enabled) } }
+            .launchIn(componentScope)
+        repository.soundEnabled
+            .onEach { enabled -> _uiState.update { it.copy(soundEnabled = enabled) } }
+            .launchIn(componentScope)
+
         loadDates()
         loadTargetAge()
         loadFrequencyEvents()
@@ -119,7 +128,7 @@ class LifeTimeComponent @AssistedInject internal constructor(
             .onEach { startDate ->
                 val isRealDateSet = startDate != null
                 // 演示数据别用整 25 年：余天会恒为 0，看着像 bug
-                val dateToUse = startDate ?: LocalDate.now().minusYears(25).minusDays(137)
+                val dateToUse = startDate ?: LifeTimeCalculator.demoBirthDate()
                 var currentTargetAge = 80
                 _uiState.update { state ->
                     currentTargetAge = state.targetAge
@@ -145,7 +154,7 @@ class LifeTimeComponent @AssistedInject internal constructor(
                     if (currentStartDate != null) {
                         state.copy(
                             targetAge = age,
-                            frequencyEventStats = FrequencyCalculator.calculateAll(currentEnabledEvents, currentStartDate!!, age),
+                            frequencyEventStats = FrequencyCalculator.calculateAll(currentEnabledEvents, currentStartDate, age),
                         )
                     } else {
                         state.copy(targetAge = age)

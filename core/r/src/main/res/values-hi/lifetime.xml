@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">बीता समय</string>
+    <string name="lifetime_to_goal">लक्ष्य तक</string>
+    <string name="lifetime_demo_date">डेमो · जन्म तिथि सेट करें</string>
+    <string name="lifetime_goal_age">लक्ष्य · %1$d वर्ष</string>
+    <string name="lifetime_goal_remaining">लक्ष्य तक लगभग %1$d वर्ष</string>
+    <string name="lifetime_sand_sound">रेत घड़ी की ध्वनि</string>
+    <string name="lifetime_sand_motion">रेत का एनिमेशन</string>
+</resources>

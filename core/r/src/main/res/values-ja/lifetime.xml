@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">経過時間</string>
+    <string name="lifetime_to_goal">目標まで</string>
+    <string name="lifetime_demo_date">デモ · 生年月日を設定</string>
+    <string name="lifetime_goal_age">目標 %1$d 歳</string>
+    <string name="lifetime_goal_remaining">目標まで約 %1$d 年</string>
+    <string name="lifetime_sand_sound">砂時計の効果音</string>
+    <string name="lifetime_sand_motion">砂のアニメーション</string>
+</resources>

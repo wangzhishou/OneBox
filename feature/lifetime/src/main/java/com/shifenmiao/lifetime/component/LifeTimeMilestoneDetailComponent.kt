@@ -22,6 +22,8 @@ package com.shifenmiao.lifetime.component
 import androidx.compose.runtime.Immutable
 import com.arkivanov.decompose.ComponentContext
 import com.shifenmiao.common.ai.AIPromptExecutor
+import com.shifenmiao.storage.TokenStorage
+import com.shifenmiao.network.AiRequestUrlResolver
 import com.shifenmiao.lifetime.data.MilestoneAiInsightRepository
 import com.shifenmiao.lifetime.data.PersonalMilestoneRepository
 import com.shifenmiao.lifetime.domain.MilestoneInsightService
@@ -56,7 +58,7 @@ class LifeTimeMilestoneDetailComponent @AssistedInject internal constructor(
     private val repository: PersonalMilestoneRepository,
     private val insightRepository: MilestoneAiInsightRepository,
     private val insightService: MilestoneInsightService,
-    @Suppress("unused") private val aiPromptExecutor: AIPromptExecutor,
+    private val aiPromptExecutor: AIPromptExecutor,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     private val _uiState = MutableStateFlow(MilestoneDetailUiState())
@@ -79,8 +81,11 @@ class LifeTimeMilestoneDetailComponent @AssistedInject internal constructor(
                 _uiState.emit(_uiState.value.copy(milestone = milestone))
                 if (milestone != null && !insightRequested) {
                     insightRequested = true
-                    // 生成要联网，别卡住观察流
-                    componentScope.launch { generateNewInsight() }
+                    val engine = aiPromptExecutor.effectiveEngine() ?: return@onEach
+                    val direct = AiRequestUrlResolver.resolveRequestRoute(engine) == AiRequestUrlResolver.RequestRoute.DIRECT
+                    if (direct || (TokenStorage.isLogin() && TokenStorage.isVerified())) {
+                        componentScope.launch { generateNewInsight() }
+                    }
                 }
             }
             .launchIn(componentScope)
@@ -106,15 +111,17 @@ class LifeTimeMilestoneDetailComponent @AssistedInject internal constructor(
             _uiState.emit(_uiState.value.copy(isLoadingInsight = false))
             return
         }
-        val result = insightService.generateAndSave(milestone)
-        if (result is MilestoneInsightService.GenerationResult.Failed) {
-            // 失败不写入历史，但记录错误原因到日志即可；UI 由 isLoadingInsight 关闭表达
+        try {
+            insightService.generateAndSave(milestone)
+        } finally {
+            _uiState.value = _uiState.value.copy(isLoadingInsight = false)
         }
-        _uiState.emit(_uiState.value.copy(isLoadingInsight = false))
     }
 
     fun refreshInsight() {
-        componentScope.launch { generateNewInsight() }
+        aiPromptExecutor.runWithAccessGate(source = "lifetime_milestone") {
+            componentScope.launch { generateNewInsight() }
+        }
     }
 
     fun deleteInsight(id: Long) {

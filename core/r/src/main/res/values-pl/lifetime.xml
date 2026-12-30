@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Upłynęło</string>
+    <string name="lifetime_to_goal">Do celu</string>
+    <string name="lifetime_demo_date">Demo · Ustaw datę urodzenia</string>
+    <string name="lifetime_goal_age">Wiek docelowy · %1$d</string>
+    <string name="lifetime_goal_remaining">Do celu ok. %1$d lat</string>
+    <string name="lifetime_sand_sound">Dźwięk klepsydry</string>
+    <string name="lifetime_sand_motion">Animacja piasku</string>
+</resources>

@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">Jam Pasir Waktu</string>
     <string name="lifetime_loading">Menghitung waktu Anda…</string>
-    <string name="lifetime_time_card_label">Perjalanan Sejauh Ini</string>
-    <string name="lifetime_remaining_time_label">Waktu Tersisa</string>
     <string name="lifetime_unit_years">Tahun</string>
     <string name="lifetime_unit_months">Bulan</string>
     <string name="lifetime_unit_days">Hari</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">Menit</string>
     <string name="lifetime_unit_seconds">Detik</string>
     <string name="lifetime_life_journey">Perjalanan Hidup</string>
-    <string name="lifetime_progress_label">Kemajuan</string>
-    <string name="lifetime_remaining_estimate">Kira-kira %1$d tahun tersisa</string>
     <string name="lifetime_milestone_section">Peringatan</string>
     <string name="lifetime_countdown_section">Hitung Mundur</string>
     <string name="lifetime_frequency_section">Frekuensi Hidup</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">Jam Pasir Waktu</string>
     <string name="lifetime_welcome_subtitle">Waktu tidak menunggu siapa pun, tetapi Anda bisa mengingatnya.</string>
     <string name="lifetime_welcome_start">Mulai</string>
-    <string name="lifetime_demo_hint">Data demo — ketuk untuk mengatur tanggal lahir asli Anda</string>
-    <string name="lifetime_demo_action">Atur</string>
-    <string name="lifetime_empty_events_title">Belum ada penanda hidup</string>
-    <string name="lifetime_empty_events_subtitle">Tambahkan hal yang Anda pedulikan, seperti makan, membaca, bepergian…</string>
-    <string name="lifetime_empty_milestones_title">Belum ada peringatan</string>
-    <string name="lifetime_empty_milestones_subtitle">Wisuda + 1000 hari, ulang tahun ke-30… Catat momen penting Anda</string>
-    <string name="lifetime_empty_countdown_title">Belum ada hitung mundur</string>
-    <string name="lifetime_empty_countdown_subtitle">Liburan 3 bulan ke depan diisi otomatis. Tambahkan hari penting Anda sendiri.</string>
     <string name="lifetime_recommend_events_title">Penanda hidup yang direkomendasikan untuk Anda</string>
     <string name="lifetime_event_date">Tanggal Acara</string>
     <string name="lifetime_select_date">Pilih tanggal</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">Tambah catatan</string>
     <string name="lifetime_note_dialog_title">Catatan</string>
     <string name="lifetime_note_save">Simpan</string>
-    <string name="lifetime_note_empty">Tidak ada catatan</string>
     <string name="lifetime_insight_current_title">Wawasan Hari Ini</string>
     <string name="lifetime_insight_refresh">Muat ulang</string>
     <string name="lifetime_insight_loading">AI sedang berpikir…</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lifetime_elapsed">Прошло</string>
+    <string name="lifetime_to_goal">До цели</string>
+    <string name="lifetime_demo_date">Пример · Укажите дату рождения</string>
+    <string name="lifetime_goal_age">Целевой возраст · %1$d</string>
+    <string name="lifetime_goal_remaining">До цели примерно %1$d лет</string>
+    <string name="lifetime_sand_sound">Звук песочных часов</string>
+    <string name="lifetime_sand_motion">Анимация песка</string>
+</resources>

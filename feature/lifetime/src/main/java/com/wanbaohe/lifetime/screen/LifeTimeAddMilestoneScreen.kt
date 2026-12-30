@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
 
-package com.shifenmiao.lifetime.screen
+package com.wanbaohe.lifetime.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,9 +26,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,28 +38,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wanbaohe.base.ui.icon.IconRegistry
-import com.wanbaohe.base.ui.icon.IconSelector
-import com.wanbaohe.base.ui.icon.IconSelectorDisplayMode
-import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.shifenmiao.common.ui.BaseScreen
 import com.shifenmiao.common.ui.BottomSaveCancelBar
-import com.t8rin.imagetoolbox.core.resources.icons.Check
 import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.component.LifeTimeAddMilestoneComponent
 import com.shifenmiao.lifetime.domain.model.PersonalMilestone
+import com.t8rin.imagetoolbox.core.resources.icons.Check
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.base.ui.picker.ChineseDatePickerDialog
 import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.core.ui.widget.system.OneBoxOutlinedTextField
 import com.wanbaohe.core.ui.widget.system.OneBoxSectionHeader
-import java.time.LocalDate
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineClose
+import com.wanbaohe.lifetime.ui.EventFormFields
 
 @Composable
 fun LifeTimeAddMilestoneScreen(
@@ -100,14 +99,14 @@ private fun MilestoneForm(
 ) {
     val isEditing = initial != null
     // 编辑时用原记录做默认值；remember key 用 id，切换记录会重置表单
-    var name by remember(initial) { mutableStateOf(initial?.name.orEmpty()) }
-    var selectedIconKey by remember(initial) { mutableStateOf(initial?.iconKey ?: "EmojiEvents") }
-    var targetDate by remember(initial) { mutableStateOf(initial?.targetDate) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var note by remember(initial) { mutableStateOf(initial?.note.orEmpty()) }
-    var hasSubmitted by remember { mutableStateOf(false) }
+    val name = rememberTextFieldState(initial?.name.orEmpty())
+    var selectedIconKey by rememberSaveable(initial?.id) { mutableStateOf(initial?.iconKey ?: "EmojiEvents") }
+    var targetDate by rememberSaveable(initial?.id) { mutableStateOf(initial?.targetDate) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    val note = rememberTextFieldState(initial?.note.orEmpty())
+    var hasSubmitted by rememberSaveable { mutableStateOf(false) }
 
-    val trimmedName = name.trim()
+    val trimmedName = name.text.toString().trim()
     val isNameValid = trimmedName.isNotEmpty()
     val isTargetDateValid = targetDate != null
     val canSave = isNameValid && isTargetDateValid
@@ -130,9 +129,9 @@ private fun MilestoneForm(
             if (isEditing) R.string.lifetime_edit_milestone else R.string.lifetime_add_milestone
         ),
         onGoBack = onCancel,
+        consumeImeInsets = true,
         bottomBar = {
             BottomSaveCancelBar(
-                modifier = Modifier.imePadding(),
                 primaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                 secondaryIcon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineClose,
                 onCancel = onCancel,
@@ -147,7 +146,7 @@ private fun MilestoneForm(
                             name = trimmedName,
                             iconKey = selectedIconKey,
                             targetDate = targetDate,
-                            note = note.takeIf { it.isNotBlank() }
+                            note = note.text.toString().takeIf { it.isNotBlank() }
                         )
                     )
                 },
@@ -160,6 +159,8 @@ private fun MilestoneForm(
     ) {
         Column(
             modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = 640.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(
@@ -169,60 +170,14 @@ private fun MilestoneForm(
             verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.sectionSpacing)
         ) {
             // Name input
-            Column(verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.compactSpacing)) {
-                OneBoxSectionHeader(
-                    title = stringResource(R.string.lifetime_milestone_name_hint)
-                )
-                val nameTextStyle = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.ExtraBold
-                )
-                val namePlaceholderTextStyle = MaterialTheme.typography.headlineMedium
-                OneBoxOutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    placeholder = {
-                        Text(
-                            text = stringResource(R.string.lifetime_milestone_name_placeholder),
-                            style = namePlaceholderTextStyle,
-                            color = placeholderColor
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    textStyle = nameTextStyle,
-                    isError = shouldShowNameError,
-                    supportingText = {
-                        if (shouldShowNameError) {
-                            Text(stringResource(R.string.lifetime_validation_milestone_name_required))
-                        }
-                    }
-                )
-            }
-
-            // Icon selector
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = OneBoxDesignSystem.sectionCardShape,
-                colors = androidx.compose.material3.CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(OneBoxDesignSystem.cardPadding),
-                    verticalArrangement = Arrangement.spacedBy(OneBoxDesignSystem.itemSpacing)
-                ) {
-                    OneBoxSectionHeader(
-                        title = stringResource(R.string.lifetime_choose_icon)
-                    )
-                    IconSelector(
-                        selectedIconKey = selectedIconKey,
-                        onIconSelected = { selectedIconKey = it },
-                        iconKeys = IconRegistry.allKeys,
-                        displayMode = IconSelectorDisplayMode.ROW,
-                        modifier = Modifier.height(56.dp)
-                    )
-                }
-            }
+            EventFormFields(
+                name = name,
+                title = R.string.lifetime_milestone_name_hint,
+                placeholder = R.string.lifetime_milestone_name_placeholder,
+                error = if (shouldShowNameError) R.string.lifetime_validation_milestone_name_required else null,
+                icon = selectedIconKey,
+                onIcon = { selectedIconKey = it }
+            )
 
             // Target date
             GlassCard(
@@ -274,8 +229,7 @@ private fun MilestoneForm(
                     title = stringResource(R.string.lifetime_milestone_note)
                 )
                 OneBoxOutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
+                    state = note,
                     placeholder = {
                         Text(
                             text = stringResource(R.string.lifetime_milestone_note_placeholder),

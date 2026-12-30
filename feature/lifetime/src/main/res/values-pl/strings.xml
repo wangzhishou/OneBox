@@ -8,11 +8,7 @@
     <string name="lifetime_unit_hours">godz.</string>
     <string name="lifetime_unit_minutes">min</string>
     <string name="lifetime_unit_seconds">sek.</string>
-    <string name="lifetime_time_card_label">Przeżyte życie</string>
-    <string name="lifetime_remaining_time_label">Pozostałe życie</string>
     <string name="lifetime_life_journey">Podróż życia</string>
-    <string name="lifetime_progress_label">Postęp</string>
-    <string name="lifetime_remaining_estimate">Szacunkowo pozostało %1$d lat</string>
     <string name="lifetime_milestone_section">Rocznica</string>
     <string name="lifetime_countdown_section">Odliczanie</string>
     <string name="lifetime_frequency_section">Częstotliwość czasu</string>
@@ -47,14 +43,6 @@
     <string name="lifetime_welcome_title">Klepsydra czasu</string>
     <string name="lifetime_welcome_subtitle">Czas nigdy nie czeka, ale możesz go zapamiętać.</string>
     <string name="lifetime_welcome_start">Rozpocznij</string>
-    <string name="lifetime_demo_hint">Dane demonstracyjne — dotknij, aby ustawić prawdziwą datę urodzenia</string>
-    <string name="lifetime_demo_action">Przejdź do ustawień</string>
-    <string name="lifetime_empty_events_title">Brak częstotliwości czasu</string>
-    <string name="lifetime_empty_events_subtitle">Dodaj rzeczy, na których Ci zależy, np. jedzenie, czytanie, podróże…</string>
-    <string name="lifetime_empty_milestones_title">Brak rocznic</string>
-    <string name="lifetime_empty_milestones_subtitle">1000 dni po ukończeniu szkoły, 30. urodziny… zapisuj swoje ważne chwile</string>
-    <string name="lifetime_empty_countdown_title">Brak odliczań</string>
-    <string name="lifetime_empty_countdown_subtitle">System automatycznie dodał święta na najbliższe 3 miesiące, dodaj własne ważne dni</string>
     <string name="lifetime_recommend_events_title">Polecane częstotliwości czasu</string>
     <string name="lifetime_event_date">Data wydarzenia</string>
     <string name="lifetime_select_date">Wybierz datę</string>
@@ -96,7 +84,6 @@
     <string name="lifetime_note_add">Dodaj notatkę</string>
     <string name="lifetime_note_dialog_title">Notatka</string>
     <string name="lifetime_note_save">Zapisz</string>
-    <string name="lifetime_note_empty">Brak notatek</string>
     <string name="lifetime_insight_current_title">Dzisiejsza inspiracja</string>
     <string name="lifetime_insight_refresh">Zmień</string>
     <string name="lifetime_insight_loading">AI myśli…</string>

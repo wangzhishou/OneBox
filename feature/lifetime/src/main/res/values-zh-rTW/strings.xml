@@ -27,11 +27,7 @@
     <string name="lifetime_unit_hours">小時</string>
     <string name="lifetime_unit_minutes">分鐘</string>
     <string name="lifetime_unit_seconds">秒</string>
-    <string name="lifetime_time_card_label">已走過的人生</string>
-    <string name="lifetime_remaining_time_label">還剩餘的人生</string>
     <string name="lifetime_life_journey">人生旅程</string>
-    <string name="lifetime_progress_label">進度</string>
-    <string name="lifetime_remaining_estimate">預計還有 %1$d 年</string>
     <string name="lifetime_milestone_section">紀念日</string>
     <string name="lifetime_countdown_section">倒數日</string>
     <string name="lifetime_frequency_section">時光頻率</string>
@@ -66,14 +62,6 @@
     <string name="lifetime_welcome_title">時光沙漏</string>
     <string name="lifetime_welcome_subtitle">時間從不等人，但你可以記住它。</string>
     <string name="lifetime_welcome_start">開始</string>
-    <string name="lifetime_demo_hint">演示資料 — 點擊設定你的真實出生日期</string>
-    <string name="lifetime_demo_action">去設定</string>
-    <string name="lifetime_empty_events_title">還沒有時光頻率</string>
-    <string name="lifetime_empty_events_subtitle">新增你關心的事情，比如吃飯、看書、旅行…</string>
-    <string name="lifetime_empty_milestones_title">還沒有紀念日</string>
-    <string name="lifetime_empty_milestones_subtitle">畢業 1000 天、30 歲生日… 記錄屬於你的重要時刻</string>
-    <string name="lifetime_empty_countdown_title">還沒有倒數日</string>
-    <string name="lifetime_empty_countdown_subtitle">系統已自動兜底未來 3 個月節日，新增你自己的重要日子</string>
     <string name="lifetime_recommend_events_title">為你推薦以下時光頻率</string>
     <string name="lifetime_event_date">事件日期</string>
     <string name="lifetime_select_date">選擇日期</string>
@@ -115,7 +103,6 @@
     <string name="lifetime_note_add">新增備註</string>
     <string name="lifetime_note_dialog_title">備註</string>
     <string name="lifetime_note_save">儲存</string>
-    <string name="lifetime_note_empty">暫無備註</string>
     <string name="lifetime_insight_current_title">今日靈感</string>
     <string name="lifetime_insight_refresh">換一則</string>
     <string name="lifetime_insight_loading">AI 正在思考…</string>

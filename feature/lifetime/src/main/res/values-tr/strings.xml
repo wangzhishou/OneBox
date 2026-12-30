@@ -21,8 +21,6 @@
 <resources>
     <string name="lifetime_title">Zaman Kum Saati</string>
     <string name="lifetime_loading">Zamanınız hesaplanıyor…</string>
-    <string name="lifetime_time_card_label">Şimdiye Kadarki Yolculuk</string>
-    <string name="lifetime_remaining_time_label">Kalan Süre</string>
     <string name="lifetime_unit_years">Yıllar</string>
     <string name="lifetime_unit_months">Aylar</string>
     <string name="lifetime_unit_days">Günler</string>
@@ -30,8 +28,6 @@
     <string name="lifetime_unit_minutes">Dakikalar</string>
     <string name="lifetime_unit_seconds">Saniyeler</string>
     <string name="lifetime_life_journey">Yaşam Yolculuğu</string>
-    <string name="lifetime_progress_label">İlerleme</string>
-    <string name="lifetime_remaining_estimate">Yaklaşık %1$d yıl kaldı</string>
     <string name="lifetime_milestone_section">Anılar</string>
     <string name="lifetime_countdown_section">Geri Sayımlar</string>
     <string name="lifetime_frequency_section">Yaşam Frekansı</string>
@@ -65,14 +61,6 @@
     <string name="lifetime_welcome_title">Zaman Kum Saati</string>
     <string name="lifetime_welcome_subtitle">Zaman kimseyi beklemez, ama siz onu hatırlayabilirsiniz.</string>
     <string name="lifetime_welcome_start">Başla</string>
-    <string name="lifetime_demo_hint">Demo verisi — gerçek doğum tarihinizi ayarlamak için dokunun</string>
-    <string name="lifetime_demo_action">Ayarla</string>
-    <string name="lifetime_empty_events_title">Henüz yaşam işareti yok</string>
-    <string name="lifetime_empty_events_subtitle">Yemek, okumak, seyahat gibi önemsediğiniz şeyleri ekleyin…</string>
-    <string name="lifetime_empty_milestones_title">Henüz anma yok</string>
-    <string name="lifetime_empty_milestones_subtitle">Mezuniyet + 1000 gün, 30. doğum günü… Önemli anlarınızı kaydedin</string>
-    <string name="lifetime_empty_countdown_title">Henüz geri sayım yok</string>
-    <string name="lifetime_empty_countdown_subtitle">Gelecek 3 aylık tatiller otomatik olarak eklenir. Kendi önemli günlerinizi ekleyin.</string>
     <string name="lifetime_recommend_events_title">Sizin için önerilen yaşam işaretleri</string>
     <string name="lifetime_event_date">Etkinlik Tarihi</string>
     <string name="lifetime_select_date">Tarih seç</string>
@@ -114,7 +102,6 @@
     <string name="lifetime_note_add">Not ekle</string>
     <string name="lifetime_note_dialog_title">Not</string>
     <string name="lifetime_note_save">Kaydet</string>
-    <string name="lifetime_note_empty">Not yok</string>
     <string name="lifetime_insight_current_title">Bugünün İçgörüsü</string>
     <string name="lifetime_insight_refresh">Yenile</string>
     <string name="lifetime_insight_loading">AI düşünüyor…</string>

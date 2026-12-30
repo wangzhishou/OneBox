@@ -38,6 +38,8 @@ import java.time.LocalDate
 data class LifeTimeSettingsUiState(
     val startDate: LocalDate? = null,
     val targetAge: Int = 80,
+    val motionEnabled: Boolean = true,
+    val soundEnabled: Boolean = false,
     val showDatePicker: Boolean = false
 )
 
@@ -52,6 +54,13 @@ class LifeTimeSettingsComponent @AssistedInject internal constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
+        repository.motionEnabled
+            .onEach { enabled -> _uiState.update { it.copy(motionEnabled = enabled) } }
+            .launchIn(componentScope)
+        repository.soundEnabled
+            .onEach { enabled -> _uiState.update { it.copy(soundEnabled = enabled) } }
+            .launchIn(componentScope)
+
         repository.birthDateFlow
             .onEach { date -> _uiState.update { it.copy(startDate = date) } }
             .launchIn(componentScope)
@@ -85,6 +94,14 @@ class LifeTimeSettingsComponent @AssistedInject internal constructor(
         componentScope.launch {
             repository.saveTargetAge(age)
         }
+    }
+
+    fun setMotionEnabled(enabled: Boolean) {
+        componentScope.launch { repository.saveMotion(enabled) }
+    }
+
+    fun setSoundEnabled(enabled: Boolean) {
+        componentScope.launch { repository.saveSound(enabled) }
     }
 
     fun showDatePicker() {
