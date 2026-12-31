@@ -660,7 +660,7 @@
     <string name="favorite_featured_title">Destacado</string>
     <string name="favorite_mine_title">Mío</string>
     <string name="record_tab_title">Notas</string>
-    <string name="home_empty_title">Aún no hay contenido</string>
+    <string name="home_empty_title">Aún no hay %1$s</string>
     <string name="home_create_manual">Crear manualmente</string>
     <string name="home_create_with_ai">Crear con IA</string>
     <string name="my_content_local_created">Creado localmente</string>
@@ -3018,4 +3018,16 @@
     <string name="review_prompt_foss_message">OneBox es gratuito, de código abierto y se mantiene de forma independiente. Si te ha sido útil, una estrella en GitHub significa mucho y ayuda a que más gente conozca el proyecto.</string>
     <string name="review_prompt_foss_confirm">Dar estrella en GitHub</string>
     <string name="review_prompt_later">Quizás más tarde</string>
+    <string name="ai_model_tier_rapid">Rápido</string>
+    <string name="ai_model_tier_flagship">Insignia</string>
+    <string name="ai_workspace_select_title">Carpeta de espacio de trabajo</string>
+    <string name="ai_workspace_section_default">Espacio de trabajo predeterminado</string>
+    <string name="ai_workspace_section_recent">Carpetas recientes</string>
+    <string name="ai_workspace_status_writable">Escribible</string>
+    <string name="ai_workspace_status_read_only">Solo lectura</string>
+    <string name="ai_workspace_status_needs_permission">Necesita acceso</string>
+    <string name="ai_workspace_open_file_browser">Abrir explorador de archivos</string>
+    <string name="ai_workspace_pick_and_authorize">Elegir y autorizar</string>
+    <string name="pinball_screen_title">Pinball relajante</string>
+    <string name="pinball_screen_description">Despeja el muro de ladrillos, divide la bola y descubre potenciadores temáticos.</string>
 </resources>

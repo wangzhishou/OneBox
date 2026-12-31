@@ -3018,4 +3018,16 @@
     <string name="review_prompt_foss_message">OneBox ist kostenlos, Open Source und wird unabhängig gepflegt. Wenn es dir weiterhilft, bedeutet ein kurzer Stern auf GitHub sehr viel und macht das Projekt sichtbarer.</string>
     <string name="review_prompt_foss_confirm">GitHub-Star geben</string>
     <string name="review_prompt_later">Vielleicht später</string>
+    <string name="ai_model_tier_rapid">Schnell</string>
+    <string name="ai_model_tier_flagship">Flaggschiff</string>
+    <string name="ai_workspace_select_title">Arbeitsordner</string>
+    <string name="ai_workspace_section_default">Standard-Arbeitsordner</string>
+    <string name="ai_workspace_section_recent">Zuletzt verwendete Ordner</string>
+    <string name="ai_workspace_status_writable">Schreibbar</string>
+    <string name="ai_workspace_status_read_only">Schreibgeschützt</string>
+    <string name="ai_workspace_status_needs_permission">Zugriff erforderlich</string>
+    <string name="ai_workspace_open_file_browser">Dateimanager öffnen</string>
+    <string name="ai_workspace_pick_and_authorize">Auswählen &amp; autorisieren</string>
+    <string name="pinball_screen_title">Entspannter Pinball</string>
+    <string name="pinball_screen_description">Räume die Ziegelwand ab, teile den Ball und entdecke thematische Power-ups.</string>
 </resources>

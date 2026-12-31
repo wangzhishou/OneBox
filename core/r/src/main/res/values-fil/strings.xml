@@ -3018,4 +3018,16 @@
     <string name="review_prompt_foss_message">Libre, open-source, at independyenteng pinapanatili ang OneBox. Kung nakakatulong ito, malaking bagay ang isang star sa GitHub at nakakatulong itong maipakilala ang proyekto sa mas marami.</string>
     <string name="review_prompt_foss_confirm">I-star sa GitHub</string>
     <string name="review_prompt_later">Mamaya na</string>
+    <string name="ai_model_tier_rapid">Mabilis</string>
+    <string name="ai_model_tier_flagship">Flagship</string>
+    <string name="ai_workspace_select_title">Folder ng Workspace</string>
+    <string name="ai_workspace_section_default">Default na Workspace</string>
+    <string name="ai_workspace_section_recent">Mga Kamakailang Folder</string>
+    <string name="ai_workspace_status_writable">Maaaring isulat</string>
+    <string name="ai_workspace_status_read_only">Para sa pagbasa lamang</string>
+    <string name="ai_workspace_status_needs_permission">Kailangan ng access</string>
+    <string name="ai_workspace_open_file_browser">Buksan ang File Browser</string>
+    <string name="ai_workspace_pick_and_authorize">Pumili at Magbigay ng Pahintulot</string>
+    <string name="pinball_screen_title">Nakakarelaks na Pinball</string>
+    <string name="pinball_screen_description">Linisin ang dingding ng ladrilyo, hatiin ang bola, at tuklasin ang mga themed power-up.</string>
 </resources>

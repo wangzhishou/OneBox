@@ -2954,4 +2954,12 @@
     <string name="review_prompt_foss_message">OneBox — безкоштовний проєкт із відкритим кодом, що підтримується незалежно. Якщо він вам допомагає, зірочка на GitHub дуже багато значить і допомагає проєкту розвиватися.</string>
     <string name="review_prompt_foss_confirm">Зірка на GitHub</string>
     <string name="review_prompt_later">Пізніше</string>
+    <string name="ai_workspace_select_title">Папка робочого простору</string>
+    <string name="ai_workspace_section_default">Типовий робочий простір</string>
+    <string name="ai_workspace_section_recent">Останні папки</string>
+    <string name="ai_workspace_status_writable">Доступно для запису</string>
+    <string name="ai_workspace_status_read_only">Лише для читання</string>
+    <string name="ai_workspace_status_needs_permission">Потрібен доступ</string>
+    <string name="ai_workspace_open_file_browser">Відкрити провідник файлів</string>
+    <string name="ai_workspace_pick_and_authorize">Вибрати та дозволити</string>
 </resources>

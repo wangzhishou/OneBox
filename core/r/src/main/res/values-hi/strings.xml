@@ -3018,4 +3018,16 @@
     <string name="review_prompt_foss_message">OneBox मुफ़्त, ओपन-सोर्स और स्वतंत्र रूप से संचालित है। अगर यह आपके लिए उपयोगी रहा है, तो GitHub पर एक स्टार देना बहुत मायने रखता है और प्रोजेक्ट को आगे बढ़ाने में मदद करता है।</string>
     <string name="review_prompt_foss_confirm">GitHub पर स्टार दें</string>
     <string name="review_prompt_later">शायद बाद में</string>
+    <string name="ai_model_tier_rapid">तेज़</string>
+    <string name="ai_model_tier_flagship">फ़्लैगशिप</string>
+    <string name="ai_workspace_select_title">वर्कस्पेस फ़ोल्डर</string>
+    <string name="ai_workspace_section_default">डिफ़ॉल्ट वर्कस्पेस</string>
+    <string name="ai_workspace_section_recent">हाल के फ़ोल्डर</string>
+    <string name="ai_workspace_status_writable">लिखने योग्य</string>
+    <string name="ai_workspace_status_read_only">केवल पढ़ने के लिए</string>
+    <string name="ai_workspace_status_needs_permission">अनुमति आवश्यक</string>
+    <string name="ai_workspace_open_file_browser">फ़ाइल ब्राउज़र खोलें</string>
+    <string name="ai_workspace_pick_and_authorize">चुनें और अधिकृत करें</string>
+    <string name="pinball_screen_title">आरामदायक पिनबॉल</string>
+    <string name="pinball_screen_description">ईंटों की दीवार साफ़ करें, गेंद को विभाजित करें और थीम आधारित पावर-अप खोजें।</string>
 </resources>

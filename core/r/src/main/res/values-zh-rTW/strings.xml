@@ -3018,4 +3018,6 @@
     <string name="review_prompt_foss_message">OneBox 堅持免費開源維護。如果它幫到了你，歡迎到 GitHub 點一顆 Star——這是開源專案走得更遠最好的動力。</string>
     <string name="review_prompt_foss_confirm">去點 Star</string>
     <string name="review_prompt_later">下次再說</string>
+    <string name="pinball_screen_title">舒壓彈珠台</string>
+    <string name="pinball_screen_description">清空磚塊牆、觸發分裂效果，探索主題道具加成。</string>
 </resources>

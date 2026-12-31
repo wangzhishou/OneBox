@@ -3017,4 +3017,6 @@
     <string name="review_prompt_foss_message">OneBox は無料のオープンソースとして個人でメンテナンスしています。お役に立てていれば、GitHub でスターを付けていただけると今後の開発の大きな励みになります。</string>
     <string name="review_prompt_foss_confirm">GitHub でスター</string>
     <string name="review_prompt_later">また今度</string>
+    <string name="pinball_screen_title">リラックスピンボール</string>
+    <string name="pinball_screen_description">レンガの壁を崩し、ボールを分裂させ、テーマ別パワーアップを見つけよう。</string>
 </resources>

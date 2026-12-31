@@ -3007,4 +3007,16 @@
     <string name="review_prompt_foss_message">OneBox gratis, open-source, dan dikelola secara independen. Jika bermanfaat, memberi bintang di GitHub sangat berarti dan membantu lebih banyak orang mengenal proyek ini.</string>
     <string name="review_prompt_foss_confirm">Bintangi di GitHub</string>
     <string name="review_prompt_later">Nanti saja</string>
+    <string name="ai_model_tier_rapid">Cepat</string>
+    <string name="ai_model_tier_flagship">Unggulan</string>
+    <string name="ai_workspace_select_title">Folder Ruang Kerja</string>
+    <string name="ai_workspace_section_default">Ruang Kerja Default</string>
+    <string name="ai_workspace_section_recent">Folder Terbaru</string>
+    <string name="ai_workspace_status_writable">Dapat ditulis</string>
+    <string name="ai_workspace_status_read_only">Hanya baca</string>
+    <string name="ai_workspace_status_needs_permission">Perlu akses</string>
+    <string name="ai_workspace_open_file_browser">Buka Penjelajah File</string>
+    <string name="ai_workspace_pick_and_authorize">Pilih &amp; Otorisasi</string>
+    <string name="pinball_screen_title">Pinball Santai</string>
+    <string name="pinball_screen_description">Bersihkan dinding bata, belah bola, dan temukan power-up bertema.</string>
 </resources>
