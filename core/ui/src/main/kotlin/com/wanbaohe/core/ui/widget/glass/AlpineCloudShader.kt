@@ -20,14 +20,15 @@
 package com.wanbaohe.core.ui.widget.glass
 
 /**
- * 高山云海（AlpineMist）— 自然通透玻璃感高性能 AGSL 3D 视差背景（Android 13+）。
+ * 高山云海（AlpineMist）— 晴空光谱日晕 + 自然通透云雾 AGSL 3D 视差背景（Android 13+）。
  *
- * 复用「丝雾（Ethereal）」的高纯度水晶三色调色板（`uPrimary / uSecondary / uTertiary`）：
- * 1. **整体自然过渡**：去掉生硬的白色波峰描边与高光脊，改用宽柔非对称高斯云雾包络，
- *    让三层云雾通过色彩与明度自然叠合出空间纵深；
- * 2. **严格零接缝快速路径（`uv.y > 0.56`）**：所有顶部云雾层统一乘以
+ * 融合 Deslopify / iOS 天气晴空光学配方与「丝雾」高纯度水晶三色调色板（`uPrimary / uSecondary / uTertiary`）：
+ * 1. **四层解析光谱日晕**：左上角随 `uTilt` 轻移的等比正圆太阳核心 + 暖金大气柔晕 +
+ *    杏金/樱粉/冰蓝三段式光谱色散环 + 蔚蓝大气散射环（深色自动切换为冷银月晕与极光冠环）；
+ * 2. **自然柔雾云带**：三层宽柔非对称高斯云带通过色彩与明度叠合出空间纵深，衬托天穹光晕；
+ * 3. **严格零接缝快速路径（`uv.y > 0.56`）**：所有顶部日晕与云雾统一乘以
  *    `topEnv = 1.0 - smoothstep(0.34, 0.54, uv.y)`，在 `uv.y = 0.54` 处数学归零，绝无断层；
- * 3. **下部极淡渐变点缀**：纯净底面上轻点三处低不透明度主题柔光晕，零噪声采样，突出卡片内容。
+ * 4. **下部极淡渐变点缀**：纯净底面上轻点三处低不透明度主题柔光晕，零噪声采样，突出卡片内容。
  */
 internal const val ALPINE_MIST_SHADER = """
 uniform float2 uResolution;
@@ -80,6 +81,7 @@ float4 softCloudBand(
 
 half4 main(float2 fragCoord) {
     float2 uv = fragCoord / uResolution;
+    float minSide = max(min(uResolution.x, uResolution.y), 1.0);
     float aspect = clamp(uResolution.x / max(uResolution.y, 1.0), 0.48, 1.85);
     float px = (uv.x - 0.5) * max(aspect, 0.90);
 
@@ -125,28 +127,72 @@ half4 main(float2 fragCoord) {
     // 顶部总包络：在 uv.y = 0.54 前平滑归零，保证绝无水平断层
     float topEnv = 1.0 - smoothstep(0.34, 0.54, uv.y);
 
-    // 3. 顶部天穹柔光点缀（填补大标题与按钮区留白）
-    float2 crownR = float2(0.78 - uTilt.x * 0.04, 0.08 + uTilt.y * 0.02);
-    float2 crownL = float2(0.18 - uTilt.x * 0.03, 0.10 + uTilt.y * 0.02);
+    // 3. 顶部晴空基底 + 右侧柔光呼应
+    float2 crownR = float2(0.80 - uTilt.x * 0.04, 0.09 + uTilt.y * 0.02);
     float2 dR = (uv - crownR) * float2(1.08, 2.25);
-    float2 dL = (uv - crownL) * float2(1.08, 2.40);
     float glowR = exp(-dot(dR, dR) * 4.6) * topEnv;
-    float glowL = exp(-dot(dL, dL) * 5.2) * topEnv;
+    float topWash = (1.0 - smoothstep(0.0, 0.40, uv.y)) * topEnv;
 
-    float topWash = (1.0 - smoothstep(0.0, 0.36, uv.y)) * topEnv;
     if (uIsDark > 0.5) {
-        col += uPrimary   * topWash * 0.10;
-        col += uSecondary * glowR   * 0.15;
-        col += uTertiary  * glowL   * 0.10;
+        col += uPrimary   * topWash * 0.11;
+        col += uSecondary * glowR   * 0.14;
     } else {
-        col = mix(col, uPrimary,   topWash * 0.052);
-        col = mix(col, uSecondary, glowR   * 0.100);
-        col = mix(col, uTertiary,  glowL   * 0.065);
+        // 顶部柔和天蓝薄幕（融入 35% 主题主色，随动态取色自然协调）
+        float3 skyTint = mix(float3(0.56, 0.76, 0.96), uPrimary, 0.35);
+        col = mix(col, skyTint,    topWash * 0.16);
+        col = mix(col, uSecondary, glowR   * 0.085);
+    }
+
+    // 3b. Deslopify / iOS 天气四层光谱日晕（等比正圆，随重力视差轻移）
+    {
+        float2 sunUv = float2(0.16 - uTilt.x * 0.045, 0.085 + uTilt.y * 0.024);
+        float r = length((fragCoord - sunUv * uResolution) / minSide);
+
+        // Layer 1: 蔚蓝大气散射环（压出天空纵深，反衬核心亮度）
+        float azureRing = smoothstep(0.16, 0.42, r) * (1.0 - smoothstep(0.46, 0.84, r)) * topEnv;
+        // Layer 2: 暖金/月华大气柔晕
+        float warmBloom = exp(-r * r * 11.5) * topEnv;
+        // Layer 3: 三段式光谱色散环（暖杏 → 樱粉 → 冰蓝）
+        float dApricot = (r - 0.215) / 0.042;
+        float dRose    = (r - 0.265) / 0.044;
+        float dIce     = (r - 0.315) / 0.048;
+        float haloApricot = exp(-dApricot * dApricot) * topEnv;
+        float haloRose    = exp(-dRose * dRose) * topEnv;
+        float haloIce     = exp(-dIce * dIce) * topEnv;
+        // Layer 4: 非线性白炽核心（中心实亮、外缘丝滑衰减；保持 edge0 < edge1 兼容全 GPU）
+        float coreRaw = 1.0 - smoothstep(0.032, 0.21, r);
+        float sunCore = coreRaw * (0.45 + 0.55 * coreRaw) * topEnv;
+
+        if (uIsDark > 0.5) {
+            // 深色模式：冷银月晕 + 极光微色散冠环，静谧通透不刺眼
+            float3 moonRingA = mix(float3(0.48, 0.72, 0.98), uSecondary, 0.45);
+            float3 moonRingB = mix(float3(0.76, 0.56, 0.92), uTertiary,  0.45);
+            col += mix(float3(0.22, 0.44, 0.72), uPrimary, 0.35) * azureRing * 0.10;
+            col += moonRingA * warmBloom   * 0.13;
+            col += moonRingA * haloApricot * 0.075;
+            col += moonRingB * haloRose    * 0.068;
+            col += float3(0.56, 0.80, 1.0) * haloIce * 0.075;
+            col += mix(float3(0.86, 0.94, 1.0), uSecondary, 0.22) * sunCore * 0.22;
+        } else {
+            // 浅色模式：精准复刻 Deslopify 晴空日晕（#7fb2e6 / #fff3d2 / #ffe2b4 → #ffb9c9 → #bcd9ff / #ffffff）
+            float3 azureCol   = mix(float3(0.498, 0.698, 0.902), uPrimary, 0.28);
+            float3 warmCol    = float3(1.000, 0.953, 0.824);
+            float3 apricotCol = float3(1.000, 0.886, 0.706);
+            float3 roseCol    = float3(1.000, 0.725, 0.788);
+            float3 iceCol     = float3(0.737, 0.851, 1.000);
+
+            col = mix(col, azureCol,   azureRing   * 0.19);
+            col = mix(col, warmCol,    warmBloom   * 0.26);
+            col = mix(col, apricotCol, haloApricot * 0.20);
+            col = mix(col, roseCol,    haloRose    * 0.16);
+            col = mix(col, iceCol,     haloIce     * 0.20);
+            col = mix(col, float3(1.0, 0.998, 0.992), sunCore * 0.82);
+        }
     }
 
     // 顶部细腻高空微光点（仅 uv.y < 0.18，轻盈精致）
     if (uv.y < 0.18) {
-        float2 starGrid = (fragCoord / max(min(uResolution.x, uResolution.y), 1.0)) * 38.0
+        float2 starGrid = (fragCoord / minSide) * 38.0
                         + float2(uTilt.x * 0.40, uTilt.y * 0.25);
         float2 cell = floor(starGrid);
         float2 starFrac = fract(starGrid) - 0.5;

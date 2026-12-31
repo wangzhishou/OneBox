@@ -505,7 +505,7 @@ private fun etherealSilkSpec(
     )
 }
 
-/** 高山云海（API < 33 回退）：顶部天穹柔光 + 导航栏水平云带过渡 + 下部极淡纯净底色。 */
+/** 高山云海（API < 33 回退）：左上晴空日晕（暖白核 + 杏粉/蔚蓝柔雾）+ 水平云带 + 下部纯净底色。 */
 private fun alpineMistSpec(
     isDark: Boolean,
     surface: Color,
@@ -520,15 +520,25 @@ private fun alpineMistSpec(
         tertiary = tertiary,
     )
     val base = if (isDark) lerp(surface, Color(0xFF06070C), 0.56f) else lerp(surface, Color(0xFFFEFFFF), 0.80f)
-    val skyWash = lerp(base, palette.main, if (isDark) 0.34f else 0.18f)
-    val sunMist = lerp(base, palette.flow, if (isDark) 0.28f else 0.22f)
-    val ridgeTint = lerp(base, palette.accent, if (isDark) 0.42f else 0.20f)
+    val sunCore = if (isDark) lerp(base, Color(0xFF9AC4F8), 0.26f) else Color(0xFFFFFBF2)
+    val spectralHalo = if (isDark) {
+        lerp(base, palette.accent, 0.34f)
+    } else {
+        lerp(Color(0xFFFFE5D0), Color(0xFFFFCCD8), 0.42f)
+    }
+    val skyWash = if (isDark) {
+        lerp(base, palette.main, 0.34f)
+    } else {
+        lerp(base, lerp(Color(0xFF8EC2F2), palette.main, 0.32f), 0.26f)
+    }
+    val sunMist = lerp(base, palette.flow, if (isDark) 0.28f else 0.20f)
+    val ridgeTint = lerp(base, palette.accent, if (isDark) 0.38f else 0.16f)
     val lowFade = lerp(base, palette.flow, if (isDark) 0.08f else 0.045f)
     val colors = listOf(
-        skyWash,   skyWash,   sunMist,   skyWash,
-        ridgeTint, sunMist,   ridgeTint, sunMist,
-        lowFade,   base,      lowFade,   base,
-        base,      lowFade,   base,      base,
+        sunCore,      spectralHalo, skyWash,   skyWash,
+        spectralHalo, skyWash,      sunMist,   ridgeTint,
+        lowFade,      base,         lowFade,   base,
+        base,         lowFade,      base,      base,
     )
     return sculptedWallpaperSpec(
         composition = WallpaperComposition.HorizonArc,
