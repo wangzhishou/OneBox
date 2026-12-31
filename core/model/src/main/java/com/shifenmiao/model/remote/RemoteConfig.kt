@@ -808,7 +808,7 @@ data class VoiceInputConfig(
 @Serializable
 data class AppUpdateConfig(
     /**
-     * 弹窗总开关。
+     * 普通催更弹窗开关（`forceUpdate = true` 时无需开启本字段，强制模式自身即启用弹窗）。
      *
      * `true` = 启动后发现有新版本就弹窗提醒；未下发 / `false` = 只保留"我的"页角标与副标题，
      * 不打断用户。默认关闭，需要催更时后台改这一行即可（最迟 5 分钟生效）。
@@ -820,6 +820,7 @@ data class AppUpdateConfig(
      *
      * 典型用法：整行配置对所有版本下发 `dialogEnabled = true`，
      * 再用本字段把弹窗收窄到"特别老、必须升级"的版本段，避免打扰新版本用户。
+     * 强制模式下若未配 `minSupportedVersionCode`，本字段作为兜底阈值。
      */
     val dialogForVersionBelow: Int? = null,
 
@@ -831,10 +832,30 @@ data class AppUpdateConfig(
     val dialogCooldownHours: Int? = null,
 
     /**
-     * 更新页地址覆盖（可选）。未下发时按渠道取开源仓库地址：
-     * 海外（google / foss）走 GitHub，国内渠道走 GitCode。
+     * 更新目标地址覆盖（可选，优先级高于 release 自带页面地址）。
+     * 支持 https 下载页/直链、market:// 商店链接，以及 onebox://、app://、站内 App Link 深链（应用内跳转）。
+     * 未下发或为空时按渠道取默认地址：海外走 GitHub release 页，国内走 GitCode releases 页。
+     * 注意：强制模式不支持站内深链（避免跳转后弹窗仍遮挡或绕过强制），强制下误配深链会忽略并回退外部默认地址。
      */
     val updateUrl: String? = null,
+
+    /**
+     * 是否强制升级（可选，默认 false = 可「稍后」/返回键/点外部关闭的普通催更弹窗）。
+     *
+     * `true` 时：自身即开启弹窗（不依赖 [dialogEnabled]）；无「稍后」按钮，返回键与点外部不可关闭，
+     * 另提供「退出应用」出口；点「立即更新」只打开外部链接、不关闭弹窗（打开失败会在弹窗内显示错误提示）。
+     * 触发范围：
+     * - 配了 `minSupportedVersionCode`（或兜底 [dialogForVersionBelow]）：本机 versionCode < 阈值即弹，不依赖开源仓库检查；
+     * - 两者都没配：仍要求开源仓库确有新版本（isNewer）才弹，避免误伤已是最新版的用户。
+     * 运营注意：阈值与 updateUrl 必须同步维护（升级目标链接须能提供 ≥ 阈值的包），发版后及时抬阈值或关开关。
+     */
+    val forceUpdate: Boolean? = null,
+
+    /**
+     * 强制升级目标最低 versionCode（可选，仅 forceUpdate = true 时优先读取）：
+     * 本机 versionCode 低于该值即强制弹窗；已 >= 该值的用户不弹。未下发时回退读 [dialogForVersionBelow]。
+     */
+    val minSupportedVersionCode: Int? = null,
 ) : Parcelable {
     companion object {
         const val DEFAULT_DIALOG_COOLDOWN_HOURS = 24

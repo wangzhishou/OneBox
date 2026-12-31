@@ -1720,6 +1720,11 @@
     <string name="app_update_dialog_message">%1$s sürümünü kullanıyorsunuz. %2$s sürümü yayında — güncellemeniz önerilir.</string>
     <string name="app_update_dialog_confirm">Şimdi güncelle</string>
     <string name="app_update_dialog_later">Daha sonra</string>
+    <string name="app_update_force_dialog_title">Güncelleme gerekli</string>
+    <string name="app_update_force_dialog_message">Uygulamayı kullanmaya devam etmek için %1$s sürümünü %2$s sürümüne güncellemeniz gerekiyor. Lütfen şimdi güncelleyin.</string>
+    <string name="app_update_force_dialog_message_no_tag">Uygulamayı kullanmaya devam etmek için mevcut %1$s sürümünün güncellenmesi gerekiyor. Lütfen şimdi güncelleyin.</string>
+    <string name="app_update_open_failed">Güncelleme bağlantısı açılamadı. Tarayıcıyı veya uygulama mağazasını kontrol edip tekrar deneyin ya da uygulamadan çıkın.</string>
+    <string name="app_update_exit_app">Uygulamadan çık</string>
     <string name="ai_error_content_filtered">İstek, model sağlayıcısının içerik güvenliği politikası tarafından engellendi. Lütfen ifadenizi değiştirip tekrar deneyin.</string>
     <string name="ai_chat_stream_interrupted">Yanıt tamamlanmadan önce bağlantı kesildi. Lütfen tekrar deneyin.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>

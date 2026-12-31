@@ -1914,6 +1914,11 @@
     <string name="app_update_dialog_message">Bieżąca wersja %1$s, nowa wersja %2$s została wydana. Zalecamy aktualizację.</string>
     <string name="app_update_dialog_confirm">Zaktualizuj teraz</string>
     <string name="app_update_dialog_later">Później</string>
+    <string name="app_update_force_dialog_title">Wymagana aktualizacja</string>
+    <string name="app_update_force_dialog_message">Aby kontynuować korzystanie z aplikacji, należy zaktualizować wersję %1$s do wersji %2$s. Zaktualizuj teraz.</string>
+    <string name="app_update_force_dialog_message_no_tag">Aktualną wersję %1$s należy zaktualizować, aby móc dalej korzystać z aplikacji. Zaktualizuj teraz.</string>
+    <string name="app_update_open_failed">Nie można otworzyć linku aktualizacji. Sprawdź przeglądarkę lub sklep z aplikacjami i spróbuj ponownie albo zamknij aplikację.</string>
+    <string name="app_update_exit_app">Zamknij aplikację</string>
     <plurals name="d_seconds_ago">
         <item quantity="one">%d s temu</item>
         <item quantity="few">%d s temu</item>

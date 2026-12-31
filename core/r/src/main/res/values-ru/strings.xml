@@ -1722,6 +1722,11 @@
     <string name="app_update_dialog_message">У вас версия %1$s. Доступна версия %2$s — рекомендуем обновиться.</string>
     <string name="app_update_dialog_confirm">Обновить сейчас</string>
     <string name="app_update_dialog_later">Позже</string>
+    <string name="app_update_force_dialog_title">Требуется обновление</string>
+    <string name="app_update_force_dialog_message">Чтобы продолжить пользоваться приложением, необходимо обновить версию %1$s до %2$s. Обновите сейчас.</string>
+    <string name="app_update_force_dialog_message_no_tag">Для продолжения работы с приложением необходимо обновить текущую версию %1$s. Обновите сейчас.</string>
+    <string name="app_update_open_failed">Не удалось открыть ссылку обновления. Проверьте браузер или магазин приложений и повторите попытку либо выйдите из приложения.</string>
+    <string name="app_update_exit_app">Выйти из приложения</string>
     <string name="ai_error_content_filtered">Запрос заблокирован политикой безопасности контента поставщика модели. Переформулируйте и попробуйте снова.</string>
     <string name="ai_chat_stream_interrupted">Соединение прервано до завершения ответа. Попробуйте ещё раз.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>

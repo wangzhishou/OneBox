@@ -1911,6 +1911,11 @@
     <string name="app_update_dialog_message">เวอร์ชันปัจจุบัน %1$s เวอร์ชันใหม่ %2$s เผยแพร่แล้ว แนะนำให้อัปเดตก่อนใช้งานต่อ</string>
     <string name="app_update_dialog_confirm">อัปเดตทันที</string>
     <string name="app_update_dialog_later">ภายหลัง</string>
+    <string name="app_update_force_dialog_title">จำเป็นต้องอัปเดต</string>
+    <string name="app_update_force_dialog_message">คุณต้องอัปเดตเวอร์ชัน %1$s เป็น %2$s เพื่อใช้งานแอปต่อไป โปรดอัปเดตตอนนี้</string>
+    <string name="app_update_force_dialog_message_no_tag">ต้องอัปเดตเวอร์ชันปัจจุบัน %1$s เพื่อใช้งานแอปต่อไป โปรดอัปเดตตอนนี้</string>
+    <string name="app_update_open_failed">ไม่สามารถเปิดลิงก์อัปเดตได้ โปรดตรวจสอบเบราว์เซอร์หรือแอปสโตร์แล้วลองอีกครั้ง หรือออกจากแอป</string>
+    <string name="app_update_exit_app">ออกจากแอป</string>
     <plurals name="d_seconds_ago">
         <item quantity="other">%d วินาทีที่แล้ว</item>
     </plurals>

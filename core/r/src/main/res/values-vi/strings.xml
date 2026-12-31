@@ -1797,6 +1797,11 @@
     <string name="app_update_dialog_message">Phiên bản hiện tại %1$s, phiên bản mới %2$s đã phát hành, nên cập nhật để tiếp tục sử dụng.</string>
     <string name="app_update_dialog_confirm">Cập nhật ngay</string>
     <string name="app_update_dialog_later">Để sau</string>
+    <string name="app_update_force_dialog_title">Cần cập nhật</string>
+    <string name="app_update_force_dialog_message">Bạn cần cập nhật phiên bản %1$s lên phiên bản %2$s để tiếp tục sử dụng ứng dụng. Vui lòng cập nhật ngay.</string>
+    <string name="app_update_force_dialog_message_no_tag">Phiên bản hiện tại %1$s cần được cập nhật để tiếp tục sử dụng ứng dụng. Vui lòng cập nhật ngay.</string>
+    <string name="app_update_open_failed">Không thể mở liên kết cập nhật. Vui lòng kiểm tra trình duyệt hoặc cửa hàng ứng dụng rồi thử lại, hoặc thoát ứng dụng.</string>
+    <string name="app_update_exit_app">Thoát ứng dụng</string>
     <plurals name="d_seconds_ago">
         <item quantity="other">%d giây trước</item>
     </plurals>

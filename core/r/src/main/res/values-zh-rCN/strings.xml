@@ -2083,6 +2083,11 @@
     <string name="app_update_dialog_message">当前版本 %1$s，新版本 %2$s 已发布，建议更新后继续使用。</string>
     <string name="app_update_dialog_confirm">立即更新</string>
     <string name="app_update_dialog_later">稍后</string>
+    <string name="app_update_force_dialog_title">需要更新</string>
+    <string name="app_update_force_dialog_message">当前版本 %1$s 需升级至 %2$s 才能继续使用，请立即更新。</string>
+    <string name="app_update_force_dialog_message_no_tag">当前版本 %1$s 需要升级后才能继续使用，请立即更新。</string>
+    <string name="app_update_open_failed">无法打开更新链接，请检查浏览器或应用商店后重试，或退出应用。</string>
+    <string name="app_update_exit_app">退出应用</string>
     <plurals name="d_seconds_ago">
         <item quantity="other">%d 秒前</item>
     </plurals>

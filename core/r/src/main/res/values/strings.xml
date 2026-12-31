@@ -2105,6 +2105,11 @@
     <string name="app_update_dialog_message">You\'re on %1$s. Version %2$s is available — updating is recommended.</string>
     <string name="app_update_dialog_confirm">Update now</string>
     <string name="app_update_dialog_later">Later</string>
+    <string name="app_update_force_dialog_title">Update required</string>
+    <string name="app_update_force_dialog_message">Your version %1$s must be updated to %2$s to continue using the app. Please update now.</string>
+    <string name="app_update_force_dialog_message_no_tag">Your current version %1$s must be updated to continue using the app. Please update now.</string>
+    <string name="app_update_open_failed">Could not open the update link. Please check your browser or app store and try again, or exit the app.</string>
+    <string name="app_update_exit_app">Exit app</string>
     <plurals name="d_seconds_ago">
         <item quantity="one">%d second ago</item>
         <item quantity="other">%d seconds ago</item>

@@ -1798,6 +1798,11 @@
     <string name="app_update_dialog_message">Version actuelle %1$s, nouvelle version %2$s disponible. Nous vous recommandons de mettre à jour.</string>
     <string name="app_update_dialog_confirm">Mettre à jour</string>
     <string name="app_update_dialog_later">Plus tard</string>
+    <string name="app_update_force_dialog_title">Mise à jour obligatoire</string>
+    <string name="app_update_force_dialog_message">Votre version %1$s doit être mise à jour vers la version %2$s pour continuer à utiliser l’application. Mettez-la à jour maintenant.</string>
+    <string name="app_update_force_dialog_message_no_tag">Votre version actuelle %1$s doit être mise à jour pour continuer à utiliser l’application. Mettez-la à jour maintenant.</string>
+    <string name="app_update_open_failed">Impossible d’ouvrir le lien de mise à jour. Vérifiez le navigateur ou la boutique d’applications et réessayez, ou quittez l’application.</string>
+    <string name="app_update_exit_app">Quitter l’application</string>
     <plurals name="d_seconds_ago">
         <item quantity="one">il y a %d seconde</item>
         <item quantity="other">il y a %d secondes</item>

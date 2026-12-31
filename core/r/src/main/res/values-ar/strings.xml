@@ -1797,6 +1797,11 @@
     <string name="app_update_dialog_message">لديك الإصدار %1$s. الإصدار %2$s متاح — يُنصح بالتحديث.</string>
     <string name="app_update_dialog_confirm">التحديث الآن</string>
     <string name="app_update_dialog_later">لاحقًا</string>
+    <string name="app_update_force_dialog_title">التحديث مطلوب</string>
+    <string name="app_update_force_dialog_message">يجب تحديث الإصدار %1$s إلى %2$s لمواصلة استخدام التطبيق. يرجى التحديث الآن.</string>
+    <string name="app_update_force_dialog_message_no_tag">يجب تحديث إصدارك الحالي %1$s لمواصلة استخدام التطبيق. يرجى التحديث الآن.</string>
+    <string name="app_update_open_failed">تعذّر فتح رابط التحديث. يرجى التحقق من المتصفح أو متجر التطبيقات وإعادة المحاولة، أو الخروج من التطبيق.</string>
+    <string name="app_update_exit_app">الخروج من التطبيق</string>
     <plurals name="d_seconds_ago">
         <item quantity="zero">قبل %d ثانية</item>
         <item quantity="one">قبل ثانية واحدة</item>

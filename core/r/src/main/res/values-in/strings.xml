@@ -1719,6 +1719,11 @@
     <string name="app_update_dialog_message">Anda memakai versi %1$s. Versi %2$s sudah tersedia — sebaiknya perbarui.</string>
     <string name="app_update_dialog_confirm">Perbarui sekarang</string>
     <string name="app_update_dialog_later">Nanti</string>
+    <string name="app_update_force_dialog_title">Pembaruan diperlukan</string>
+    <string name="app_update_force_dialog_message">Versi %1$s harus diperbarui ke versi %2$s agar aplikasi dapat terus digunakan. Silakan perbarui sekarang.</string>
+    <string name="app_update_force_dialog_message_no_tag">Versi saat ini %1$s harus diperbarui agar aplikasi dapat terus digunakan. Silakan perbarui sekarang.</string>
+    <string name="app_update_open_failed">Tautan pembaruan tidak dapat dibuka. Periksa browser atau toko aplikasi lalu coba lagi, atau keluar dari aplikasi.</string>
+    <string name="app_update_exit_app">Keluar aplikasi</string>
     <string name="ai_error_content_filtered">Permintaan diblokir oleh kebijakan keamanan konten penyedia model. Silakan ubah formulasi dan coba lagi.</string>
     <string name="ai_chat_stream_interrupted">Koneksi terputus sebelum jawaban selesai. Silakan coba lagi.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>

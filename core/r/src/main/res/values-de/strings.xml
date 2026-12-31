@@ -1720,6 +1720,11 @@
     <string name="app_update_dialog_message">Du nutzt Version %1$s. Version %2$s ist verfügbar – ein Update wird empfohlen.</string>
     <string name="app_update_dialog_confirm">Jetzt aktualisieren</string>
     <string name="app_update_dialog_later">Später</string>
+    <string name="app_update_force_dialog_title">Update erforderlich</string>
+    <string name="app_update_force_dialog_message">Deine Version %1$s muss auf %2$s aktualisiert werden, um die App weiter zu nutzen. Bitte jetzt aktualisieren.</string>
+    <string name="app_update_force_dialog_message_no_tag">Deine aktuelle Version %1$s muss aktualisiert werden, um die App weiter zu nutzen. Bitte jetzt aktualisieren.</string>
+    <string name="app_update_open_failed">Update-Link konnte nicht geöffnet werden. Bitte Browser oder App-Store prüfen und erneut versuchen oder die App beenden.</string>
+    <string name="app_update_exit_app">App beenden</string>
     <string name="ai_error_content_filtered">Die Anfrage wurde durch die Inhalts-sicherheitsrichtlinie des Modellanbieters blockiert. Bitte formulieren Sie es um und versuchen Sie es erneut.</string>
     <string name="ai_chat_stream_interrupted">Verbindung unterbrochen, bevor die Antwort abgeschlossen war. Bitte erneut versuchen.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>

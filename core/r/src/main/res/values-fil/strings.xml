@@ -1720,6 +1720,11 @@
     <string name="app_update_dialog_message">Nasa %1$s ka. Available na ang bersyon %2$s — inirerekomendang i-update.</string>
     <string name="app_update_dialog_confirm">I-update ngayon</string>
     <string name="app_update_dialog_later">Mamaya</string>
+    <string name="app_update_force_dialog_title">Kailangang mag-update</string>
+    <string name="app_update_force_dialog_message">Ang bersyon mo na %1$s ay kailangang i-update sa %2$s para magpatuloy sa paggamit ng app. Mag-update ngayon.</string>
+    <string name="app_update_force_dialog_message_no_tag">Kailangang i-update ang kasalukuyan mong bersyon na %1$s para magpatuloy sa paggamit ng app. Mag-update ngayon.</string>
+    <string name="app_update_open_failed">Hindi mabuksan ang update link. Suriin ang browser o app store at subukang muli, o lumabas sa app.</string>
+    <string name="app_update_exit_app">Lumabas sa app</string>
     <string name="ai_error_content_filtered">Na-block ng content safety policy ng model provider ang request. Paki-rephrase at subukan muli.</string>
     <string name="ai_chat_stream_interrupted">Naputol ang koneksyon bago matapos ang sagot. Pakisubukang muli.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>

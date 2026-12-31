@@ -1914,6 +1914,11 @@
     <string name="app_update_dialog_message">Поточна версія %1$s, випущено нову версію %2$s. Рекомендуємо оновитися й продовжити користування.</string>
     <string name="app_update_dialog_confirm">Оновити зараз</string>
     <string name="app_update_dialog_later">Пізніше</string>
+    <string name="app_update_force_dialog_title">Потрібне оновлення</string>
+    <string name="app_update_force_dialog_message">Щоб продовжити користуватися застосунком, потрібно оновити версію %1$s до версії %2$s. Оновіть зараз.</string>
+    <string name="app_update_force_dialog_message_no_tag">Щоб продовжити користуватися застосунком, потрібно оновити поточну версію %1$s. Оновіть зараз.</string>
+    <string name="app_update_open_failed">Не вдалося відкрити посилання для оновлення. Перевірте браузер або магазин додатків і повторіть спробу або вийдіть із застосунку.</string>
+    <string name="app_update_exit_app">Вийти з застосунку</string>
     <plurals name="d_seconds_ago">
         <item quantity="one">%d с тому</item>
         <item quantity="few">%d с тому</item>

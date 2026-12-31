@@ -1911,6 +1911,11 @@
     <string name="app_update_dialog_message">Versione attuale %1$s, nuova versione %2$s rilasciata, ti consigliamo di aggiornare per continuare.</string>
     <string name="app_update_dialog_confirm">Aggiorna ora</string>
     <string name="app_update_dialog_later">Più tardi</string>
+    <string name="app_update_force_dialog_title">Aggiornamento obbligatorio</string>
+    <string name="app_update_force_dialog_message">La tua versione %1$s deve essere aggiornata alla versione %2$s per continuare a usare l’app. Aggiorna ora.</string>
+    <string name="app_update_force_dialog_message_no_tag">La versione attuale %1$s deve essere aggiornata per continuare a usare l’app. Aggiorna ora.</string>
+    <string name="app_update_open_failed">Impossibile aprire il link di aggiornamento. Controlla il browser o lo store e riprova, oppure esci dall’app.</string>
+    <string name="app_update_exit_app">Esci dall’app</string>
     <plurals name="d_seconds_ago">
         <item quantity="other">%d secondi fa</item>
     </plurals>

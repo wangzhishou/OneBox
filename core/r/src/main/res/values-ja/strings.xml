@@ -1723,6 +1723,11 @@
     <string name="app_update_dialog_message">現在のバージョンは %1$s です。バージョン %2$s が公開されました。更新をおすすめします。</string>
     <string name="app_update_dialog_confirm">今すぐ更新</string>
     <string name="app_update_dialog_later">あとで</string>
+    <string name="app_update_force_dialog_title">更新が必要です</string>
+    <string name="app_update_force_dialog_message">バージョン %1$s ではご利用いただけなくなりました。%2$s に更新してご利用ください。</string>
+    <string name="app_update_force_dialog_message_no_tag">現在のバージョン %1$s では引き続きアプリをご利用いただけません。今すぐ更新してください。</string>
+    <string name="app_update_open_failed">更新リンクを開けませんでした。ブラウザやアプリストアを確認して再試行するか、アプリを終了してください。</string>
+    <string name="app_update_exit_app">アプリを終了</string>
     <string name="ai_error_content_filtered">モデル提供元のコンテンツ安全ポリシーによりリクエストがブロックされました。表現を変えて再度お試しください。</string>
     <string name="ai_chat_stream_interrupted">回答が完了する前に接続が切断されました。もう一度お試しください。</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>

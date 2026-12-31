@@ -1719,6 +1719,11 @@
     <string name="app_update_dialog_message">현재 버전은 %1$s입니다. 새 버전 %2$s 출시 — 업데이트를 권장합니다.</string>
     <string name="app_update_dialog_confirm">지금 업데이트</string>
     <string name="app_update_dialog_later">나중에</string>
+    <string name="app_update_force_dialog_title">업데이트 필요</string>
+    <string name="app_update_force_dialog_message">버전 %1$s은(는) %2$s(으)로 업데이트해야 계속 사용할 수 있습니다. 지금 업데이트해 주세요.</string>
+    <string name="app_update_force_dialog_message_no_tag">현재 버전 %1$s은(는) 업데이트해야 계속 사용할 수 있습니다. 지금 업데이트해 주세요.</string>
+    <string name="app_update_open_failed">업데이트 링크를 열 수 없습니다. 브라우저나 앱 스토어를 확인 후 다시 시도하거나 앱을 종료해 주세요.</string>
+    <string name="app_update_exit_app">앱 종료</string>
     <string name="ai_error_content_filtered">모델 제공자의 콘텐츠 안전 정책에 의해 요청이 차단되었습니다. 표현을 바꾼 후 다시 시도하세요.</string>
     <string name="ai_chat_stream_interrupted">응답이 완료되기 전에 연결이 끊어졌습니다. 다시 시도하세요.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
