@@ -1726,6 +1726,7 @@
     <string name="app_update_open_failed">अपडेट लिंक नहीं खोला जा सका। ब्राउज़र या ऐप स्टोर जांचें और फिर प्रयास करें, या ऐप से बाहर निकलें।</string>
     <string name="app_update_exit_app">ऐप से बाहर निकलें</string>
     <string name="ai_error_content_filtered">अनुरोध मॉडल प्रदाता की कंटेंट सेफ़्टी नीति द्वारा अवरुद्ध किया गया। कृपया पुनः लिखकर पुनः प्रयास करें।</string>
+    <string name="ai_error_gateway_blocked">सामग्री सुरक्षा समीक्षा द्वारा अवरुद्ध। कृपया पुनः लिखकर पुनः प्रयास करें।</string>
     <string name="ai_chat_stream_interrupted">उत्तर पूरा होने से पहले कनेक्शन टूट गया। कृपया पुनः प्रयास करें।</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
     <string name="ai_model_default_pikafish_title">Pikafish</string>

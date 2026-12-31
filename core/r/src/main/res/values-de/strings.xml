@@ -1726,6 +1726,7 @@
     <string name="app_update_open_failed">Update-Link konnte nicht geöffnet werden. Bitte Browser oder App-Store prüfen und erneut versuchen oder die App beenden.</string>
     <string name="app_update_exit_app">App beenden</string>
     <string name="ai_error_content_filtered">Die Anfrage wurde durch die Inhalts-sicherheitsrichtlinie des Modellanbieters blockiert. Bitte formulieren Sie es um und versuchen Sie es erneut.</string>
+    <string name="ai_error_gateway_blocked">Von der Inhaltsprüfung blockiert. Bitte formuliere es anders und versuche es erneut.</string>
     <string name="ai_chat_stream_interrupted">Verbindung unterbrochen, bevor die Antwort abgeschlossen war. Bitte erneut versuchen.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
     <string name="ai_model_default_pikafish_title">Pikafish</string>

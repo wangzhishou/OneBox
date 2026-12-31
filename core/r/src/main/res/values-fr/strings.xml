@@ -768,6 +768,7 @@
     <string name="mini_program_remember_choice">Ouvrir rapidement le mini-programme WeChat ?</string>
     <string name="ai_error_sensitive">Pour garantir la sécurité du contenu, certains résultats ne sont pas affichés.</string>
     <string name="ai_error_content_filtered">La requête a été bloquée par la politique de sécurité du contenu du fournisseur du modèle. Veuillez reformuler et réessayer.</string>
+    <string name="ai_error_gateway_blocked">Bloqué par la modération de contenu. Veuillez reformuler et réessayer.</string>
     <string name="ai_error_insufficient_system_resource">Ressources de raisonnement système insuffisantes, la génération a été interrompue.</string>
     <string name="ai_error_unknown">Une erreur inconnue s\'est produite !</string>
     <string name="ai_chat_expanded_reasoning_chat">Afficher le processus de raisonnement</string>

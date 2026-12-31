@@ -1726,6 +1726,7 @@
     <string name="app_update_open_failed">Não foi possível abrir o link de atualização. Verifique o navegador ou a loja de apps e tente novamente, ou saia do app.</string>
     <string name="app_update_exit_app">Sair do app</string>
     <string name="ai_error_content_filtered">A solicitação foi bloqueada pela política de segurança de conteúdo do provedor do modelo. Reformule e tente novamente.</string>
+    <string name="ai_error_gateway_blocked">Bloqueado pela revisão de segurança de conteúdo. Reformule e tente novamente.</string>
     <string name="ai_chat_stream_interrupted">A conexão foi interrompida antes de a resposta ser concluída. Tente novamente.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
     <string name="ai_model_default_pikafish_title">Pikafish</string>

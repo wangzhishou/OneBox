@@ -790,6 +790,7 @@
     <string name="mini_program_remember_choice">Швидко відкрити мініпрограму WeChat?</string>
     <string name="ai_error_sensitive">Для забезпечення безпеки вмісту частину результатів поки не показано.</string>
     <string name="ai_error_content_filtered">Запит заблоковано політикою безпеки вмісту постачальника моделі. Змініть формулювання та повторіть спробу.</string>
+    <string name="ai_error_gateway_blocked">Заблоковано перевіркою безпеки вмісту. Змініть формулювання та повторіть спробу.</string>
     <string name="ai_error_insufficient_system_resource">Недостатньо системних ресурсів для обчислень, генерацію перервано.</string>
     <string name="ai_error_unknown">Сталася невідома помилка!</string>
     <string name="ai_chat_expanded_reasoning_chat">Показати процес міркування</string>

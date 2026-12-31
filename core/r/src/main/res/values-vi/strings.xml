@@ -768,6 +768,7 @@
     <string name="mini_program_remember_choice">Mở nhanh tiểu trình WeChat?</string>
     <string name="ai_error_sensitive">Để đảm bảo an toàn nội dung, một số kết quả tạm thời chưa được hiển thị.</string>
     <string name="ai_error_content_filtered">Yêu cầu bị chặn bởi chính sách an toàn nội dung của nhà cung cấp mô hình, vui lòng điều chỉnh cách diễn đạt và thử lại.</string>
+    <string name="ai_error_gateway_blocked">Bị chặn bởi kiểm duyệt an toàn nội dung. Vui lòng diễn đạt lại và thử lại.</string>
     <string name="ai_error_insufficient_system_resource">Tài nguyên suy luận của hệ thống không đủ, quá trình tạo bị gián đoạn.</string>
     <string name="ai_error_unknown">Đã xảy ra lỗi không xác định!</string>
     <string name="ai_chat_expanded_reasoning_chat">Hiển thị quá trình suy luận</string>

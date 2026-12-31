@@ -1726,6 +1726,7 @@
     <string name="app_update_open_failed">Güncelleme bağlantısı açılamadı. Tarayıcıyı veya uygulama mağazasını kontrol edip tekrar deneyin ya da uygulamadan çıkın.</string>
     <string name="app_update_exit_app">Uygulamadan çık</string>
     <string name="ai_error_content_filtered">İstek, model sağlayıcısının içerik güvenliği politikası tarafından engellendi. Lütfen ifadenizi değiştirip tekrar deneyin.</string>
+    <string name="ai_error_gateway_blocked">İçerik güvenliği incelemesi tarafından engellendi. Lütfen ifadenizi değiştirip tekrar deneyin.</string>
     <string name="ai_chat_stream_interrupted">Yanıt tamamlanmadan önce bağlantı kesildi. Lütfen tekrar deneyin.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
     <string name="ai_model_default_pikafish_title">Pikafish</string>

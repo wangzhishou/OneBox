@@ -733,6 +733,7 @@
     <string name="mini_program_remember_choice">فتح تطبيقات WeChat المصغّرة بسرعة؟</string>
     <string name="ai_error_sensitive">تمت تصفية بعض النتائج لأسباب تتعلق بسلامة المحتوى.</string>
     <string name="ai_error_content_filtered">تم حجب الطلب بواسطة سياسة أمان المحتوى لدى مزوّد النموذج. يُرجى إعادة صياغته والمحاولة مرة أخرى.</string>
+    <string name="ai_error_gateway_blocked">حُظر الطلب بواسطة مراجعة أمان المحتوى. يُرجى إعادة صياغته والمحاولة مرة أخرى.</string>
     <string name="ai_error_insufficient_system_resource">موارد النظام غير كافية. تم مقاطعة التوليد.</string>
     <string name="ai_error_unknown">حدث خطأ غير معروف!</string>
     <string name="ai_chat_expanded_reasoning_chat">عرض الاستدلال</string>

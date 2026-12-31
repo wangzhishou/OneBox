@@ -355,7 +355,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                             AppJson.decodeFromString<AnthropicMessagesResponse>(it)
                                 .toChatCompletionChunk()
                         } else {
-                            AppJson.decodeFromString<ChatCompletionChunk>(it)
+                            AiUtils.transformChatCompletion(AppJson.decodeFromString<ChatCompletionChunk>(it))
                         }
                     }
                 } catch (_: Exception) {
@@ -1223,14 +1223,26 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
 
     private fun ChatCompletionChunk.toErrorEvent(): LlmStreamEvent.Error {
         // 兜底: provider 通过 error_msg 字段(而非 finish_reason)下发风控拒绝的场景
-        val contentFilter = AiUtils.isContentFilterRejection(errorMsg) || errorCodeName == "CONTENT_FILTERED"
+        val gatewayAudit = errorCode == AiUtils.ERROR_CODE_GATEWAY_AUDIT_BLOCK ||
+            errorCodeName == AiUtils.ERROR_CODE_NAME_GATEWAY_AUDIT_BLOCKED
+        val contentFilter = !gatewayAudit &&
+            (AiUtils.isContentFilterRejection(errorMsg) || errorCodeName == "CONTENT_FILTERED")
         return LlmStreamEvent.Error(
-            errorCode = if (contentFilter) AiUtils.ERROR_CODE_CONTENT_FILTER else errorCode,
-            errorCodeName = if (contentFilter) "CONTENT_FILTERED" else errorCodeName,
-            errorMessage = if (contentFilter) {
-                AiUtils.contentFilterErrorMessage()
-            } else {
-                errorMsg.ifBlank { "Unknown error" }
+            errorCode = when {
+                contentFilter -> AiUtils.ERROR_CODE_CONTENT_FILTER
+                gatewayAudit -> AiUtils.ERROR_CODE_GATEWAY_AUDIT_BLOCK
+                else -> errorCode
+            },
+            errorCodeName = when {
+                contentFilter -> "CONTENT_FILTERED"
+                gatewayAudit -> AiUtils.ERROR_CODE_NAME_GATEWAY_AUDIT_BLOCKED
+                else -> errorCodeName
+            },
+            errorMessage = when {
+                contentFilter -> AiUtils.contentFilterErrorMessage()
+                errorMsg.isNotBlank() -> errorMsg
+                gatewayAudit -> AiUtils.gatewayAuditBlockMessage()
+                else -> "Unknown error"
             }
         )
     }

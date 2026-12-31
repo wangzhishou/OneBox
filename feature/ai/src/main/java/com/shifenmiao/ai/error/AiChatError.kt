@@ -120,10 +120,12 @@ object AiChatErrorFactory {
     private const val MAX_BACKEND_MESSAGE = 300
     private const val MAX_DETAIL = 800
     private const val ERROR_CODE_CONTENT_FILTER = -100
+    private const val ERROR_CODE_GATEWAY_AUDIT_BLOCK = -101
     private const val CODE_NETWORK_OFFLINE = "NETWORK_OFFLINE"
     private const val CODE_NETWORK_TIMEOUT = "NETWORK_TIMEOUT"
     private const val CODE_NETWORK_ERROR = "NETWORK_ERROR"
     private const val CODE_CONTENT_FILTERED = "CONTENT_FILTERED"
+    private const val CODE_GATEWAY_AUDIT_BLOCKED = "GATEWAY_AUDIT_BLOCKED"
     private const val CODE_INTERRUPTED = "INTERRUPTED"
     private const val CODE_EMPTY_RESPONSE = "EMPTY_RESPONSE"
     private const val CODE_STREAM_TIMEOUT = "STREAM_TIMEOUT"
@@ -225,6 +227,13 @@ object AiChatErrorFactory {
     fun fromStreamError(errorCode: Int, errorCodeName: String?, errorMessage: String): AiChatError {
         val rawMessage = errorMessage.trim()
         val code = errorCodeName?.trim()?.takeIf { it.isNotEmpty() }
+        if (errorCode == ERROR_CODE_GATEWAY_AUDIT_BLOCK || code == CODE_GATEWAY_AUDIT_BLOCKED) {
+            return AiChatError(
+                kind = AiChatErrorKind.CONTENT_FILTERED,
+                message = rawMessage.ifEmpty { string(AiChatErrorKind.CONTENT_FILTERED.descriptionRes) },
+                code = CODE_GATEWAY_AUDIT_BLOCKED,
+            )
+        }
         if (errorCode == ERROR_CODE_CONTENT_FILTER ||
             code == CODE_CONTENT_FILTERED ||
             looksLikeContentFilter(rawMessage)
@@ -426,6 +435,7 @@ object AiChatErrorFactory {
         code == CODE_INTERRUPTED -> AiChatErrorKind.INTERRUPTED
         code == CODE_EMPTY_RESPONSE -> AiChatErrorKind.EMPTY_RESPONSE
         code == CODE_CONTENT_FILTERED -> AiChatErrorKind.CONTENT_FILTERED
+        code == CODE_GATEWAY_AUDIT_BLOCKED -> AiChatErrorKind.CONTENT_FILTERED
         code == "POINTS_INSUFFICIENT" -> AiChatErrorKind.POINTS
         code == "CONTACT_VERIFICATION_REQUIRED" -> AiChatErrorKind.FORBIDDEN
         code == "RATE_LIMITED" -> AiChatErrorKind.RATE_LIMITED

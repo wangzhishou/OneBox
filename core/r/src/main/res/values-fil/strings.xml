@@ -1726,6 +1726,7 @@
     <string name="app_update_open_failed">Hindi mabuksan ang update link. Suriin ang browser o app store at subukang muli, o lumabas sa app.</string>
     <string name="app_update_exit_app">Lumabas sa app</string>
     <string name="ai_error_content_filtered">Na-block ng content safety policy ng model provider ang request. Paki-rephrase at subukan muli.</string>
+    <string name="ai_error_gateway_blocked">Naka-block ng pagsusuri ng kaligtasan ng nilalaman. Paki-rephrase at subukan muli.</string>
     <string name="ai_chat_stream_interrupted">Naputol ang koneksyon bago matapos ang sagot. Pakisubukang muli.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
     <string name="ai_model_default_pikafish_title">Pikafish</string>

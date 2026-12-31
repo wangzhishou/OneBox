@@ -1729,6 +1729,7 @@
     <string name="app_update_open_failed">更新リンクを開けませんでした。ブラウザやアプリストアを確認して再試行するか、アプリを終了してください。</string>
     <string name="app_update_exit_app">アプリを終了</string>
     <string name="ai_error_content_filtered">モデル提供元のコンテンツ安全ポリシーによりリクエストがブロックされました。表現を変えて再度お試しください。</string>
+    <string name="ai_error_gateway_blocked">コンテンツ安全審査によってブロックされました。表現を変えて再度お試しください。</string>
     <string name="ai_chat_stream_interrupted">回答が完了する前に接続が切断されました。もう一度お試しください。</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
     <string name="ai_model_default_pikafish_title">Pikafish</string>

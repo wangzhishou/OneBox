@@ -1728,6 +1728,7 @@
     <string name="app_update_open_failed">Не удалось открыть ссылку обновления. Проверьте браузер или магазин приложений и повторите попытку либо выйдите из приложения.</string>
     <string name="app_update_exit_app">Выйти из приложения</string>
     <string name="ai_error_content_filtered">Запрос заблокирован политикой безопасности контента поставщика модели. Переформулируйте и попробуйте снова.</string>
+    <string name="ai_error_gateway_blocked">Заблокировано проверкой безопасности контента. Измените формулировку и повторите попытку.</string>
     <string name="ai_chat_stream_interrupted">Соединение прервано до завершения ответа. Попробуйте ещё раз.</string>
     <string name="ai_engine_seed_pikafish_title">Pikafish</string>
     <string name="ai_model_default_pikafish_title">Pikafish</string>

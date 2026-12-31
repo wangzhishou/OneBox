@@ -790,6 +790,7 @@
     <string name="mini_program_remember_choice">เปิดมินิโปรแกรม WeChat อย่างรวดเร็วหรือไม่</string>
     <string name="ai_error_sensitive">เพื่อความปลอดภัยของเนื้อหา ผลลัพธ์บางส่วนยังไม่แสดงในขณะนี้</string>
     <string name="ai_error_content_filtered">คำขอถูกบล็อกโดยนโยบายความปลอดภัยของเนื้อหาจากผู้ให้บริการโมเดล โปรดปรับถ้อยคำแล้วลองอีกครั้ง</string>
+    <string name="ai_error_gateway_blocked">ถูกบล็อกโดยการตรวจสอบความปลอดภัยของเนื้อหา โปรดปรับถ้อยคำแล้วลองอีกครั้ง</string>
     <string name="ai_error_insufficient_system_resource">ทรัพยากรการประมวลผลของระบบไม่เพียงพอ การสร้างถูกขัดจังหวะ</string>
     <string name="ai_error_unknown">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ!</string>
     <string name="ai_chat_expanded_reasoning_chat">แสดงกระบวนการประมวลผล</string>

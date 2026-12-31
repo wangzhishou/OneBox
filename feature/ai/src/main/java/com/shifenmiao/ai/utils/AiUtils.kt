@@ -603,6 +603,11 @@ object AiUtils {
      */
     const val ERROR_CODE_CONTENT_FILTER = -100
 
+    /** 网关自身安全审核拦截（model=aigc-guard）专用错误码与标识，区别于模型服务商 content_filter。 */
+    const val ERROR_CODE_GATEWAY_AUDIT_BLOCK = -101
+    const val GATEWAY_AUDIT_MODEL = "aigc-guard"
+    const val ERROR_CODE_NAME_GATEWAY_AUDIT_BLOCKED = "GATEWAY_AUDIT_BLOCKED"
+
     /** 判断上游错误文本是否为内容风控拒绝(兼容各 provider 文案特征) */
     fun isContentFilterRejection(text: String): Boolean {
         val lower = text.lowercase()
@@ -615,7 +620,25 @@ object AiUtils {
     fun contentFilterErrorMessage(): String =
         AppContext.getString(R.string.ai_error_content_filtered)
 
+    fun gatewayAuditBlockMessage(): String =
+        AppContext.getString(R.string.ai_error_gateway_blocked)
+
     fun transformChatCompletion(chatCompletionChunk: ChatCompletionChunk): ChatCompletionChunk {
+        // 网关已下发结构化错误码时不再覆盖，保留网关文案（debug 包内含命中词与审核来源）。
+        if (chatCompletionChunk.errorCode != 0) return chatCompletionChunk
+
+        if (chatCompletionChunk.model == GATEWAY_AUDIT_MODEL) {
+            val choice = chatCompletionChunk.choices.firstOrNull()
+            val content = choice?.delta?.content?.takeIf { it.isNotBlank() }
+                ?: choice?.message?.content?.takeIf { it.isNotBlank() }
+            chatCompletionChunk.errorCode = ERROR_CODE_GATEWAY_AUDIT_BLOCK
+            chatCompletionChunk.errorCodeName = ERROR_CODE_NAME_GATEWAY_AUDIT_BLOCKED
+            chatCompletionChunk.errorMsg = chatCompletionChunk.errorMsg.takeIf { it.isNotBlank() }
+                ?: content
+                ?: gatewayAuditBlockMessage()
+            return chatCompletionChunk
+        }
+
         chatCompletionChunk.choices.let { choice ->
             if (choice.isNotEmpty()) {
                 choice[0].finishReason?.let {
