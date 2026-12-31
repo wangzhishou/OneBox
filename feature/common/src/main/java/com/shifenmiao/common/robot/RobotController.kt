@@ -20,11 +20,13 @@
 package com.shifenmiao.common.robot
 
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.logic.AppComponent
@@ -187,28 +189,46 @@ object RobotController {
         appComponent: AppComponent,
     ) {
         if (!slotCoordinates.isAttached) return
-        if (slotCoordinates.size.width <= 0 || slotCoordinates.size.height <= 0) return
+        val rootCoordinates = slotCoordinates.findRootCoordinates()
+        updateRobotDockSlot(
+            slotTopLeftInRoot = slotCoordinates.positionInRoot(),
+            slotSize = slotCoordinates.size,
+            screenSize = rootCoordinates.size,
+            localDensity = localDensity,
+            appComponent = appComponent,
+        )
+    }
+
+    /**
+     * 使用已完成转场剥离的静态根节点坐标更新机器人停靠位置与缩放比例。
+     */
+    fun updateRobotDockSlot(
+        slotTopLeftInRoot: Offset,
+        slotSize: IntSize,
+        screenSize: IntSize,
+        localDensity: Density,
+        appComponent: AppComponent,
+    ) {
+        if (slotSize.width <= 0 || slotSize.height <= 0) return
+
+        val screenWidth = screenSize.width.toFloat()
+        val screenHeight = screenSize.height.toFloat()
+        if (screenWidth <= 0f || screenHeight <= 0f) return
 
         val robotState = appComponent.robotState.value
         val shouldShow = !robotState.disabled
 
-        val rootCoordinates = slotCoordinates.findRootCoordinates()
-        val positionInRoot = slotCoordinates.positionInRoot()
-        val screenWidth = rootCoordinates.size.width.toFloat()
-        val screenHeight = rootCoordinates.size.height.toFloat()
-        if (screenWidth <= 0f || screenHeight <= 0f) return
-
         with(localDensity) {
             val robotBodySize = robotState.size.toPx()
-            val slotMinPx = minOf(slotCoordinates.size.width, slotCoordinates.size.height).toFloat()
             val visualHeightFraction =
                 (ASSISTANT_VISUAL_BOTTOM_FRACTION - ASSISTANT_VISUAL_HEAD_TOP_FRACTION).coerceAtLeast(0.4f)
             val visualBodyHeightPx = robotBodySize * visualHeightFraction
-            val dockScale = (slotMinPx * 0.92f / visualBodyHeightPx).coerceIn(0.48f, 1.0f)
+            val targetVisualHeightPx = slotSize.height.toFloat() * 0.96f
+            val dockScale = (targetVisualHeightPx / visualBodyHeightPx).coerceIn(0.45f, 1.0f)
 
             val effectiveBodySizePx = robotBodySize * dockScale
-            val slotCenterX = positionInRoot.x + slotCoordinates.size.width / 2f
-            val slotCenterY = positionInRoot.y + slotCoordinates.size.height / 2f
+            val slotCenterX = slotTopLeftInRoot.x + slotSize.width / 2f
+            val slotCenterY = slotTopLeftInRoot.y + slotSize.height / 2f
             val visualCenterFraction = (ASSISTANT_VISUAL_HEAD_TOP_FRACTION + ASSISTANT_VISUAL_BOTTOM_FRACTION) / 2f
 
             val targetTopLeftX = slotCenterX - effectiveBodySizePx / 2f

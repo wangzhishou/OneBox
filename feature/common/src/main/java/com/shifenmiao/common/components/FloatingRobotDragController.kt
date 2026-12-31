@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,6 +53,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
@@ -156,34 +156,75 @@ fun FloatingRobotDragController(
     val activeBurstMotion = dragState.bounceMotion ?: extraBurstMotion
     val activeBurstToken = dragState.bounceToken + extraBurstToken
 
-    // 直接在目标停靠位淡入淡出，彻底取消顶部飞入/飞出弹跳动画
-    AnimatedVisibility(
-        visible = robotState.visible,
-        enter = fadeIn(animationSpec = tween(160)),
-        exit = fadeOut(animationSpec = tween(120)),
+    // 用普通 Box + LocalWindowInfo 首帧同步获取容器尺寸，既避免 BoxWithConstraints 的 SubcomposeLayout 启动开销，
+    // 又消除 onSizeChanged 滞后 1 帧导致的 (0, 0) 闪跳；初值对齐 windowContainerSize 可避免冷启首帧额外重组。
+    val windowContainerSize = LocalWindowInfo.current.containerSize
+    var containerSize by remember(windowContainerSize) { mutableStateOf(windowContainerSize) }
+    val isReadyToShow = robotState.visible &&
+        robotState.isInitialized &&
+        robotState.hasComputedInitialPosition &&
+        containerSize.width > 0 &&
+        containerSize.height > 0
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics { testTag = PopupOverlayRoles.AUTOMATION_IGNORE_SEMANTICS_TAG }
+            .onSizeChanged { size ->
+                if (size.width > 0 && size.height > 0 && containerSize != size) {
+                    containerSize = size
+                }
+            },
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .semantics { testTag = PopupOverlayRoles.AUTOMATION_IGNORE_SEMANTICS_TAG }
-                .onSizeChanged { dragState.updateContainerSize(it) },
+        // 直接在目标停靠位淡入淡出，彻底取消顶部飞入/飞出弹跳动画
+        AnimatedVisibility(
+            visible = isReadyToShow,
+            enter = fadeIn(animationSpec = tween(160)),
+            exit = fadeOut(animationSpec = tween(120)),
         ) {
-            if (robotState.isInitialized && robotState.hasComputedInitialPosition) {
-                val animatedOffset = dragState.animatedOffset(disableAnimation = false)
+            val animatedDockScale by animateFloatAsState(
+                targetValue = if (isDraggingOrFlinging) 1f else robotState.scale.coerceIn(0.45f, 1.2f),
+                animationSpec = spring(
+                    dampingRatio = 0.78f,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+                label = "robot_dock_scale",
+            )
+            val effectiveSize = robotState.size * animatedDockScale
+            val effectiveSizePx = with(density) { effectiveSize.roundToPx() }.coerceAtLeast(1)
+            val robotSize = IntSize(effectiveSizePx, effectiveSizePx)
+
+            dragState.syncFrameMetrics(
+                robotState = robotState,
+                containerSize = containerSize,
+                robotSize = robotSize,
+                safeTopPx = safeTopPx,
+                safeBottomPx = safeBottomPx,
+            )
+
+            Box(modifier = Modifier.fillMaxSize()) {
+                val animatedOffset = dragState.animatedOffset(
+                    robotState = robotState,
+                    containerSize = containerSize,
+                    robotSize = robotSize,
+                    safeTopPx = safeTopPx,
+                    safeBottomPx = safeBottomPx,
+                    disableAnimation = false,
+                )
                 val kitesOnLeft = resolveKitesOnLeft(
-                    containerWidth = dragState.containerSize.width,
+                    containerWidth = containerSize.width,
                     anchorTopLeftX = animatedOffset.x,
-                    anchorWidth = dragState.robotSize.width,
+                    anchorWidth = robotSize.width,
                 )
 
                 // 1. 「放风筝」漂浮快捷菜单浮层（自动散落屏幕空白处，带 AlertDialog 同款压暗遮罩）
                 AnchoredKiteQuickMenuOverlay(
                     expanded = showQuickMenu,
-                    containerSize = dragState.containerSize,
+                    containerSize = containerSize,
                     safeTopPx = safeTopPx,
                     safeBottomPx = safeBottomPx,
                     anchorTopLeft = animatedOffset,
-                    anchorSize = dragState.robotSize,
+                    anchorSize = robotSize,
                     onDismiss = { showQuickMenu = false },
                     onAction = { kiteAction ->
                         showQuickMenu = false
@@ -255,9 +296,9 @@ fun FloatingRobotDragController(
                         }
                     },
                     onCompletedBubbleClick = openAiChat,
+                    effectiveSizeOverride = effectiveSize,
                     modifier = Modifier
                         .offset { animatedOffset }
-                        .onSizeChanged { dragState.updateRobotSize(it) }
                         .pointerInput(Unit) {
                             val velocityTracker = VelocityTracker()
                             var trackedPosition = Offset.Zero
@@ -301,11 +342,11 @@ fun FloatingRobotDragController(
                     visible = bubbleVisible,
                     text = bubbleText,
                     isStreaming = isStreaming,
-                    containerSize = dragState.containerSize,
+                    containerSize = containerSize,
                     safeTopPx = safeTopPx,
                     safeBottomPx = safeBottomPx,
                     anchorTopLeft = animatedOffset,
-                    anchorSize = dragState.robotSize,
+                    anchorSize = robotSize,
                     onClick = bubbleOnClick,
                 )
             }
@@ -332,8 +373,8 @@ private fun rememberRobotDragState(
         haptic = haptic,
     )
 }.apply {
-    LaunchedEffect(robotState) {
-        updateRobotState(robotState)
+    LaunchedEffect(robotState.offsetXPercent, robotState.offsetYPercent) {
+        onRobotOffsetChanged(robotState)
     }
     LaunchedEffect(safeTopPx, safeBottomPx) {
         updateSafeInsets(safeTopPx, safeBottomPx)
@@ -350,16 +391,12 @@ private class RobotDragState(
     private val physicsConfig = FloatingPhysicsConfig()
     private var flingJob: Job? = null
 
-    private var currentRobotState by mutableStateOf(RobotState())
-
-    var containerSize by mutableStateOf(IntSize.Zero)
-        private set
-
-    var robotSize by mutableStateOf(IntSize.Zero)
-        private set
-
-    private var safeTopPx by mutableFloatStateOf(0f)
-    private var safeBottomPx by mutableFloatStateOf(0f)
+    /** 最新帧同步快照（纯普通字段，组合期直接更新零延迟、零额外重组，供手势回调读取） */
+    private var latestRobotState: RobotState = RobotState()
+    private var latestContainerSize: IntSize = IntSize.Zero
+    private var latestRobotSize: IntSize = IntSize.Zero
+    private var latestSafeTopPx: Float = 0f
+    private var latestSafeBottomPx: Float = 0f
 
     private var dragOffsetX by mutableFloatStateOf(0f)
     private var dragOffsetY by mutableFloatStateOf(0f)
@@ -389,18 +426,33 @@ private class RobotDragState(
         private set
 
     private var pendingDragEnd by mutableStateOf(false)
-    private var lastOffsetXPercent by mutableFloatStateOf(Float.NaN)
-    private var lastOffsetYPercent by mutableFloatStateOf(Float.NaN)
+    private var lastOffsetXPercent = Float.NaN
+    private var lastOffsetYPercent = Float.NaN
 
-    private val isDirectPositioning by derivedStateOf {
-        currentRobotState.isDragging || isFlinging || pendingDragEnd
+    fun syncFrameMetrics(
+        robotState: RobotState,
+        containerSize: IntSize,
+        robotSize: IntSize,
+        safeTopPx: Float,
+        safeBottomPx: Float,
+    ) {
+        latestRobotState = robotState
+        latestContainerSize = containerSize
+        latestRobotSize = robotSize
+        latestSafeTopPx = safeTopPx
+        latestSafeBottomPx = safeBottomPx
     }
 
-    private fun dragSafeBounds(): FloatingPhysicsBounds {
+    private fun dragSafeBounds(
+        containerSize: IntSize = latestContainerSize,
+        robotSize: IntSize = latestRobotSize,
+        safeTopPx: Float = latestSafeTopPx,
+        safeBottomPx: Float = latestSafeBottomPx,
+    ): FloatingPhysicsBounds {
         val maxX = (containerSize.width - robotSize.width).toFloat().coerceAtLeast(0f)
         // 扣除机器人画布顶部的透明留白，允许视觉头顶贴近或微探顶部状态栏区域
         val minY = (safeTopPx - robotSize.height * ASSISTANT_VISUAL_HEAD_TOP_FRACTION).coerceAtLeast(0f)
-        val maxY = (containerSize.height - safeBottomPx - robotSize.height).toFloat().coerceAtLeast(minY)
+        val maxY = (containerSize.height - safeBottomPx - robotSize.height).coerceAtLeast(minY)
         return FloatingPhysicsBounds(
             minX = 0f,
             maxX = maxX,
@@ -409,42 +461,61 @@ private class RobotDragState(
         )
     }
 
-    private val offsetX by derivedStateOf {
-        if (containerSize.width > 0 && robotSize.width > 0) {
-            val minX = -robotSize.width / 2f
-            val maxX = containerSize.width - robotSize.width / 2f
-            val range = maxX - minX
-            val raw = (minX + range * currentRobotState.offsetXPercent).coerceIn(minX, maxX)
-            if (currentRobotState.hasBeenDragged) {
-                raw.coerceIn(0f, (containerSize.width - robotSize.width).toFloat().coerceAtLeast(0f))
-            } else {
-                raw
-            }
-        } else 0f
+    private fun computeOffsetX(
+        robotState: RobotState,
+        containerSize: IntSize,
+        robotSize: IntSize,
+    ): Float {
+        if (containerSize.width <= 0 || robotSize.width <= 0) return 0f
+        val minX = -robotSize.width / 2f
+        val maxX = containerSize.width - robotSize.width / 2f
+        val range = maxX - minX
+        val raw = (minX + range * robotState.offsetXPercent).coerceIn(minX, maxX)
+        return if (robotState.hasBeenDragged) {
+            raw.coerceIn(0f, (containerSize.width - robotSize.width).toFloat().coerceAtLeast(0f))
+        } else {
+            raw
+        }
     }
 
-    private val offsetY by derivedStateOf {
-        if (containerSize.height > 0 && robotSize.height > 0) {
-            val minY = -robotSize.height / 2f
-            val maxY = containerSize.height - robotSize.height / 2f
-            val range = maxY - minY
-            val raw = (minY + range * currentRobotState.offsetYPercent).coerceIn(minY, maxY)
-            if (currentRobotState.hasBeenDragged) {
-                val bounds = dragSafeBounds()
-                raw.coerceIn(bounds.minY, bounds.maxY)
-            } else {
-                raw
-            }
-        } else 0f
+    private fun computeOffsetY(
+        robotState: RobotState,
+        containerSize: IntSize,
+        robotSize: IntSize,
+        safeTopPx: Float,
+        safeBottomPx: Float,
+    ): Float {
+        if (containerSize.height <= 0 || robotSize.height <= 0) return 0f
+        val minY = -robotSize.height / 2f
+        val maxY = containerSize.height - robotSize.height / 2f
+        val range = maxY - minY
+        val raw = (minY + range * robotState.offsetYPercent).coerceIn(minY, maxY)
+        return if (robotState.hasBeenDragged) {
+            val bounds = dragSafeBounds(containerSize, robotSize, safeTopPx, safeBottomPx)
+            raw.coerceIn(bounds.minY, bounds.maxY)
+        } else {
+            raw
+        }
     }
 
     @Composable
-    fun animatedOffset(disableAnimation: Boolean): IntOffset {
+    fun animatedOffset(
+        robotState: RobotState,
+        containerSize: IntSize,
+        robotSize: IntSize,
+        safeTopPx: Float,
+        safeBottomPx: Float,
+        disableAnimation: Boolean,
+    ): IntOffset {
+        val offsetX = computeOffsetX(robotState, containerSize, robotSize)
+        val offsetY = computeOffsetY(robotState, containerSize, robotSize, safeTopPx, safeBottomPx)
+
         if (isFlinging) {
             return IntOffset(physicsX.roundToInt(), physicsY.roundToInt())
         }
+        val isDirectPositioning = robotState.isDragging || isFlinging || pendingDragEnd
         if (isDirectPositioning) {
-            val bounds = dragSafeBounds()
+            val bounds = dragSafeBounds(containerSize, robotSize, safeTopPx, safeBottomPx)
             val clampedX = if (containerSize.width > 0 && robotSize.width > 0) {
                 (offsetX + dragOffsetX).coerceIn(bounds.minX, bounds.maxX)
             } else {
@@ -457,11 +528,7 @@ private class RobotDragState(
             }
             return IntOffset(clampedX.roundToInt(), clampedY.roundToInt())
         }
-        if (disableAnimation) {
-            return IntOffset(offsetX.roundToInt(), offsetY.roundToInt())
-        }
-
-        if (!currentRobotState.hasBeenDragged) {
+        if (disableAnimation || !robotState.hasBeenDragged) {
             return IntOffset(offsetX.roundToInt(), offsetY.roundToInt())
         }
         val x by animateFloatAsState(
@@ -483,22 +550,13 @@ private class RobotDragState(
         return IntOffset(x.roundToInt(), y.roundToInt())
     }
 
-    fun updateContainerSize(size: IntSize) {
-        containerSize = size
-    }
-
-    fun updateRobotSize(size: IntSize) {
-        robotSize = size
-    }
-
     fun updateSafeInsets(topPx: Float, bottomPx: Float) {
-        safeTopPx = topPx
-        safeBottomPx = bottomPx
+        latestSafeTopPx = topPx
+        latestSafeBottomPx = bottomPx
     }
 
-    fun updateRobotState(state: RobotState) {
-        currentRobotState = state
-
+    fun onRobotOffsetChanged(state: RobotState) {
+        latestRobotState = state
         if (pendingDragEnd) {
             val xChanged = lastOffsetXPercent.isNaN() || lastOffsetXPercent != state.offsetXPercent
             val yChanged = lastOffsetYPercent.isNaN() || lastOffsetYPercent != state.offsetYPercent
@@ -513,11 +571,19 @@ private class RobotDragState(
     }
 
     fun onDragStart() {
+        val currentOffsetX = computeOffsetX(latestRobotState, latestContainerSize, latestRobotSize)
+        val currentOffsetY = computeOffsetY(
+            latestRobotState,
+            latestContainerSize,
+            latestRobotSize,
+            latestSafeTopPx,
+            latestSafeBottomPx,
+        )
         if (isFlinging) {
             flingJob?.cancel()
             isFlinging = false
-            dragOffsetX = physicsX - offsetX
-            dragOffsetY = physicsY - offsetY
+            dragOffsetX = physicsX - currentOffsetX
+            dragOffsetY = physicsY - currentOffsetY
         } else {
             dragOffsetX = 0f
             dragOffsetY = 0f
@@ -540,15 +606,25 @@ private class RobotDragState(
     }
 
     fun onDragEnd(velocityX: Float, velocityY: Float) {
+        val containerSize = latestContainerSize
+        val robotSize = latestRobotSize
         if (containerSize.width <= 0 || containerSize.height <= 0 || robotSize.width <= 0 || robotSize.height <= 0) {
             resetDragMotion()
             onDragCancel.invoke()
             return
         }
 
-        val bounds = dragSafeBounds()
-        val startX = (offsetX + dragOffsetX).coerceIn(bounds.minX, bounds.maxX)
-        val startY = (offsetY + dragOffsetY).coerceIn(bounds.minY, bounds.maxY)
+        val currentOffsetX = computeOffsetX(latestRobotState, containerSize, robotSize)
+        val currentOffsetY = computeOffsetY(
+            latestRobotState,
+            containerSize,
+            robotSize,
+            latestSafeTopPx,
+            latestSafeBottomPx,
+        )
+        val bounds = dragSafeBounds(containerSize, robotSize, latestSafeTopPx, latestSafeBottomPx)
+        val startX = (currentOffsetX + dragOffsetX).coerceIn(bounds.minX, bounds.maxX)
+        val startY = (currentOffsetY + dragOffsetY).coerceIn(bounds.minY, bounds.maxY)
 
         physicsX = startX
         physicsY = startY
@@ -579,19 +655,29 @@ private class RobotDragState(
                     bounceToken += 1
                 },
                 onSettle = { finalX, finalY ->
-                    val minX = -robotSize.width / 2f
-                    val maxX = containerSize.width - robotSize.width / 2f
+                    val settleContainer = latestContainerSize
+                    val settleRobot = latestRobotSize
+                    val minX = -settleRobot.width / 2f
+                    val maxX = settleContainer.width - settleRobot.width / 2f
                     val xRange = (maxX - minX).takeIf { it > 0f } ?: 1f
 
-                    val minY = -robotSize.height / 2f
-                    val maxY = containerSize.height - robotSize.height / 2f
+                    val minY = -settleRobot.height / 2f
+                    val maxY = settleContainer.height - settleRobot.height / 2f
                     val yRange = (maxY - minY).takeIf { it > 0f } ?: 1f
 
                     val percentX = ((finalX - minX) / xRange).coerceIn(0f, 1f)
                     val percentY = ((finalY - minY) / yRange).coerceIn(0f, 1f)
 
-                    dragOffsetX = finalX - offsetX
-                    dragOffsetY = finalY - offsetY
+                    val baseOffsetX = computeOffsetX(latestRobotState, settleContainer, settleRobot)
+                    val baseOffsetY = computeOffsetY(
+                        latestRobotState,
+                        settleContainer,
+                        settleRobot,
+                        latestSafeTopPx,
+                        latestSafeBottomPx,
+                    )
+                    dragOffsetX = finalX - baseOffsetX
+                    dragOffsetY = finalY - baseOffsetY
                     isFlinging = false
                     pendingDragEnd = true
                     resetDragMotion()

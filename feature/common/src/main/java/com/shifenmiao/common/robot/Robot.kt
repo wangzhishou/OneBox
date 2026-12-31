@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifenmiao.core.R
@@ -97,6 +98,7 @@ fun FloatingRobot(
     bubbleTipState: BubbleTipState = rememberBubbleTipState(),
     onLongPress: () -> Unit = {},
     onCompletedBubbleClick: () -> Unit = onRobotClick,
+    effectiveSizeOverride: Dp? = null,
     avatarRenderer: AssistantAvatarRenderer = AssistantAvatarRegistry.activeRenderer,
 ) {
     val isStreaming = streamingMessage != null
@@ -236,15 +238,17 @@ fun FloatingRobot(
     }
 
     // 停靠态按槽位尺寸等比缩放外框与触摸热区，既不误抢下方抽屉/邻近按钮点击，拖离瞬间又能以中心锚点零跳变恢复全尺寸
-    val animatedDockScale by animateFloatAsState(
-        targetValue = if (isDragging) 1f else robotState.scale.coerceIn(0.45f, 1.2f),
-        animationSpec = spring(
-            dampingRatio = 0.78f,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "robot_dock_scale",
-    )
-    val effectiveSize = robotState.size * animatedDockScale
+    val effectiveSize = effectiveSizeOverride ?: run {
+        val animatedDockScale by animateFloatAsState(
+            targetValue = if (isDragging) 1f else robotState.scale.coerceIn(0.45f, 1.2f),
+            animationSpec = spring(
+                dampingRatio = 0.78f,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+            label = "robot_dock_scale",
+        )
+        robotState.size * animatedDockScale
+    }
 
     Box(
         modifier = modifier.size(effectiveSize),

@@ -197,8 +197,10 @@ private fun AppContentImpl(
             rootComponent.globalAIChatComponent
         } else null
 
-        // 只订阅机器人状态，其余流在下方按需订阅
-        val robotState by appComponent.robotState.collectAsState()
+        // 仅订阅机器人禁用开关，避免滚屏折叠标题栏或拖拽更新坐标时触发 AppContent/AppShellContent 整树重组
+        val isRobotDisabled = remember(appComponent) {
+            appComponent.robotState.map { it.disabled }.distinctUntilChanged()
+        }.collectAsState(initial = appComponent.robotState.value.disabled).value
 
         AppShellContent(
             rootComponent = rootComponent,
@@ -210,7 +212,7 @@ private fun AppContentImpl(
             shouldAttachGlobalAIHost = shouldAttachGlobalAIHost,
             shouldAttachGlobalToolInteractionHost = shouldAttachGlobalToolInteractionHost,
             aiChatComponent = aiChatComponent,
-            robotState = robotState,
+            isRobotDisabled = isRobotDisabled,
         )
 
         if (startupPhase.isAtLeast(StartupPhase.OVERLAY_MOUNTED)) {
@@ -234,7 +236,7 @@ private fun AppShellContent(
     shouldAttachGlobalAIHost: Boolean,
     shouldAttachGlobalToolInteractionHost: Boolean,
     aiChatComponent: AIChatComponent?,
-    robotState: com.shifenmiao.model.state.RobotState,
+    isRobotDisabled: Boolean,
 ) {
     val isSystemFloatingRobotRunning by com.wanbaohe.app.service.FloatingRobotService.isRunning.collectAsState()
     val currentColorScheme = androidx.compose.material3.MaterialTheme.colorScheme
@@ -286,26 +288,29 @@ private fun AppShellContent(
 
     // ── PiP 模式（仅在无悬浮窗权限时作为兜底）：只显示机器人，跳过所有导航 UI ──
     if (isInPipMode) {
-        val pipRobotState = robotState.copy(
-            visible = true,
-            isInitialized = true,
-            hasComputedInitialPosition = true,
-            hasBeenDragged = false,
-            offsetXPercent = 0.5f,
-            offsetYPercent = 0.65f,
-            scale = 1.0f,
-            isDragging = false
-        )
+        val pipRobotState = remember(isRobotDisabled) {
+            appComponent.robotState.value.copy(
+                disabled = isRobotDisabled,
+                visible = true,
+                isInitialized = true,
+                hasComputedInitialPosition = true,
+                hasBeenDragged = false,
+                offsetXPercent = 0.5f,
+                offsetYPercent = 0.65f,
+                scale = 1.0f,
+                isDragging = false
+            )
+        }
         StreamingRobotController(
             appComponent = appComponent,
-            robotState = pipRobotState,
+            robotStateOverride = pipRobotState,
             isViewingAIChat = false
         )
         return
     }
 
     var isRobotQuickMenuOpen by remember { mutableStateOf(false) }
-    val isInAppRobotActive = !robotState.disabled && !isSystemFloatingRobotRunning
+    val isInAppRobotActive = !isRobotDisabled && !isSystemFloatingRobotRunning
     val suppressOverlaysForAutomation by rootComponent.uiAutomationHostCoordinator.suppressShellOverlays.collectAsState()
 
     LaunchedEffect(isInAppRobotActive) {
@@ -344,7 +349,6 @@ private fun AppShellContent(
         if (isInAppRobotActive && !suppressOverlaysForAutomation) {
             StreamingRobotController(
                 appComponent = appComponent,
-                robotState = robotState,
                 isViewingAIChat = showAIChatOverlay || isAITabChatScreen,
                 onQuickMenuOpenChange = { isRobotQuickMenuOpen = it },
             )
@@ -732,10 +736,11 @@ private fun SyncAssistantLiveStatus(
 @Composable
 private fun StreamingRobotController(
     appComponent: AppComponent,
-    robotState: com.shifenmiao.model.state.RobotState,
     isViewingAIChat: Boolean,
+    robotStateOverride: com.shifenmiao.model.state.RobotState? = null,
     onQuickMenuOpenChange: (Boolean) -> Unit = {},
 ) {
+    val robotState = robotStateOverride ?: appComponent.robotState.collectAsState().value
     val liveStatus by com.wanbaohe.common.robot.AssistantLiveStatusBus.status.collectAsState()
     val isChatActiveOutsideView = liveStatus.isChatActive && !isViewingAIChat
 

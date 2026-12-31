@@ -56,6 +56,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,8 +66,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.IntSize
 import com.wanbaohe.core.ui.widget.enhanced.OverlayScrimAlpha
 import com.wanbaohe.core.ui.widget.enhanced.behindCreatePanel
 import com.wanbaohe.core.ui.widget.enhanced.isOverlayGlassAvailable
@@ -595,6 +600,17 @@ private fun BottomNavigationLayout(
     }
 }
 
+/**
+ * 静态导航内容宿主（位于 Decompose `Children` 动画层外侧）在窗口根节点下的原点与屏幕尺寸。
+ * 供首页停靠槽位将局部坐标直接映射到静止后的根坐标，免疫页面返回时的 `slide + scale` 转场变形。
+ */
+internal class NavigationContentHostMetrics {
+    var originInRoot by mutableStateOf(Offset.Zero)
+    var rootSize by mutableStateOf(IntSize.Zero)
+}
+
+internal val LocalNavigationContentHostMetrics = compositionLocalOf { NavigationContentHostMetrics() }
+
 @Composable
 private fun NavigationContent(
     childStack: ChildStack<Screen, NavigationChild>,
@@ -613,17 +629,35 @@ private fun NavigationContent(
         appComponent.setRobotRouteVisible(currentScreen.simpleName == Screen.NewApp().simpleName)
     }
 
-    Children(
-        stack = childStack,
-        modifier = modifier,
-        animation = toolboxPredictiveBackAnimation(
-            backHandler = rootComponent.backHandler,
-            onBack = rootComponent::navigateBack
-        ),
-        content = { child ->
-            child.instance.Content()
+    val hostMetrics = remember { NavigationContentHostMetrics() }
+    Box(
+        modifier = modifier.onGloballyPositioned { coords ->
+            if (coords.isAttached) {
+                val origin = coords.positionInRoot()
+                val rootSize = coords.findRootCoordinates().size
+                if (hostMetrics.originInRoot != origin) {
+                    hostMetrics.originInRoot = origin
+                }
+                if (hostMetrics.rootSize != rootSize) {
+                    hostMetrics.rootSize = rootSize
+                }
+            }
         }
-    )
+    ) {
+        CompositionLocalProvider(LocalNavigationContentHostMetrics provides hostMetrics) {
+            Children(
+                stack = childStack,
+                modifier = Modifier.fillMaxSize(),
+                animation = toolboxPredictiveBackAnimation(
+                    backHandler = rootComponent.backHandler,
+                    onBack = rootComponent::navigateBack
+                ),
+                content = { child ->
+                    child.instance.Content()
+                }
+            )
+        }
+    }
 }
 
 @Composable

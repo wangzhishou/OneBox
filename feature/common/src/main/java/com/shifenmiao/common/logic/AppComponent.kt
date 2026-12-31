@@ -85,9 +85,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.abs
 import kotlin.math.sqrt
 
 class AppComponent @AssistedInject internal constructor(
@@ -622,54 +624,58 @@ class AppComponent @AssistedInject internal constructor(
     }
 
     fun setRobotOffsetPercent(offsetXPercent: Float, offsetYPercent: Float) {
-        componentScope.launch {
-            _robotState.value = _robotState.value.copy(
+        _robotState.update { current ->
+            current.copy(
                 offsetXPercent = offsetXPercent,
-                offsetYPercent = offsetYPercent
+                offsetYPercent = offsetYPercent,
             )
         }
     }
 
     fun setIsInitialized(b: Boolean) {
-        componentScope.launch {
-            _robotState.value = _robotState.value.copy(
-                isInitialized = b
-            )
+        _robotState.update { current ->
+            current.copy(isInitialized = b)
         }
     }
 
     fun setRobotScale(scale: Float) {
-        componentScope.launch {
-            _robotState.value = _robotState.value.copy(
-                scale = scale
-            )
+        _robotState.update { current ->
+            current.copy(scale = scale)
         }
     }
 
     fun toggleRobotVisibility(b: Boolean) {
-        componentScope.launch {
-            val current = _robotState.value
+        _robotState.update { current ->
             val nextVisible = b && canShowRobotNow(current)
-            _robotState.value = current.copy(
-                visible = nextVisible,
-                scale = if (current.hasBeenDragged) current.scale else 1f,
-            )
+            if (current.visible == nextVisible) {
+                current
+            } else {
+                // 保持当前停靠缩放比例（dockScale），避免开关抽屉后被强重置回 1.0f 撑大错位
+                current.copy(visible = nextVisible)
+            }
         }
     }
 
     fun setRobotRouteVisible(allowed: Boolean) {
         robotAllowedByRoute = allowed
-        val current = _robotState.value
-        _robotState.value = current.copy(
-            visible = allowed && canShowRobotNow(current),
-            scale = if (current.hasBeenDragged) current.scale else 1f,
-        )
+        _robotState.update { current ->
+            val nextVisible = allowed && canShowRobotNow(current)
+            if (current.visible == nextVisible) {
+                current
+            } else {
+                // 离开或返回首页时保持已有 dockScale 与坐标，避免淡出膨胀或返回先变大再缩回的闪烁跳动
+                current.copy(visible = nextVisible)
+            }
+        }
     }
 
     fun restoreRobotVisibility() {
-        val current = _robotState.value
-        if (canShowRobotNow(current) && !current.visible) {
-            _robotState.value = current.copy(visible = true)
+        _robotState.update { current ->
+            if (canShowRobotNow(current) && !current.visible) {
+                current.copy(visible = true)
+            } else {
+                current
+            }
         }
     }
 
@@ -685,36 +691,55 @@ class AppComponent @AssistedInject internal constructor(
         isInitialized: Boolean = true,
         hasComputedInitialPosition: Boolean = true,
     ) {
-        val current = _robotState.value
-        val nextVisible = when (visible) {
-            null -> current.visible
-            true -> canShowRobotNow(current)
-            false -> false
-        }
-        val nextX = if (!current.hasBeenDragged && offsetXPercent != null) offsetXPercent else current.offsetXPercent
-        val nextY = if (!current.hasBeenDragged && offsetYPercent != null) offsetYPercent else current.offsetYPercent
-        val nextScale = if (!current.hasBeenDragged) scale else 1f
-        val next = current.copy(
-            visible = nextVisible,
-            offsetXPercent = nextX,
-            offsetYPercent = nextY,
-            scale = nextScale,
-            isInitialized = current.isInitialized || isInitialized,
-            hasComputedInitialPosition = current.hasComputedInitialPosition || hasComputedInitialPosition,
-        )
-        if (next != current) {
-            _robotState.value = next
+        if (!robotAllowedByRoute) return
+        _robotState.update { current ->
+            val nextVisible = when (visible) {
+                null -> current.visible
+                true -> canShowRobotNow(current)
+                false -> false
+            }
+            val lockedToDock = !current.hasBeenDragged && !current.isDragging
+            val firstCompute = !current.hasComputedInitialPosition
+            val nextX = if (lockedToDock && offsetXPercent != null &&
+                (firstCompute || abs(offsetXPercent - current.offsetXPercent) >= 0.0005f)
+            ) {
+                offsetXPercent
+            } else {
+                current.offsetXPercent
+            }
+            val nextY = if (lockedToDock && offsetYPercent != null &&
+                (firstCompute || abs(offsetYPercent - current.offsetYPercent) >= 0.0005f)
+            ) {
+                offsetYPercent
+            } else {
+                current.offsetYPercent
+            }
+            val nextScale = if (lockedToDock) {
+                if (firstCompute || abs(scale - current.scale) >= 0.001f) scale else current.scale
+            } else {
+                1f
+            }
+            val next = current.copy(
+                visible = nextVisible,
+                offsetXPercent = nextX,
+                offsetYPercent = nextY,
+                scale = nextScale,
+                isInitialized = current.isInitialized || isInitialized,
+                hasComputedInitialPosition = current.hasComputedInitialPosition || hasComputedInitialPosition,
+            )
+            if (next == current) current else next
         }
     }
 
     /** 收起隐藏当前应用内悬浮机器人，并重置拖动标记以便下次展开标题栏时自然归位 */
     fun dismissRobot() {
-        _robotState.value = _robotState.value.copy(
-            visible = false,
-            isDragging = false,
-            hasBeenDragged = false,
-            scale = 1f,
-        )
+        _robotState.update { current ->
+            current.copy(
+                visible = false,
+                isDragging = false,
+                hasBeenDragged = false,
+            )
+        }
     }
 
     /**
@@ -725,21 +750,27 @@ class AppComponent @AssistedInject internal constructor(
      * 都应当让机器人可见，以便用户看到 AI 回复进度。
      */
     fun forceShowRobotForStreaming() {
-        componentScope.launch {
-            if (!_robotState.value.disabled) {
-                _robotState.value = _robotState.value.copy(
+        _robotState.update { current ->
+            if (current.disabled) {
+                current
+            } else {
+                val keepDockScale = robotAllowedByRoute &&
+                    !current.hasBeenDragged &&
+                    !current.isDragging &&
+                    current.hasComputedInitialPosition
+                current.copy(
                     visible = true,
-                    scale = 1f,
+                    scale = if (keepDockScale) current.scale else 1f,
                 )
             }
         }
     }
 
     fun setRobotIsDragging(b: Boolean) {
-        componentScope.launch {
-            _robotState.value = _robotState.value.copy(
+        _robotState.update { current ->
+            current.copy(
                 isDragging = b,
-                scale = if (b) 1f else _robotState.value.scale,
+                scale = if (b) 1f else current.scale,
             )
         }
     }
@@ -750,10 +781,10 @@ class AppComponent @AssistedInject internal constructor(
     }
 
     fun setRobotHasBeenDragged(b: Boolean) {
-        componentScope.launch {
-            _robotState.value = _robotState.value.copy(
+        _robotState.update { current ->
+            current.copy(
                 hasBeenDragged = b,
-                scale = if (b) 1f else _robotState.value.scale,
+                scale = if (b) 1f else current.scale,
             )
         }
     }

@@ -42,6 +42,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.logic.AppComponent
@@ -56,10 +57,25 @@ import com.wanbaohe.app.atelier.HorizontalAtelierHeader
 import com.wanbaohe.app.atelier.UnifiedCommandBar
 import com.wanbaohe.app.daily.component.DailyHubComponent
 import com.wanbaohe.app.daily.ui.DailyTabScreen
+import com.wanbaohe.app.navigation.LocalNavigationContentHostMetrics
 import com.wanbaohe.core.ui.utils.helper.isShellPortraitOrientationAsState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+
+/** 非快照坐标缓存，避免 `onGloballyPositioned` 写回时触发 `NewAppScreen` 额外重组。 */
+private class DockCoordsHolder {
+    var screenRoot: LayoutCoordinates? = null
+    var dockSlot: LayoutCoordinates? = null
+}
+
+private data class RobotDockSyncFlags(
+    val disabled: Boolean,
+    val hasBeenDragged: Boolean,
+    val visible: Boolean,
+)
 
 @Composable
 fun NewAppScreen(
@@ -71,7 +87,16 @@ fun NewAppScreen(
 ) {
     val isPortrait by isShellPortraitOrientationAsState()
     val uiState by appComponent.uiState.collectAsState()
-    val robotState by appComponent.robotState.collectAsState()
+    // 仅订阅影响停靠同步的 3 个布尔位，避免滚屏折叠标题栏或拖拽更新坐标时引发首页整页二次重组
+    val robotDockSyncFlags = remember(appComponent) {
+        appComponent.robotState
+            .map { RobotDockSyncFlags(it.disabled, it.hasBeenDragged, it.visible) }
+            .distinctUntilChanged()
+    }.collectAsState(
+        initial = appComponent.robotState.value.let {
+            RobotDockSyncFlags(it.disabled, it.hasBeenDragged, it.visible)
+        },
+    ).value
     val homeHeaderRevealToken by appComponent.homeHeaderRevealToken.collectAsState()
     val externalHomeTabRequest by appComponent.homeTabRequest.collectAsState()
     val coroutineScope = rememberCoroutineScope()
@@ -103,34 +128,64 @@ fun NewAppScreen(
     var selectTabRequest by remember { mutableStateOf<Pair<Int, HomeTabKey>?>(null) }
     var selectTabToken by remember { mutableIntStateOf(0) }
 
-    // 记录最新停靠槽位坐标；离开首页时释放引用并清理搜索锚点
-    var lastDockCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    // 记录首页根节点与停靠槽位坐标；通过静态宿主原点 + 页内局部偏移剥离返回转场 slide/scale 变形
+    val hostMetrics = LocalNavigationContentHostMetrics.current
+    val coordsHolder = remember { DockCoordsHolder() }
     DisposableEffect(Unit) {
         onDispose {
-            lastDockCoords = null
+            coordsHolder.screenRoot = null
+            coordsHolder.dockSlot = null
             RobotController.clearSearchAnchor()
         }
     }
 
-    val onDockSlotPositioned: (LayoutCoordinates) -> Unit = remember(density, appComponent) {
+    val syncDockSlot: (LayoutCoordinates) -> Unit = remember(density, appComponent, hostMetrics, coordsHolder) {
         { coords ->
-            lastDockCoords = coords
-            RobotController.updateRobotDockSlot(
-                slotCoordinates = coords,
-                localDensity = density,
-                appComponent = appComponent,
-            )
+            if (coords.isAttached && coords.size.width > 0 && coords.size.height > 0) {
+                val rootCoords = coordsHolder.screenRoot
+                val hostRootSize = hostMetrics.rootSize
+                val localOffset = if (rootCoords != null && rootCoords.isAttached &&
+                    hostRootSize.width > 0 && hostRootSize.height > 0
+                ) {
+                    runCatching { rootCoords.localPositionOf(coords, Offset.Zero) }.getOrNull()
+                } else {
+                    null
+                }
+                if (localOffset != null) {
+                    RobotController.updateRobotDockSlot(
+                        slotTopLeftInRoot = hostMetrics.originInRoot + localOffset,
+                        slotSize = coords.size,
+                        screenSize = hostRootSize,
+                        localDensity = density,
+                        appComponent = appComponent,
+                    )
+                } else {
+                    RobotController.updateRobotDockSlot(
+                        slotCoordinates = coords,
+                        localDensity = density,
+                        appComponent = appComponent,
+                    )
+                }
+            }
         }
     }
 
-    LaunchedEffect(isPortrait, robotState.disabled, robotState.hasBeenDragged) {
-        val coords = lastDockCoords
+    val onDockSlotPositioned: (LayoutCoordinates) -> Unit = remember(syncDockSlot, coordsHolder) {
+        { coords ->
+            coordsHolder.dockSlot = coords
+            syncDockSlot(coords)
+        }
+    }
+
+    LaunchedEffect(
+        hostMetrics.originInRoot,
+        hostMetrics.rootSize,
+        isPortrait,
+        robotDockSyncFlags,
+    ) {
+        val coords = coordsHolder.dockSlot
         if (coords != null && coords.isAttached) {
-            RobotController.updateRobotDockSlot(
-                slotCoordinates = coords,
-                localDensity = density,
-                appComponent = appComponent,
-            )
+            syncDockSlot(coords)
         }
     }
 
@@ -193,6 +248,13 @@ fun NewAppScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .onGloballyPositioned { coords ->
+                val wasUnset = coordsHolder.screenRoot == null
+                coordsHolder.screenRoot = coords
+                if (wasUnset) {
+                    coordsHolder.dockSlot?.let { syncDockSlot(it) }
+                }
+            }
             .nestedScroll(nestedScrollConnection),
     ) {
         if (isPortrait) {

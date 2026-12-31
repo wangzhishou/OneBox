@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -93,7 +94,6 @@ fun AtelierHeroHeader(
     modifier: Modifier = Modifier,
 ) {
     val clamped = collapsedFraction.coerceIn(0f, 1f)
-    val dockSlotSize = lerp(50.dp, 46.dp, clamped)
     val titleStyle = lerpTextStyle(
         MaterialTheme.typography.headlineSmallEmphasized.copy(
             fontSize = 28.sp,
@@ -134,11 +134,14 @@ fun AtelierHeroHeader(
             )
         }
 
-        // 右上角纯净透明机器人停靠锚点（无盒体、无圆圈，冷启直接落位）
+        // 右上角纯净透明机器人停靠锚点：
+        // 宽度 42dp 与下方抽屉按钮中轴对齐，高度恒定 44dp 使滚屏折叠时 dockScale 不变，
+        // 避免 ModularRobotCanvas 的 drawWithCache 在滑动期间逐帧重建 Path/Brush。
         Box(
             modifier = Modifier
-                .size(dockSlotSize)
-                .onGloballyPositionedDebounced { coords ->
+                .width(42.dp)
+                .height(44.dp)
+                .onGloballyPositioned { coords ->
                     onDockSlotPositioned?.invoke(coords)
                 },
         )
@@ -328,11 +331,11 @@ fun HorizontalAtelierHeader(
 
         Spacer(modifier = Modifier.width(2.dp))
 
-        // 右上角纯净透明机器人停靠锚点（无盒体、无圆圈）
+        // 右上角纯净透明机器人停靠锚点（无盒体、无圆圈，即时同步坐标）
         Box(
             modifier = Modifier
-                .size(54.dp)
-                .onGloballyPositionedDebounced { coords ->
+                .size(46.dp)
+                .onGloballyPositioned { coords ->
                     onDockSlotPositioned?.invoke(coords)
                 },
         )
