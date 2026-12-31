@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Laki 12s</string>
     <string name="pinball_legend_bomb_short">Sabog</string>
     <string name="pinball_legend_armor_short">3-Hit Baluti</string>
-    <string name="pinball_level_name_1">Habing Prisma</string>
-    <string name="pinball_level_name_2">Tahimik na Looban</string>
-    <string name="pinball_level_name_3">Makitid na Arko</string>
-    <string name="pinball_level_name_4">Dobleng Kandado</string>
-    <string name="pinball_level_name_5">Labirinto</string>
-    <string name="pinball_level_name_6">Silid ng Tridente</string>
-    <string name="pinball_level_name_7">Bilog na Kuta</string>
-    <string name="pinball_level_name_8">Kambal na Kuta</string>
     <string name="pinball_view_mode_switch">Mode ng view: %1$s</string>
+    <string name="pinball_pierce_active">Tagos · %1$ds</string>
+    <string name="pinball_legend_laser_short">Krus na Sinag</string>
+    <string name="pinball_legend_pierce_short">Tagos 6s</string>
+    <string name="pinball_legend_shield_short">Kalasag</string>
 </resources>

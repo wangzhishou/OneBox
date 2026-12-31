@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Büyüt 12 sn</string>
     <string name="pinball_legend_bomb_short">Patlama</string>
     <string name="pinball_legend_armor_short">3 Vuruş Zırh</string>
-    <string name="pinball_level_name_1">Prizma Dokusu</string>
-    <string name="pinball_level_name_2">Sakin Avlu</string>
-    <string name="pinball_level_name_3">Dar Kemer</string>
-    <string name="pinball_level_name_4">Çift Kilit</string>
-    <string name="pinball_level_name_5">Labirent</string>
-    <string name="pinball_level_name_6">Üçlü Mahzen</string>
-    <string name="pinball_level_name_7">Halka Çekirdek</string>
-    <string name="pinball_level_name_8">İkiz Kale</string>
     <string name="pinball_view_mode_switch">Görünüm: %1$s</string>
+    <string name="pinball_pierce_active">Delme · %1$dsn</string>
+    <string name="pinball_legend_laser_short">Çapraz Işın</string>
+    <string name="pinball_legend_pierce_short">Delme 6sn</string>
+    <string name="pinball_legend_shield_short">Alt Kalkan</string>
 </resources>

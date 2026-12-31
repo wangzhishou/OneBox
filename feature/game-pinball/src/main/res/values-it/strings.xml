@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Grande 12s</string>
     <string name="pinball_legend_bomb_short">Esplosione</string>
     <string name="pinball_legend_armor_short">Corazza ×3</string>
-    <string name="pinball_level_name_1">Arazzo Prisma</string>
-    <string name="pinball_level_name_2">Cortile Quieto</string>
-    <string name="pinball_level_name_3">Arco Stretto</string>
-    <string name="pinball_level_name_4">Doppia Serratura</string>
-    <string name="pinball_level_name_5">Labirinto</string>
-    <string name="pinball_level_name_6">Caveau Tridente</string>
-    <string name="pinball_level_name_7">Nucleo Orbitale</string>
-    <string name="pinball_level_name_8">Doppia Cittadella</string>
     <string name="pinball_view_mode_switch">Vista: %1$s</string>
+    <string name="pinball_pierce_active">Perforazione · %1$ds</string>
+    <string name="pinball_legend_laser_short">Raggio croce</string>
+    <string name="pinball_legend_pierce_short">Perfora 6s</string>
+    <string name="pinball_legend_shield_short">Scudo base</string>
 </resources>

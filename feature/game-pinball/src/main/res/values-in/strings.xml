@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Besar 12 dtk</string>
     <string name="pinball_legend_bomb_short">Ledakan</string>
     <string name="pinball_legend_armor_short">Zirah 3×</string>
-    <string name="pinball_level_name_1">Tenun Prisma</string>
-    <string name="pinball_level_name_2">Halaman Tenang</string>
-    <string name="pinball_level_name_3">Gerbang Sempit</string>
-    <string name="pinball_level_name_4">Kunci Ganda</string>
-    <string name="pinball_level_name_5">Labirin</string>
-    <string name="pinball_level_name_6">Brankas Trisula</string>
-    <string name="pinball_level_name_7">Inti Cincin</string>
-    <string name="pinball_level_name_8">Benteng Kembar</string>
     <string name="pinball_view_mode_switch">Mode tampilan: %1$s</string>
+    <string name="pinball_pierce_active">Tembus · %1$dd</string>
+    <string name="pinball_legend_laser_short">Sinar Silang</string>
+    <string name="pinball_legend_pierce_short">Tembus 6d</string>
+    <string name="pinball_legend_shield_short">Perisai Bawah</string>
 </resources>

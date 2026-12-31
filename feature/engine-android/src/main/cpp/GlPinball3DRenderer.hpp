@@ -10,12 +10,10 @@
 namespace onebox::android {
 
 /**
- * 解压弹球（Kinetic Prism Pinball）OpenGL ES 3.0 程序化光学渲染器（零位图依赖）
+ * 解压弹球（Kinetic Crystal Atelier）OpenGL ES 3.0 程序化光学渲染器（零位图依赖）
  *
- * 支持 2D / 2.5D / 3D 无缝平滑切换（共享精确可逆单应透视投影，触控零漂移）：
- *   - 2D：纯正交极简平面琉璃，锐利通透
- *   - 2.5D：微倾斜浮雕立体 + 砖块/挡板折射侧壁厚边 + 方向软影
- *   - 3D：沉浸式斜角光学弹球台 + 深邃厚晶块挤出 + 透视台面微网格 + 悬空 PBR 球体
+ * - 默认 2D 模式采用极低开销单 Pass 解析光学琉璃着色与零拷贝直出 FBO 0，满屏稳帧 120fps；
+ * - 支持 2D / 2.5D / 3D 无缝平滑切换（单 Pass 解析厚壁，零额外底座实例）。
  */
 class GlPinball3DRenderer {
 public:
@@ -26,6 +24,7 @@ public:
 
 private:
     bool ensureInitialized();
+    void createNoiseTexture();
     void uploadBuffer(GLuint vbo, std::size_t& capacity, const std::vector<float>& data);
 
     bool initialized_ = false;
@@ -37,6 +36,7 @@ private:
     GLuint orbProgram_ = 0;
     GLuint particleProgram_ = 0;
 
+    GLuint noiseTexture_ = 0;
     GLuint emptyVao_ = 0;
     GLuint quadVbo_ = 0;
 
@@ -62,11 +62,12 @@ private:
 
     // Stage uniforms
     GLint stageResLoc_ = -1;
-    GLint stageTransformLoc_ = -1; // originPxX, originPxY, pxPerUnit, worldWidth
-    GLint stageBoundsYLoc_ = -1;   // worldMinY, worldMaxY, overlayDim, isDark
-    GLint stageViewLoc_ = -1;      // perspectiveAmount, reliefAmount, fullBleed, 0
+    GLint stageTransformLoc_ = -1;
+    GLint stageBoundsYLoc_ = -1;
+    GLint stageViewLoc_ = -1;
     GLint stageShakeLoc_ = -1;
-    GLint stageParams0Loc_ = -1;   // time, comboIntensity, dangerPulse, winProgress
+    GLint stageParams0Loc_ = -1;
+    GLint stageParams1Loc_ = -1;
     GLint stagePrimaryLoc_ = -1;
     GLint stageOnPrimaryLoc_ = -1;
     GLint stageOnTertiaryLoc_ = -1;
@@ -74,6 +75,7 @@ private:
     GLint stageErrorInkLoc_ = -1;
     GLint stageRippleCountLoc_ = -1;
     GLint stageRipplesLoc_ = -1;
+    GLint stageNoiseTexLoc_ = -1;
 
     // Fx uniforms
     GLint fxResLoc_ = -1;
@@ -96,6 +98,7 @@ private:
     GLint brickSurfaceLoc_ = -1;
     GLint brickPrimaryLoc_ = -1;
     GLint brickErrorInkLoc_ = -1;
+    GLint brickNoiseTexLoc_ = -1;
 
     // Orb uniforms
     GLint orbResLoc_ = -1;

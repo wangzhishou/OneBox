@@ -29,6 +29,7 @@ struct CircleCollider {
     float friction = 0.0F;
     std::uint16_t layer = 1;
     std::uint16_t mask = 0xFFFFU;
+    std::uint16_t pierceMask = 0U;
     bool sensor = false;
 };
 
@@ -73,6 +74,7 @@ struct Camera2D {
     bool additiveBlending = true;
     bool alignWorldToTop = false;
     bool fillViewport = false;
+    bool directToScreen = false;
 };
 
 struct Dice3DInstance {
@@ -783,7 +785,7 @@ struct PinballBrick3D {
     float width = 24.0F;
     float height = 20.0F;
     float rotation = 0.0F;
-    // 0=Normal, 1=Split, 2=Enlarge, 3=Armor, 4=Bomb, 5=Wall, 6=Paddle
+    // 0=Normal, 1=Split, 2=Enlarge, 3=Armor, 4=Bomb, 5=Wall, 6=Paddle, 7=Laser, 8=Pierce, 9=Shield
     float kind = 0.0F;
     float crackLevel = 0.0F;  // 0=完好, 1=轻裂, 2=重裂（或挡板命中偏心 -1..+1）
     float hitFlash = 0.0F;    // 0..1 受击弹性与高光闪白
@@ -798,10 +800,21 @@ struct PinballBall3D {
     float radius = 11.0F;
     float vx = 0.0F;
     float vy = 0.0F;
-    float enlargeRatio = 0.0F; // 0..1 变大剩余时长比例（>0 激活 3D 陀螺折射环）
+    float enlargeRatio = 0.0F; // 0..1 变大剩余时长比例（>0 激活光学折射环）
+    float pierceRatio = 0.0F;  // 0..1 穿透彗星剩余时长比例
     float flash = 0.0F;        // 0..1 撞击瞬态高光
     std::array<float, 4> color{0.20F, 0.30F, 0.58F, 1.0F};
     std::array<float, 4> accentColor{0.85F, 0.90F, 1.0F, 1.0F};
+};
+
+struct PinballLaserBeam3D {
+    float x0 = 0.0F;
+    float y0 = 0.0F;
+    float x1 = 0.0F;
+    float y1 = 0.0F;
+    float ageSeconds = -1.0F;
+    float durationSeconds = 0.30F;
+    std::array<float, 4> color{0.42F, 0.72F, 1.0F, 1.0F};
 };
 
 struct PinballTrail3D {
@@ -845,16 +858,20 @@ struct PinballAimSegment3D {
 struct Pinball3DScene {
     static constexpr std::size_t kMaxRipples = 8;
     static constexpr std::size_t kMaxAimSegments = 2;
+    static constexpr std::size_t kMaxLasers = 8;
 
     float time = 0.0F;
     float isDarkTheme = 0.0F;
     float overlayDim = 0.0F;
     float comboIntensity = 0.0F;
+    float comboProgress = 0.0F;
     float dangerPulse = 0.0F;
     float winProgress = 0.0F;
     float fastForward = 0.0F;
-    float perspectiveAmount = 0.22F; // 0=2D, 0.22=2.5D, 1.0=3D 透视倾斜
-    float reliefAmount = 0.65F;      // 0=2D 扁平琉璃, 0.65=2.5D 浮雕厚边, 1.0=3D 立体厚晶块
+    float shieldCharges = 0.0F; // >0 绘制底部柔光护盾光膜
+    float shieldFlash = 0.0F;   // 0..1 护盾接球弹回闪光
+    float perspectiveAmount = 0.0F; // 0=2D, 0.22=2.5D, 1.0=3D 透视倾斜
+    float reliefAmount = 0.0F;      // 0=2D 扁平琉璃, 0.65=2.5D 浮雕厚边, 1.0=3D 立体厚晶块
     float fullBleed = 0.0F;          // 1.0=竖屏全出血贴边, 0.0=横屏左舞台精致留边
     bool transparentBackground = true;
 
@@ -869,6 +886,7 @@ struct Pinball3DScene {
 
     // 光学瞄准光束与落点靶心
     float aimActive = 0.0F;
+    float aimOnPowerUp = 0.0F;
     float aimHitX = 360.0F;
     float aimHitY = 400.0F;
     std::uint32_t aimSegmentCount = 0;
@@ -884,6 +902,8 @@ struct Pinball3DScene {
 
     std::uint32_t rippleCount = 0;
     std::array<PinballRipple3D, kMaxRipples> ripples{};
+    std::uint32_t laserCount = 0;
+    std::array<PinballLaserBeam3D, kMaxLasers> lasers{};
     std::vector<PinballBrick3D> bricks;
     std::vector<PinballBall3D> balls;
     std::vector<PinballTrail3D> trails;

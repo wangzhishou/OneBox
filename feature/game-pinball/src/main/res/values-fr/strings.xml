@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Agrandir 12 s</string>
     <string name="pinball_legend_bomb_short">Explosion</string>
     <string name="pinball_legend_armor_short">Blindage ×3</string>
-    <string name="pinball_level_name_1">Tapisserie Prisme</string>
-    <string name="pinball_level_name_2">Cour Calme</string>
-    <string name="pinball_level_name_3">Arche Étroite</string>
-    <string name="pinball_level_name_4">Double Verrou</string>
-    <string name="pinball_level_name_5">Labyrinthe</string>
-    <string name="pinball_level_name_6">Coffre Trident</string>
-    <string name="pinball_level_name_7">Cœur Orbital</string>
-    <string name="pinball_level_name_8">Citadelle Double</string>
     <string name="pinball_view_mode_switch">Vue : %1$s</string>
+    <string name="pinball_pierce_active">Perforation · %1$ds</string>
+    <string name="pinball_legend_laser_short">Rayon croisé</string>
+    <string name="pinball_legend_pierce_short">Perce 6s</string>
+    <string name="pinball_legend_shield_short">Bouclier bas</string>
 </resources>

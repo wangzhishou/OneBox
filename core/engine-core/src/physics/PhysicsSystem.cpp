@@ -118,7 +118,7 @@ void resolveContact(
 }  // namespace
 
 void spatialGridSystem(EngineContext& context, float) {
-    context.grid().rebuild(context.registry());
+    context.grid().update(context.registry());
 }
 
 void physicsSystem(EngineContext& context, float deltaSeconds) {
@@ -193,9 +193,10 @@ void physicsSystem(EngineContext& context, float deltaSeconds) {
                     }
                     if (const BoxCollider* box = boxes.get(other)) {
                         if (!layersMatch(circle->layer, circle->mask, box->layer, box->mask)) return;
-                        const bool isSensor = circle->sensor || box->sensor;
+                        const bool isPiercing = (circle->pierceMask & box->layer) != 0U;
+                        const bool isSensor = circle->sensor || box->sensor || isPiercing;
                         if (isSensor) {
-                            if (!checkSensors) return;
+                            if (!checkSensors && !isPiercing) return;
                             const Contact contact = circleBox(*transform, *circle, *otherTransform, *box);
                             resolveContact(
                                 context,

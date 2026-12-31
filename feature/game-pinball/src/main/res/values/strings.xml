@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Grow 12s</string>
     <string name="pinball_legend_bomb_short">Blast</string>
     <string name="pinball_legend_armor_short">3-Hit Armor</string>
-    <string name="pinball_level_name_1">Prism Tapestry</string>
-    <string name="pinball_level_name_2">Quiet Courtyard</string>
-    <string name="pinball_level_name_3">Narrow Arch</string>
-    <string name="pinball_level_name_4">Twin-Lock Hall</string>
-    <string name="pinball_level_name_5">Chicane Maze</string>
-    <string name="pinball_level_name_6">Trident Vault</string>
-    <string name="pinball_level_name_7">Orbital Core</string>
-    <string name="pinball_level_name_8">Twin Citadel</string>
     <string name="pinball_view_mode_switch">View mode: %1$s</string>
+    <string name="pinball_pierce_active">Pierce · %1$ds</string>
+    <string name="pinball_legend_laser_short">Cross Beam</string>
+    <string name="pinball_legend_pierce_short">Pierce 6s</string>
+    <string name="pinball_legend_shield_short">Floor Shield</string>
 </resources>

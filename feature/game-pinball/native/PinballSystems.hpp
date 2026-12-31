@@ -26,26 +26,21 @@ inline constexpr std::uint32_t kGameCommandPaddleNudge = kGameCommandPointerPx +
 inline constexpr std::uint32_t kGameCommandViewMode = kGameCommandPaddleNudge + 1;
 inline constexpr std::uint32_t kMaxSelectableLevel = 8;
 
-struct BrickVisual {
-    std::array<float, 4> color{};
-    std::array<float, 4> accentColor{};
-};
-
-struct PlayfieldProjection {
-    float originPxX = 0.0F;
-    float originPxY = 0.0F;
-    float pxPerUnit = 1.0F;
-};
-
+Vec2 launchDirection(const PinballState& game);
 PinballState* state(EngineContext& context);
 void updateDynamicBounds(PinballState& gameState);
-PlayfieldProjection computeProjection(const PinballState& gameState);
 Vec2 screenPxToWorld(const PinballState& gameState, float pxX, float pxY);
-BrickVisual resolveBrickVisual(const PinballPalette& palette, const Brick& brick, std::uint32_t level);
-Entity addBall(EngineContext& context, Vec2 position, Vec2 velocity, float enlargeSeconds = 0.0F);
+Entity addBall(
+    EngineContext& context,
+    Vec2 position,
+    Vec2 velocity,
+    float enlargeSeconds = 0.0F,
+    float pierceSeconds = 0.0F
+);
 void applyPalette(EngineContext& context);
 void resetBall(EngineContext& context);
 void addRipple(PinballState& gameState, Vec2 pos, float kind);
+void addLaserBeam(PinballState& gameState, Vec2 start, Vec2 end, const std::array<float, 4>& color);
 void pushAudio(
     EngineContext& context,
     float freq,

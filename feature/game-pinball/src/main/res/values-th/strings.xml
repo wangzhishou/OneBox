@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">ขยาย 12 วิ</string>
     <string name="pinball_legend_bomb_short">ระเบิด</string>
     <string name="pinball_legend_armor_short">เกราะ 3 ครั้ง</string>
-    <string name="pinball_level_name_1">ลายปริซึม</string>
-    <string name="pinball_level_name_2">ลานสงบ</string>
-    <string name="pinball_level_name_3">ซุ้มประตูแคบ</string>
-    <string name="pinball_level_name_4">โถงล็อกคู่</string>
-    <string name="pinball_level_name_5">เขาวงกต</string>
-    <string name="pinball_level_name_6">ห้องลับสามง่าม</string>
-    <string name="pinball_level_name_7">ป้อมวงแหวน</string>
-    <string name="pinball_level_name_8">ปราการคู่</string>
     <string name="pinball_view_mode_switch">มุมมอง: %1$s</string>
+    <string name="pinball_pierce_active">ทะลุทะลวง · %1$dวิ</string>
+    <string name="pinball_legend_laser_short">ลำแสงกากบาท</string>
+    <string name="pinball_legend_pierce_short">ทะลุ 6วิ</string>
+    <string name="pinball_legend_shield_short">โล่ด้านล่าง</string>
 </resources>

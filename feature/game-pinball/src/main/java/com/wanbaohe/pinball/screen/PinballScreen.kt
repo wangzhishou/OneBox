@@ -21,16 +21,18 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.Icon
@@ -68,6 +70,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -103,7 +106,7 @@ import kotlinx.coroutines.flow.map
 private data class PinballChromeState(
     val phase: PinballPhase = PinballPhase.Ready,
     val soundMuted: Boolean = false,
-    val viewMode: PinballViewMode = PinballViewMode.Mode25D,
+    val viewMode: PinballViewMode = PinballViewMode.Mode2D,
     val justEarnedFullClearReward: Boolean = false,
 ) {
     val isLiveCanvasInteractive: Boolean
@@ -244,48 +247,45 @@ fun PinballScreen(component: PinballComponent) {
                 }
             },
     ) {
-        val isWideLandscape = maxWidth >= 600.dp && maxWidth > maxHeight
+        val isWideLandscape = maxWidth >= 540.dp && maxWidth > maxHeight
         val density = LocalDensity.current
         val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
         val navBottomPx = WindowInsets.navigationBars.getBottom(density).toFloat()
-        val topBarAllowancePx = with(density) { 58.dp.toPx() }
-        val readyDockAllowancePx = with(density) { 156.dp.toPx() }
-        val playBottomBreathPx = with(density) { 18.dp.toPx() }
-        val padBreathPx = with(density) { 18.dp.toPx() }
+        val compact = maxHeight < 700.dp || density.fontScale > 1.30f
+        val twoRows = maxWidth - AppTheme.dimens.pageHorizontal * 2 < 384.dp
+        val topInset = when {
+            isWideLandscape -> 10.dp
+            compact -> 56.dp
+            else -> 88.dp
+        }
+        val bottomInset = when {
+            isWideLandscape -> 10.dp
+            compact -> 72.dp
+            twoRows -> 164.dp
+            else -> 122.dp
+        }
 
         var stageWidthPx by remember { mutableStateOf(0f) }
         var stageHeightPx by remember { mutableStateOf(0f) }
 
-        LaunchedEffect(
-            stageWidthPx,
-            stageHeightPx,
-            isWideLandscape,
-            chrome.phase,
-            statusTopPx,
-            navBottomPx,
-        ) {
+        // Controls appear around a fixed playfield. Never resize physics on launch.
+        LaunchedEffect(stageWidthPx, stageHeightPx, topInset, bottomInset, statusTopPx, navBottomPx, density) {
             if (stageWidthPx <= 0f || stageHeightPx <= 0f) return@LaunchedEffect
-            val (safeTop, safeBottom) = if (isWideLandscape) {
-                val top = (padBreathPx / stageHeightPx).coerceIn(0.01f, 0.14f)
-                val bottom = (padBreathPx / stageHeightPx).coerceIn(0.01f, 0.14f)
-                top to bottom
-            } else {
-                val top = ((statusTopPx + topBarAllowancePx) / stageHeightPx).coerceIn(0.05f, 0.22f)
-                val bottomPx = navBottomPx + if (chrome.phase == PinballPhase.Ready) {
-                    readyDockAllowancePx
-                } else {
-                    playBottomBreathPx
-                }
-                val bottom = (bottomPx / stageHeightPx).coerceIn(0.02f, 0.28f)
-                top to bottom
+            val top = if (isWideLandscape) 0f else statusTopPx
+            val bottom = if (isWideLandscape) 0f else navBottomPx
+            with(density) {
+                val safeTopNorm = ((top + topInset.toPx()) / stageHeightPx).coerceAtMost(0.45f)
+                val safeBottomNorm = ((bottom + bottomInset.toPx()) / stageHeightPx).coerceAtMost(0.45f)
+                val usableHeightPx = stageHeightPx * (1f - safeTopNorm - safeBottomNorm)
+                component.updateViewport(
+                    widthPx = stageWidthPx,
+                    heightPx = stageHeightPx,
+                    safeTopNorm = safeTopNorm,
+                    safeBottomNorm = safeBottomNorm,
+                    fullBleed = !isWideLandscape,
+                    physicsHeightPx = usableHeightPx,
+                )
             }
-            component.updateViewport(
-                widthPx = stageWidthPx,
-                heightPx = stageHeightPx,
-                safeTopNorm = safeTop,
-                safeBottomNorm = safeBottom,
-                fullBleed = !isWideLandscape,
-            )
         }
 
         BaseScreen(
@@ -300,14 +300,13 @@ fun PinballScreen(component: PinballComponent) {
                 ),
             title = {
                 if (!isWideLandscape && chrome.phase == PinballPhase.Playing) {
-                    PinballTopTelemetryPill(
-                        uiState = component.uiState,
-                        palette = visualPalette,
-                    )
+                    PinballScore(component.uiState, visualPalette, withStats = true)
                 } else {
                     Text(
                         text = stringResource(R.string.pinball_title),
                         style = MaterialTheme.typography.titleLargeEmphasized,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -335,7 +334,7 @@ fun PinballScreen(component: PinballComponent) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (!isWideLandscape) {
+                    if (!isWideLandscape && (chrome.phase != PinballPhase.Playing || !compact)) {
                         val viewSwitchDesc = stringResource(R.string.pinball_view_mode_switch, chrome.viewMode.label)
                         GlassButton(
                             onClick = component::cycleViewMode,
@@ -423,95 +422,84 @@ fun PinballScreen(component: PinballComponent) {
                             stageWidthPx = w
                             stageHeightPx = h
                         },
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
                     )
                 }
             },
             foreground = {
                 if (isWideLandscape) {
-                    // Pad 横屏双栏光学工作台：左侧 3D 活舞台 + 右侧玻璃仪表盘与 8 关微缩阵型控台
-                    Row(
+                    PinballPadConsole(
+                        isGameOverPanelVisible = isGameOverPanelVisible,
+                        uiState = component.uiState,
+                        palette = visualPalette,
+                        onLaunch = component::launch,
+                        onPause = component::pause,
+                        onResume = component::resume,
+                        onRestart = component::restart,
+                        onToggleFastForward = component::toggleFastForward,
+                        onSelectViewMode = component::setViewMode,
+                        onSelectLevel = component::selectLevel,
                         modifier = Modifier
                             .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                             .statusBarsPadding()
                             .navigationBarsPadding()
-                            .padding(
-                                top = 56.dp,
-                                start = AppTheme.dimens.pageHorizontal,
-                                end = AppTheme.dimens.pageHorizontal,
-                                bottom = 12.dp,
-                            ),
-                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                            .padding(horizontal = AppTheme.dimens.pageHorizontal)
+                            .padding(top = 56.dp, bottom = 12.dp),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                        ) {
-                            Pinball3DStage(
-                                controller = component.engineController,
-                                interactive = chrome.isLiveCanvasInteractive,
-                                onSnapshot = component::updateSnapshot,
-                                onPointerPx = component::onPointerPx,
-                                onViewportChanged = { w, h ->
-                                    stageWidthPx = w
-                                    stageHeightPx = h
-                                },
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            PinballOverlayHost(
-                                component = component,
-                                phase = chrome.phase,
-                                isGameOverPanelVisible = isGameOverPanelVisible,
-                                palette = visualPalette,
-                                onHideGameOverPanel = { isGameOverPanelVisible = false },
-                            )
-                        }
-
-                        PinballPadConsole(
-                            uiState = component.uiState,
+                        Pinball3DStage(
+                            controller = component.engineController,
+                            interactive = chrome.isLiveCanvasInteractive,
+                            onSnapshot = component::updateSnapshot,
+                            onPointerPx = component::onPointerPx,
+                            onViewportChanged = { w, h ->
+                                stageWidthPx = w
+                                stageHeightPx = h
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        PinballOverlayHost(
+                            component = component,
+                            phase = chrome.phase,
+                            hasConsole = true,
+                            isGameOverPanelVisible = isGameOverPanelVisible,
                             palette = visualPalette,
-                            onLaunch = component::launch,
-                            onPause = component::pause,
-                            onResume = component::resume,
-                            onRestart = component::restart,
-                            onToggleFastForward = component::toggleFastForward,
-                            onSelectViewMode = component::setViewMode,
-                            onSelectLevel = component::selectLevel,
-                            modifier = Modifier.widthIn(min = 296.dp, max = 340.dp),
+                            onHideGameOverPanel = { isGameOverPanelVisible = false },
                         )
                     }
                 } else {
-                    // 手机竖屏：顶栏轻语 + 底部 Ready 轻坞 + 对局发丝连击线 + 悬浮玻璃卡
                     PinballActiveWhisper(
                         uiState = component.uiState,
                         palette = visualPalette,
                         onToggleFastForward = component::toggleFastForward,
                         modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .statusBarsPadding()
-                            .padding(top = 66.dp),
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(bottom = if (compact) 12.dp else 26.dp),
                     )
 
                     if (chrome.phase == PinballPhase.Ready) {
                         val readyState by component.uiState.collectAsState()
+                        if (!compact) {
+                            PinballLevelHeading(
+                                state = readyState,
+                                palette = visualPalette,
+                                modifier = Modifier.align(Alignment.TopCenter)
+                                    .statusBarsPadding().padding(top = 56.dp),
+                            )
+                        }
                         PinballPortraitReadyDock(
                             state = readyState,
+                            compact = compact,
+                            twoRows = twoRows,
                             palette = visualPalette,
                             onLaunch = component::launch,
                             onSelectLevel = component::selectLevel,
-                            modifier = Modifier.align(Alignment.BottomCenter),
+                            modifier = Modifier.align(Alignment.BottomCenter)
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
                         )
                     }
-
-                    PinballBottomComboLine(
-                        uiState = component.uiState,
-                        palette = visualPalette,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .navigationBarsPadding()
-                            .padding(horizontal = AppTheme.dimens.pageHorizontal, vertical = 6.dp),
-                    )
 
                     PinballOverlayHost(
                         component = component,
@@ -542,6 +530,7 @@ private fun PinballOverlayHost(
     isGameOverPanelVisible: Boolean,
     palette: GameTonalPalette,
     onHideGameOverPanel: () -> Unit,
+    hasConsole: Boolean = false,
 ) {
     val showOverlay = phase == PinballPhase.Paused ||
         phase == PinballPhase.LevelComplete ||
@@ -557,6 +546,7 @@ private fun PinballOverlayHost(
             PinballPhase.Paused -> PinballPausedOverlay(
                 state = snapshot,
                 palette = palette,
+                hasConsole = hasConsole,
                 onResume = component::resume,
                 onRestart = component::restart,
                 onBack = component.onGoBack,

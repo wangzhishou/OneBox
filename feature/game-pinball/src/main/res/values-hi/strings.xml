@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">बड़ा 12 सेकंड</string>
     <string name="pinball_legend_bomb_short">विस्फोट</string>
     <string name="pinball_legend_armor_short">3-हिट कवच</string>
-    <string name="pinball_level_name_1">प्रिज़्म जाल</string>
-    <string name="pinball_level_name_2">शांत आँगन</string>
-    <string name="pinball_level_name_3">संकरा द्वार</string>
-    <string name="pinball_level_name_4">दोहरा ताला</string>
-    <string name="pinball_level_name_5">भूलभुलैया</string>
-    <string name="pinball_level_name_6">त्रिशूल कक्ष</string>
-    <string name="pinball_level_name_7">वृत्त दुर्ग</string>
-    <string name="pinball_level_name_8">युगल गढ़</string>
     <string name="pinball_view_mode_switch">दृश्य मोड: %1$s</string>
+    <string name="pinball_pierce_active">भेदन · %1$dसे</string>
+    <string name="pinball_legend_laser_short">क्रॉस किरण</string>
+    <string name="pinball_legend_pierce_short">भेदन 6से</string>
+    <string name="pinball_legend_shield_short">नीचे ढाल</string>
 </resources>

@@ -20,13 +20,16 @@ class SystemScheduler {
 public:
     void addPrePhysics(System system) { prePhysics_.push_back(system); }
     void addPostPhysics(System system) { postPhysics_.push_back(system); }
+    void addPreRender(System system) { preRender_.push_back(system); }
 
     const std::vector<System>& prePhysics() const { return prePhysics_; }
     const std::vector<System>& postPhysics() const { return postPhysics_; }
+    const std::vector<System>& preRender() const { return preRender_; }
 
 private:
     std::vector<System> prePhysics_;
     std::vector<System> postPhysics_;
+    std::vector<System> preRender_;
 };
 
 class EngineContext {
@@ -59,6 +62,7 @@ public:
 
     // Set capabilities during onAttach. Only the render thread changes idle.
     bool audioEnabled = true;
+    bool enableDefaultParticles = true;
     bool supportsIdle = false;
     bool idle = false;
     float maxFps = 0.0F;
