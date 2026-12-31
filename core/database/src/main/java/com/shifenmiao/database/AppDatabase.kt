@@ -434,6 +434,22 @@ abstract class AppDatabase : RoomDatabase() {
                                 dbInitMutex.withLock {
                                     if (!db.isOpen) return@withLock
                                     try {
+                                        // 乌克兰语旧库仍保留建库时的 AI-інструменти；按 locale 幂等修正，
+                                        // 不提升 Room 版本，也不影响其他语言的独立数据库。
+                                        if (LocaleUtils.getCurrentLocaleTag().startsWith("uk")) {
+                                            db.execSQL(
+                                                "UPDATE category SET name = ? WHERE document_id = ? AND source = 0 AND name <> ?",
+                                                arrayOf(
+                                                    "ШІ-інструменти",
+                                                    "elt5dmsk7608x2t8rl1jsny9",
+                                                    "ШІ-інструменти"
+                                                )
+                                            )
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("AppDatabase", "Error ensuring localized category names", e)
+                                    }
+                                    try {
                                         val dbVersion = SYSTEM_PRESET_VERSION.toString()
                                         val lastVersion = AppSharedStorage.loadSystemPresetVersion()
                                         if (lastVersion != dbVersion) {

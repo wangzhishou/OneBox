@@ -246,14 +246,14 @@
     <string name="browser_safe_browsing">セーフ ブラウジング</string>
     <string name="browser_safe_browsing_subtitle">Warn against phishing and malicious pages</string>
     <string name="browser_save_offline">オフライン保存</string>
-    <string name="browser_scan_qr">QR スキャン</string>
+    <string name="browser_scan_qr">QRコードをスキャン</string>
     <string name="browser_search_engine_name_hint">Name (e.g. Kagi)</string>
-    <string name="browser_search_engine_url_hint">Search URL with %s (e.g. https://kagi.com/search?q=%s)</string>
+    <string name="browser_search_engine_url_hint" formatted="false">%s を使用する検索 URL（例: https://kagi.com/search?q=%s）</string>
     <string name="browser_site_adblock_enabled">Block ads on this site</string>
     <string name="browser_site_allow_dark">Allow smart dark mode</string>
     <string name="browser_site_data_cleared">Cleared cookies &amp; data for %1$s</string>
     <string name="browser_site_desktop_mode">Desktop site for this domain</string>
-    <string name="browser_speed_dial_add">Add shortcut</string>
+    <string name="browser_speed_dial_add">ショートカットを追加</string>
     <string name="browser_speed_dial_edit">Edit shortcut</string>
     <string name="browser_speed_dial_title_hint">Site title</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

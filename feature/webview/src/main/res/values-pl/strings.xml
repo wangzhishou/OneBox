@@ -227,7 +227,7 @@
     <string name="browser_save_offline">Zapisz offline</string>
     <string name="browser_scan_qr">Skanuj kod QR</string>
     <string name="browser_search_engine_name_hint">Nazwa (np. Kagi)</string>
-    <string name="browser_search_engine_url_hint">Adres wyszukiwania z %s (np. https://kagi.com/search?q=%s)</string>
+    <string name="browser_search_engine_url_hint" formatted="false">Adres wyszukiwania z %s (np. https://kagi.com/search?q=%s)</string>
     <string name="browser_site_adblock_enabled">Blokuj reklamy na tej witrynie</string>
     <string name="browser_site_allow_dark">Zezwól na inteligentny tryb ciemny</string>
     <string name="browser_site_data_cleared">Wyczyszczono pliki cookie i dane witryny %1$s</string>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="unit_converter_title">Обчислення конвертації</string>
+    <string name="unit_converter_title">Конвертер одиниць</string>
     <string name="unit_converter_from">З</string>
     <string name="unit_converter_to">В</string>
     <string name="unit_converter_swap">Поміняти</string>
-    <string name="unit_converter_other_conversions">Інші перетворення %s</string>
+    <string name="unit_converter_other_conversions">Інші одиниці: %s</string>
     <string name="unit_converter_currency_disclaimer">⚠ Курс орієнтовний, не в реальному часі</string>
     <string name="unit_converter_select_category">Виберіть тип конвертації</string>
     <string name="unit_converter_select_unit">Виберіть одиницю</string>

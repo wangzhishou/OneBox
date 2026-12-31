@@ -150,7 +150,7 @@ INSERT INTO "item" ("id","remote_id","source","list_type","title","description",
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (1,'Утиліти та пристрій','arfof76zmn0mnedzgfw6lz5q',0,0,1798690751960,6);
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (2,'Дизайн і творчість','c08zag2vssli40cmc8o0gdnn',0,0,1798690751960,5);
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (3,'Медіа та ігри','dcvdrnt71y0d7w9c7y7izeed',0,0,1798690751960,8);
-INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (4,'AI-інструменти','elt5dmsk7608x2t8rl1jsny9',0,0,1798690751960,1);
+INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (4,'ШІ-інструменти','elt5dmsk7608x2t8rl1jsny9',0,0,1798690751960,1);
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (5,'Життя та продуктивність','gm8k96cqnsu59noi8ce8kkmr',0,0,1798690751960,2);
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (6,'Файли та документи','itm8b6jd1pzqi9ozx76nlsx8',0,0,1798690751960,3);
 INSERT INTO "category" ("id","name","document_id","can_edit","source","updated_at","sort_order") VALUES (7,'Зображення та фото','khrkmz3ss1k9b6bj0i8ufytw',0,0,1798690751960,4);

@@ -20,6 +20,7 @@
 package com.wanbaohe.unitconverter.component
 
 import com.arkivanov.decompose.ComponentContext
+import java.text.DecimalFormatSymbols
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.unitconverter.domain.CalculatorEvaluator
@@ -128,7 +129,13 @@ class UnitConverterComponent @AssistedInject internal constructor(
 
     fun swapUnits() {
         _uiState.update { s ->
-            val newInput = if (s.resultText.isNotEmpty()) s.resultText else s.inputText
+            val decimalSeparator = DecimalFormatSymbols.getInstance().decimalSeparator
+            val displayedResult = if (s.resultText.isNotEmpty()) s.resultText else s.inputText
+            val newInput = if (decimalSeparator == '.') {
+                displayedResult
+            } else {
+                displayedResult.replace(decimalSeparator, '.')
+            }
             val result = convert(newInput, s.toUnit, s.fromUnit)
             s.copy(fromUnit = s.toUnit, toUnit = s.fromUnit, inputText = newInput, resultText = result)
         }

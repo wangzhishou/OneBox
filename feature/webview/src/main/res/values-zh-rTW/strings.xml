@@ -246,14 +246,14 @@
     <string name="browser_safe_browsing">安全瀏覽防護</string>
     <string name="browser_safe_browsing_subtitle">針對釣魚與惡意網頁顯示警告</string>
     <string name="browser_save_offline">離線封存</string>
-    <string name="browser_scan_qr">掃描條碼</string>
+    <string name="browser_scan_qr">掃描二維碼</string>
     <string name="browser_search_engine_name_hint">名稱（例如 Kagi）</string>
-    <string name="browser_search_engine_url_hint">搜尋網址（使用 %s 代表關鍵字）</string>
+    <string name="browser_search_engine_url_hint" formatted="false">搜尋網址（使用 %s 代表關鍵字，例如 https://kagi.com/search?q=%s）</string>
     <string name="browser_site_adblock_enabled">本站啟用廣告封鎖</string>
     <string name="browser_site_allow_dark">允許智慧深色模式</string>
     <string name="browser_site_data_cleared">已清除 %1$s 的 Cookie 與資料</string>
     <string name="browser_site_desktop_mode">本站使用桌面版</string>
-    <string name="browser_speed_dial_add">新增常用網站</string>
+    <string name="browser_speed_dial_add">新增捷徑</string>
     <string name="browser_speed_dial_edit">編輯常用網站</string>
     <string name="browser_speed_dial_title_hint">網站名稱</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

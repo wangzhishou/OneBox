@@ -19,6 +19,7 @@
 
 package com.wanbaohe.unitconverter.domain
 
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log10
@@ -42,11 +43,11 @@ object CalculatorEvaluator {
             absValue >= 1e12 || (absValue > 0.0 && absValue < 1e-8) -> {
                 val exponent = floor(log10(absValue)).toInt()
                 val mantissa = value / 10.0.pow(exponent.toDouble())
-                "${"%.6f".format(mantissa).trimEnd('0').trimEnd('.')}E$exponent"
+                "${String.format(Locale.US, "%.6f", mantissa).trimEnd('0').trimEnd('.')}E$exponent"
             }
 
-            absValue >= 1e6 -> "%.6f".format(value).trimEnd('0').trimEnd('.')
-            else -> "%.10f".format(value).trimEnd('0').trimEnd('.')
+            absValue >= 1e6 -> String.format(Locale.US, "%.6f", value).trimEnd('0').trimEnd('.')
+            else -> String.format(Locale.US, "%.10f", value).trimEnd('0').trimEnd('.')
         }
     }
 

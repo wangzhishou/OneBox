@@ -246,14 +246,14 @@
     <string name="browser_safe_browsing">Безопасный просмотр</string>
     <string name="browser_safe_browsing_subtitle">Предупреждать о фишинге и вредоносных страницах</string>
     <string name="browser_save_offline">Сохранить офлайн</string>
-    <string name="browser_scan_qr">Сканировать QR</string>
+    <string name="browser_scan_qr">Сканировать QR-код</string>
     <string name="browser_search_engine_name_hint">Название (например, Kagi)</string>
-    <string name="browser_search_engine_url_hint">URL поиска с %s (например, https://kagi.com/search?q=%s)</string>
+    <string name="browser_search_engine_url_hint" formatted="false">URL поиска с %s (например, https://kagi.com/search?q=%s)</string>
     <string name="browser_site_adblock_enabled">Блокировать рекламу на этом сайте</string>
     <string name="browser_site_allow_dark">Разрешить умную тёмную тему</string>
     <string name="browser_site_data_cleared">Удалены Cookie и данные сайта %1$s</string>
     <string name="browser_site_desktop_mode">Десктопная версия для этого домена</string>
-    <string name="browser_speed_dial_add">Добавить сайт</string>
+    <string name="browser_speed_dial_add">Добавить ярлык</string>
     <string name="browser_speed_dial_edit">Изменить сайт</string>
     <string name="browser_speed_dial_title_hint">Название сайта</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

@@ -261,12 +261,12 @@
     <string name="browser_save_offline">离线归档</string>
     <string name="browser_scan_qr">扫一扫</string>
     <string name="browser_search_engine_name_hint">名称（如 Kagi / 搜狗）</string>
-    <string name="browser_search_engine_url_hint">搜索链接（用 %s 代表关键词）</string>
+    <string name="browser_search_engine_url_hint" formatted="false">搜索链接（用 %s 代表关键词，例如 https://kagi.com/search?q=%s）</string>
     <string name="browser_site_adblock_enabled">本站启用广告拦截</string>
     <string name="browser_site_allow_dark">允许智能暗黑适配</string>
     <string name="browser_site_data_cleared">已清除 %1$s 的 Cookie 与网站数据</string>
     <string name="browser_site_desktop_mode">本站默认使用桌面版</string>
-    <string name="browser_speed_dial_add">添加常用网站</string>
+    <string name="browser_speed_dial_add">添加快捷方式</string>
     <string name="browser_speed_dial_edit">编辑常用网站</string>
     <string name="browser_speed_dial_title_hint">网站名称</string>
     <string name="browser_speed_dial_url_hint">https://...</string>

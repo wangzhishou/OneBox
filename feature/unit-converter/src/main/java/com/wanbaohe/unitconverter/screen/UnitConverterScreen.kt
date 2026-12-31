@@ -19,6 +19,7 @@
 
 package com.wanbaohe.unitconverter.screen
 
+import java.text.DecimalFormatSymbols
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -231,14 +232,15 @@ private fun CalculatorTab(
     onEvaluate: () -> Unit,
 ) {
     var showHistory by remember { mutableStateOf(false) }
+    val decimalSeparator = remember { DecimalFormatSymbols.getInstance().decimalSeparator.toString() }
 
-    val keypadRows = remember {
+    val keypadRows = remember(decimalSeparator) {
         listOf(
             listOf("C", "(", ")", "÷"),
             listOf("7", "8", "9", "×"),
             listOf("4", "5", "6", "-"),
             listOf("1", "2", "3", "+"),
-            listOf("%", "0", ".", "="),
+            listOf("%", "0", decimalSeparator, "="),
         )
     }
 
@@ -260,7 +262,7 @@ private fun CalculatorTab(
             ) {
                 // 表达式
                 Text(
-                    text = state.expression.ifEmpty { "0" },
+                    text = state.expression.ifEmpty { "0" }.replace('.', decimalSeparator.single()),
                     modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.headlineSmall,
                     maxLines = 2,
@@ -270,7 +272,9 @@ private fun CalculatorTab(
                 )
                 // 实时结果
                 Text(
-                    text = state.previewResult.ifEmpty {
+                    text = if (state.previewResult.isNotEmpty()) {
+                        state.previewResult.replace('.', decimalSeparator.single())
+                    } else {
                         stringResource(R.string.unit_converter_calculator_hint)
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -348,6 +352,7 @@ private fun CalculatorTab(
                 items(state.history) { item ->
                     CalculatorHistoryCard(
                         item = item,
+                        decimalSeparator = decimalSeparator,
                         onClick = { onHistoryClick(item.expression) }
                     )
                 }
@@ -390,6 +395,7 @@ private fun CalculatorTab(
                                     when (key) {
                                         "C" -> onClear()
                                         "=" -> onEvaluate()
+                                        decimalSeparator -> onAppendToken(".")
                                         else -> onAppendToken(key)
                                     }
                                 }
@@ -419,6 +425,7 @@ private fun ConverterTab(
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
     var keypadExpanded by remember { mutableStateOf(true) }
+    val decimalSeparator = remember { DecimalFormatSymbols.getInstance().decimalSeparator.toString() }
 
     Column(modifier = modifier) {
         /* ── 可滚动内容 ── */
@@ -437,6 +444,7 @@ private fun ConverterTab(
             item {
                 ConverterDisplayCards(
                     state = state,
+                    decimalSeparator = decimalSeparator,
                     onSwap = onSwap,
                     onPickFromUnit = onPickFromUnit,
                     onPickToUnit = onPickToUnit,
@@ -501,6 +509,7 @@ private fun ConverterTab(
         ) {
             ConverterInputBar(
                 inputText = state.inputText,
+                decimalSeparator = decimalSeparator,
                 onExpand = { keypadExpanded = true }
             )
         }
@@ -512,6 +521,7 @@ private fun ConverterTab(
             exit = shrinkVertically() + fadeOut(),
         ) {
             ConverterKeypad(
+                decimalSeparator = decimalSeparator,
                 onDigit = onAppendDigit,
                 onBackspace = onBackspace,
                 onClear = onClearInput,
@@ -684,6 +694,7 @@ private fun RelativeTab(
 @Composable
 private fun CalculatorHistoryCard(
     item: CalculatorHistoryItem,
+    decimalSeparator: String,
     onClick: () -> Unit,
 ) {
     GlassCard(
@@ -700,13 +711,13 @@ private fun CalculatorHistoryCard(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = item.expression,
+                text = item.expression.replace('.', decimalSeparator.single()),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = item.result,
+                text = item.result.replace('.', decimalSeparator.single()),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -812,6 +823,7 @@ private fun CategorySelectorRow(
 @Composable
 private fun ConverterDisplayCards(
     state: UnitConverterUiState,
+    decimalSeparator: String,
     onSwap: () -> Unit,
     onPickFromUnit: () -> Unit,
     onPickToUnit: () -> Unit,
@@ -851,7 +863,7 @@ private fun ConverterDisplayCards(
                         )
                     }
                     Text(
-                        text = state.inputText.ifEmpty { "0" },
+                        text = state.inputText.ifEmpty { "0" }.replace('.', decimalSeparator.single()),
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.displaySmall.copy(
                             fontWeight = FontWeight.Bold
@@ -937,16 +949,17 @@ private fun ConverterDisplayCards(
  */
 @Composable
 private fun ConverterKeypad(
+    decimalSeparator: String,
     onDigit: (String) -> Unit,
     onBackspace: () -> Unit,
     onClear: () -> Unit,
     onCollapse: () -> Unit,
 ) {
-    val topRows = remember {
+    val topRows = remember(decimalSeparator) {
         listOf(
             listOf("1", "2", "3", "⌫"),
             listOf("4", "5", "6", "C"),
-            listOf("7", "8", "9", "."),
+            listOf("7", "8", "9", decimalSeparator),
         )
     }
 
@@ -1000,6 +1013,7 @@ private fun ConverterKeypad(
                                 when (key) {
                                     "⌫" -> onBackspace()
                                     "C" -> onClear()
+                                    decimalSeparator -> onDigit(".")
                                     else -> onDigit(key)
                                 }
                             }
@@ -1088,6 +1102,7 @@ private fun ConverterKey(
 @Composable
 private fun ConverterInputBar(
     inputText: String,
+    decimalSeparator: String,
     onExpand: () -> Unit,
 ) {
     GlassSurface(
@@ -1104,7 +1119,7 @@ private fun ConverterInputBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = inputText.ifEmpty { "0" },
+                text = inputText.ifEmpty { "0" }.replace('.', decimalSeparator.single()),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
