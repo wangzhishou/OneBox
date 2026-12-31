@@ -458,14 +458,12 @@ void GlPinball3DRenderer::draw(const Pinball3DScene& scene, GLuint sceneFramebuf
         orbData_.clear();
         orbData_.reserve(scene.balls.size() * 16U);
         for (const auto& ball : scene.balls) {
-            const float qScale = ball.enlargeRatio > 0.01F
-                ? 1.90F
-                : (ball.pierceRatio > 0.01F ? 1.62F : 1.32F);
+            const float qScale = ball.enlargeRatio > 0.01F ? 1.90F : 1.32F;
             orbData_.insert(orbData_.end(), {
                 ball.x, ball.y, ball.radius, qScale,
                 ball.vx, ball.vy, ball.enlargeRatio, ball.flash,
                 ball.color[0], ball.color[1], ball.color[2], ball.color[3],
-                ball.accentColor[0], ball.accentColor[1], ball.accentColor[2], ball.pierceRatio,
+                ball.accentColor[0], ball.accentColor[1], ball.accentColor[2], 0.0F,
             });
         }
         glUseProgram(orbProgram_);
@@ -483,47 +481,6 @@ void GlPinball3DRenderer::draw(const Pinball3DScene& scene, GLuint sceneFramebuf
         glBindVertexArray(orbVao_);
         uploadBuffer(orbInstanceVbo_, orbCapacity_, orbData_);
         glDrawArraysInstanced(GL_TRIANGLES, 0, 6, static_cast<GLsizei>(orbData_.size() / 16));
-    }
-
-    // ─── Pass 3C: 十字棱光束高能射线（绘于砖块与弹球之上，视觉贯穿力拉满）───
-    if (scene.laserCount > 0U) {
-        fxData_.clear();
-        const std::uint32_t count = std::min<std::uint32_t>(scene.laserCount, Pinball3DScene::kMaxLasers);
-        for (std::uint32_t i = 0; i < count; ++i) {
-            const auto& beam = scene.lasers[i];
-            if (beam.ageSeconds < 0.0F || beam.ageSeconds >= beam.durationSeconds) continue;
-            const float progress = beam.ageSeconds / std::max(beam.durationSeconds, 0.01F);
-            const float fade = (1.0F - progress) * (1.0F - progress);
-            const float dx = beam.x1 - beam.x0;
-            const float dy = beam.y1 - beam.y0;
-            const float len = std::hypot(dx, dy);
-            if (len < 2.0F) continue;
-            const float beamHalfW = (18.0F - progress * 8.0F);
-            pushFx(
-                (beam.x0 + beam.x1) * 0.5F,
-                (beam.y0 + beam.y1) * 0.5F,
-                len * 0.5F,
-                beamHalfW,
-                std::atan2(dy, dx),
-                4.0F,
-                fade * stageFade,
-                0.0F,
-                beam.color[0], beam.color[1], beam.color[2]
-            );
-        }
-        if (!fxData_.empty()) {
-            glUseProgram(fxProgram_);
-            glUniform2f(fxResLoc_, fW, fH);
-            glUniform4f(fxTransformLoc_, originPxX, originPxY, pxPerUnit, scene.worldWidth);
-            glUniform4f(fxBoundsYLoc_, scene.worldMinY, scene.worldMaxY, scene.overlayDim, scene.isDarkTheme);
-            glUniform4f(fxViewLoc_, persp, relief, scene.fullBleed, scaleY);
-            glUniform2f(fxShakeLoc_, scene.shakeX, scene.shakeY);
-            glUniform1f(fxTimeLoc_, scene.time);
-            glUniform1f(fxIsDarkLoc_, scene.isDarkTheme);
-            glBindVertexArray(fxVao_);
-            uploadBuffer(fxInstanceVbo_, fxCapacity_, fxData_);
-            glDrawArraysInstanced(GL_TRIANGLES, 0, 6, static_cast<GLsizei>(fxData_.size() / 12));
-        }
     }
 
     // ─── Pass 4: 切面玻璃碎屑 & 光学星芒微粒 ───

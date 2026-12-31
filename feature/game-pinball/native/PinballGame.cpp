@@ -14,12 +14,12 @@ namespace {
 
 inline constexpr int kDenseRows = 34;
 inline constexpr int kDenseCols = 32;
-inline constexpr float kDenseOriginX = 19.0F;
+inline constexpr float kDenseOriginX = 25.0F;
 inline constexpr float kDenseOriginY = 142.0F;
-inline constexpr float kDensePitchX = 22.0F;
-inline constexpr float kDensePitchY = 20.2F;
-inline constexpr Vec2 kDenseBrickSize{19.4F, 17.8F};
-inline constexpr Vec2 kDenseBorderVisualSize{20.2F, 18.6F};
+inline constexpr float kDensePitchX = 21.6F;
+inline constexpr float kDensePitchY = 20.6F;
+inline constexpr Vec2 kDenseBrickSize{19.0F, 18.6F};
+inline constexpr Vec2 kDenseBorderVisualSize{19.8F, 19.2F};
 
 enum class DenseCell : std::uint8_t {
     Empty = 0,
@@ -132,8 +132,7 @@ void addBrick(
     auto& collider = registry.add<BoxCollider>(brickEntity);
     collider.halfSize = size * 0.5F;
     collider.restitution = 0.98F;
-    // 1 血砖归属 layer 4（可被穿透彗星直穿）；多血装甲/硬化砖归属 layer 8（保持实体反弹）
-    collider.layer = hitPoints > 1 ? 8U : 4U;
+    collider.layer = 4U;
     registry.add<Brick>(brickEntity) = Brick{
         hitPoints,
         hitPoints,
@@ -284,86 +283,53 @@ void instantiateDenseGrid(EngineContext& context, const DenseGrid& grid) {
     }
 }
 
-// 第 1 关：光瀑圣殿（16×18 雕花大晶块漏斗阵，~274 块大晶块 + 84 枚高连锁宝石道具 + 3 条 V 型直通光廊 + 开局自带护盾）
+// 第 1 关：织锦初鸣（24×24 = 576 块纯正 1:1 琉璃方格，两侧留白平衡；充足分裂 + 适度小炸弹，保留清脆绵密的碰壁敲击解压韵律）
 void buildFirstLevel(EngineContext& context) {
-    constexpr int rows = 18;
-    constexpr int cols = 16;
-    constexpr float pitchX = 44.0F;
-    constexpr float pitchY = 31.2F;
-    constexpr float originX = 360.0F - (cols - 1) * 0.5F * pitchX;
+    constexpr int rows = 24;
+    constexpr int cols = 24;
+    constexpr float pitch = 27.2F;
+    constexpr float originX = 360.0F - (cols - 1) * 0.5F * pitch;
     constexpr float originY = 148.0F;
-    constexpr Vec2 brickSize{41.2F, 28.4F};
+    constexpr Vec2 brickSize{24.4F, 24.4F};
 
-    auto isCarvedVoid = [](int r, int c) {
-        // 顶部柔和倒角王冠
-        if (r == 0 && (c <= 1 || c >= 14)) return true;
-        if (r == 1 && (c == 0 || c == 15)) return true;
-        // 底部三条 V 型迎击导流通道（任意角度发射 2 秒内直钻核心）
-        if (r == 17 && (c == 2 || c == 3 || c == 7 || c == 8 || c == 12 || c == 13)) return true;
-        if (r == 16 && (c == 7 || c == 8)) return true;
-        return false;
-    };
-
-    constexpr std::array<std::array<int, 2>, 38> splitCells{{
-        // 三处 V 型通道迎击口
-        {{16, 1}}, {{16, 4}}, {{16, 6}}, {{16, 9}}, {{16, 11}}, {{16, 14}},
-        {{15, 2}}, {{15, 7}}, {{15, 13}},
-        {{14, 5}}, {{14, 10}},
-        // 下半翼分裂阵列
-        {{12, 1}}, {{12, 4}}, {{12, 7}}, {{12, 8}}, {{12, 11}}, {{12, 14}},
-        {{10, 3}}, {{10, 6}}, {{10, 9}}, {{10, 12}},
-        // 中央核心晶簇
-        {{8, 2}}, {{8, 5}}, {{8, 10}}, {{8, 13}},
-        {{7, 7}}, {{7, 8}},
-        {{6, 1}}, {{6, 4}}, {{6, 11}}, {{6, 14}},
-        // 顶冠爆发链
-        {{4, 3}}, {{4, 7}}, {{4, 8}}, {{4, 12}},
-        {{2, 5}}, {{2, 10}},
-        {{1, 7}},
+    constexpr std::array<std::array<int, 2>, 56> splitCells{{
+        // 底部宽容迎击新月带（任意角度发射都能迅速起球，进入哒哒哒碰壁敲击节奏）
+        {{23, 5}}, {{23, 9}}, {{23, 11}}, {{23, 12}}, {{23, 14}}, {{23, 18}},
+        {{22, 7}}, {{22, 10}}, {{22, 13}}, {{22, 16}},
+        {{21, 3}}, {{21, 6}}, {{21, 11}}, {{21, 12}}, {{21, 17}}, {{21, 20}},
+        {{19, 4}}, {{19, 8}}, {{19, 15}}, {{19, 19}},
+        // 下半区钻石翼
+        {{17, 2}}, {{17, 7}}, {{17, 10}}, {{17, 13}}, {{17, 16}}, {{17, 21}},
+        {{15, 5}}, {{15, 11}}, {{15, 12}}, {{15, 18}},
+        {{13, 3}}, {{13, 8}}, {{13, 15}}, {{13, 20}},
+        // 中央核心花瓣
+        {{11, 5}}, {{11, 10}}, {{11, 13}}, {{11, 18}},
+        {{9, 3}}, {{9, 7}}, {{9, 16}}, {{9, 20}},
+        // 上半区扩散阵
+        {{7, 5}}, {{7, 11}}, {{7, 12}}, {{7, 18}},
+        {{5, 3}}, {{5, 8}}, {{5, 15}}, {{5, 20}},
+        {{3, 6}}, {{3, 11}}, {{3, 12}}, {{3, 17}},
+        {{1, 11}}, {{1, 12}},
     }};
-    constexpr std::array<std::array<int, 2>, 14> bombCells{{
-        {{14, 3}}, {{14, 12}},
-        {{13, 8}},
-        {{11, 5}}, {{11, 10}},
-        {{9, 2}}, {{9, 7}}, {{9, 8}}, {{9, 13}},
-        {{6, 6}}, {{6, 9}},
-        {{3, 4}}, {{3, 11}},
-        {{2, 7}},
+    constexpr std::array<std::array<int, 2>, 10> enlargeCells{{
+        {{20, 2}}, {{20, 11}}, {{20, 12}}, {{20, 21}},
+        {{15, 3}}, {{15, 20}},
+        {{10, 6}}, {{10, 17}},
+        {{5, 6}}, {{5, 17}},
     }};
-    constexpr std::array<std::array<int, 2>, 10> laserCells{{
-        {{15, 5}}, {{15, 10}},
-        {{13, 7}},
-        {{10, 1}}, {{10, 14}},
-        {{8, 7}}, {{8, 8}},
-        {{5, 4}}, {{5, 11}},
-        {{3, 8}},
-    }};
-    constexpr std::array<std::array<int, 2>, 10> pierceCells{{
-        {{16, 2}}, {{16, 13}},
-        {{15, 8}},
-        {{13, 2}}, {{13, 13}},
-        {{11, 7}}, {{11, 8}},
-        {{7, 3}}, {{7, 12}},
-        {{4, 5}},
-    }};
-    constexpr std::array<std::array<int, 2>, 8> enlargeCells{{
-        {{15, 3}}, {{15, 12}},
-        {{11, 2}}, {{11, 13}},
-        {{7, 5}}, {{7, 10}},
-        {{4, 10}}, {{2, 8}},
-    }};
-    constexpr std::array<std::array<int, 2>, 4> shieldCells{{
-        {{16, 5}}, {{16, 10}},
-        {{9, 4}}, {{9, 11}},
+    // 克制数量的小范围炸弹（点缀层次而不瞬间炸空）
+    constexpr std::array<std::array<int, 2>, 6> bombCells{{
+        {{18, 11}}, {{18, 12}},
+        {{12, 6}}, {{12, 17}},
+        {{6, 11}}, {{6, 12}},
     }};
 
     for (int row = 0; row < rows; ++row) {
         for (int col = 0; col < cols; ++col) {
-            if (isCarvedVoid(row, col)) continue;
-            const Vec2 position{originX + col * pitchX, originY + row * pitchY};
+            const Vec2 position{originX + col * pitch, originY + row * pitch};
             // 对称菱形水波纹三阶清透琉璃织锦
-            const float dist = std::abs(static_cast<float>(row) - 8.5F) + std::abs(static_cast<float>(col) - 7.5F);
-            const std::uint8_t variant = static_cast<std::uint8_t>(static_cast<int>(dist / 3.4F) % 3);
+            const float dist = std::abs(static_cast<float>(row) - 11.5F) + std::abs(static_cast<float>(col) - 11.5F);
+            const std::uint8_t variant = static_cast<std::uint8_t>(static_cast<int>(dist / 4.2F) % 3);
 
             auto matches = [row, col](const auto& list) {
                 return std::any_of(list.begin(), list.end(), [row, col](const auto& cell) {
@@ -371,25 +337,16 @@ void buildFirstLevel(EngineContext& context) {
                 });
             };
             BrickEffect effect = BrickEffect::Normal;
-            std::uint32_t score = 90;
-            if (matches(laserCells)) {
-                effect = BrickEffect::Laser;
-                score = 200;
-            } else if (matches(bombCells)) {
+            std::uint32_t score = 80;
+            if (matches(bombCells)) {
                 effect = BrickEffect::Bomb;
-                score = 180;
-            } else if (matches(pierceCells)) {
-                effect = BrickEffect::Pierce;
                 score = 160;
-            } else if (matches(shieldCells)) {
-                effect = BrickEffect::Shield;
-                score = 150;
             } else if (matches(enlargeCells)) {
                 effect = BrickEffect::Enlarge;
-                score = 140;
+                score = 120;
             } else if (matches(splitCells)) {
                 effect = BrickEffect::Split;
-                score = 140;
+                score = 120;
             }
             addBrick(context, position, effect, 1, score, brickSize, variant);
         }
@@ -415,12 +372,12 @@ void buildEnclosedLevel(EngineContext& context, bool narrowEntrance) {
         {{3, 8}}, {{6, 5}}, {{6, 10}}, {{10, 7}},
     }};
     constexpr float originY = 148.0F;
-    constexpr float pitchY = 38.0F;
-    constexpr Vec2 blockSize{38.0F, 34.0F};
+    constexpr float pitchY = 39.0F;
+    constexpr Vec2 blockSize{36.0F, 36.0F};
 
     for (int row = 0; row < 16; ++row) {
         for (int column = 0; column < 16; ++column) {
-            const Vec2 position{30.0F + column * 44.0F, originY + row * pitchY};
+            const Vec2 position{45.0F + column * 42.0F, originY + row * pitchY};
             const bool isBottomBorder = row == 15 && (
                 column <= 4 || column >= 11 ||
                 (narrowEntrance && column >= 5 && column <= 10 && column != 9 && column != 10)
@@ -1205,7 +1162,6 @@ void PinballGame::buildWorld(
     gameState.aimAngle = initialAimAngleForLevel(level);
     updateDynamicBounds(gameState);
     for (auto& rip : gameState.ripples) rip.ageSeconds = -1.0F;
-    for (auto& beam : gameState.lasers) beam.ageSeconds = -1.0F;
     registry.add<Camera2D>(stateEntity);
     auto& scene = registry.add<Pinball3DScene>(stateEntity);
     scene.bricks.reserve(1100U);

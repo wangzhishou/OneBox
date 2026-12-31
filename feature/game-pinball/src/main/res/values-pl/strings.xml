@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">Wybuch</string>
     <string name="pinball_legend_armor_short">Pancerz ×3</string>
     <string name="pinball_view_mode_switch">Widok: %1$s</string>
-    <string name="pinball_pierce_active">Przebicie · %1$ds</string>
-    <string name="pinball_legend_laser_short">Krzyżowy promień</string>
-    <string name="pinball_legend_pierce_short">Przebicie 6s</string>
-    <string name="pinball_legend_shield_short">Dolna tarcza</string>
 </resources>

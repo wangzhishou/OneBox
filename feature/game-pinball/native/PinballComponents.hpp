@@ -16,12 +16,9 @@ inline constexpr float kClassicEnlargedBallRadius = 18.0F;
 inline constexpr float kDenseBallRadius = 8.0F;
 inline constexpr float kDenseEnlargedBallRadius = 10.5F;
 inline constexpr float kEnlargeDurationSeconds = 12.0F;
-inline constexpr float kPierceDurationSeconds = 6.5F;
-inline constexpr float kPaddleBoostDurationSeconds = 10.0F;
 inline constexpr std::size_t kMaxClassicBalls = 40;
-inline constexpr std::size_t kMaxFirstLevelBalls = 44;
+inline constexpr std::size_t kMaxFirstLevelBalls = 48;
 inline constexpr std::size_t kMaxDenseBalls = 48;
-inline constexpr std::size_t kBallTrailPoints = 6;
 inline constexpr std::size_t kMaxDelayedAudioNotes = 24;
 
 inline constexpr float defaultBallRadiusForLevel(std::uint32_t level) {
@@ -51,9 +48,6 @@ enum class BrickEffect : std::uint32_t {
     Enlarge = 2,
     Armor = 3,
     Bomb = 4,
-    Laser = 5,
-    Pierce = 6,
-    Shield = 7,
 };
 
 struct PinballPalette {
@@ -173,11 +167,9 @@ struct PinballState {
     std::uint32_t aimSegmentCount = 0;
     std::array<PinballAimSegment3D, Pinball3DScene::kMaxAimSegments> aimSegments{};
 
-    // 焦散涟漪、十字棱光束、切面玻璃粒子与延迟琶音
+    // 焦散涟漪、切面玻璃粒子与延迟琶音
     std::uint32_t rippleCursor = 0;
     std::array<PinballRipple3D, Pinball3DScene::kMaxRipples> ripples{};
-    std::uint32_t laserCursor = 0;
-    std::array<PinballLaserBeam3D, Pinball3DScene::kMaxLasers> lasers{};
     std::vector<SimPinballParticle> particles;
     std::array<DelayedAudioNote, kMaxDelayedAudioNotes> delayedNotes{};
     std::uint32_t randomState = 0x51C3A7E1U;
@@ -188,7 +180,6 @@ struct PinballState {
     float splitCooldown = 0.0F;
     float paddleCooldown = 0.0F;
     float bombAudioCooldown = 0.0F;
-    float laserAudioCooldown = 0.0F;
     StateSnapshot lastPublishedSnapshot{};
     bool hasPublishedSnapshot = false;
 };
@@ -196,11 +187,7 @@ struct PinballState {
 struct Ball {
     bool attached = true;
     float enlargeSeconds = 0.0F;
-    float pierceSeconds = 0.0F;
     float flash = 0.0F;
-    float trailSampleAccum = 0.0F;
-    std::uint32_t trailCount = 0;
-    std::array<Vec2, kBallTrailPoints> trail{};
 };
 
 struct Brick {

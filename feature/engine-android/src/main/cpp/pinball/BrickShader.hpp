@@ -309,45 +309,6 @@ void main() {
             albedo = mix(albedo, ember, dMask * 0.92);
             albedo = mix(albedo, mix(baseCol, vec3(1.0, 0.95, 0.88), 0.62), core * 0.92);
             emissive += mix(uErrorInk.rgb, vec3(1.0, 0.84, 0.72), 0.45) * gemHalo * pulse * (uIsDark > 0.5 ? 0.48 : 0.22);
-        } else if (kind >= 6.5 && kind < 7.5) {
-            // 7: 十字棱光束（Laser Cross：四角星芒 + 延伸十字光学准线）
-            float pulse = 0.75 + 0.25 * sin(uTime * 4.8 + vWorldPos.x * 0.04);
-            float star = min(
-                max(abs(u.x) - 0.68, abs(u.y) - 0.10),
-                max(abs(u.x) - 0.10, abs(u.y) - 0.62)
-            );
-            float diag = abs(u.x) + abs(u.y) - 0.34;
-            float maskStar = 1.0 - smoothstep(-uAa, uAa, min(star, diag));
-            float centerDot = 1.0 - smoothstep(-uAa, uAa, length(u) - 0.14);
-            albedo = mix(albedo, symCol, maskStar * 0.92);
-            albedo = mix(albedo, vec3(1.0), centerDot * 0.85);
-            emissive += mix(uPrimary.rgb, vec3(1.0), 0.60) * gemHalo * pulse * (uIsDark > 0.5 ? 0.50 : 0.24);
-        } else if (kind >= 7.5 && kind < 8.5) {
-            // 8: 虹彩穿透彗星（Pierce：双层锐利上指光箭）
-            float pulse = 0.78 + 0.22 * sin(uTime * 4.2 + vWorldPos.y * 0.05);
-            float chev1 = min(
-                sdSegment(u, vec2(-0.42, 0.08), vec2(0.0, -0.34)),
-                sdSegment(u, vec2(0.0, -0.34), vec2(0.42, 0.08))
-            ) - 0.095;
-            float chev2 = min(
-                sdSegment(u, vec2(-0.34, 0.42), vec2(0.0, 0.08)),
-                sdSegment(u, vec2(0.0, 0.08), vec2(0.34, 0.42))
-            ) - 0.085;
-            float maskChev = 1.0 - smoothstep(-uAa, uAa, min(chev1, chev2));
-            albedo = mix(albedo, symCol, maskChev * 0.92);
-            emissive += mix(baseCol, vec3(1.0, 0.96, 0.88), 0.55) * gemHalo * pulse * (uIsDark > 0.5 ? 0.42 : 0.20);
-        } else if (kind >= 8.5) {
-            // 9: 柔光底盾（Aegis Shield：优雅光学弧盾 + 中央光点）
-            float pulse = 0.80 + 0.20 * sin(uTime * 3.2 + vWorldPos.x * 0.03);
-            vec2 arcP = u - vec2(0.0, 0.24);
-            float arcR = length(arcP);
-            float arcBand = abs(arcR - 0.52) - 0.095;
-            float arcCut = arcP.y + 0.08;
-            float arcSdf = max(arcBand, arcCut);
-            float maskArc = 1.0 - smoothstep(-uAa, uAa, arcSdf);
-            float pearl = 1.0 - smoothstep(-uAa, uAa, length(u - vec2(0.0, 0.14)) - 0.14);
-            albedo = mix(albedo, symCol, max(maskArc * 0.92, pearl * 0.88));
-            emissive += mix(uPrimary.rgb, vec3(0.92, 0.98, 1.0), 0.55) * gemHalo * pulse * (uIsDark > 0.5 ? 0.36 : 0.18);
         }
     }
 

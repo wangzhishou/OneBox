@@ -203,7 +203,6 @@ class PinballComponent @AssistedInject internal constructor(
                 ballCount = snapshot.integers[6].coerceAtLeast(1),
                 enlargedBallCount = snapshot.integers[7],
                 enlargeSeconds = snapshot.floats[1].coerceAtLeast(0f),
-                pierceSeconds = snapshot.floats[2].coerceAtLeast(0f),
                 shieldCharges = snapshot.integers[12].coerceAtLeast(0),
                 clearedLevelsMask = clearedMask,
                 totalLevelClears = totalClears,

@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">Вибух</string>
     <string name="pinball_legend_armor_short">Броня ×3</string>
     <string name="pinball_view_mode_switch">Режим вигляду: %1$s</string>
-    <string name="pinball_pierce_active">Пробиття · %1$dс</string>
-    <string name="pinball_legend_laser_short">Хрест-промінь</string>
-    <string name="pinball_legend_pierce_short">Пробиття 6с</string>
-    <string name="pinball_legend_shield_short">Нижній щит</string>
 </resources>

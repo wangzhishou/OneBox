@@ -33,21 +33,17 @@ internal fun LevelBlueprintMiniature(
         val strong = tint.copy(alpha = 0.85f)
         when (level) {
             1 -> {
-                // 光瀑圣殿：顶冠倒角 + 底部三道 V 型导流光廊
-                val cols = 5
-                val rows = 4
-                val cellW = (w - 2f) / cols
-                val cellH = (h - 2f) / rows
-                for (r in 0 until rows) {
-                    for (c in 0 until cols) {
-                        if (r == 0 && (c == 0 || c == cols - 1)) continue
-                        if (r == rows - 1 && c == 2) continue
-                        val highlight = (r == 1 && c == 2) || (r == 2 && (c == 1 || c == 3))
+                // 织锦初鸣：纯正对称方格阵
+                val unit = minOf(w, h) / 5f
+                for (r in -2..2) {
+                    for (c in -2..2) {
+                        val distance = kotlin.math.abs(c) + kotlin.math.abs(r)
+                        if (distance > 2) continue
                         drawRoundRect(
-                            color = if (highlight) strong else softFill,
-                            topLeft = Offset(1f + c * cellW + 0.8f, 1f + r * cellH + 0.8f),
-                            size = Size(cellW - 1.6f, cellH - 1.6f),
-                            cornerRadius = CornerRadius(cellW * 0.24f),
+                            color = if (distance == 1) softFill else strong,
+                            topLeft = Offset(w * 0.5f + (c - 0.4f) * unit, h * 0.5f + (r - 0.4f) * unit),
+                            size = Size(unit * 0.8f, unit * 0.8f),
+                            cornerRadius = CornerRadius(unit * 0.2f),
                         )
                     }
                 }

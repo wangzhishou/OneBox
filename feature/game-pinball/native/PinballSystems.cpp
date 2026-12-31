@@ -11,7 +11,7 @@ namespace {
 
 inline constexpr std::size_t kMaxPinballParticles = 220U;
 
-// 温润中低音区 D 大调五声音阶（D4..A5，避开平板扬声器 2-4kHz 刺耳共振峰）
+// 温润中低音区 D 大调五声音阶（D4..A5，保留清脆敲击韵律且绝不在 Pad 扬声器上刺耳）
 constexpr std::array<float, 9> kPentatonicScale{
     293.66F, 329.63F, 369.99F, 440.00F, 493.88F, 587.33F, 659.25F, 739.99F, 880.00F,
 };
@@ -35,7 +35,6 @@ using Tone = std::array<float, 4>;
 void prepareTileColors(PinballState& game) {
     const auto& p = game.palette;
     const bool dark = p.isDarkTheme > 0.5F;
-    // 清透高明度琉璃三阶色带（去除沉闷水泥灰，浅色如日光冰晶、深色如黑曜荧光琉璃）
     const Tone crystal = mixColor(p.primaryContainer, dark ? p.onPrimaryContainer : Tone{1.0F, 1.0F, 1.0F, 1.0F}, dark ? 0.22F : 0.14F);
     const Tone pearl = mixColor(p.primaryContainer, p.surface, dark ? 0.34F : 0.54F);
     const Tone mist = mixColor(p.secondaryContainer, p.primaryContainer, 0.42F);
@@ -69,12 +68,6 @@ BrickVisual resolveBrickVisual(const PinballState& game, const Brick& brick) {
             return {mixColor(p.secondaryContainer, p.onSecondaryContainer, dark ? 0.24F : 0.14F), p.onSecondaryContainer};
         case BrickEffect::Bomb:
             return {mixColor(p.errorContainer, p.errorInk, dark ? 0.24F : 0.12F), p.errorInk};
-        case BrickEffect::Laser:
-            return {mixColor(p.primaryContainer, p.onPrimaryContainer, dark ? 0.36F : 0.24F), p.onPrimaryContainer};
-        case BrickEffect::Pierce:
-            return {mixColor(p.tertiaryContainer, p.primaryContainer, 0.32F), p.onPrimaryContainer};
-        case BrickEffect::Shield:
-            return {mixColor(p.primaryContainer, p.secondaryContainer, 0.45F), p.onPrimaryContainer};
         case BrickEffect::Armor:
             if (brick.hitPoints >= 3) return {p.errorContainer, p.onErrorContainer};
             if (brick.hitPoints == 2) return {p.tertiaryContainer, p.onTertiaryContainer};
@@ -112,12 +105,12 @@ void spawnGlassParticles(
     for (int i = 0; i < budget; ++i) {
         const float angle = nextRand(gameState.randomState) * 6.2831853F;
         const float speed = (78.0F + nextRand(gameState.randomState) * 230.0F) * speedScale;
-        const float lifetime = 0.26F + nextRand(gameState.randomState) * 0.28F;
-        const float size = (3.8F + nextRand(gameState.randomState) * 4.8F) * (speedScale > 1.1F ? 1.25F : 1.0F);
+        const float lifetime = 0.24F + nextRand(gameState.randomState) * 0.26F;
+        const float size = (3.4F + nextRand(gameState.randomState) * 4.4F) * (speedScale > 1.1F ? 1.22F : 1.0F);
         const auto& col = (hasAccent && (i % 3 == 0)) ? accentColor : blended;
         SimPinballParticle pt{};
         pt.position = origin;
-        pt.velocity = {std::cos(angle) * speed, std::sin(angle) * speed - 30.0F};
+        pt.velocity = {std::cos(angle) * speed, std::sin(angle) * speed - 28.0F};
         pt.size = size;
         pt.rotation = nextRand(gameState.randomState) * 6.2831853F;
         pt.angularVelocity = (nextRand(gameState.randomState) * 2.0F - 1.0F) * 11.0F;
@@ -191,29 +184,12 @@ void setAllBallsDynamic(Registry& registry, bool dynamic) {
 bool snapshotEquals(const StateSnapshot& a, const StateSnapshot& b) {
     if (a.eventSequence != b.eventSequence) return false;
     if (a.integers != b.integers) return false;
-    // floats[0] (comboProgress) 改由 GLSL 直接渲染，不触发 Compose 重组
     if (std::ceil(a.floats[1]) != std::ceil(b.floats[1])) return false;
     if ((a.floats[1] > 0.0F) != (b.floats[1] > 0.0F)) return false;
-    if (std::ceil(a.floats[2]) != std::ceil(b.floats[2])) return false;
-    if ((a.floats[2] > 0.0F) != (b.floats[2] > 0.0F)) return false;
     return true;
 }
 
-// 统一连锁结算器（支持 Bomb 范围爆炸 + Laser 十字光束 + Split 溢出共鸣波）
-void resolveChainEffects(
-    EngineContext& context,
-    PinballState* gameState,
-    Entity sourceBall,
-    std::vector<Vec2>& pendingBombs,
-    std::vector<Vec2>& pendingLasers,
-    std::vector<Vec2>& pendingShockwaves
-);
-
-void splitBallOrShockwave(
-    EngineContext& context,
-    Entity source,
-    std::vector<Vec2>& pendingShockwaves
-) {
+void splitBall(EngineContext& context, Entity source) {
     auto& registry = context.registry();
     auto* gameState = state(context);
     if (!gameState) return;
@@ -225,24 +201,21 @@ void splitBallOrShockwave(
     auto& balls = registry.pool<Ball>();
     const std::size_t maxBalls = maxBallsForLevel(gameState->level);
     const Vec2 position = transform->position;
-
     if (balls.entities().size() >= maxBalls) {
-        // 达到丝滑球数上限时，自动转化为“共鸣冲击波”直接震碎周围晶块，兼顾极致流畅与超强清屏爽感
-        pendingShockwaves.push_back(position);
+        addRipple(*gameState, position, 0.0F);
         return;
     }
 
     const Vec2 sourceVelocity = velocity->value;
     const float enlargeSeconds = ball->enlargeSeconds;
-    const float pierceSeconds = ball->pierceSeconds > 0.0F ? std::min(ball->pierceSeconds, 3.5F) : 0.0F;
-    constexpr std::array<float, 3> splitAngles{-0.54F, 0.16F, 0.54F};
+    constexpr std::array<float, 3> splitAngles{-0.52F, 0.16F, 0.52F};
     for (const float angle : splitAngles) {
         if (balls.entities().size() >= maxBalls) break;
         Vec2 splitVelocity = rotated(sourceVelocity, angle);
         if (std::abs(splitVelocity.y) < 135.0F) {
             splitVelocity.y = splitVelocity.y <= 0.0F ? -165.0F : 165.0F;
         }
-        addBall(context, position, splitVelocity, enlargeSeconds, pierceSeconds);
+        addBall(context, position, splitVelocity, enlargeSeconds);
     }
 
     addRipple(*gameState, position, 0.0F);
@@ -253,197 +226,74 @@ void splitBallOrShockwave(
     scheduleAudio(*gameState, 0.032F, 587.33F, 0.09F * stormScale, 0.24F, AudioTimbre::Harp, position.x + 24.0F);
 }
 
-void damageBrickFromEffect(
-    EngineContext& context,
-    PinballState* gameState,
-    Entity candidate,
-    Entity sourceBall,
-    Brick* targetBrick,
-    const Transform* targetTransform,
-    std::vector<Vec2>& pendingBombs,
-    std::vector<Vec2>& pendingLasers,
-    std::vector<Vec2>& pendingShockwaves
-) {
-    if (!targetBrick || !targetTransform || targetBrick->hitPoints <= 0) return;
-    --targetBrick->hitPoints;
-    if (targetBrick->hitPoints > 0) {
-        gameState->score += 40U;
-        targetBrick->hitFlash = 1.0F;
-        return;
-    }
-
-    registerCombo(*gameState);
-    const std::uint32_t multiplier = 1U + std::min(gameState->combo / 4U, 6U);
-    gameState->score += targetBrick->score * multiplier;
-    if (gameState->remainingBricks > 0) --gameState->remainingBricks;
-
-    const BrickVisual visual = resolveBrickVisual(*gameState, *targetBrick);
-    spawnGlassParticles(*gameState, targetTransform->position, visual.color, visual.accentColor, 4, 1.12F);
-
-    switch (targetBrick->effect) {
-        case BrickEffect::Split:
-            splitBallOrShockwave(context, sourceBall, pendingShockwaves);
-            break;
-        case BrickEffect::Bomb:
-            if (pendingBombs.size() < 24U) pendingBombs.push_back(targetTransform->position);
-            break;
-        case BrickEffect::Laser:
-            if (pendingLasers.size() < 12U) pendingLasers.push_back(targetTransform->position);
-            break;
-        case BrickEffect::Shield:
-            gameState->shieldCharges = std::min<std::uint32_t>(gameState->shieldCharges + 1U, 2U);
-            gameState->shieldFlash = 0.85F;
-            gameState->paddleBoostSeconds = kPaddleBoostDurationSeconds;
-            break;
-        case BrickEffect::Pierce:
-            if (auto* b = context.registry().get<Ball>(sourceBall)) {
-                b->pierceSeconds = std::max(b->pierceSeconds, kPierceDurationSeconds);
-                if (auto* c = context.registry().get<CircleCollider>(sourceBall)) c->pierceMask = 4U;
-            }
-            break;
-        case BrickEffect::Enlarge:
-            if (auto* b = context.registry().get<Ball>(sourceBall)) {
-                b->enlargeSeconds = std::max(b->enlargeSeconds, kEnlargeDurationSeconds);
-                setBallRadius(context.registry(), sourceBall, enlargedBallRadiusForLevel(gameState->level));
-            }
-            break;
-        default:
-            break;
-    }
-    targetBrick->hitPoints = -1;
-}
-
-void resolveChainEffects(
+void detonateBombs(
     EngineContext& context,
     PinballState* gameState,
     Entity sourceBall,
-    std::vector<Vec2>& pendingBombs,
-    std::vector<Vec2>& pendingLasers,
-    std::vector<Vec2>& pendingShockwaves
+    std::vector<Vec2>& pendingBombs
 ) {
     auto& registry = context.registry();
     auto& brickPool = registry.pool<Brick>();
     const auto& transformPool = registry.pool<Transform>();
     auto& cameraPool = registry.pool<Camera2D>();
 
-    const float bombRadius = gameState->level == 1U ? 112.0F : (gameState->level >= 4U ? 72.0F : 88.0F);
-    const float bombRadiusSq = bombRadius * bombRadius;
-    constexpr float shockRadius = 116.0F;
-    constexpr float shockRadiusSq = shockRadius * shockRadius;
-
-    std::size_t bombCursor = 0;
-    std::size_t laserCursor = 0;
-    std::size_t shockCursor = 0;
-
+    // 克制爆炸半径（小簇点缀，不瞬间清光全屏，保留敲击解压节奏）
+    const float blastRadius = gameState->level >= 4U ? 58.0F : 64.0F;
+    const float blastRadiusSq = blastRadius * blastRadius;
     static thread_local std::vector<Entity> affected;
+    std::size_t cursor = 0;
 
-    while (bombCursor < pendingBombs.size() || laserCursor < pendingLasers.size() || shockCursor < pendingShockwaves.size()) {
-        // 1. 连锁炸弹（改走空间网格局部查询，告别 O(N) 全表扫描）
-        if (bombCursor < pendingBombs.size()) {
-            const Vec2 center = pendingBombs[bombCursor++];
-            spawnGlassParticles(*gameState, center, gameState->palette.errorContainer, gameState->palette.errorInk, 16, 1.45F, 1.0F);
-            addRipple(*gameState, center, 1.0F);
-            if (gameState->bombAudioCooldown <= 0.0F) {
-                gameState->bombAudioCooldown = 0.11F;
-                pushAudio(context, 152.0F, 0.20F, 0.28F, AudioTimbre::Impact, center.x, 48.0F);
-                scheduleAudio(*gameState, 0.045F, 440.00F, 0.07F, 0.20F, AudioTimbre::Harp, center.x);
-            }
-            impactHaptic(*gameState, 0.80F);
-            for (auto& camera : cameraPool.values()) {
-                camera.trauma = std::min(0.85F, camera.trauma + 0.30F);
-            }
-
-            affected.clear();
-            const Vec2 ext{bombRadius, bombRadius};
-            context.grid().forEachNearby(center - ext, center + ext, [&](Entity candidate) {
-                const auto* targetBrick = brickPool.get(candidate);
-                const auto* targetTransform = transformPool.get(candidate);
-                if (!targetBrick || !targetTransform || targetBrick->hitPoints <= 0) return;
-                const Vec2 delta = targetTransform->position - center;
-                if (dot(delta, delta) <= bombRadiusSq) {
-                    affected.push_back(candidate);
-                }
-            });
-            for (const Entity candidate : affected) {
-                damageBrickFromEffect(
-                    context, gameState, candidate, sourceBall,
-                    brickPool.get(candidate), transformPool.get(candidate),
-                    pendingBombs, pendingLasers, pendingShockwaves
-                );
-            }
-            continue;
+    while (cursor < pendingBombs.size()) {
+        const Vec2 center = pendingBombs[cursor++];
+        spawnGlassParticles(*gameState, center, gameState->palette.errorContainer, gameState->palette.errorInk, 14, 1.32F, 1.0F);
+        addRipple(*gameState, center, 1.0F);
+        if (gameState->bombAudioCooldown <= 0.0F) {
+            gameState->bombAudioCooldown = 0.12F;
+            pushAudio(context, 152.0F, 0.19F, 0.26F, AudioTimbre::Impact, center.x, 52.0F);
+            scheduleAudio(*gameState, 0.045F, 440.00F, 0.07F, 0.20F, AudioTimbre::Harp, center.x);
+        }
+        impactHaptic(*gameState, 0.72F);
+        for (auto& camera : cameraPool.values()) {
+            camera.trauma = std::min(0.80F, camera.trauma + 0.26F);
         }
 
-        // 2. 十字棱光束（Laser Cross：整行 + 整列瞬间光束清扫）
-        if (laserCursor < pendingLasers.size()) {
-            const Vec2 center = pendingLasers[laserCursor++];
-            const auto& beamCol = gameState->palette.isDarkTheme > 0.5F
-                ? gameState->palette.primaryContainer
-                : gameState->palette.onPrimaryContainer;
-            addLaserBeam(*gameState, {16.0F, center.y}, {kWorldWidth - 16.0F, center.y}, beamCol);
-            addLaserBeam(*gameState, {center.x, kPlayfieldTopY + 4.0F}, {center.x, gameState->dynamicPaddleY - 36.0F}, beamCol);
-            addRipple(*gameState, center, 2.0F);
-            spawnGlassParticles(*gameState, center, gameState->palette.primaryContainer, gameState->palette.onPrimaryContainer, 14, 1.38F, 1.0F);
-            if (gameState->laserAudioCooldown <= 0.0F) {
-                gameState->laserAudioCooldown = 0.13F;
-                pushAudio(context, 739.99F, 0.13F, 0.26F, AudioTimbre::PrismBeam, center.x, 440.00F);
-                scheduleAudio(*gameState, 0.040F, 587.33F, 0.09F, 0.24F, AudioTimbre::Harp, center.x);
+        affected.clear();
+        const Vec2 ext{blastRadius, blastRadius};
+        context.grid().forEachNearby(center - ext, center + ext, [&](Entity candidate) {
+            const auto* targetBrick = brickPool.get(candidate);
+            const auto* targetTransform = transformPool.get(candidate);
+            if (!targetBrick || !targetTransform || targetBrick->hitPoints <= 0) return;
+            const Vec2 delta = targetTransform->position - center;
+            if (dot(delta, delta) <= blastRadiusSq) {
+                affected.push_back(candidate);
             }
-            impactHaptic(*gameState, 0.72F);
-            for (auto& camera : cameraPool.values()) {
-                camera.trauma = std::min(0.80F, camera.trauma + 0.24F);
+        });
+
+        for (const Entity candidate : affected) {
+            auto* targetBrick = brickPool.get(candidate);
+            const auto* targetTransform = transformPool.get(candidate);
+            if (!targetBrick || !targetTransform || targetBrick->hitPoints <= 0) continue;
+
+            --targetBrick->hitPoints;
+            if (targetBrick->hitPoints > 0) {
+                gameState->score += 35U;
+                targetBrick->hitFlash = 1.0F;
+                continue;
             }
 
-            affected.clear();
-            const float halfBandX = gameState->level >= 4U ? 14.0F : 22.0F;
-            const float halfBandY = gameState->level >= 4U ? 13.0F : 19.0F;
-            for (const Entity candidate : brickPool.entities()) {
-                const auto* targetBrick = brickPool.get(candidate);
-                const auto* targetTransform = transformPool.get(candidate);
-                if (!targetBrick || !targetTransform || targetBrick->hitPoints <= 0) continue;
-                if (std::abs(targetTransform->position.y - center.y) <= halfBandY
-                    || std::abs(targetTransform->position.x - center.x) <= halfBandX) {
-                    affected.push_back(candidate);
-                }
-            }
-            for (const Entity candidate : affected) {
-                damageBrickFromEffect(
-                    context, gameState, candidate, sourceBall,
-                    brickPool.get(candidate), transformPool.get(candidate),
-                    pendingBombs, pendingLasers, pendingShockwaves
-                );
-            }
-            continue;
-        }
+            registerCombo(*gameState);
+            const std::uint32_t multiplier = 1U + std::min(gameState->combo / 4U, 5U);
+            gameState->score += targetBrick->score * multiplier;
+            if (gameState->remainingBricks > 0) --gameState->remainingBricks;
 
-        // 3. 满球溢出共鸣冲击波（替代无限生球造成的卡顿）
-        if (shockCursor < pendingShockwaves.size()) {
-            const Vec2 center = pendingShockwaves[shockCursor++];
-            addRipple(*gameState, center, 2.0F);
-            spawnGlassParticles(*gameState, center, gameState->palette.tertiaryContainer, gameState->palette.onTertiaryContainer, 10, 1.30F, 1.0F);
-            if (gameState->splitCooldown <= 0.0F) {
-                gameState->splitCooldown = 0.14F;
-                pushAudio(context, 587.33F, 0.09F, 0.24F, AudioTimbre::Harp, center.x);
-                scheduleAudio(*gameState, 0.036F, 739.99F, 0.08F, 0.26F, AudioTimbre::Harp, center.x);
+            const BrickVisual visual = resolveBrickVisual(*gameState, *targetBrick);
+            spawnGlassParticles(*gameState, targetTransform->position, visual.color, visual.accentColor, 4, 1.05F);
+            if (targetBrick->effect == BrickEffect::Split) {
+                splitBall(context, sourceBall);
+            } else if (targetBrick->effect == BrickEffect::Bomb && pendingBombs.size() < 16U) {
+                pendingBombs.push_back(targetTransform->position);
             }
-            affected.clear();
-            const Vec2 ext{shockRadius, shockRadius};
-            context.grid().forEachNearby(center - ext, center + ext, [&](Entity candidate) {
-                const auto* targetBrick = brickPool.get(candidate);
-                const auto* targetTransform = transformPool.get(candidate);
-                if (!targetBrick || !targetTransform || targetBrick->hitPoints <= 0) return;
-                const Vec2 delta = targetTransform->position - center;
-                if (dot(delta, delta) <= shockRadiusSq) {
-                    affected.push_back(candidate);
-                }
-            });
-            for (const Entity candidate : affected) {
-                damageBrickFromEffect(
-                    context, gameState, candidate, sourceBall,
-                    brickPool.get(candidate), transformPool.get(candidate),
-                    pendingBombs, pendingLasers, pendingShockwaves
-                );
-            }
+            targetBrick->hitPoints = -1;
         }
     }
 }
@@ -459,7 +309,7 @@ Entity findObstacleAtPoint(EngineContext& context, PinballState* gameState, Vec2
         const auto* box = boxes.get(other);
         const auto* transform = transforms.get(other);
         if (!box || !transform) return;
-        if (box->layer != 2U && box->layer != 4U && box->layer != 8U) return;
+        if (box->layer != 2U && box->layer != 4U) return;
         const Vec2 diff = point - transform->position;
         const Vec2 local = std::abs(transform->rotation) > 0.0001F
             ? rotated(diff, -transform->rotation)
@@ -479,9 +329,6 @@ float brickKindCode(const Brick& brick) {
         case BrickEffect::Enlarge: return 2.0F;
         case BrickEffect::Armor: return 3.0F;
         case BrickEffect::Bomb: return 4.0F;
-        case BrickEffect::Laser: return 7.0F;
-        case BrickEffect::Pierce: return 8.0F;
-        case BrickEffect::Shield: return 9.0F;
         case BrickEffect::Normal:
         default:
             return brick.maxHitPoints > 1 ? 3.0F : 0.0F;
@@ -540,18 +387,6 @@ void addRipple(PinballState& gameState, Vec2 pos, float kind) {
     ++gameState.rippleCursor;
 }
 
-void addLaserBeam(PinballState& gameState, Vec2 start, Vec2 end, const std::array<float, 4>& color) {
-    auto& slot = gameState.lasers[gameState.laserCursor % Pinball3DScene::kMaxLasers];
-    slot.x0 = start.x;
-    slot.y0 = start.y;
-    slot.x1 = end.x;
-    slot.y1 = end.y;
-    slot.ageSeconds = 0.0F;
-    slot.durationSeconds = 0.30F;
-    slot.color = color;
-    ++gameState.laserCursor;
-}
-
 void pushAudio(
     EngineContext& context,
     float freq,
@@ -594,13 +429,7 @@ void fadeAudio(EngineContext& context) {
     }
 }
 
-Entity addBall(
-    EngineContext& context,
-    Vec2 position,
-    Vec2 velocity,
-    float enlargeSeconds,
-    float pierceSeconds
-) {
+Entity addBall(EngineContext& context, Vec2 position, Vec2 velocity, float enlargeSeconds) {
     auto& registry = context.registry();
     const auto* gameState = state(context);
     const std::uint32_t level = gameState ? gameState->level : 1U;
@@ -618,14 +447,10 @@ Entity addBall(
     collider.radius = radius;
     collider.restitution = 0.99F;
     collider.layer = 1;
-    collider.pierceMask = pierceSeconds > 0.0F ? 4U : 0U;
     Ball ballData{};
     ballData.attached = !body.dynamic;
     ballData.enlargeSeconds = enlargeSeconds;
-    ballData.pierceSeconds = pierceSeconds;
     ballData.flash = body.dynamic ? 0.65F : 0.0F;
-    ballData.trailCount = 1U;
-    ballData.trail[0] = position;
     registry.add<Ball>(ballEntity) = ballData;
     return ballEntity;
 }
@@ -678,11 +503,8 @@ void resetBall(EngineContext& context) {
     }
     if (auto* velocity = registry.get<Velocity>(gameState->ball)) velocity->value = {};
     if (auto* body = registry.get<RigidBody>(gameState->ball)) body->dynamic = false;
-    if (auto* collider = registry.get<CircleCollider>(gameState->ball)) collider->pierceMask = 0U;
     if (auto* ball = registry.get<Ball>(gameState->ball)) {
         *ball = {};
-        ball->trailCount = 1U;
-        ball->trail[0] = restPos;
     }
     setBallRadius(registry, gameState->ball, ballRadius);
 }
@@ -693,19 +515,8 @@ void paddleControlSystem(EngineContext& context, float deltaSeconds) {
     auto& registry = context.registry();
     auto* paddle = registry.get<Transform>(gameState->paddle);
     auto* paddleVelocity = registry.get<Velocity>(gameState->paddle);
-    auto* collider = registry.get<BoxCollider>(gameState->paddle);
+    const auto* collider = registry.get<BoxCollider>(gameState->paddle);
     if (!paddle) return;
-
-    // 护盾宽刃增幅平滑过渡
-    if (gameState->paddleBoostSeconds > 0.0F) {
-        gameState->paddleBoostSeconds = std::max(0.0F, gameState->paddleBoostSeconds - deltaSeconds);
-    }
-    if (collider) {
-        const float targetHalfW = gameState->paddleBoostSeconds > 0.0F
-            ? std::min(182.0F, gameState->basePaddleHalfWidth * 1.22F)
-            : gameState->basePaddleHalfWidth;
-        collider->halfSize.x += (targetHalfW - collider->halfSize.x) * std::min(1.0F, deltaSeconds * 10.0F);
-    }
 
     const float margin = (collider ? collider->halfSize.x : 72.0F) + 10.0F;
     const float previousX = paddle->position.x;
@@ -736,7 +547,7 @@ void paddleControlSystem(EngineContext& context, float deltaSeconds) {
 Vec2 launchDirection(const PinballState& game) {
     float angle = game.aimAngle;
     if (std::abs(angle) < 0.01F && game.level <= 2U) {
-        const float bias = game.level == 1U ? 0.04F : 0.24F;
+        const float bias = game.level == 1U ? 0.06F : 0.24F;
         angle = game.paddleTargetX < kWorldWidth * 0.5F ? bias : -bias;
     }
     return {std::sin(angle), -std::cos(angle)};
@@ -902,7 +713,7 @@ void ballMotionSystem(EngineContext& context, float deltaSeconds) {
         && ballEntities.size() <= 3U;
 
     gameState->stallSeconds += deltaSeconds;
-    const float stallThreshold = endgameAssist ? 1.65F : 4.8F;
+    const float stallThreshold = endgameAssist ? 1.8F : 4.8F;
     const bool applyAntiStall = gameState->stallSeconds > stallThreshold;
     if (applyAntiStall) gameState->stallSeconds = 0.6F;
 
@@ -926,12 +737,6 @@ void ballMotionSystem(EngineContext& context, float deltaSeconds) {
                     if (transform) {
                         pushAudio(context, 440.0F, 0.08F, 0.16F, AudioTimbre::Bell, transform->position.x, 329.63F);
                     }
-                }
-            }
-            if (ball->pierceSeconds > 0.0F) {
-                ball->pierceSeconds = std::max(0.0F, ball->pierceSeconds - deltaSeconds);
-                if (ball->pierceSeconds == 0.0F) {
-                    if (auto* c = circlePool.get(entity)) c->pierceMask = 0U;
                 }
             }
         }
@@ -1000,14 +805,10 @@ void brickHitSystem(EngineContext& context, float) {
     auto& circlePool = registry.pool<CircleCollider>();
 
     static thread_local std::vector<Vec2> pendingBombs;
-    static thread_local std::vector<Vec2> pendingLasers;
-    static thread_local std::vector<Vec2> pendingShockwaves;
     pendingBombs.clear();
-    pendingLasers.clear();
-    pendingShockwaves.clear();
 
     const std::size_t activeBalls = std::max<std::size_t>(1U, ballPool.entities().size());
-    const float stormScale = 1.0F / std::sqrt(std::max(1.0F, static_cast<float>(activeBalls) * 0.24F));
+    const float stormScale = 1.0F / std::sqrt(std::max(1.0F, static_cast<float>(activeBalls) * 0.28F));
 
     CollisionEvent event{};
     while (queue.pop(event)) {
@@ -1023,17 +824,17 @@ void brickHitSystem(EngineContext& context, float) {
 
             const BrickVisual visual = resolveBrickVisual(*gameState, *brick);
             if (brick->hitPoints > 0) {
-                gameState->score += 40U;
+                gameState->score += 35U;
                 brick->hitFlash = 1.0F;
                 spawnGlassParticles(*gameState, event.point, visual.color, visual.accentColor, 4, 0.90F, 1.0F);
-                const float armorPitch = brick->hitPoints >= 2 ? 739.99F : 880.00F;
-                pushAudio(context, armorPitch, 0.14F * stormScale, 0.10F, AudioTimbre::Ceramic, event.point.x);
+                const float armorPitch = brick->hitPoints >= 2 ? 587.33F : 659.25F;
+                pushAudio(context, armorPitch, 0.12F * stormScale, 0.10F, AudioTimbre::Ceramic, event.point.x);
                 impactHaptic(*gameState, 0.42F);
                 continue;
             }
 
             registerCombo(*gameState);
-            const std::uint32_t multiplier = 1U + std::min(gameState->combo / 4U, 6U);
+            const std::uint32_t multiplier = 1U + std::min(gameState->combo / 4U, 5U);
             gameState->score += brick->score * multiplier;
             if (gameState->remainingBricks > 0) --gameState->remainingBricks;
 
@@ -1045,21 +846,18 @@ void brickHitSystem(EngineContext& context, float) {
                 addRipple(*gameState, event.point, 0.0F);
             }
 
-            spawnGlassParticles(*gameState, event.point, visual.color, visual.accentColor, 6, 1.0F);
-
-            const auto* brickTransform = transformPool.get(event.entityB);
-            const Vec2 brickPos = brickTransform ? brickTransform->position : event.point;
+            spawnGlassParticles(*gameState, event.point, visual.color, visual.accentColor, 5, 1.0F);
 
             switch (brick->effect) {
                 case BrickEffect::Armor:
-                    pushAudio(context, 240.0F, 0.16F * stormScale, 0.16F, AudioTimbre::Impact, event.point.x, 120.0F);
-                    pushAudio(context, 880.0F, 0.13F * stormScale, 0.24F, AudioTimbre::Bell, event.point.x);
+                    pushAudio(context, 220.0F, 0.14F * stormScale, 0.16F, AudioTimbre::Impact, event.point.x, 110.0F);
+                    pushAudio(context, 659.25F, 0.11F * stormScale, 0.22F, AudioTimbre::Harp, event.point.x);
                     addRipple(*gameState, event.point, 2.0F);
                     impactHaptic(*gameState, 0.62F);
                     break;
                 case BrickEffect::Split:
-                    splitBallOrShockwave(context, event.entityA, pendingShockwaves);
-                    impactHaptic(*gameState, 0.48F);
+                    splitBall(context, event.entityA);
+                    impactHaptic(*gameState, 0.44F);
                     break;
                 case BrickEffect::Enlarge:
                     ball->enlargeSeconds = kEnlargeDurationSeconds;
@@ -1067,63 +865,24 @@ void brickHitSystem(EngineContext& context, float) {
                         c->radius = enlargedBallRadiusForLevel(gameState->level);
                     }
                     addRipple(*gameState, event.point, 0.0F);
-                    pushAudio(context, 293.66F, 0.09F, 0.34F, AudioTimbre::Pad, event.point.x);
-                    pushAudio(context, 293.66F, 0.14F, 0.26F, AudioTimbre::Bell, event.point.x, 440.00F);
-                    impactHaptic(*gameState, 0.50F);
+                    pushAudio(context, 293.66F, 0.09F, 0.30F, AudioTimbre::Pad, event.point.x);
+                    pushAudio(context, 293.66F, 0.12F, 0.24F, AudioTimbre::Harp, event.point.x, 440.00F);
+                    impactHaptic(*gameState, 0.48F);
                     break;
                 case BrickEffect::Bomb:
-                    pendingBombs.push_back(brickPos);
-                    break;
-                case BrickEffect::Laser:
-                    pendingLasers.push_back(brickPos);
-                    break;
-                case BrickEffect::Pierce:
-                    ball->pierceSeconds = kPierceDurationSeconds;
-                    if (auto* c = circlePool.get(event.entityA)) c->pierceMask = 4U;
-                    addRipple(*gameState, event.point, 2.0F);
-                    pushAudio(context, 440.00F, 0.11F * stormScale, 0.24F, AudioTimbre::Harp, event.point.x, 659.25F);
-                    scheduleAudio(*gameState, 0.048F, 587.33F, 0.09F * stormScale, 0.26F, AudioTimbre::Harp, event.point.x);
-                    impactHaptic(*gameState, 0.56F);
-                    break;
-                case BrickEffect::Shield:
-                    gameState->shieldCharges = std::min<std::uint32_t>(gameState->shieldCharges + 1U, 2U);
-                    gameState->shieldFlash = 1.0F;
-                    gameState->paddleBoostSeconds = kPaddleBoostDurationSeconds;
-                    addRipple(*gameState, event.point, 2.0F);
-                    pushAudio(context, 587.33F, 0.14F, 0.30F, AudioTimbre::Harp, event.point.x);
-                    scheduleAudio(*gameState, 0.055F, 880.00F, 0.13F, 0.34F, AudioTimbre::Harp, event.point.x);
-                    impactHaptic(*gameState, 0.52F);
+                    if (const auto* brickTransform = transformPool.get(event.entityB)) {
+                        pendingBombs.push_back(brickTransform->position);
+                    }
                     break;
                 case BrickEffect::Normal:
                 default:
-                    // 变大球具备微幅溅射刮擦效果：顺手带碎紧邻 1 血普通砖，爽感翻倍
-                    if (ball->enlargeSeconds > 0.0F && gameState->level == 1U) {
-                        const Vec2 ext{28.0F, 24.0F};
-                        context.grid().forEachNearby(brickPos - ext, brickPos + ext, [&](Entity neighbor) {
-                            if (neighbor == event.entityB) return;
-                            auto* nb = brickPool.get(neighbor);
-                            if (!nb || nb->hitPoints != 1 || nb->effect != BrickEffect::Normal) return;
-                            const auto* nt = transformPool.get(neighbor);
-                            if (!nt) return;
-                            const Vec2 d = nt->position - brickPos;
-                            if (dot(d, d) <= 44.0F * 44.0F) {
-                                nb->hitPoints = -1;
-                                if (gameState->remainingBricks > 0) --gameState->remainingBricks;
-                                gameState->score += nb->score;
-                                const BrickVisual nv = resolveBrickVisual(*gameState, *nb);
-                                spawnGlassParticles(*gameState, nt->position, nv.color, nv.accentColor, 3, 0.95F);
-                            }
-                        });
-                    }
                     break;
             }
 
             brick->hitPoints = -1;
-            if (!pendingBombs.empty() || !pendingLasers.empty() || !pendingShockwaves.empty()) {
-                resolveChainEffects(context, gameState, event.entityA, pendingBombs, pendingLasers, pendingShockwaves);
+            if (!pendingBombs.empty()) {
+                detonateBombs(context, gameState, event.entityA, pendingBombs);
                 pendingBombs.clear();
-                pendingLasers.clear();
-                pendingShockwaves.clear();
             }
         } else if (const auto* bumper = bumperPool.get(event.entityB)) {
             gameState->score += bumper->score;
@@ -1164,7 +923,6 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
     gameState->splitCooldown = std::max(0.0F, gameState->splitCooldown - deltaSeconds);
     gameState->paddleCooldown = std::max(0.0F, gameState->paddleCooldown - deltaSeconds);
     gameState->bombAudioCooldown = std::max(0.0F, gameState->bombAudioCooldown - deltaSeconds);
-    gameState->laserAudioCooldown = std::max(0.0F, gameState->laserAudioCooldown - deltaSeconds);
     gameState->wallAudioCooldown = std::max(0.0F, gameState->wallAudioCooldown - deltaSeconds);
     gameState->hapticCooldown = std::max(0.0F, gameState->hapticCooldown - deltaSeconds);
     gameState->snapshotCooldown = std::max(0.0F, gameState->snapshotCooldown - deltaSeconds);
@@ -1195,12 +953,6 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
                 rip.ageSeconds += deltaSeconds;
                 const float maxAge = rip.kind > 1.5F && rip.kind < 2.5F ? 0.78F : (rip.kind > 0.5F && rip.kind < 1.5F ? 0.62F : 0.40F);
                 if (rip.ageSeconds > maxAge) rip.ageSeconds = -1.0F;
-            }
-        }
-        for (auto& beam : gameState->lasers) {
-            if (beam.ageSeconds >= 0.0F) {
-                beam.ageSeconds += deltaSeconds;
-                if (beam.ageSeconds >= beam.durationSeconds) beam.ageSeconds = -1.0F;
             }
         }
         for (auto& brick : registry.pool<Brick>().values()) {
@@ -1238,14 +990,11 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
         setAllBallsDynamic(registry, false);
 
         pushAudio(context, 293.66F, 0.09F, 1.15F, AudioTimbre::Pad, 360.0F);
-        pushAudio(context, 587.33F, 0.14F, 0.48F, AudioTimbre::Harp, 140.0F);
-        scheduleAudio(*gameState, 0.070F, 739.99F, 0.14F, 0.55F, AudioTimbre::Harp, 280.0F);
-        scheduleAudio(*gameState, 0.140F, 880.00F, 0.15F, 0.65F, AudioTimbre::Bell, 420.0F);
-        scheduleAudio(*gameState, 0.210F, 1108.73F, 0.14F, 0.78F, AudioTimbre::Bell, 540.0F);
-        scheduleAudio(*gameState, 0.280F, 1318.51F, 0.15F, 0.96F, AudioTimbre::Bell, 620.0F);
-        if (gameState->level >= kMaxSelectableLevel) {
-            scheduleAudio(*gameState, 0.380F, 1479.98F, 0.16F, 1.10F, AudioTimbre::Marimba, 360.0F);
-        }
+        pushAudio(context, 440.00F, 0.13F, 0.48F, AudioTimbre::Harp, 140.0F);
+        scheduleAudio(*gameState, 0.070F, 587.33F, 0.13F, 0.55F, AudioTimbre::Harp, 280.0F);
+        scheduleAudio(*gameState, 0.140F, 739.99F, 0.14F, 0.65F, AudioTimbre::Harp, 420.0F);
+        scheduleAudio(*gameState, 0.210F, 880.00F, 0.13F, 0.78F, AudioTimbre::Bell, 540.0F);
+        scheduleAudio(*gameState, 0.280F, 1108.73F, 0.13F, 0.92F, AudioTimbre::Bell, 620.0F);
         spawnGlassParticles(*gameState, {360.0F, 520.0F}, gameState->palette.primaryContainer, gameState->palette.tertiaryContainer, 28, 1.35F, 1.0F);
         return;
     }
@@ -1254,7 +1003,7 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
     auto& transformPool = registry.pool<Transform>();
     auto& velocityPool = registry.pool<Velocity>();
 
-    // 底线柔光护盾拦截：球触及底盾高度时优雅弹回并触发竖琴光波
+    // 第 1 关自带 1 次轻柔底线反弹保护，放空也不易断档
     const float shieldLineY = gameState->dynamicWorldMaxY - 16.0F;
     if (gameState->shieldCharges > 0U || gameState->shieldGraceSeconds > 0.0F) {
         bool triggeredThisStep = false;
@@ -1275,10 +1024,9 @@ void roundSystem(EngineContext& context, float deltaSeconds) {
             if (gameState->shieldGraceSeconds <= 0.0F && gameState->shieldCharges > 0U) {
                 --gameState->shieldCharges;
                 gameState->shieldGraceSeconds = 0.65F;
-                pushAudio(context, 293.66F, 0.14F, 0.34F, AudioTimbre::Harp, 260.0F);
-                scheduleAudio(*gameState, 0.040F, 369.99F, 0.13F, 0.36F, AudioTimbre::Harp, 360.0F);
-                scheduleAudio(*gameState, 0.080F, 440.00F, 0.14F, 0.42F, AudioTimbre::Harp, 460.0F);
-                impactHaptic(*gameState, 0.46F);
+                pushAudio(context, 293.66F, 0.12F, 0.34F, AudioTimbre::Harp, 260.0F);
+                scheduleAudio(*gameState, 0.042F, 440.00F, 0.11F, 0.38F, AudioTimbre::Harp, 460.0F);
+                impactHaptic(*gameState, 0.42F);
             }
         }
     }
@@ -1338,8 +1086,9 @@ void pentatonicAudioSystem(EngineContext& context, float) {
     auto& registry = context.registry();
     const auto& brickPool = registry.pool<Brick>();
     const std::size_t activeBalls = std::max<std::size_t>(1U, registry.pool<Ball>().entities().size());
-    const float stormAttenuation = 1.0F / std::sqrt(std::max(1.0F, static_cast<float>(activeBalls) * 0.34F));
-    const float dynamicCooldown = activeBalls >= 16U ? 0.095F : (activeBalls >= 6U ? 0.072F : 0.052F);
+    const float stormAttenuation = 1.0F / std::sqrt(std::max(1.0F, static_cast<float>(activeBalls) * 0.30F));
+    // 保持绵密、温润的连续敲击韵律（不过度沉默也绝不糊音刺耳）
+    const float dynamicCooldown = activeBalls >= 20U ? 0.072F : (activeBalls >= 8U ? 0.056F : 0.044F);
 
     CollisionEvent event{};
     while (queue.pop(event)) {
@@ -1357,18 +1106,18 @@ void pentatonicAudioSystem(EngineContext& context, float) {
             if (gameState->audioCooldown > 0.0F) continue;
             const std::size_t idx = gameState->combo % kPentatonicScale.size();
             const float freq = kPentatonicScale[idx];
-            const float baseAmp = std::clamp(0.085F + event.impulse * 0.00022F, 0.085F, 0.17F);
+            const float baseAmp = std::clamp(0.095F + event.impulse * 0.00022F, 0.095F, 0.18F);
             const float amp = baseAmp * stormAttenuation;
             pushAudio(context, freq, amp, 0.16F, AudioTimbre::Marimba, event.point.x);
-            if (activeBalls < 8U && gameState->combo >= 12U && (gameState->combo % 4U == 0U)) {
-                pushAudio(context, std::min(1174.66F, freq * 1.5F), amp * 0.28F, 0.24F, AudioTimbre::Harp, event.point.x);
+            if (activeBalls < 10U && gameState->combo >= 12U && (gameState->combo % 4U == 0U)) {
+                pushAudio(context, std::min(1174.66F, freq * 1.5F), amp * 0.26F, 0.24F, AudioTimbre::Harp, event.point.x);
             }
             gameState->audioCooldown = dynamicCooldown;
         } else {
-            // 多球风暴期跳过墙面轻敲，单/少球期仅播放温和低音木叩，杜绝高频杂音
-            if (activeBalls >= 8U || gameState->wallAudioCooldown > 0.0F) continue;
-            pushAudio(context, 587.33F, 0.032F * stormAttenuation, 0.045F, AudioTimbre::Tick, event.point.x);
-            gameState->wallAudioCooldown = 0.095F;
+            // 始终保留温润木玉碰壁轻叩（中频 520Hz + 低通柔化），让碰壁音效持续解压不刺耳
+            if (gameState->wallAudioCooldown > 0.0F) continue;
+            pushAudio(context, 520.0F, 0.048F * stormAttenuation, 0.048F, AudioTimbre::Tick, event.point.x);
+            gameState->wallAudioCooldown = activeBalls >= 12U ? 0.095F : 0.070F;
         }
     }
 }
@@ -1398,10 +1147,10 @@ void cameraSystem(EngineContext& context, float deltaSeconds) {
     }
     auto& camera = cameras.front();
     while (queue.pop(event)) {
-        camera.trauma = std::min(0.85F, camera.trauma + event.impulse * 0.00020F);
+        camera.trauma = std::min(0.85F, camera.trauma + event.impulse * 0.00018F);
     }
     camera.trauma = std::max(0.0F, camera.trauma - deltaSeconds * 3.4F);
-    const float magnitude = camera.trauma * camera.trauma * 2.4F;
+    const float magnitude = camera.trauma * camera.trauma * 2.2F;
     camera.offset = {
         std::sin(context.elapsedSeconds * 71.0F) * magnitude,
         std::cos(context.elapsedSeconds * 59.0F) * magnitude,
@@ -1470,14 +1219,6 @@ void renderSceneSystem(EngineContext& context, float) {
         }
     }
     scene->rippleCount = ripCount;
-
-    std::uint32_t beamCount = 0;
-    for (const auto& beam : gameState->lasers) {
-        if (beam.ageSeconds >= 0.0F && beam.ageSeconds < beam.durationSeconds && beamCount < Pinball3DScene::kMaxLasers) {
-            scene->lasers[beamCount++] = beam;
-        }
-    }
-    scene->laserCount = beamCount;
 
     const auto& transformPool = registry.pool<Transform>();
     const auto& borderPool = registry.pool<BorderBlock>();
@@ -1550,9 +1291,7 @@ void renderSceneSystem(EngineContext& context, float) {
 
     scene->balls.clear();
     scene->trails.clear();
-    const auto& ballEntities = ballPool.entities();
-
-    for (const Entity entity : ballEntities) {
+    for (const Entity entity : ballPool.entities()) {
         const auto* ball = ballPool.get(entity);
         const auto* transform = transformPool.get(entity);
         const auto* velocity = velocityPool.get(entity);
@@ -1569,7 +1308,6 @@ void renderSceneSystem(EngineContext& context, float) {
         item.vx = velocity ? velocity->value.x : 0.0F;
         item.vy = velocity ? velocity->value.y : 0.0F;
         item.enlargeRatio = std::clamp(ball->enlargeSeconds / kEnlargeDurationSeconds, 0.0F, 1.0F);
-        item.pierceRatio = std::clamp(ball->pierceSeconds / kPierceDurationSeconds, 0.0F, 1.0F);
         item.flash = ball->flash;
         item.color = bCol;
         item.accentColor = bAcc;
@@ -1608,12 +1346,10 @@ void snapshotSystem(EngineContext& context, float) {
     snapshot.integers[5] = gameState->level;
     std::uint32_t enlargedBalls = 0;
     float enlargeSeconds = 0.0F;
-    float pierceSeconds = 0.0F;
     const auto& balls = context.registry().pool<Ball>();
     for (const auto& ball : balls.values()) {
         if (ball.enlargeSeconds > 0.0F) ++enlargedBalls;
         enlargeSeconds = std::max(enlargeSeconds, ball.enlargeSeconds);
-        pierceSeconds = std::max(pierceSeconds, ball.pierceSeconds);
     }
     snapshot.integers[6] = static_cast<std::uint32_t>(balls.entities().size());
     snapshot.integers[7] = enlargedBalls;
@@ -1627,7 +1363,6 @@ void snapshotSystem(EngineContext& context, float) {
     snapshot.integers[14] = static_cast<std::uint32_t>(gameState->levelElapsedSeconds);
     snapshot.floats[0] = gameState->comboSeconds / 2.6F;
     snapshot.floats[1] = enlargeSeconds;
-    snapshot.floats[2] = pierceSeconds;
 
     if (gameState->hasPublishedSnapshot) {
         if (snapshotEquals(snapshot, gameState->lastPublishedSnapshot)) return;

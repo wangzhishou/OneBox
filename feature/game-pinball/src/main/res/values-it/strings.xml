@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">Esplosione</string>
     <string name="pinball_legend_armor_short">Corazza ×3</string>
     <string name="pinball_view_mode_switch">Vista: %1$s</string>
-    <string name="pinball_pierce_active">Perforazione · %1$ds</string>
-    <string name="pinball_legend_laser_short">Raggio croce</string>
-    <string name="pinball_legend_pierce_short">Perfora 6s</string>
-    <string name="pinball_legend_shield_short">Scudo base</string>
 </resources>

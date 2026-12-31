@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">Ledakan</string>
     <string name="pinball_legend_armor_short">Zirah 3×</string>
     <string name="pinball_view_mode_switch">Mode tampilan: %1$s</string>
-    <string name="pinball_pierce_active">Tembus · %1$dd</string>
-    <string name="pinball_legend_laser_short">Sinar Silang</string>
-    <string name="pinball_legend_pierce_short">Tembus 6d</string>
-    <string name="pinball_legend_shield_short">Perisai Bawah</string>
 </resources>

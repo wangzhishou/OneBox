@@ -53,7 +53,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineFlashOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineGridOn
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSpeedTest
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineTimer
 import com.wanbaohe.common.game.GameTonalPalette
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
@@ -215,14 +214,13 @@ private data class ActiveBuffState(
     val phase: PinballPhase = PinballPhase.Ready,
     val ballCount: Int = 1,
     val enlargeSecondsInt: Int = 0,
-    val pierceSecondsInt: Int = 0,
     val combo: Int = 0,
     val fastForward: Boolean = false,
     val showFastForwardHint: Boolean = false,
 )
 
 /**
- * 对局状态轻提示：仅在多球、穿透、变大、高连击或残局加速时短暂浮现
+ * 对局状态轻提示：仅在多球、变大、高连击或残局加速时短暂浮现
  */
 @Composable
 internal fun PinballActiveWhisper(
@@ -237,7 +235,6 @@ internal fun PinballActiveWhisper(
                 phase = s.phase,
                 ballCount = s.ballCount,
                 enlargeSecondsInt = if (s.enlargedBallCount > 0) ceil(s.enlargeSeconds).toInt() else 0,
-                pierceSecondsInt = if (s.pierceSeconds > 0f) ceil(s.pierceSeconds).toInt() else 0,
                 combo = s.combo,
                 fastForward = s.fastForward,
                 showFastForwardHint = s.showFastForwardHint,
@@ -245,7 +242,7 @@ internal fun PinballActiveWhisper(
         }.distinctUntilChanged()
     }
     val buff by flow.collectAsState(initial = ActiveBuffState())
-    val hasTelemetry = buff.ballCount > 1 || buff.enlargeSecondsInt > 0 || buff.pierceSecondsInt > 0 || buff.combo >= 6
+    val hasTelemetry = buff.ballCount > 1 || buff.enlargeSecondsInt > 0 || buff.combo >= 6
     val showFastForwardBtn = onToggleFastForward != null && (buff.fastForward || buff.showFastForwardHint)
     val hasBuff = buff.phase == PinballPhase.Playing && (hasTelemetry || showFastForwardBtn)
 
@@ -282,14 +279,6 @@ internal fun PinballActiveWhisper(
                                 buff.ballCount.toString(),
                                 stringResource(R.string.pinball_split_active, buff.ballCount),
                                 palette.onTertiaryContainer,
-                            )
-                        }
-                        if (buff.pierceSecondsInt > 0) {
-                            BuffReading(
-                                Icons.Outlined.LineStar,
-                                "${buff.pierceSecondsInt}s",
-                                stringResource(R.string.pinball_pierce_active, buff.pierceSecondsInt),
-                                palette.onPrimaryContainer,
                             )
                         }
                         if (buff.enlargeSecondsInt > 0) {

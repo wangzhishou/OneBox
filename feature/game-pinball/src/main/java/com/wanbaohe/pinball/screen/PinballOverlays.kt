@@ -649,9 +649,6 @@ internal enum class PinballLegendGlyph {
     Split,
     Enlarge,
     Bomb,
-    Laser,
-    Pierce,
-    Shield,
     Armor,
 }
 
@@ -677,34 +674,16 @@ internal fun PowerUpLegendCompact(
             label = stringResource(R.string.pinball_legend_split_short),
         )
         PowerUpChip(
-            containerColor = palette.primaryContainer,
-            inkColor = palette.onPrimaryContainer,
-            glyph = PinballLegendGlyph.Laser,
-            label = stringResource(R.string.pinball_legend_laser_short),
-        )
-        PowerUpChip(
-            containerColor = palette.errorContainer,
-            inkColor = palette.errorInk,
-            glyph = PinballLegendGlyph.Bomb,
-            label = stringResource(R.string.pinball_legend_bomb_short),
-        )
-        PowerUpChip(
-            containerColor = palette.tertiaryContainer,
-            inkColor = palette.onPrimaryContainer,
-            glyph = PinballLegendGlyph.Pierce,
-            label = stringResource(R.string.pinball_legend_pierce_short),
-        )
-        PowerUpChip(
             containerColor = palette.secondaryContainer,
             inkColor = palette.onSecondaryContainer,
             glyph = PinballLegendGlyph.Enlarge,
             label = stringResource(R.string.pinball_legend_enlarge_short),
         )
         PowerUpChip(
-            containerColor = palette.primaryContainer,
-            inkColor = palette.onPrimaryContainer,
-            glyph = PinballLegendGlyph.Shield,
-            label = stringResource(R.string.pinball_legend_shield_short),
+            containerColor = palette.errorContainer,
+            inkColor = palette.errorInk,
+            glyph = PinballLegendGlyph.Bomb,
+            label = stringResource(R.string.pinball_legend_bomb_short),
         )
         PowerUpChip(
             containerColor = armorTileColor,
@@ -760,32 +739,6 @@ private fun PowerUpChip(
                         diamondPath.close()
                         drawPath(diamondPath, inkColor)
                         drawCircle(containerColor, size.minDimension * 0.075f, Offset(cx, cy))
-                    }
-                    PinballLegendGlyph.Laser -> {
-                        val half = size.minDimension * 0.30f
-                        val sw = size.minDimension * 0.12f
-                        drawLine(inkColor, Offset(cx - half, cy), Offset(cx + half, cy), sw, StrokeCap.Round)
-                        drawLine(inkColor, Offset(cx, cy - half), Offset(cx, cy + half), sw, StrokeCap.Round)
-                        drawCircle(containerColor, size.minDimension * 0.08f, Offset(cx, cy))
-                    }
-                    PinballLegendGlyph.Pierce -> {
-                        val sw = size.minDimension * 0.11f
-                        val d = size.minDimension * 0.22f
-                        drawLine(inkColor, Offset(cx - d, cy + d * 0.3f), Offset(cx, cy - d * 0.8f), sw, StrokeCap.Round)
-                        drawLine(inkColor, Offset(cx, cy - d * 0.8f), Offset(cx + d, cy + d * 0.3f), sw, StrokeCap.Round)
-                    }
-                    PinballLegendGlyph.Shield -> {
-                        val sw = size.minDimension * 0.11f
-                        drawArc(
-                            color = inkColor,
-                            startAngle = 200f,
-                            sweepAngle = 140f,
-                            useCenter = false,
-                            topLeft = Offset(cx - size.minDimension * 0.24f, cy - size.minDimension * 0.16f),
-                            size = Size(size.minDimension * 0.48f, size.minDimension * 0.48f),
-                            style = Stroke(sw, cap = StrokeCap.Round),
-                        )
-                        drawCircle(inkColor, size.minDimension * 0.07f, Offset(cx, cy + size.minDimension * 0.08f))
                     }
                     PinballLegendGlyph.Armor -> {
                         val inset = size.minDimension * 0.22f

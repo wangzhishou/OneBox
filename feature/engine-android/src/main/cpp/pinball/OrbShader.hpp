@@ -154,13 +154,8 @@ void main() {
     float fade = 1.0 - uOverlayDim * 0.88;
     vec4 accum = vec4(0.0);
 
-    // 穿透彗星虹彩光冕 / 深色柔和微晕
-    if (vPierce > 0.01) {
-        float pulse = 0.82 + 0.18 * sin(uTime * 10.0);
-        float corona = exp(-r2 * 1.25) * 0.46 * pulse * vColor.a * fade;
-        vec3 pCol = mix(uTertiary.rgb, vec3(1.0, 0.96, 0.86), 0.52);
-        accum = overBlend(vec4(pCol * corona, corona), accum);
-    } else if (uIsDark > 0.5) {
+    // 深色柔和微晕
+    if (uIsDark > 0.5) {
         float halo = exp(-r2 * 1.45) * (vEnlarge > 0.01 ? 0.28 : 0.20) * vColor.a * fade;
         vec3 hCol = vEnlarge > 0.01 ? mix(uTertiary.rgb, vec3(1.0), 0.35) : mix(vColor.rgb, uPrimary.rgb, 0.55);
         accum = overBlend(vec4(hCol * halo, halo), accum);

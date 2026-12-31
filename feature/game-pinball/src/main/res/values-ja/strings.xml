@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">爆破</string>
     <string name="pinball_legend_armor_short">3耐久装甲</string>
     <string name="pinball_view_mode_switch">視点モード：%1$s</string>
-    <string name="pinball_pierce_active">貫通 · %1$d秒</string>
-    <string name="pinball_legend_laser_short">クロス光線</string>
-    <string name="pinball_legend_pierce_short">貫通 6秒</string>
-    <string name="pinball_legend_shield_short">底面シールド</string>
 </resources>

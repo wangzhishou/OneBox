@@ -193,10 +193,9 @@ void physicsSystem(EngineContext& context, float deltaSeconds) {
                     }
                     if (const BoxCollider* box = boxes.get(other)) {
                         if (!layersMatch(circle->layer, circle->mask, box->layer, box->mask)) return;
-                        const bool isPiercing = (circle->pierceMask & box->layer) != 0U;
-                        const bool isSensor = circle->sensor || box->sensor || isPiercing;
+                        const bool isSensor = circle->sensor || box->sensor;
                         if (isSensor) {
-                            if (!checkSensors && !isPiercing) return;
+                            if (!checkSensors) return;
                             const Contact contact = circleBox(*transform, *circle, *otherTransform, *box);
                             resolveContact(
                                 context,

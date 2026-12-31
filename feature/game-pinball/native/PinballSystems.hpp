@@ -30,17 +30,10 @@ Vec2 launchDirection(const PinballState& game);
 PinballState* state(EngineContext& context);
 void updateDynamicBounds(PinballState& gameState);
 Vec2 screenPxToWorld(const PinballState& gameState, float pxX, float pxY);
-Entity addBall(
-    EngineContext& context,
-    Vec2 position,
-    Vec2 velocity,
-    float enlargeSeconds = 0.0F,
-    float pierceSeconds = 0.0F
-);
+Entity addBall(EngineContext& context, Vec2 position, Vec2 velocity, float enlargeSeconds = 0.0F);
 void applyPalette(EngineContext& context);
 void resetBall(EngineContext& context);
 void addRipple(PinballState& gameState, Vec2 pos, float kind);
-void addLaserBeam(PinballState& gameState, Vec2 start, Vec2 end, const std::array<float, 4>& color);
 void pushAudio(
     EngineContext& context,
     float freq,

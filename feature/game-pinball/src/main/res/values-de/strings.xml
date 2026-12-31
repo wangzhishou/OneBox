@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">Sprengung</string>
     <string name="pinball_legend_armor_short">3× Panzer</string>
     <string name="pinball_view_mode_switch">Ansicht: %1$s</string>
-    <string name="pinball_pierce_active">Durchschlag · %1$ds</string>
-    <string name="pinball_legend_laser_short">Kreuzstrahl</string>
-    <string name="pinball_legend_pierce_short">Durchschlag 6s</string>
-    <string name="pinball_legend_shield_short">Bodenschild</string>
 </resources>

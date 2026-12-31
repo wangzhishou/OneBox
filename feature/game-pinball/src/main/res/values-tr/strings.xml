@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">Patlama</string>
     <string name="pinball_legend_armor_short">3 Vuruş Zırh</string>
     <string name="pinball_view_mode_switch">Görünüm: %1$s</string>
-    <string name="pinball_pierce_active">Delme · %1$dsn</string>
-    <string name="pinball_legend_laser_short">Çapraz Işın</string>
-    <string name="pinball_legend_pierce_short">Delme 6sn</string>
-    <string name="pinball_legend_shield_short">Alt Kalkan</string>
 </resources>

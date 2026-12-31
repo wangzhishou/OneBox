@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">連鎖引爆</string>
     <string name="pinball_legend_armor_short">3 血裝甲</string>
     <string name="pinball_view_mode_switch">視角模式：%1$s</string>
-    <string name="pinball_pierce_active">穿透 · %1$d 秒</string>
-    <string name="pinball_legend_laser_short">十字光束</string>
-    <string name="pinball_legend_pierce_short">穿透 6 秒</string>
-    <string name="pinball_legend_shield_short">底線護盾</string>
 </resources>

@@ -149,28 +149,14 @@ void main() {
     }
 
     // 3: 瞄准落点双环聚焦靶心
-    if (vKind < 3.5) {
-        float r = length(vLocal);
-        float breath = 0.76 + 0.12 * sin(uTime * 5.6);
-        float outerRing = 1.0 - smoothstep(0.06, 0.16, abs(r - breath * 0.80));
-        float innerDot = 1.0 - smoothstep(0.14, 0.26, r);
-        float halo = exp(-r * r * 3.8) * (vExtra > 0.5 ? 0.52 : 0.22);
-        float a = clamp((outerRing * 0.88 + innerDot * 0.72 + halo) * vAlpha, 0.0, 0.95);
-        if (a < 0.002) discard;
-        vec3 col = mix(vColor.rgb, vec3(1.0), clamp(innerDot * 0.55 + halo * 0.4, 0.0, 0.85));
-        fragColor = vec4(col * a, a);
-        return;
-    }
-
-    // 4: 十字棱光束（Laser Cross）高能光学射线
-    float crossY = abs(vLocal.y);
-    float edgeTaper = 1.0 - smoothstep(0.88, 1.0, abs(vLocal.x));
-    float core = exp(-crossY * crossY * 22.0);
-    float aura = exp(-crossY * crossY * 3.6) * 0.62;
-    float shimmer = 0.88 + 0.12 * sin(vLocal.x * 18.0 - uTime * 28.0);
-    float a = clamp((core + aura) * edgeTaper * shimmer * vAlpha, 0.0, 0.96);
+    float r = length(vLocal);
+    float breath = 0.76 + 0.12 * sin(uTime * 5.6);
+    float outerRing = 1.0 - smoothstep(0.06, 0.16, abs(r - breath * 0.80));
+    float innerDot = 1.0 - smoothstep(0.14, 0.26, r);
+    float halo = exp(-r * r * 3.8) * (vExtra > 0.5 ? 0.52 : 0.22);
+    float a = clamp((outerRing * 0.88 + innerDot * 0.72 + halo) * vAlpha, 0.0, 0.95);
     if (a < 0.002) discard;
-    vec3 col = mix(vColor.rgb, vec3(1.0), clamp(core * 0.88 + 0.12, 0.0, 1.0));
+    vec3 col = mix(vColor.rgb, vec3(1.0), clamp(innerDot * 0.55 + halo * 0.4, 0.0, 0.85));
     fragColor = vec4(col * a, a);
 }
 )";

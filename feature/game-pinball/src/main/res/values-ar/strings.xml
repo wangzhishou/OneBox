@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">انفجار</string>
     <string name="pinball_legend_armor_short">درع 3 ضربات</string>
     <string name="pinball_view_mode_switch">وضع العرض: %1$s</string>
-    <string name="pinball_pierce_active">اختراق · %1$d ث</string>
-    <string name="pinball_legend_laser_short">شعاع متقاطع</string>
-    <string name="pinball_legend_pierce_short">اختراق 6ث</string>
-    <string name="pinball_legend_shield_short">درع سفلي</string>
 </resources>

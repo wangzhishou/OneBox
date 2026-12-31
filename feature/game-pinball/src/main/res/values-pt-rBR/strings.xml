@@ -51,8 +51,4 @@
     <string name="pinball_legend_bomb_short">Explosão</string>
     <string name="pinball_legend_armor_short">Blindagem ×3</string>
     <string name="pinball_view_mode_switch">Visão: %1$s</string>
-    <string name="pinball_pierce_active">Perfuração · %1$ds</string>
-    <string name="pinball_legend_laser_short">Feixe cruzado</string>
-    <string name="pinball_legend_pierce_short">Perfura 6s</string>
-    <string name="pinball_legend_shield_short">Escudo base</string>
 </resources>
