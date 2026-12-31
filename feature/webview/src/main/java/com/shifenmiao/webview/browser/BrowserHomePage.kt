@@ -785,7 +785,7 @@ private fun BrowserSectionActionLink(
     onClick: () -> Unit,
     iconBeforeLabel: Boolean = false,
 ) {
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = Modifier
             .clip(ThemeCorners(10.dp))
