@@ -3020,7 +3020,7 @@
     <string name="review_prompt_later">Plus tard</string>
     <string name="ai_model_tier_rapid">Rapide</string>
     <string name="ai_model_tier_flagship">Phare</string>
-    <string name="ai_workspace_select_title">Dossier d'espace de travail</string>
+    <string name="ai_workspace_select_title">Dossier d\'espace de travail</string>
     <string name="ai_workspace_section_default">Espace de travail par défaut</string>
     <string name="ai_workspace_section_recent">Dossiers récents</string>
     <string name="ai_workspace_status_writable">Modifiable</string>
