@@ -156,11 +156,13 @@ fun GlassFilterChip(
                             color = glassContainerColor,
                             style = style,
                             backgroundAlpha = glassSelectionBackgroundAlpha(style, selected = false),
+                            isControl = true,
                         )
                     } else {
                         flatGlassContainerColor(
                             color = colors.containerColor,
                             style = style,
+                            isControl = true,
                         )
                     },
                     selectedContainerColor = if (usesDefaultContainerColors) {

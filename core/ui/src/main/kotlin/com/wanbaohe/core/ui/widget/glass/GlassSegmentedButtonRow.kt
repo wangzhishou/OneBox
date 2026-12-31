@@ -163,8 +163,8 @@ fun <T> GlassSegmentedButtonRow(
     selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
-    rowBorderWidth: Dp = 0.9.dp,
-    buttonBorderWidth: Dp = 0.9.dp,
+    rowBorderWidth: Dp = 0.dp,
+    buttonBorderWidth: Dp = 0.dp,
     enabled: Boolean = true,
 ) {
     GlassSegmentedButtonRowImpl(
@@ -231,8 +231,8 @@ fun <T> GlassSegmentedButtonRow(
     selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
-    rowBorderWidth: Dp = 0.9.dp,
-    buttonBorderWidth: Dp = 0.9.dp,
+    rowBorderWidth: Dp = 0.dp,
+    buttonBorderWidth: Dp = 0.dp,
     enabled: Boolean = true,
 ) {
     val selectedIndices = remember(options, selectedOptions) {
@@ -518,8 +518,8 @@ fun <T> SingleChoiceGlassSegmentedButtonRow(
     selectedContentColor: Color = TonalCardPaletteDefaults.tonedContent(MaterialTheme.colorScheme.primaryContainer),
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedColor: Color = Color.Transparent,
-    rowBorderWidth: Dp = 0.9.dp,
-    buttonBorderWidth: Dp = 0.9.dp,
+    rowBorderWidth: Dp = 0.dp,
+    buttonBorderWidth: Dp = 0.dp,
     enabled: Boolean = true,
 ) = GlassSegmentedButtonRow(
     options = options,

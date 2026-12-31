@@ -59,9 +59,9 @@ fun GlassCard(
     colors: CardColors? = null,
     elevation: CardElevation = CardDefaults.cardElevation(),
     border: BorderStroke? = null,
-    style: GlassStyle = GlassStyle.Regular,
+    style: GlassStyle = GlassStyle.Thin,
     containerAlpha: Float = style.backgroundAlpha,
-    borderWidth: Dp = 0.5.dp,
+    borderWidth: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
@@ -121,9 +121,9 @@ fun GlassCard(
     elevation: CardElevation = CardDefaults.cardElevation(),
     border: BorderStroke? = null,
     interactionSource: MutableInteractionSource? = null,
-    style: GlassStyle = GlassStyle.Regular,
+    style: GlassStyle = GlassStyle.Thin,
     containerAlpha: Float = style.backgroundAlpha,
-    borderWidth: Dp = 0.5.dp,
+    borderWidth: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val settingsState = LocalSettingsState.current
@@ -186,9 +186,9 @@ fun GlassCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     shape: Shape = CardDefaults.shape,
-    style: GlassStyle = GlassStyle.Regular,
+    style: GlassStyle = GlassStyle.Thin,
     containerAlpha: Float = style.backgroundAlpha,
-    borderWidth: Dp = 0.5.dp,
+    borderWidth: Dp = 0.dp,
     colors: CardColors? = null,
     border: BorderStroke? = null,
     elevation: CardElevation = CardDefaults.cardElevation(),

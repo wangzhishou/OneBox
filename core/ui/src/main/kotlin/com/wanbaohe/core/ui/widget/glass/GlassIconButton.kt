@@ -64,9 +64,9 @@ fun GlassIconButton(
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
     interactionSource: MutableInteractionSource? = null,
-    style: GlassStyle = GlassStyle.Regular,
+    style: GlassStyle = GlassStyle.Thin,
     showBackground: Boolean = true,
-    glassBorderWidth: Dp = 0.9.dp,
+    glassBorderWidth: Dp = 0.75.dp,
     shape: Shape = ThemeCorners(50),
     pressedShape: Shape = shape,
     content: @Composable () -> Unit,
@@ -113,6 +113,26 @@ fun GlassIconButton(
 
     val resolvedContentColor = colors.contentColor(enabled = enabled)
 
+    val glassModifier = if (enabled) {
+        Modifier.glassSimpleStyle(
+            style = style,
+            backgroundAlpha = style.backgroundAlpha,
+            shape = animatedShape,
+            color = resolvedContainerColor,
+            borderWidth = glassBorderWidth,
+            blurRadius = 16.dp,
+        )
+    } else {
+        Modifier.glassControlStyle(
+            style = style,
+            backgroundAlpha = style.backgroundAlpha,
+            shape = animatedShape,
+            color = resolvedContainerColor,
+            borderWidth = glassBorderWidth,
+            enabled = false,
+        )
+    }
+
     Box(
         modifier = modifier.minimumInteractiveComponentSize(),
         contentAlignment = Alignment.Center,
@@ -120,14 +140,7 @@ fun GlassIconButton(
         LocalMinimumInteractiveComponentSize.ProvidesValue(Dp.Unspecified) {
             IconButton(
                 onClick = onClick,
-                modifier = Modifier.glassControlStyle(
-                    style = style,
-                    backgroundAlpha = style.backgroundAlpha,
-                    shape = animatedShape,
-                    color = resolvedContainerColor,
-                    borderWidth = glassBorderWidth,
-                    enabled = enabled,
-                ),
+                modifier = glassModifier,
                 enabled = enabled,
                 colors = IconButtonDefaults.iconButtonColors(
                     containerColor = Color.Transparent,

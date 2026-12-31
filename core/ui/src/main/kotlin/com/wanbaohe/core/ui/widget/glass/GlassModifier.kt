@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.model.theme.ThemeDefaults
+import com.t8rin.imagetoolbox.core.settings.domain.model.GradientBackgroundStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
 import com.wanbaohe.core.ui.theme.blend
 import com.wanbaohe.core.ui.widget.modifier.AutoCornersShape
@@ -172,6 +173,7 @@ internal fun Modifier.glassFlatSurface(
             color = color,
             style = style,
             backgroundAlpha = backgroundAlpha,
+            isControl = isControl,
         ),
         shape = shape,
     )
@@ -188,6 +190,7 @@ internal fun flatGlassContainerColor(
     color: Color = Color.Unspecified,
     style: GlassStyle = GlassStyle.Regular,
     backgroundAlpha: Float = style.backgroundAlpha,
+    isControl: Boolean = false,
 ): Color {
     // 透明 = 不画底(调用方用 Color.Transparent 表示"这个控件不要背景")。
     // 必须原样放行:blendARGB 会把透明当成黑色参与混色,洗出一块灰底。
@@ -206,8 +209,10 @@ internal fun flatGlassContainerColor(
     val scaledBackgroundAlpha = (backgroundAlpha * glassBaseAlpha).coerceIn(0f, 1f)
     val isLight = colorScheme.surface.luminance() > 0.5f
     val isTintedSurface = color != Color.Unspecified
+    val hasFullWallpaper = (settingsState.isMeshGradientBackgroundEnabled &&
+        settingsState.gradientBackgroundStyle != GradientBackgroundStyle.Dusk) ||
+        settingsState.customBackgroundImageUri != null
     val surface = colorScheme.surface
-    val surfaceTint = colorScheme.surfaceTint
     val primaryContainer = colorScheme.primaryContainer
     val scrim = colorScheme.scrim
     return remember(
@@ -217,8 +222,9 @@ internal fun flatGlassContainerColor(
         glassBaseAlpha,
         isLight,
         isTintedSurface,
+        hasFullWallpaper,
+        isControl,
         surface,
-        surfaceTint,
         primaryContainer,
         scrim,
     ) {
@@ -226,19 +232,20 @@ internal fun flatGlassContainerColor(
             style = style,
             baseColor = baseColor,
             surface = surface,
-            surfaceTint = surfaceTint,
             primaryContainer = primaryContainer,
             scrim = scrim,
             backgroundAlpha = scaledBackgroundAlpha,
             glassBaseAlpha = glassBaseAlpha,
             isLight = isLight,
             isTintedSurface = isTintedSurface,
+            hasFullWallpaper = hasFullWallpaper,
+            isControl = isControl,
         )
     }
 }
 
-private const val NEUTRAL_GLASS_DEEPEN = 0.045f
-private const val NEUTRAL_GLASS_TINT_BOOST = 1.30f
+private const val NEUTRAL_PLAIN_DEEPEN = 0.028f
+private const val NEUTRAL_PLAIN_TINT_BOOST = 1.22f
 private const val NEUTRAL_GLASS_MAX_CHANNEL_SPREAD = 12f
 
 private fun Color.isNearNeutralGlass(): Boolean {
@@ -246,51 +253,84 @@ private fun Color.isNearNeutralGlass(): Boolean {
     return spread <= NEUTRAL_GLASS_MAX_CHANNEL_SPREAD
 }
 
-/** 关玻璃时的底色。覆盖率沿用改白霜之前的公式。 */
+/**
+ * 关玻璃时的平涂底色：
+ * - 浅色有渐变/图片背景时，中性卡片提亮轻融主题色，与三色微染卡片（如「AI 设置」）保持同一清透空气感，不再用黑膜压灰；
+ * - 浅色中性控件（未选中开关/滑杆/分段底槽/Chip）比卡片略实一档并带柔和主题色相，嵌入亮卡内部依然清晰；
+ * - 浅色纯白底时保留克制分离度，确保无描边卡片边缘依然清晰可辨。
+ */
 private fun flatContainerCoverage(
     style: GlassStyle,
     baseColor: Color,
     surface: Color,
-    surfaceTint: Color,
     primaryContainer: Color,
     scrim: Color,
     backgroundAlpha: Float,
     glassBaseAlpha: Float,
     isLight: Boolean,
     isTintedSurface: Boolean,
+    hasFullWallpaper: Boolean,
+    isControl: Boolean,
 ): Color {
-    val neutralGlassFill = if (isLight && baseColor.isNearNeutralGlass()) {
-        baseColor.blend(scrim, NEUTRAL_GLASS_DEEPEN)
+    val isLightNeutral = isLight && baseColor.isNearNeutralGlass()
+    val isDarkNeutral = !isLight && baseColor.isNearNeutralGlass()
+    if (isLightNeutral && hasFullWallpaper) {
+        if (isControl) {
+            val controlFill = baseColor.blend(primaryContainer, 0.24f)
+            val fillAlpha = (backgroundAlpha * 0.42f).coerceAtMost(1f)
+            val tintAlpha = ((style.tintAlpha * 1.45f).coerceAtMost(0.42f) * glassBaseAlpha).coerceIn(0f, 1f)
+            return controlFill.copy(alpha = tintAlpha).compositeOver(controlFill.copy(alpha = fillAlpha))
+        }
+        // 浅色壁纸上的中性卡片：纯白高光轻提亮 + 柔和主题微融，齐平「AI 设置」的清透亮感
+        val airyCard = baseColor.blend(surface, 0.44f).blend(primaryContainer, 0.14f)
+        val whiteMist = surface.copy(alpha = (0.34f * glassBaseAlpha).coerceIn(0f, 0.42f))
+        val tintAlpha = ((style.tintAlpha * 1.25f).coerceAtMost(0.36f) * glassBaseAlpha).coerceIn(0f, 1f)
+        return airyCard.copy(alpha = tintAlpha).compositeOver(whiteMist)
+    }
+    if (isDarkNeutral) {
+        // 深色 M3 surfaceContainer 仅 Tone 12，薄叠加到 Tone 6 黑底上几乎不可见；
+        // 卡片提亮到与三色卡（Tone 26）齐平，控件再高一阶以在深色卡内部清晰可辨。
+        val lifted = if (isControl) {
+            baseColor.blend(primaryContainer, 0.34f).blend(Color.White, 0.18f)
+        } else {
+            baseColor.blend(primaryContainer, 0.38f).blend(Color.White, 0.10f)
+        }
+        val fillAlpha = (backgroundAlpha * if (isControl) 0.56f else 0.48f).coerceAtMost(1f)
+        val tintAlpha = ((style.tintAlpha * if (isControl) 1.75f else 1.56f)
+            .coerceAtMost(if (isControl) 0.48f else 0.44f) * glassBaseAlpha).coerceIn(0f, 1f)
+        return lifted.copy(alpha = tintAlpha).compositeOver(lifted.copy(alpha = fillAlpha))
+    }
+    val neutralPlainFill = if (isLightNeutral) {
+        baseColor.blend(scrim, NEUTRAL_PLAIN_DEEPEN)
     } else {
         null
     }
     val flattenedBase = if (isTintedSurface) {
-        neutralGlassFill ?: baseColor.blend(surface, if (isLight) 0.08f else 0.06f)
+        neutralPlainFill ?: baseColor.blend(surface, if (isLight) 0.08f else 0.06f)
     } else {
-        neutralGlassFill ?: baseColor.blend(surface, if (isLight) 0.26f else 0.20f)
+        neutralPlainFill ?: baseColor.blend(surface, if (isLight) 0.26f else 0.20f)
     }
     val accent = if (isTintedSurface) {
-        neutralGlassFill?.blend(surfaceTint, 0.04f)
-            ?: baseColor.blend(surfaceTint, if (isLight) 0.08f else 0.06f)
+        neutralPlainFill?.blend(primaryContainer, 0.16f)
+            ?: baseColor.blend(primaryContainer, if (isLight) 0.16f else 0.10f)
     } else {
-        neutralGlassFill?.blend(surfaceTint, 0.06f)
+        neutralPlainFill?.blend(primaryContainer, 0.20f)
             ?: baseColor
-                .blend(surfaceTint, if (isLight) 0.14f else 0.12f)
-                .blend(primaryContainer, if (isLight) 0.06f else 0.08f)
+                .blend(primaryContainer, if (isLight) 0.22f else 0.16f)
     }
     val fillColor = flattenedBase.copy(
         alpha = if (isTintedSurface) {
-            (backgroundAlpha * 0.30f).coerceAtMost(1f)
+            (backgroundAlpha * 0.36f).coerceAtMost(1f)
         } else {
-            (backgroundAlpha * 0.38f).coerceAtMost(1f)
+            (backgroundAlpha * 0.44f).coerceAtMost(1f)
         }
     )
     val tintAlpha = (when {
-        isTintedSurface && isLight -> (style.tintAlpha * 1.42f).coerceAtMost(0.42f)
+        isTintedSurface && isLight -> (style.tintAlpha * 1.48f).coerceAtMost(0.44f)
         isTintedSurface -> (style.tintAlpha * 1.54f).coerceAtMost(0.46f)
-        isLight -> (style.tintAlpha * 0.82f).coerceAtMost(0.16f)
-        else -> (style.tintAlpha * 0.96f).coerceAtMost(0.20f)
-    } * glassBaseAlpha * if (neutralGlassFill != null) NEUTRAL_GLASS_TINT_BOOST else 1f).coerceIn(0f, 1f)
+        isLight -> (style.tintAlpha * 1.05f).coerceAtMost(0.24f)
+        else -> (style.tintAlpha * 1.08f).coerceAtMost(0.24f)
+    } * glassBaseAlpha * if (neutralPlainFill != null) NEUTRAL_PLAIN_TINT_BOOST else 1f).coerceIn(0f, 1f)
     return accent.copy(alpha = tintAlpha).compositeOver(fillColor)
 }
 

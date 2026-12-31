@@ -77,7 +77,7 @@ internal fun ProfileGroup(
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = OneBoxDesignSystem.sectionCardShape,
-        style = if (shortcuts) GlassStyle.Thin else GlassStyle.Regular,
+        style = GlassStyle.Thin,
         colors = tintedGlassCardColors(color),
         borderWidth = 0.dp,
     ) {

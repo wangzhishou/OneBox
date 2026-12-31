@@ -100,7 +100,7 @@ fun DrawerContentWrapper(
             bottomEnd = 0.dp,
             topEnd = 0.dp
         )
-        val containerColor = MaterialTheme.colorScheme.surfaceContainer
+        val containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         Column(
             modifier = Modifier
                 .then(

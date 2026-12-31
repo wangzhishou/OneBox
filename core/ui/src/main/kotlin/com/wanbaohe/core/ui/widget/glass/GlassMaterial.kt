@@ -73,9 +73,20 @@ private fun Color.chroma(): Float {
     return maxOf(red, green, blue) - minOf(red, green, blue)
 }
 
-/** 浅色中性控件与禁用态共用的微沉底色相：onSurface 轻融 surfaceTint，避免纯灰发脏。 */
+/** 浅色禁用态控件共用的微沉底色相：onSurface 轻融 surfaceTint，对齐 M3 禁用态。 */
 internal fun neutralControlTint(onSurface: Color, surfaceTint: Color): Color =
     lerp(onSurface, surfaceTint, 0.28f)
+
+/**
+ * 浅色中性控件（未选中轨道/分段底槽/未选中 Chip/输入框静息底）的清透柔和底色：
+ * 以 `surfaceContainer` 融入已过护栏的 `primaryContainer` 带来主题空气感微光，
+ * 仅借极轻 6% `onSurface` 与外层白霜卡片拉开清晰层次，彻底摆脱黑灰发闷。
+ */
+internal fun softNeutralControlTint(
+    surfaceContainer: Color,
+    primaryContainer: Color,
+    onSurface: Color,
+): Color = lerp(lerp(surfaceContainer, primaryContainer, 0.26f), onSurface, 0.06f)
 
 /**
  * 有色容器上的字是按实色配对的：底亮则字深，底暗则字浅。
@@ -201,86 +212,96 @@ internal fun glassVeil(
             (lift * if (isLight) 2.2f else 10f).coerceIn(0f, 1f)
         }
         val hueBase = when {
-            isControl -> if (hasWallpaper) 0.05f else 0.03f
-            isLight && hasWallpaper -> 0.12f
-            isLight -> 0.05f
-            hasWallpaper -> 0.12f
-            else -> 0.06f
+            isControl -> if (hasWallpaper) 0.16f else 0.10f
+            isLight && hasWallpaper -> 0.24f
+            isLight -> 0.14f
+            hasWallpaper -> 0.18f
+            else -> 0.10f
         }
-        val hueMix = (hueRoom * hueBase * (1f + step * 0.35f)).coerceIn(0f, 0.16f)
-        val hued = if (hueMix > 0.004f) lerp(base, surfaceTint, hueMix) else base
+        val hueMix = (hueRoom * hueBase * (1f + step * 0.35f)).coerceIn(0f, 0.28f)
+        // 用已过 HCT 护栏的 primaryContainer（浅色亮柔、深色沉稳）融合主题色相，
+        // 避免混入浅色 Tone 40 的暗色 surfaceTint 导致中性卡片发灰发闷。
+        val hued = if (hueMix > 0.004f) lerp(base, primaryContainer, hueMix) else base
+        val isDarkNeutralSurface = !isLight && hueRoom > 0.35f
         val separated = when {
+            isDarkNeutralSurface && !isControl ->
+                lerp(lerp(hued, primaryContainer, 0.32f), Color.White, 0.08f)
             step < 0.008f -> hued
             isLight && hasWallpaper -> hued
-            isLight -> lerp(hued, scrimColor, (step * 0.12f).coerceAtMost(0.02f))
+            isLight -> lerp(hued, scrimColor, (step * 0.08f).coerceAtMost(0.015f))
             else -> lerp(hued, primaryContainer, (step * 0.24f).coerceAtMost(0.08f))
         }
-        // 卡片继承调用方传入的 M3 容器色；浅色壁纸模式下提高白霜占比让卡片清透提亮、避免发灰，
-        // 纯色白底模式保持克制白霜以留出与 surface 的层次差。
-        // 浅色中性控件不叠白霜，改用低透明 onSurface+surfaceTint 微沉底，避免与卡片顺色；
-        // 禁用态控件严格对齐 M3 规范（onSurface @ 12%），避免被按钮/卡片底色覆写为 40% 重灰。
+        // 卡片继承调用方传入的 M3 容器色；浅色壁纸模式下提高白霜占比让卡片清透提亮、贴近空气感微染卡片，
+        // 纯色白底模式保持克制白霜并适度提高容器覆盖率以留出清晰层次差。
+        // 浅色中性控件（未选中轨道/分段底槽/Chip）改用清透白霜 + 主题微融柔和底，告别黑灰发闷；
+        // 禁用态控件严格对齐 M3 规范（onSurface @ 12%）。
         val isDisabledControl = isControl && !enabled
         val isNeutralControl = isControl && hueRoom > 0.35f
         val frostStrength = when {
             isDisabledControl && isLight -> 0f
             isDisabledControl -> 0.04f
-            isNeutralControl && isLight -> 0f
-            isNeutralControl -> if (hasWallpaper) 0.11f else 0.09f
+            isNeutralControl && isLight -> if (hasWallpaper) 0.24f else 0.06f
+            isNeutralControl -> if (hasWallpaper) 0.16f else 0.14f
             isControl && isLight -> 0.18f
             isControl -> 0.04f
-            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.34f else 0.24f
-            isLight && plain -> 0.08f
-            hasWallpaper -> 0.14f
-            else -> 0.12f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.40f else 0.26f
+            isLight && plain -> 0.06f
+            hasWallpaper -> if (hueRoom > 0.35f) 0.16f else 0.14f
+            else -> if (hueRoom > 0.35f) 0.14f else 0.12f
         }
         val frostAlpha = (frostStrength * weight * liquidScale).coerceIn(
             0f,
             when {
                 isDisabledControl && isLight -> 0f
                 isDisabledControl -> 0.06f
-                isNeutralControl && isLight -> 0f
-                isNeutralControl -> 0.14f
+                isNeutralControl && isLight -> if (hasWallpaper) 0.30f else 0.10f
+                isNeutralControl -> 0.20f
                 isControl && isLight -> 0.22f
                 isControl -> 0.08f
-                isLight && hasWallpaper -> 0.42f
-                isLight -> 0.16f
+                isLight && hasWallpaper -> 0.46f
+                isLight -> 0.12f
                 hasWallpaper -> 0.26f
                 else -> 0.22f
             },
         )
         val tintStrength = when {
             isDisabledControl -> 0.12f
-            isNeutralControl && isLight && hasWallpaper -> 0.085f
-            isNeutralControl && isLight -> 0.065f
-            isNeutralControl && hasWallpaper -> 0.26f
-            isNeutralControl -> 0.24f
+            isNeutralControl && isLight && hasWallpaper -> 0.36f
+            isNeutralControl && isLight -> 0.54f
+            isNeutralControl && hasWallpaper -> 0.34f
+            isNeutralControl -> 0.32f
             isControl && isLight && plain -> 0.58f
             isControl && isLight -> 0.58f
             isControl && plain -> 0.46f
             isControl -> 0.48f
-            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.30f else 0.50f
-            isLight && plain -> if (hueRoom > 0.35f) 0.42f else 0.56f
-            hasWallpaper -> 0.40f
-            else -> 0.36f
+            isLight && hasWallpaper -> if (hueRoom > 0.35f) 0.24f else 0.48f
+            isLight && plain -> if (hueRoom > 0.35f) 0.64f else 0.56f
+            hasWallpaper -> if (hueRoom > 0.35f) 0.46f else 0.40f
+            else -> if (hueRoom > 0.35f) 0.42f else 0.36f
         }
         val tintColorBase = when {
             isDisabledControl && isLight -> neutralControlTint(onSurface, surfaceTint)
             isDisabledControl -> onSurface
-            isNeutralControl && isLight -> neutralControlTint(onSurface, surfaceTint)
+            isNeutralControl && isLight -> softNeutralControlTint(
+                surfaceContainer = surfaceContainer,
+                primaryContainer = primaryContainer,
+                onSurface = onSurface,
+            )
+            isNeutralControl -> lerp(lerp(separated, primaryContainer, 0.30f), Color.White, 0.14f)
             else -> separated
         }
         val rawTintAlpha = if (isDisabledControl) {
             (0.12f * glassBaseAlpha.coerceAtLeast(0.75f)).coerceIn(0.09f, 0.12f)
         } else {
             (tintStrength * weight * liquidScale).coerceIn(
-                if (isNeutralControl && isLight) 0.045f else 0f,
+                if (isNeutralControl && isLight) (if (hasWallpaper) 0.20f else 0.36f) else 0f,
                 when {
-                    isNeutralControl && isLight -> 0.11f
+                    isNeutralControl && isLight -> if (hasWallpaper) 0.52f else 0.68f
                     isNeutralControl -> 0.34f
                     isControl && isLight -> 0.70f
                     isControl -> 0.60f
                     isLight && hasWallpaper -> 0.62f
-                    isLight -> 0.58f
+                    isLight -> 0.76f
                     hasWallpaper -> 0.54f
                     else -> 0.46f
                 },
@@ -297,13 +318,18 @@ internal fun glassVeil(
                 isLight = isLight,
             )
         }
-        // 定向镜面高光：浅色微沉控件与禁用态使用极克制轮廓避免边线发虚，深色卡片与控件保持清晰微光边。
+        // 定向镜面高光：浅色中性控件回归洁净微光白边（不再画暗灰边），仅禁用态保留克制轮廓。
         val rimBase = when {
-            (isDisabledControl || isNeutralControl) && isLight -> lerp(onSurface, surfaceTint, 0.30f)
-            isLight -> lerp(Color.White, surfaceTint, 0.04f)
+            isDisabledControl && isLight -> lerp(onSurface, surfaceTint, 0.30f)
+            isNeutralControl && isLight -> lerp(Color.White, primaryContainer, 0.12f)
+            isLight -> lerp(Color.White, primaryContainer, 0.08f)
             else -> lerp(Color.White, primaryContainer, 0.16f)
         }
-        val controlRimScale = if ((isDisabledControl || isNeutralControl) && isLight) 0.18f else 1f
+        val controlRimScale = when {
+            isDisabledControl && isLight -> 0.18f
+            isNeutralControl && isLight -> 0.72f
+            else -> 1f
+        }
         val rimTopLeft = rimBase.copy(
             alpha = (if (isLight) 0.96f else 0.40f) * rimStrength * controlRimScale,
         )

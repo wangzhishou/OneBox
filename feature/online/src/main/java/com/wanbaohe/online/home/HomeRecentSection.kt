@@ -79,13 +79,13 @@ internal fun HomeRecentSectionHeader(
                 Text(
                     text = stringResource(CoreR.string.see_all),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Icon(
                     Icons.Outlined.LineKeyboardArrowRight,
                     contentDescription = null,
                     modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

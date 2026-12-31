@@ -126,6 +126,7 @@ fun GlassSwitch(
             color = uncheckedGlassColor,
             style = style,
             backgroundAlpha = uncheckedTrackAlpha,
+            isControl = true,
         )
     } else {
         colors.uncheckedTrackColor
