@@ -253,7 +253,7 @@ fun ExpressDetailContent(
                                             Text(
                                                 text = stringResource(R.string.express_estimated_node),
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.primary,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             )
                                         }
                                         if (node.name.isNotBlank()) {

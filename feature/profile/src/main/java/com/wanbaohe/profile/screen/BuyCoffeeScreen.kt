@@ -466,7 +466,7 @@ fun ColumnScope.BuyCoffeeBody(
                     Text(
                         text = stringResource(id = R.string.current_points, StringUtils.formatNumber(loginState.points)),
                         style = MaterialTheme.typography.titleLargeEmphasized,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     VipLevelBadge(
                         vipLevel = loginState.vipLevel,
@@ -486,7 +486,7 @@ fun ColumnScope.BuyCoffeeBody(
                     ),
                     text = stringResource(id = R.string.current_points, StringUtils.formatNumber(loginState.points)),
                     style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
@@ -730,7 +730,7 @@ fun ColumnScope.BuyCoffeeBody(
                     Text(
                         text = amountText.ifBlank { "--" },
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         maxLines = 1,
                     )
                 }
@@ -836,7 +836,7 @@ private fun VipAdFreeMemberBanner(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkspacePremium,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -844,7 +844,7 @@ private fun VipAdFreeMemberBanner(
             Text(
                 text = stringResource(id = com.wanbaohe.profile.R.string.vip_level_ad_free_banner_title),
                 style = MaterialTheme.typography.titleSmallEmphasized,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
@@ -908,7 +908,7 @@ private fun PaidVipProgressBar(
                 )
             },
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -918,7 +918,7 @@ private fun PaidVipProgressBar(
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(ThemeCorners(OneBoxDesignSystem.pillRadius)),
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             trackColor = MaterialTheme.colorScheme.surfaceContainer,
             strokeCap = StrokeCap.Round,
         )
@@ -1071,12 +1071,12 @@ private fun FossExternalDonateSection(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineCopy,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text = stringResource(id = R.string.copy),
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -1097,7 +1097,7 @@ private fun FossExternalDonateSection(
                 Text(
                     text = stringResource(id = R.string.foss_donate_login_to_view_id),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
         }
@@ -1189,7 +1189,7 @@ private fun FossCloudQuotaCard(
         Text(
             text = stringResource(id = R.string.foss_cloud_quota_title),
             style = MaterialTheme.typography.titleSmallEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
             text = stringResource(id = R.string.foss_cloud_quota_desc, dailyGamePoints),
@@ -1356,7 +1356,7 @@ fun PaymentOptionsSelector(
                         .border(
                             width = if (selected) 2.dp else 1.dp,
                             color = if (selected) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.outlineVariant
                             },
@@ -1369,13 +1369,13 @@ fun PaymentOptionsSelector(
                             .align(Alignment.TopEnd)
                             .padding(6.dp)
                             .size(24.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                            .background(MaterialTheme.colorScheme.onPrimaryContainer, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -1433,12 +1433,12 @@ fun VipLevelBadge(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineWorkspacePremium,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
             text = "VIP $vipLevel · ${stringResource(levelInfo.nameRes)}",
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
 }

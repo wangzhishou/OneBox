@@ -312,7 +312,7 @@ private fun ArenaScreenContent(component: SnakeComponent, isWideLandscape: Boole
                         Icon(
                             if (muted) Icons.Outlined.LineVolumeOff else Icons.Outlined.LineVolumeUp,
                             stringResource(if (muted) R.string.snake_sound_off else R.string.snake_sound_on),
-                            tint = if (muted) colors.outline else colors.primary,
+                            tint = if (muted) colors.outline else colors.onPrimaryContainer,
                         )
                     }
                     if (playing) {
@@ -728,7 +728,7 @@ private fun ArenaHud(world: Arena, frame: IntState, spacious: Boolean, modifier:
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(3.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }
@@ -775,7 +775,7 @@ private fun ArenaBoostButton(
                 if (active) {
                     Canvas(Modifier.fillMaxSize()) {
                         drawCircle(
-                            color = colors.primary,
+                            color = colors.onPrimaryContainer,
                             radius = size.minDimension * 0.48f,
                             alpha = 0.32f,
                             style = Stroke(width = 2.4f),

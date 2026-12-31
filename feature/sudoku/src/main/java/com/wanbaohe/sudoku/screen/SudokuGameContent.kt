@@ -1106,7 +1106,7 @@ private fun NumberKey(
                         text = digit.toString(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (locked) colorScheme.primary else colorScheme.onSurface,
+                        color = if (locked) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                         maxLines = 1
                     )
                     Text(
@@ -1123,7 +1123,7 @@ private fun NumberKey(
                     text = digit.toString(),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (locked) colorScheme.primary else colorScheme.onSurface,
+                    color = if (locked) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                     modifier = Modifier.align(Alignment.Center)
                 )
                 Box(

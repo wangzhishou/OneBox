@@ -739,7 +739,7 @@ private fun FloatingMathControlDock(
                         Icon(
                             imageVector = Icons.Outlined.LineRotateRight,
                             contentDescription = stringResource(R.string.math_auto_rotate),
-                            tint = if (state.autoRotate) colorScheme.primary else colorScheme.onSurfaceVariant,
+                            tint = if (state.autoRotate) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -754,7 +754,7 @@ private fun FloatingMathControlDock(
                     Icon(
                         imageVector = if (state.showGrid) Icons.Outlined.LineGridOn else Icons.Outlined.LineGridOff,
                         contentDescription = stringResource(R.string.math_toggle_grid),
-                        tint = if (state.showGrid) colorScheme.primary else colorScheme.onSurfaceVariant,
+                        tint = if (state.showGrid) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -788,7 +788,7 @@ private fun ParamSliderRow(
                 Icon(
                     imageVector = if (animatePlaying) Icons.Outlined.LinePause else Icons.Outlined.LinePlay,
                     contentDescription = stringResource(R.string.math_animate_param),
-                    tint = if (animatePlaying) colorScheme.primary else colorScheme.onSurface,
+                    tint = if (animatePlaying) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                     modifier = Modifier.size(18.dp),
                 )
             }

@@ -38,9 +38,9 @@ import com.wanbaohe.express.model.ExpressStatusGroup
 
 @Composable
 fun statusAccentColor(group: ExpressStatusGroup): Color = when (group) {
-    ExpressStatusGroup.ACTIVE -> MaterialTheme.colorScheme.primary
+    ExpressStatusGroup.ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
     ExpressStatusGroup.EXCEPTION -> MaterialTheme.colorScheme.error
-    ExpressStatusGroup.SIGNED -> MaterialTheme.colorScheme.tertiary
+    ExpressStatusGroup.SIGNED -> MaterialTheme.colorScheme.onTertiaryContainer
 }
 
 @Composable

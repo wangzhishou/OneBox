@@ -144,7 +144,7 @@ fun MoreInputSection(
                 GlassCircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
                     modifier = Modifier.padding(start = 8.dp),
@@ -466,7 +466,7 @@ private fun ModelBrandMark(
 ) {
     val brandIcon = providerBrandIcon(providerValue)
     val accent = providerAccentColor(providerValue)
-        ?: MaterialTheme.colorScheme.primary
+        ?: MaterialTheme.colorScheme.onPrimaryContainer
     when {
         brandIcon != null -> Icon(
             imageVector = brandIcon,

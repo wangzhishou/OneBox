@@ -124,7 +124,7 @@ fun ScoreSection(
                         text = formatScore(currentScore),
                         style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Bold,
-                        color = colorScheme.primary,
+                        color = colorScheme.onPrimaryContainer,
                         maxLines = 1,
                     )
                 }
@@ -135,7 +135,7 @@ fun ScoreSection(
                     text = popupLabel,
                     style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.ExtraBold,
-                    color = colorScheme.primary,
+                    color = colorScheme.onPrimaryContainer,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .offset(x = (-8).dp, y = (-4).dp)

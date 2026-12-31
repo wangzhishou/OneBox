@@ -294,7 +294,7 @@ fun AsciiArtContent(
                                     Text(
                                         text = stringResource(CoreRes.string.ui_ascii_stage_copy_done),
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                                     )
                                 }

@@ -185,7 +185,7 @@ private fun ElevationHeroContent(
                 Icon(
                     imageVector = Icons.Outlined.LineLocationOn,
                     contentDescription = null,
-                    tint = colorScheme.primary,
+                    tint = colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(15.dp),
                 )
                 Text(
@@ -254,7 +254,7 @@ private fun ElevationHeroContent(
                                 text = state.unit.suffix,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Medium,
-                                color = colorScheme.primary,
+                                color = colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
                             )
                         }

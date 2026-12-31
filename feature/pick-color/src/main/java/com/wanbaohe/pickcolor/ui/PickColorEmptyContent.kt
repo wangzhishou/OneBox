@@ -111,7 +111,7 @@ internal fun PickColorEmptyContent(
                             style = MaterialTheme.typography.titleSmall)
                         Text(stringResource(R.string.show_all),
                             Modifier.clickable(onClick = onShowHistory).padding(vertical = 14.dp),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             style = MaterialTheme.typography.labelLarge)
                     }
                     LazyRow(

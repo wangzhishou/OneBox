@@ -240,7 +240,7 @@ internal fun ScanResultCardContent(
                     onClick = onResumeScan,
                     icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan,
                     contentDescription = stringResource(R.string.scan_stage_scan_again),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             ScanMiniIconButton(
@@ -461,7 +461,7 @@ internal fun ScanHistoryRow(
         Icon(
             imageVector = kind.icon(),
             contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(19.dp),
         )
         Spacer(modifier = Modifier.width(10.dp))

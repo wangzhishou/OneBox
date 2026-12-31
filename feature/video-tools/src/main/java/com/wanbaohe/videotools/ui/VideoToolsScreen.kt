@@ -555,7 +555,7 @@ private fun EmptyVideoPickerStage(
                 Icon(
                     imageVector = Icons.Outlined.LineMovie,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(48.dp),
                 )
                 Text(

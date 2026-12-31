@@ -151,7 +151,7 @@ private fun ProfileAccount(modifier: Modifier = Modifier) {
                 Text(
                     text = stringResource(R.string.profile_level_label, login.vipLevel, stringResource(level.nameRes)),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier

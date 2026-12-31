@@ -346,7 +346,7 @@ private fun ModelDistributionItem(
         GlassLinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             trackColor = MaterialTheme.colorScheme.surfaceContainer,
         )
 

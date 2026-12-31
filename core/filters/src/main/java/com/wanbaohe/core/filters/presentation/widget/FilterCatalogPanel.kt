@@ -303,7 +303,7 @@ fun FilterCatalogPanel(
                             textStyle = MaterialTheme.typography.bodySmall.copy(
                                 color = MaterialTheme.colorScheme.onSurface
                             ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -396,7 +396,7 @@ fun FilterCatalogPanel(
                             imageVector = Icons.Outlined.LineImageSearch,
                             contentDescription = stringResource(R.string.filter_preview_image),
                             tint = if (effectiveChoice == "current") {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },

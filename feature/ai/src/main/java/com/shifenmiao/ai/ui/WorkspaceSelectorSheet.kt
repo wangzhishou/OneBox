@@ -80,13 +80,13 @@ fun WorkspaceIndicatorPill(
     val isReadOnly = !workspace.hasWriteAccess && workspace.hasReadAccess
     val contentColor = when {
         needsPermission -> MaterialTheme.colorScheme.error
-        isReadOnly -> MaterialTheme.colorScheme.tertiary
+        isReadOnly -> MaterialTheme.colorScheme.onTertiaryContainer
         else -> MaterialTheme.colorScheme.onSurface
     }
     val statusDotColor = when {
         needsPermission -> MaterialTheme.colorScheme.error
-        isReadOnly -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.primary
+        isReadOnly -> MaterialTheme.colorScheme.onTertiaryContainer
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
     val leadingIcon = when {
         needsPermission -> Icons.Outlined.LineLock
@@ -258,8 +258,8 @@ private fun WorkspaceOptionCard(
     }
     val badgeColor = when {
         info.needsPermission -> MaterialTheme.colorScheme.error
-        !info.hasWriteAccess -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.primary
+        !info.hasWriteAccess -> MaterialTheme.colorScheme.onTertiaryContainer
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
     val badgeText = when {
         info.needsPermission -> stringResource(R.string.ai_workspace_status_needs_permission)

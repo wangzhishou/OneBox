@@ -158,7 +158,7 @@ internal fun DiffTabContent(
     val colorScheme = MaterialTheme.colorScheme
     val addedContainer = colorScheme.primaryContainer
     val addedOnContainer = colorScheme.onPrimaryContainer
-    val addedFg = colorScheme.primary
+    val addedFg = colorScheme.onPrimaryContainer
     val removedContainer = colorScheme.errorContainer
     val removedOnContainer = colorScheme.onErrorContainer
     val removedFg = colorScheme.error

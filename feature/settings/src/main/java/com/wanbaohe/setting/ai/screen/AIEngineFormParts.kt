@@ -401,7 +401,7 @@ internal fun ProviderModelsPickerDialog(
                                         Icon(
                                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.size(18.dp),
                                         )
                                     }

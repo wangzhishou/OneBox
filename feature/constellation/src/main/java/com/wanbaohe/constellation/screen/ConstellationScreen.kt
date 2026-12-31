@@ -330,7 +330,7 @@ private fun ConstellationStage(
                         Icons.Outlined.LineStar
                     },
                     contentDescription = stringResource(R.string.constellation_toggle_sky_system),
-                    tint = if (state.skySystem == SkySystem.EASTERN_MANSIONS) colorScheme.primary else colorScheme.onSurface,
+                    tint = if (state.skySystem == SkySystem.EASTERN_MANSIONS) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                 )
             }
             Box {
@@ -595,7 +595,7 @@ private fun ConstellationBottomDock(
                             text = "${(state.depthFactor * 100).toInt()}%",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = colorScheme.primary,
+                            color = colorScheme.onPrimaryContainer,
                         )
                     }
                 }
@@ -641,7 +641,7 @@ private fun ConstellationBottomDock(
                             Text(
                                 text = "${sky.year}.${sky.month}.${sky.day}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = colorScheme.primary,
+                                color = colorScheme.onPrimaryContainer,
                             )
                         }
                         GlassSegmentedButtonRow(
@@ -706,7 +706,7 @@ private fun ConstellationBottomDock(
                                     text = m.charZh,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) colorScheme.primary else colorScheme.onSurface,
+                                    color = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                                 )
                                 Text(
                                     text = stringResource(fourSymbolLabelRes(m.symbol)).take(2),
@@ -740,14 +740,14 @@ private fun ConstellationBottomDock(
                                 Icon(
                                     imageVector = zodiacLineIcon(z.index),
                                     contentDescription = null,
-                                    tint = if (selected) colorScheme.primary else colorScheme.onSurface,
+                                    tint = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Text(
                                     text = stringResource(zodiacNameRes(z.index)),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (selected) colorScheme.primary else colorScheme.onSurface,
+                                    color = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                                     maxLines = 1,
                                 )
                             }
@@ -802,14 +802,14 @@ private fun ConstellationBottomDock(
                     Icon(
                         imageVector = Icons.Outlined.LineAutoFix,
                         contentDescription = null,
-                        tint = colorScheme.tertiary,
+                        tint = colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
                         text = stringResource(R.string.constellation_ai_short),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = colorScheme.tertiary,
+                        color = colorScheme.onTertiaryContainer,
                         maxLines = 1,
                     )
                 }
@@ -842,7 +842,7 @@ private fun SynastryDockCard(
                 Text(
                     text = "${stringResource(harmonicLabelRes(report.harmonicType))} · ${report.aspectDegrees}°",
                     style = MaterialTheme.typography.labelMedium,
-                    color = colorScheme.tertiary,
+                    color = colorScheme.onTertiaryContainer,
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -863,7 +863,7 @@ private fun SynastryDockCard(
                             Icon(
                                 imageVector = Icons.Outlined.LineFavorite,
                                 contentDescription = null,
-                                tint = colorScheme.tertiary,
+                                tint = colorScheme.onTertiaryContainer,
                                 modifier = Modifier.size(13.dp),
                             )
                             Text(

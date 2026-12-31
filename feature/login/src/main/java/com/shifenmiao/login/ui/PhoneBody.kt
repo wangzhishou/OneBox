@@ -99,7 +99,7 @@ fun PhoneBody(
             .padding(top = AppTheme.dimens.paddingSmall)
             .fillMaxWidth(),
         leadingIcon = {
-            Text(text = "+86", color = MaterialTheme.colorScheme.primary)
+            Text(text = "+86", color = MaterialTheme.colorScheme.onPrimaryContainer)
         },
         placeholder = {
             Text(text = stringResource(R.string.phone_placeholder))
@@ -119,7 +119,7 @@ fun PhoneBody(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineVerifiedUser,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         },

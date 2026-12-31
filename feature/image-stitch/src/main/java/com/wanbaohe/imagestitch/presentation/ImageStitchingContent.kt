@@ -548,7 +548,7 @@ private fun StitchNameplate(
                     text = stringResource(StageRes.string.stitch_stage_est_size, sizeText) + hint,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (maxOf(widthPx, heightPx) > 8192) {
-                        MaterialTheme.colorScheme.primary
+                        MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
@@ -620,7 +620,7 @@ private fun StitchTopNotice(
                 Icon(
                     imageVector = CoreIcons.Outlined.LineMagic,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(16.dp),
                 )
                 Text(
@@ -658,7 +658,7 @@ private fun StitchDedupPreview(
         Text(
             text = stringResource(StageRes.string.stitch_stage_dedup_hint),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.padding(vertical = 4.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -838,7 +838,7 @@ private fun StitchRailControls(
             Text(
                 text = stringResource(StitchR.string.stitch_tab_layout),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.SemiBold,
             )
             StitchLayoutControls(component = component)
@@ -847,7 +847,7 @@ private fun StitchRailControls(
                 Text(
                     text = stringResource(StageRes.string.stitch_stage_seam_style_title),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -858,7 +858,7 @@ private fun StitchRailControls(
             Text(
                 text = stringResource(StitchR.string.stitch_tab_style),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -956,7 +956,7 @@ private fun SpacingRow(component: ImageStitchingComponent) {
             Text(
                 text = "${spacing}px",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.widthIn(min = 46.dp),
             )
         }
@@ -1195,7 +1195,7 @@ private fun SeamAdjustmentsBlock(
                     Text(
                         text = if (delta >= 0) "+${delta}px" else "${delta}px",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 EnhancedSlider(

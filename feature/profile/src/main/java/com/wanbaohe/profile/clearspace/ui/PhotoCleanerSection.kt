@@ -282,7 +282,7 @@ private fun PhotoScanProgressCard(progress: Float) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 trackColor = MaterialTheme.colorScheme.surfaceContainer,
             )
         }
@@ -617,7 +617,7 @@ private fun PhotoListRowCard(
 private fun PhotoSelectCheck(
     selected: Boolean,
     modifier: Modifier = Modifier,
-    selectedTint: Color = MaterialTheme.colorScheme.primary,
+    selectedTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
 ) {
     Icon(
         imageVector = if (selected) {

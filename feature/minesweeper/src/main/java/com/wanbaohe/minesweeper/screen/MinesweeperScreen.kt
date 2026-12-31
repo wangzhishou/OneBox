@@ -223,7 +223,7 @@ private fun TelemetryHeader(
         TelemetryPill(
             modifier = Modifier.weight(1f),
             icon = Icons.Outlined.LineTimer,
-            iconTint = MaterialTheme.colorScheme.primary,
+            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
             label = stringResource(R.string.minesweeper_time),
             value = formatSeconds(timer)
         )
@@ -237,7 +237,7 @@ private fun TelemetryHeader(
         TelemetryPill(
             modifier = Modifier.weight(1f),
             icon = Icons.Outlined.LineEmojiEvents,
-            iconTint = MaterialTheme.colorScheme.tertiary,
+            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             label = stringResource(R.string.minesweeper_best_time),
             value = bestSeconds?.let(::formatSeconds) ?: "—"
         )
@@ -679,7 +679,7 @@ private fun ImmersiveBoardOverlay(
                 ) {
                     ImmersiveStatValue(
                         icon = Icons.Outlined.LineTimer,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         value = formatSeconds(timer)
                     )
                     ImmersiveStatValue(
@@ -757,7 +757,7 @@ private fun ResultOverlay(
             Icon(
                 imageVector = if (isWon) Icons.Outlined.LineEmojiEvents else Icons.Outlined.LineMinesweeper,
                 contentDescription = null,
-                tint = if (isWon) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                tint = if (isWon) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(44.dp)
             )
             Text(
@@ -777,7 +777,7 @@ private fun ResultOverlay(
                         text = stringResource(R.string.minesweeper_new_record),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
                 bestSeconds != null -> {

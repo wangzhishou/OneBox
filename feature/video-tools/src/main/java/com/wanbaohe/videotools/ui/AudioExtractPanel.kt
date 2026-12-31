@@ -164,7 +164,7 @@ internal fun AudioExtractPanel(
                     formatFileSizeBytes(estimatedBytes),
                 ),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }

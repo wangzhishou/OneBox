@@ -314,7 +314,7 @@ fun AddRecordScreen(component: BookkeepingComponent) {
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Normal,
                                 ),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
                                 decorator = { innerTextField ->
                                     if (noteState.text.isEmpty()) {
                                         Text(

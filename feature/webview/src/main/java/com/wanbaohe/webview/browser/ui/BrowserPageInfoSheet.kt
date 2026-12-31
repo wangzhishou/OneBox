@@ -158,7 +158,7 @@ fun BrowserPageInfoSheet(
                                     imageVector = Icons.Outlined.LineShield,
                                     contentDescription = null,
                                     modifier = Modifier.size(14.dp),
-                                    tint = scheme.primary,
+                                    tint = scheme.onPrimaryContainer,
                                 )
                                 Text(
                                     text = stringResource(R.string.browser_ads_blocked_badge, state.blockedAdsCount),
@@ -278,7 +278,7 @@ private fun SiteOverrideToggleRow(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(19.dp),
-                tint = scheme.primary,
+                tint = scheme.onPrimaryContainer,
             )
         }
         Spacer(modifier = Modifier.width(10.dp))

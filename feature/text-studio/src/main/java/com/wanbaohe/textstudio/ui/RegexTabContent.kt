@@ -317,7 +317,7 @@ internal fun RegexTabContent(
                             Text(
                                 text = stringResource(R.string.text_studio_regex_truncated),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.tertiary,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                         }
                         current.matches.take(30).forEach { item ->

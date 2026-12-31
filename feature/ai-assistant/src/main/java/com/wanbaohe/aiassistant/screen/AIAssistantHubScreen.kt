@@ -632,7 +632,7 @@ private fun WhisperHeroCard(
                                 .clip(CircleShape)
                                 .background(
                                     if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
+                                        MaterialTheme.colorScheme.onPrimaryContainer
                                     } else {
                                         MaterialTheme.colorScheme.outlineVariant
                                     }

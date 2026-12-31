@@ -1049,7 +1049,7 @@ private fun CompareMetaColumn(
                 text = badge,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             if (!compact) {
                 Text(

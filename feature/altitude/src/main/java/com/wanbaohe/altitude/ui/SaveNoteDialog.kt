@@ -78,7 +78,7 @@ internal fun SaveNoteDialog(
                     text = "$currentDisplay $unit",
                     style = MaterialTheme.typography.displaySmall.copy(
                         // 强调前景用 onPrimaryContainer；primaryContainer 是容器色，作文字色在浅色弹窗上对比度不足
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )

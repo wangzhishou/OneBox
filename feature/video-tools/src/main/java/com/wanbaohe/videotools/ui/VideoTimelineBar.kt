@@ -112,7 +112,7 @@ internal fun VideoTimelineBar(
                         formatDurationMs((trimEndMs - trimStartMs).coerceAtLeast(0L)),
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
                     text = formatDurationMs(trimEndMs),

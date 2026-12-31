@@ -788,7 +788,7 @@ private fun RevealedToolPanel(
                     Text(
                         text = tool.categoryName,
                         style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.primary,
+                        color = colorScheme.onPrimaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

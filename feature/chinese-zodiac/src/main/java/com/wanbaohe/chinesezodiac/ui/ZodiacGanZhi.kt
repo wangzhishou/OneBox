@@ -96,7 +96,7 @@ internal fun GanZhiTile(
     showHourDot: Boolean = false,
 ) {
     val tone = MaterialTheme.colorScheme.toneOf(role)
-    val dotColor = if (role == BranchRole.ACTIVE) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.tertiary
+    val dotColor = if (role == BranchRole.ACTIVE) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onTertiaryContainer
     GlassSurface(
         modifier = modifier.size(TileSize),
         style = style ?: tone.style,

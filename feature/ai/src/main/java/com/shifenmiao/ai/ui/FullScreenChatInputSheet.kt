@@ -225,7 +225,7 @@ private fun FullScreenContent(
                     Text(
                         text = stringResource(R.string.clear),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier
                             .clip(ThemeCorners(8.dp))
                             .clickable { chatInputComponent.clearInputText(keepExpanded = true) }
@@ -269,7 +269,7 @@ private fun FullScreenContent(
                 lineLimits = TextFieldLineLimits.MultiLine(),
                 scrollState = scrollState,
                 textStyle = textStyle,
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
                 decorator = { innerTextField ->
                     if (fieldState.text.isEmpty()) {
                         Text(

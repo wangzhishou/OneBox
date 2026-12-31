@@ -237,7 +237,7 @@ private fun VipCurrentLevelCard(
                     formatVipRechargeAmount(totalRecharged)
                 ),
                 style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }
@@ -297,7 +297,7 @@ private fun VipProgressCard(
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(ThemeCorners(OneBoxDesignSystem.pillRadius)),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 trackColor = MaterialTheme.colorScheme.surfaceContainer,
                 strokeCap = StrokeCap.Round,
             )
@@ -381,7 +381,7 @@ private fun VipLevelItem(
                     Text(
                         text = stringResource(levelInfo.nameRes),
                         style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = if (isCurrentLevel) MaterialTheme.colorScheme.primary
+                        color = if (isCurrentLevel) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onSurface,
                     )
                     if (isCurrentLevel) {
@@ -425,7 +425,7 @@ private fun VipLevelItem(
                     )
                 },
                 style = MaterialTheme.typography.labelMediumEmphasized,
-                color = if (isUnlocked) MaterialTheme.colorScheme.primary
+                color = if (isUnlocked) MaterialTheme.colorScheme.onPrimaryContainer
                 else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

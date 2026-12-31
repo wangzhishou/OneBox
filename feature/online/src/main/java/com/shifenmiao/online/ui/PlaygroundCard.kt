@@ -224,7 +224,7 @@ private fun CachedCoverImage(
         if (showSpinner) {
             GlassCircularProgressIndicator(
                 modifier = Modifier.size(28.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 strokeWidth = 2.dp,
             )
         }

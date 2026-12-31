@@ -375,7 +375,7 @@ fun OtpCountdownRing(
         targetValue = if (isExpiringSoon) {
             MaterialTheme.colorScheme.error
         } else {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.colorScheme.onPrimaryContainer
         },
         label = "otpRingColor",
     )

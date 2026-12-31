@@ -223,7 +223,7 @@ fun SkillManagementContent(
                 onClick = { showCreateDialog = true },
                 showBackground = false,
                 colors = IconButtonDefaults.iconButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
             ) {
                 Icon(

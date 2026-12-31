@@ -134,7 +134,7 @@ fun LoginInputs(
                 )
                 GlassTextButton(
                     onClick = onNavigateToRegistration,
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                 ) {
                     Text(
@@ -146,7 +146,7 @@ fun LoginInputs(
 
             GlassTextButton(
                 onClick = onForgotPasswordClick,
-                contentColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
             ) {
                 Text(

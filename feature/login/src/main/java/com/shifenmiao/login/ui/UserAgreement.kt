@@ -60,7 +60,7 @@ fun UserAgreement(
             enableAutoLinkify = false,
             hyperlinkStyle = MaterialTheme.typography.bodySmall.copy(
                 textDecoration = TextDecoration.None,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             ),
         ) { uri ->
             onNavigate(

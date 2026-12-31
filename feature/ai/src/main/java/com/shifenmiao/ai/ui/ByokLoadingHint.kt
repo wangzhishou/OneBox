@@ -89,7 +89,7 @@ fun ByokLoadingHint(engine: AiEngine, onClick: () -> Unit) {
         Text(
             text = stringResource(R.string.ai_chat_loading_byok_action),
             style = MaterialTheme.typography.labelMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             maxLines = 1
         )
     }

@@ -293,7 +293,7 @@ fun Game2048Screen(
                                             text = state.movesCount.toString(),
                                             style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         )
                                     }
 

@@ -235,7 +235,7 @@ private fun HeaderStatusIcon(phase: AiExecutionPhase) {
             GlassCircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
 
@@ -243,7 +243,7 @@ private fun HeaderStatusIcon(phase: AiExecutionPhase) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.tertiary,
+                tint = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -262,7 +262,7 @@ private fun HeaderStatusIcon(phase: AiExecutionPhase) {
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHourglass,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -509,7 +509,7 @@ private fun ToolCallDetailPanel(
                 modifier = Modifier
                     .size(8.dp)
                     .clip(ThemeCorners(percent = 50))
-                    .background(MaterialTheme.colorScheme.primary)
+                    .background(MaterialTheme.colorScheme.onPrimaryContainer)
             )
             Text(
                 text = stringResource(R.string.ai_execution_detail_collapsed),
@@ -529,7 +529,7 @@ private fun ToolCallDetailPanel(
             if (hasArguments) {
                 ToolCallDetailBlock(
                     label = stringResource(R.string.ai_execution_input_label),
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
                     text = arguments.orEmpty(),
                 )
             }
@@ -537,7 +537,7 @@ private fun ToolCallDetailPanel(
                 if (hasArguments) Spacer(modifier = Modifier.height(8.dp))
                 ToolCallDetailBlock(
                     label = stringResource(R.string.ai_execution_output_label),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     text = result.orEmpty(),
                 )
             }
@@ -629,20 +629,20 @@ private fun StepStatusNode(status: ExecutionStepStatus) {
         ExecutionStepStatus.DONE -> Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.CheckCircle,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.tertiary,
+            tint = MaterialTheme.colorScheme.onTertiaryContainer,
             modifier = Modifier.size(18.dp)
         )
 
         ExecutionStepStatus.RUNNING -> GlassCircularProgressIndicator(
             modifier = Modifier.size(18.dp),
             strokeWidth = 2.dp,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.onPrimaryContainer
         )
 
         ExecutionStepStatus.WAITING_USER -> Icon(
             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineHourglass,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(18.dp)
         )
 

@@ -174,10 +174,10 @@ private fun DemoDate(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(stringResource(CoreR.string.lifetime_demo_date), Modifier.weight(1f, false),
-            color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center)
         Icon(Icons.Outlined.LineKeyboardArrowRight, null, Modifier.size(OneBoxDesignSystem.chevronSize),
-            tint = MaterialTheme.colorScheme.primary)
+            tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 
@@ -300,8 +300,8 @@ private fun <T> EventStrip(
 private fun AddEntry(label: Int, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.Add, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Outlined.Add, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 @Composable

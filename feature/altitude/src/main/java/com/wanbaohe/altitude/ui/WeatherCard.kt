@@ -166,7 +166,7 @@ internal fun WeatherCard(
                     Icon(
                         imageVector = Icons.Outlined.LineWaterDrop,
                         contentDescription = null,
-                        tint = colorScheme.tertiary,
+                        tint = colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(14.dp),
                     )
                     Text(

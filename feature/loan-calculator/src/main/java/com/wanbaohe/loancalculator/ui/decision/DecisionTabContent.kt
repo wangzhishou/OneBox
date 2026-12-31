@@ -271,13 +271,13 @@ private fun PrepayVerdictCard(
                         BreakdownSegment(
                             label = stringResource(R.string.decision_legend_prepay),
                             value = result.prepayInterestSavedFen,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             formattedValue = result.prepayInterestSavedFen.fenToMoneyString(currency),
                         ),
                         BreakdownSegment(
                             label = stringResource(R.string.decision_legend_invest),
                             value = result.investProfitFen,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                             formattedValue = result.investProfitFen.fenToMoneyString(currency),
                         ),
                     ),

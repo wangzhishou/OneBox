@@ -641,7 +641,7 @@ private fun TimeSlotItem(
                     text = buildAnnotatedString {
                         withStyle(
                             SpanStyle(
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.SemiBold,
                             )
                         ) {
@@ -779,7 +779,7 @@ private fun FotoCard(foto: FotoData, solarYear: Int) {
                 MetricField(
                     label = stringResource(R.string.buddhist_xiu_label),
                     value = localizer.xiuWithLuck(foto.xiu, foto.xiuLuck),
-                    valueColor = MaterialTheme.colorScheme.primary,
+                    valueColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
 
@@ -1437,7 +1437,7 @@ private fun MonthNavigator(
                                 text = {
                                     Text(
                                         text = stringResource(R.string.year_value_format, y),
-                                        color = if (y == year) MaterialTheme.colorScheme.primary
+                                        color = if (y == year) MaterialTheme.colorScheme.onPrimaryContainer
                                         else MaterialTheme.colorScheme.onSurface,
                                         fontWeight = if (y == year) FontWeight.Bold else FontWeight.Normal,
                                     )
@@ -1526,7 +1526,7 @@ private fun InfoChip(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(14.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))
@@ -1594,9 +1594,9 @@ private fun CalendarDayCell(
     val subTextColor = when {
         isSelected -> MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
         dayInfo.isToday -> MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
-        dayInfo.solarTerm != null -> MaterialTheme.colorScheme.primary
-        dayInfo.lunarFestival != null -> MaterialTheme.colorScheme.primary
-        dayInfo.solarFestival != null -> MaterialTheme.colorScheme.tertiary
+        dayInfo.solarTerm != null -> MaterialTheme.colorScheme.onPrimaryContainer
+        dayInfo.lunarFestival != null -> MaterialTheme.colorScheme.onPrimaryContainer
+        dayInfo.solarFestival != null -> MaterialTheme.colorScheme.onTertiaryContainer
         !dayInfo.isCurrentMonth -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -1749,7 +1749,7 @@ private fun SelectedDayCard(
                     } else {
                         MaterialTheme.typography.displayMedium
                     }).copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1,
                 )
 

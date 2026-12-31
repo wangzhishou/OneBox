@@ -33,7 +33,7 @@ fun PersonalMilestoneCard(
     modifier: Modifier = Modifier,
 ) {
     val milestone = status.milestone
-    val accent = if (status.isReached) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
+    val accent = if (status.isReached) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
     val (value, unit) = milestoneRelativeValue(status)
 
     LifeEntryCard(

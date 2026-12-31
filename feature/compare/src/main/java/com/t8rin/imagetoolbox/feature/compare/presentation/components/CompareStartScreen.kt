@@ -304,7 +304,7 @@ private fun CompareSlotCard(
                         text = badge,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                     )
                 }
@@ -337,7 +337,7 @@ private fun CompareSlotCard(
                         Icon(
                             imageVector = Icons.Outlined.LinePhotoLibrary,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(if (compact) 26.dp else 34.dp),
                         )
                         Text(

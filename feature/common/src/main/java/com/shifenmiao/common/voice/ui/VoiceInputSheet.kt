@@ -300,7 +300,7 @@ fun VoiceInputSheet(
             VoiceWaveformCanvas(
                 isActive = isRecordingActive,
                 rmsState = rmsState,
-                activeColor = MaterialTheme.colorScheme.primary,
+                activeColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 idleColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()

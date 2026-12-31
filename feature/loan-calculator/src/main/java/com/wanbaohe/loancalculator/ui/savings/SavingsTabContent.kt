@@ -379,7 +379,7 @@ private fun SavingsSummaryGlassCard(
                             BreakdownSegment(
                                 label = stringResource(R.string.savings_legend_initial),
                                 value = result.initialDepositFen,
-                                color = MaterialTheme.colorScheme.secondary,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 formattedValue = result.initialDepositFen.fenToMoneyString(currency),
                             )
                         )
@@ -389,7 +389,7 @@ private fun SavingsSummaryGlassCard(
                             BreakdownSegment(
                                 label = stringResource(R.string.savings_legend_added),
                                 value = result.addedContributionFen,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 formattedValue = result.addedContributionFen.fenToMoneyString(currency),
                             )
                         )
@@ -399,7 +399,7 @@ private fun SavingsSummaryGlassCard(
                             BreakdownSegment(
                                 label = stringResource(R.string.savings_legend_interest),
                                 value = result.totalInterestFen,
-                                color = MaterialTheme.colorScheme.tertiary,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
                                 formattedValue = result.totalInterestFen.fenToMoneyString(currency),
                             )
                         )

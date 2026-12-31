@@ -42,9 +42,9 @@ fun CountdownEventCard(
 ) {
     val event = status.event
     val accent = when {
-        status.isToday -> MaterialTheme.colorScheme.tertiary
+        status.isToday -> MaterialTheme.colorScheme.onTertiaryContainer
         status.isPast -> MaterialTheme.colorScheme.onSurfaceVariant
-        else -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
     val (value, unit) = countdownRelativeValue(status)
 

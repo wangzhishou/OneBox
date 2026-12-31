@@ -181,7 +181,7 @@ internal fun AppGridCard(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                         tint = if (isSelected) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },

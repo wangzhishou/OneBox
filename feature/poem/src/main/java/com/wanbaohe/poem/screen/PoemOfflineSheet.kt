@@ -96,7 +96,7 @@ fun PoemOfflineSheet(
                 Icon(
                     imageVector = Icons.Outlined.LineCloudDownload,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(22.dp),
                 )
                 Text(

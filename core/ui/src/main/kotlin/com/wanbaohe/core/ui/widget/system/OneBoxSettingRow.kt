@@ -85,7 +85,7 @@ fun OneBoxSettingRow(
                 Text(
                     subtitle,
                     style = if (emphasizeSubtitle) type.labelMediumEmphasized else type.bodySmall,
-                    color = if (emphasizeSubtitle) colors.primary else colors.onSurfaceVariant,
+                    color = if (emphasizeSubtitle) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

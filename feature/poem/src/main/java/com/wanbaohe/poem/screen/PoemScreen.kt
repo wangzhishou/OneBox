@@ -1607,7 +1607,7 @@ private fun DockActionItem(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .size(6.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                            .background(MaterialTheme.colorScheme.onPrimaryContainer, CircleShape),
                     )
                 }
             }

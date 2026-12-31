@@ -246,7 +246,7 @@ fun PersonalProfileEditSheet(
                             Icon(
                                 imageVector = Icons.Outlined.LineCalendar,
                                 contentDescription = null,
-                                tint = colorScheme.primary,
+                                tint = colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp),
                             )
                             Column {
@@ -318,7 +318,7 @@ fun PersonalProfileEditSheet(
                                 Icon(
                                     imageVector = Icons.Outlined.LineAccessTime,
                                     contentDescription = null,
-                                    tint = colorScheme.primary,
+                                    tint = colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Column {

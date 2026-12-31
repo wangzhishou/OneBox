@@ -200,8 +200,8 @@ private fun ColorCodedPasswordPreview(
     onCopy: () -> Unit,
 ) {
     val letterColor = MaterialTheme.colorScheme.onSurface
-    val digitColor = MaterialTheme.colorScheme.primary
-    val symbolColor = MaterialTheme.colorScheme.tertiary
+    val digitColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val symbolColor = MaterialTheme.colorScheme.onTertiaryContainer
 
     val styledPassword = remember(password, letterColor, digitColor, symbolColor) {
         colorizePassword(

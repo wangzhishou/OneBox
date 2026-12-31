@@ -537,7 +537,7 @@ fun GradientMakerContent(
                                         Text(
                                             text = bottomTabs.firstOrNull { it.id == tabId }?.label.orEmpty(),
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.weight(1f),
                                         )
                                         GlassIconButton(
@@ -737,7 +737,7 @@ private fun StageTopSafetyBar(
                 contentDescription = stringResource(
                     if (component.isMeshMode) R.string.gm_switch_to_standard else R.string.gm_switch_to_mesh
                 ),
-                tint = if (component.isMeshMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (component.isMeshMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(17.dp),
             )
         }
@@ -750,7 +750,7 @@ private fun StageTopSafetyBar(
             Icon(
                 imageVector = CoreIcons.Outlined.LineDevices,
                 contentDescription = stringResource(CoreRes.string.ui_gradient_stage_device_frame, frameLabel),
-                tint = if (deviceFrameMode != DEVICE_FRAME_OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (deviceFrameMode != DEVICE_FRAME_OFF) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(17.dp),
             )
         }
@@ -829,7 +829,7 @@ private fun GradientHexSafetyBar(
                 Icon(
                     imageVector = if (copied) CoreIcons.Outlined.LineCheckCircleOutline else CoreIcons.Outlined.LineCopy,
                     contentDescription = stringResource(CoreRes.string.ui_gradient_stage_copy_color, hex),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(15.dp),
                 )
             }
@@ -852,7 +852,7 @@ private fun GradientHexSafetyBar(
                 Icon(
                     imageVector = CoreIcons.Outlined.LineAddCircleOutline,
                     contentDescription = stringResource(CoreRes.string.ui_gradient_stage_add_stop),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(17.dp),
                 )
             }

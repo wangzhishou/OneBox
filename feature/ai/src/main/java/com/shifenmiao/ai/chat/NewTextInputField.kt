@@ -179,7 +179,7 @@ fun NewTextInputField(
             .fillMaxWidth(),
         textStyle = inputTextStyle,
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1, maxHeightInLines = 6),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
         interactionSource = interactionSource,
         onTextLayout = { getResult ->
             val newLineCount = getResult()?.lineCount?.coerceAtLeast(1) ?: 1

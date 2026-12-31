@@ -296,7 +296,7 @@ fun FindInPageFloatingBar(
                         state = textState,
                         lineLimits = TextFieldLineLimits.SingleLine,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
-                        cursorBrush = SolidColor(scheme.primary),
+                        cursorBrush = SolidColor(scheme.onPrimaryContainer),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         onKeyboardAction = { onNext() },
                         modifier = Modifier.fillMaxWidth(),

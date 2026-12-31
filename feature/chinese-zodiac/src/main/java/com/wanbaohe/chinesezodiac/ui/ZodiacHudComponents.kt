@@ -123,13 +123,13 @@ internal fun ZodiacStageHeader(
                                 text = "${state.synastry.overallScore}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = colorScheme.primary,
+                                color = colorScheme.onPrimaryContainer,
                             )
                         }
                         Text(
                             text = stringResource(relationTypeLabelRes(state.synastry.relationType)),
                             style = MaterialTheme.typography.labelMedium,
-                            color = colorScheme.tertiary,
+                            color = colorScheme.onTertiaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -147,7 +147,7 @@ internal fun ZodiacStageHeader(
                             Text(
                                 text = stringResource(zodiacTitleRes(z.index)),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = colorScheme.primary,
+                                color = colorScheme.onPrimaryContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -185,7 +185,7 @@ internal fun ZodiacStageHeader(
                         info.effectiveYear,
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = colorScheme.tertiary,
+                    color = colorScheme.onTertiaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -195,8 +195,8 @@ internal fun ZodiacStageHeader(
             if (rel == ZodiacRelationType.SAN_HE || rel == ZodiacRelationType.LIU_HE || rel == ZodiacRelationType.LIU_CHONG || rel == ZodiacRelationType.SAME) {
                 val badgeColor = when (rel) {
                     ZodiacRelationType.LIU_CHONG -> colorScheme.error
-                    ZodiacRelationType.LIU_HE -> colorScheme.tertiary
-                    else -> colorScheme.primary
+                    ZodiacRelationType.LIU_HE -> colorScheme.onTertiaryContainer
+                    else -> colorScheme.onPrimaryContainer
                 }
                 ZodiacGlassPanel(
                     style = GlassStyle.Thin,
@@ -303,7 +303,7 @@ internal fun ZodiacBottomDock(
                                 color = if (state.currentYearRelation == ZodiacRelationType.LIU_CHONG) {
                                     colorScheme.error
                                 } else {
-                                    colorScheme.primary
+                                    colorScheme.onPrimaryContainer
                                 },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -360,12 +360,12 @@ internal fun ZodiacBottomDock(
                                 text = "${state.yearInfo.effectiveYear} · ${state.yearInfo.ganZhi}",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = colorScheme.primary,
+                                color = colorScheme.onPrimaryContainer,
                             )
                             Text(
                                 text = stringResource(naYinNameRes(state.yearInfo.naYinKey)),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = colorScheme.tertiary,
+                                color = colorScheme.onTertiaryContainer,
                             )
                         }
                         GanZhiRuler(
@@ -435,7 +435,7 @@ internal fun ZodiacBottomDock(
                     Icon(
                         imageVector = Icons.Outlined.LineAutoFix,
                         contentDescription = null,
-                        tint = colorScheme.tertiary,
+                        tint = colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
@@ -507,7 +507,7 @@ private fun SynastryDockCard(
                     text = "${stringResource(relationTypeLabelRes(report.relationType))} · ${report.overallScore}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = colorScheme.tertiary,
+                    color = colorScheme.onTertiaryContainer,
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -528,7 +528,7 @@ private fun SynastryDockCard(
                             Icon(
                                 imageVector = Icons.Outlined.LineFavorite,
                                 contentDescription = null,
-                                tint = colorScheme.tertiary,
+                                tint = colorScheme.onTertiaryContainer,
                                 modifier = Modifier.size(13.dp),
                             )
                             Text(
@@ -575,7 +575,7 @@ private fun SynastryMetric(label: String, score: Int) {
             text = "$score",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = colorScheme.primary,
+            color = colorScheme.onPrimaryContainer,
         )
     }
 }

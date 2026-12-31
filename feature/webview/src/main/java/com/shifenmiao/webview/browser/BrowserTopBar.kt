@@ -358,7 +358,7 @@ fun BrowserTopBar(
                                         imageVector = Icons.Outlined.LineBook,
                                         contentDescription = stringResource(R.string.browser_reader_mode),
                                         modifier = Modifier.size(19.dp),
-                                        tint = if (state.isReaderModeActive) scheme.primary else scheme.onSurfaceVariant,
+                                        tint = if (state.isReaderModeActive) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -388,7 +388,7 @@ fun BrowserTopBar(
                                         imageVector = Icons.Outlined.LineBook,
                                         contentDescription = stringResource(R.string.browser_reader_mode),
                                         modifier = Modifier.size(19.dp),
-                                        tint = if (state.isReaderModeActive) scheme.primary else scheme.onSurfaceVariant,
+                                        tint = if (state.isReaderModeActive) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -443,7 +443,7 @@ private fun BrowserTabCountIconButton(
                 imageVector = Icons.Outlined.LineTab,
                 contentDescription = stringResource(R.string.browser_tabs),
                 modifier = Modifier.size(20.dp),
-                tint = if (selected) scheme.primary else scheme.onSurfaceVariant,
+                tint = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
             )
         }
     }
@@ -533,7 +533,7 @@ fun BrowserPadTopChrome(
                             imageVector = if (state.isPadSidebarOpen) Icons.Outlined.LineDrawerClose else Icons.Outlined.LineDrawerOpen,
                             contentDescription = stringResource(R.string.browser_sidebar),
                             modifier = Modifier.size(19.dp),
-                            tint = if (state.isPadSidebarOpen) scheme.primary else scheme.onSurfaceVariant,
+                            tint = if (state.isPadSidebarOpen) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                         )
                     }
 
@@ -619,7 +619,7 @@ fun BrowserPadTopChrome(
                             imageVector = Icons.Outlined.LineFilterFrames,
                             contentDescription = stringResource(R.string.browser_tabs),
                             modifier = Modifier.size(19.dp),
-                            tint = if (state.selectedPage == BrowserState.BrowserPage.Tabs) scheme.primary else scheme.onSurfaceVariant,
+                            tint = if (state.selectedPage == BrowserState.BrowserPage.Tabs) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -719,7 +719,7 @@ fun BrowserPadTopChrome(
                                 imageVector = Icons.Outlined.LineAiChat,
                                 contentDescription = stringResource(R.string.browser_ask_ai_page),
                                 modifier = Modifier.size(19.dp),
-                                tint = scheme.primary,
+                                tint = scheme.onPrimaryContainer,
                             )
                         }
                     }
@@ -732,7 +732,7 @@ fun BrowserPadTopChrome(
                             imageVector = Icons.Outlined.LineBook,
                             contentDescription = stringResource(R.string.browser_reader_mode),
                             modifier = Modifier.size(19.dp),
-                            tint = if (state.isReaderModeActive) scheme.primary else scheme.onSurfaceVariant,
+                            tint = if (state.isReaderModeActive) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                         )
                     }
                     GlassIconButton(
@@ -746,7 +746,7 @@ fun BrowserPadTopChrome(
                                 if (state.isCurrentPageBookmarked) R.string.browser_remove_bookmark else R.string.browser_add_bookmark
                             ),
                             modifier = Modifier.size(19.dp),
-                            tint = if (state.isCurrentPageBookmarked) scheme.primary else scheme.onSurfaceVariant,
+                            tint = if (state.isCurrentPageBookmarked) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                         )
                     }
                     GlassIconButton(
@@ -930,7 +930,7 @@ private fun OpticalAddressCapsule(
                         state = addressState,
                         lineLimits = TextFieldLineLimits.SingleLine,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
-                        cursorBrush = SolidColor(scheme.primary),
+                        cursorBrush = SolidColor(scheme.onPrimaryContainer),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                         onKeyboardAction = { onSubmit() },
                         modifier = Modifier

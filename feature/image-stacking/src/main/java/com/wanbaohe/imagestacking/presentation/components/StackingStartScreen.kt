@@ -195,11 +195,7 @@ internal fun StackingStartScreen(
                                             imageVector = preset.icon,
                                             contentDescription = null,
                                             modifier = Modifier.size(26.dp),
-                                            tint = if (selected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.primary
-                                            },
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                         )
                                     }
                                     Spacer(Modifier.weight(1f))

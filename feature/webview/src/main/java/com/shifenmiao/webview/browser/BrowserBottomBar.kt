@@ -595,7 +595,7 @@ private fun SheetActionRow(
             modifier = Modifier.size(20.dp),
             tint = when {
                 !enabled -> scheme.onSurface.copy(alpha = 0.32f)
-                active -> scheme.primary
+                active -> scheme.onPrimaryContainer
                 else -> scheme.onSurfaceVariant
             },
         )
@@ -604,7 +604,7 @@ private fun SheetActionRow(
             style = MaterialTheme.typography.bodyLarge,
             color = when {
                 !enabled -> scheme.onSurface.copy(alpha = 0.38f)
-                active -> scheme.primary
+                active -> scheme.onPrimaryContainer
                 else -> scheme.onSurface
             },
         )

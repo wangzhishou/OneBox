@@ -418,7 +418,7 @@ private fun BatchMetricCell(
                 MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
             },
             color = if (emphasized) {
-                MaterialTheme.colorScheme.primary
+                MaterialTheme.colorScheme.onPrimaryContainer
             } else {
                 MaterialTheme.colorScheme.onSurface
             },

@@ -428,7 +428,7 @@ fun GlobalAppearanceSettingItem() {
                         (settingsState.themeContrastLevel * 100).roundToInt() / 100.0
                     ),
                     style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             GlassCustomSlider(
@@ -844,7 +844,7 @@ private fun FontFamilySettingSection() {
         GlassTextButton(
             onClick = { onNavigate(Screen.FontSettings) },
             color = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ) {
             Text(
                 text = stringResource(R.string.edit),

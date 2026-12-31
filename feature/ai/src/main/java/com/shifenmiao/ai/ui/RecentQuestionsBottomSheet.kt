@@ -167,7 +167,7 @@ private fun RecentQuestionCard(
             ) {
                 GlassTextButton(
                     onClick = onClick,
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Text(

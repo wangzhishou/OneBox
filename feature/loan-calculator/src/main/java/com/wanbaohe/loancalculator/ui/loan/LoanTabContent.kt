@@ -349,13 +349,13 @@ private fun LoanSummaryGlassCard(
                     BreakdownSegment(
                         label = stringResource(R.string.loan_result_principal_col),
                         value = result.totalLoan,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         formattedValue = result.totalLoan.fenToMoneyString(currency),
                     ),
                     BreakdownSegment(
                         label = stringResource(R.string.loan_result_interest_col),
                         value = result.totalInterest,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
                         formattedValue = result.totalInterest.fenToMoneyString(currency),
                     ),
                 ),
@@ -465,7 +465,7 @@ private fun LoanQuickCompareCard(
                             comparison.interestSavedByPrincipal.fenToMoneyString(currency),
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }

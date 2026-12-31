@@ -144,7 +144,7 @@ internal fun NoiseSettingsSheet(
                                         fontWeight = FontWeight.Bold,
                                         fontFeatureSettings = "tnum",
                                     ),
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onPrimaryContainer,
                                 )
                                 if (settings.calibrationOffsetDb != 0f) {
                                     TextButton(onClick = onResetCalibration) {
@@ -358,7 +358,7 @@ internal fun NoiseSettingsSheet(
                         Icon(
                             imageVector = Icons.Outlined.LineShield,
                             contentDescription = null,
-                            tint = colorScheme.tertiary,
+                            tint = colorScheme.onTertiaryContainer,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(

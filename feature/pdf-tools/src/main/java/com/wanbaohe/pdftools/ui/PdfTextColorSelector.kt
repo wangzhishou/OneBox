@@ -99,7 +99,7 @@ fun PdfTextColorSelector(
                     .border(
                         width = if (customSelected) 2.dp else 1.dp,
                         color = if (customSelected) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
                             MaterialTheme.colorScheme.outlineVariant
                         },
@@ -130,7 +130,7 @@ fun PdfTextColorSelector(
                         .border(
                             width = if (isSelected) 2.dp else 1.dp,
                             color = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.outlineVariant
                             },

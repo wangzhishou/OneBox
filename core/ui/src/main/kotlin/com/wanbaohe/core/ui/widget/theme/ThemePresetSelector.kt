@@ -356,7 +356,7 @@ private fun ThemePresetCard(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = if (isSelected) scheme.primary else scheme.onSurface,
+            color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -386,7 +386,7 @@ private fun ThemePresetCard(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,
                             contentDescription = stringResource(R.string.theme_preset_copy),
                             modifier = Modifier.size(14.dp),
-                            tint = if (isSelected) scheme.primary
+                            tint = if (isSelected) scheme.onPrimaryContainer
                             else scheme.onSurfaceVariant.copy(alpha = 0.75f),
                         )
                     }
@@ -448,13 +448,13 @@ private fun ThemePalette(scheme: ColorScheme, isSelected: Boolean) {
         ) {
             if (isSelected) {
                 Box(
-                    Modifier.size(20.dp).background(scheme.primary, CircleShape),
+                    Modifier.size(20.dp).background(scheme.onPrimaryContainer, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                         contentDescription = null,
-                        tint = scheme.onPrimary,
+                        tint = scheme.primaryContainer,
                         modifier = Modifier.size(13.dp),
                     )
                 }

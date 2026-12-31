@@ -456,7 +456,7 @@ private fun SectionHeader(
             GlassTextButton(
                 onClick = onResetAll,
                 enabled = canReset,
-                contentColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Text(text = resetLabel)
             }

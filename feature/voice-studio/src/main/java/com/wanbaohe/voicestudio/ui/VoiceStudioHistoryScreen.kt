@@ -183,7 +183,7 @@ private fun HistoryRecordCard(
             Icon(
                 imageVector = if (isStt) Icons.Outlined.LineMic else Icons.Outlined.LineVolumeUp,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(20.dp),
             )
             Column(

@@ -1045,7 +1045,7 @@ private fun ModelSelectionSection(
                         remoteModelsAvailable
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f),
                 )
                 OneSecondaryButton(
@@ -1133,7 +1133,7 @@ private fun ModelSelectionSection(
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Edit,
                             contentDescription = stringResource(R.string.ai_engine_edit_action),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -1550,7 +1550,7 @@ private fun ParameterSliderRow(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(

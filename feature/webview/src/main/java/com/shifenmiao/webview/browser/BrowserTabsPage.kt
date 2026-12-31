@@ -396,7 +396,7 @@ private fun Spatial3DTabDeck(
                                 ndcY = 0f,
                                 vx = dir * 1.4f,
                                 vy = 0.25f,
-                                color = scheme.primary,
+                                color = scheme.onPrimaryContainer,
                             )
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             component.closeTab(targetId)

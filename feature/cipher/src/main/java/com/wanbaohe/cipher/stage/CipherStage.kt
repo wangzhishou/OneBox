@@ -903,7 +903,7 @@ private fun ByteMatrixStage(
                                 }
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (showEcbInline) colors.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (showEcbInline) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

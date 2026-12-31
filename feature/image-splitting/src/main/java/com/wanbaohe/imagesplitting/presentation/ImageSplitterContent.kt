@@ -358,7 +358,7 @@ fun ImageSplitterContent(
                             },
                             contentDescription = stringResource(CoreRes.string.image_preview),
                             tint = if (showTilesPreview) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },

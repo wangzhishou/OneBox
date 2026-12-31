@@ -195,7 +195,7 @@ private fun FrequencyCardFace(
                     maxFontSize = 24.sp,
                     stepSize = 1.sp,
                 ),
-                color = scheme.primary,
+                color = scheme.onPrimaryContainer,
                 maxLines = if (isLargeFont) Int.MAX_VALUE else 2,
                 overflow = if (isLargeFont) TextOverflow.Clip else TextOverflow.Ellipsis
             )

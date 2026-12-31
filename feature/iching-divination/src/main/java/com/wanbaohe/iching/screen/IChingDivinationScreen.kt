@@ -564,7 +564,7 @@ private fun CastOverlayHud(
                                             textStyle = MaterialTheme.typography.bodyMedium.copy(
                                                 color = colorScheme.onSurface,
                                             ),
-                                            cursorBrush = SolidColor(colorScheme.primary),
+                                            cursorBrush = SolidColor(colorScheme.onPrimaryContainer),
                                             inputTransformation = InputTransformation.maxLengthTrim(100),
                                             lineLimits = TextFieldLineLimits.MultiLine(
                                                 minHeightInLines = 1,
@@ -745,7 +745,7 @@ private fun LiveHexagramHudBar(
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (latestLine.isChanging) {
-                            MaterialTheme.colorScheme.tertiary
+                            MaterialTheme.colorScheme.onTertiaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
@@ -1112,7 +1112,7 @@ private fun HexagramLineView(
     onClick: (() -> Unit)?,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val mainColor = if (line.isChanging) colorScheme.tertiary else colorScheme.primary
+    val mainColor = if (line.isChanging) colorScheme.onTertiaryContainer else colorScheme.onPrimaryContainer
     val sheenColor = lerp(
         mainColor,
         if (colorScheme.surface.luminance() < 0.45f) Color.White else colorScheme.primaryContainer,
@@ -1173,7 +1173,7 @@ private fun HexagramLineView(
                 line.isChanging -> stringResource(R.string.iching_marker_changing_yin)
                 else -> ""
             },
-            color = colorScheme.tertiary,
+            color = colorScheme.onTertiaryContainer,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
@@ -1225,7 +1225,7 @@ private fun UnifiedReadingSurface(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             if (question.isNotBlank()) {
-                val questionBarColor = colorScheme.primary
+                val questionBarColor = colorScheme.onPrimaryContainer
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1244,7 +1244,7 @@ private fun UnifiedReadingSurface(
                     Text(
                         text = stringResource(R.string.iching_question_label),
                         style = MaterialTheme.typography.labelMedium,
-                        color = colorScheme.primary,
+                        color = colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text = question,
@@ -1309,7 +1309,7 @@ private fun UnifiedReadingSurface(
                         Text(
                             text = stringResource(R.string.iching_judgment_title),
                             style = MaterialTheme.typography.labelLarge,
-                            color = colorScheme.primary,
+                            color = colorScheme.onPrimaryContainer,
                         )
                         if (primaryText.lines.isNotEmpty() && changingLineNumbers.isNotEmpty()) {
                             Row(
@@ -1325,7 +1325,7 @@ private fun UnifiedReadingSurface(
                                         if (expandAllLines) R.string.iching_collapse_lines else R.string.iching_expand_all_lines
                                     ),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onPrimaryContainer,
                                 )
                                 Icon(
                                     imageVector = if (expandAllLines) {
@@ -1334,7 +1334,7 @@ private fun UnifiedReadingSurface(
                                         Icons.Outlined.LineExpandMore
                                     },
                                     contentDescription = null,
-                                    tint = colorScheme.primary,
+                                    tint = colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
                                 )
                             }
@@ -1358,8 +1358,8 @@ private fun UnifiedReadingSurface(
                                 if (!expandAllLines && !isChanging && !isSelected) return@forEachIndexed
 
                                 val accentColor = when {
-                                    isChanging -> colorScheme.tertiary
-                                    isSelected -> colorScheme.primary
+                                    isChanging -> colorScheme.onTertiaryContainer
+                                    isSelected -> colorScheme.onPrimaryContainer
                                     else -> Color.Transparent
                                 }
                                 Box(
@@ -1398,7 +1398,7 @@ private fun UnifiedReadingSurface(
                                         style = scriptureBodyStyle,
                                         fontWeight = if (isChanging || isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         color = when {
-                                            isChanging -> colorScheme.tertiary
+                                            isChanging -> colorScheme.onTertiaryContainer
                                             isSelected -> colorScheme.onSurface
                                             else -> colorScheme.onSurfaceVariant
                                         },

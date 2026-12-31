@@ -212,7 +212,7 @@ internal fun HubInlineSearchCapsule(
                     state = textState,
                     lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
-                    cursorBrush = SolidColor(scheme.primary),
+                    cursorBrush = SolidColor(scheme.onPrimaryContainer),
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester),

@@ -422,7 +422,7 @@ fun ThemeSettingsScreen(
                             component.resetDraftToSource()
                         },
                         color = Color.Transparent,
-                        contentColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = if (compactActions) {
                             Modifier.semantics { contentDescription = resetLabel }
                         } else {
@@ -521,7 +521,7 @@ private fun ThemeSectionTitle(icon: ImageVector, title: String) {
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
             text = title,
@@ -638,7 +638,7 @@ private fun ThemeNameCard(
                         Icon(
                             imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.Check,
                             contentDescription = stringResource(com.shifenmiao.core.R.string.settings_confirm),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -929,7 +929,7 @@ private fun GlassEffectCard(
                     Text(
                         text = "${(glassBaseAlpha * 100).toInt()}%",
                         style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 GlassCustomSlider(
@@ -959,8 +959,8 @@ private fun GlassEffectCard(
                     Text(
                         text = "${(glassBorderAlpha * 100).toInt()}%",
                         style = MaterialTheme.typography.titleSmallEmphasized,
-                        color = if (hasBackdropLayer) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.primary.copy(alpha = DisabledAlpha),
+                        color = if (hasBackdropLayer) MaterialTheme.colorScheme.onPrimaryContainer
+                        else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = DisabledAlpha),
                     )
                 }
                 Text(
@@ -996,7 +996,7 @@ private fun GlassEffectCard(
             Text(
                 text = "${(cornerRadiusScale * 100).roundToInt()}%",
                 style = MaterialTheme.typography.titleSmallEmphasized,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Text(
@@ -1292,7 +1292,7 @@ private fun CustomBackgroundCard(
                             GlassTextButton(
                                 onClick = { imagePicker.pickImage() },
                                 color = Color.Transparent,
-                                contentColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ) {
                                 Text(
                                     text = stringResource(R.string.theme_image_retry),
@@ -1317,7 +1317,7 @@ private fun CustomBackgroundCard(
                 Text(
                     text = "${(overlayAlpha * 100).toInt()}%",
                     style = MaterialTheme.typography.titleSmallEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             Text(
@@ -1392,20 +1392,20 @@ private fun BackgroundActionTile(
             GlassCircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         } else {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
 }

@@ -643,7 +643,7 @@ fun RobotReasoningHeader(
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineSwitchAccess,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(18.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
@@ -733,7 +733,7 @@ fun RobotReasoningContent(
     codeActions: OneBoxMarkdownCodeActions,
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    leftLine: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
+    leftLine: Color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.32f),
     useGlassSegment: Boolean = false,
 ) {
     val reasoningDirection = remember(reasoningContent.reasoningSource) {

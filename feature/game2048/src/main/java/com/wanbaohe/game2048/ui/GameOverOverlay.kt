@@ -75,7 +75,7 @@ fun GameOverOverlay(
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = if (isGameOver) colorScheme.error else colorScheme.primary,
+                color = if (isGameOver) colorScheme.error else colorScheme.onPrimaryContainer,
                 textAlign = TextAlign.Center,
             )
 

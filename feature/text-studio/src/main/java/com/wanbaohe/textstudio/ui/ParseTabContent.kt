@@ -429,13 +429,13 @@ private fun JwtSection(
 
         // 7. 底部圆点状态行（签名结果或令牌算法/过期时间摘要）
         val (dotColor, summaryLine) = when (verifyState) {
-            true -> MaterialTheme.colorScheme.primary to stringResource(R.string.text_studio_jwt_sig_ok)
+            true -> MaterialTheme.colorScheme.onPrimaryContainer to stringResource(R.string.text_studio_jwt_sig_ok)
             false -> MaterialTheme.colorScheme.error to stringResource(R.string.text_studio_jwt_sig_fail)
             null -> {
                 val color = when (jwt.claims.expirationStatus) {
-                    JwtExpirationStatus.VALID -> MaterialTheme.colorScheme.primary
+                    JwtExpirationStatus.VALID -> MaterialTheme.colorScheme.onPrimaryContainer
                     JwtExpirationStatus.EXPIRED -> MaterialTheme.colorScheme.error
-                    JwtExpirationStatus.NOT_YET_VALID -> MaterialTheme.colorScheme.tertiary
+                    JwtExpirationStatus.NOT_YET_VALID -> MaterialTheme.colorScheme.onTertiaryContainer
                     JwtExpirationStatus.NO_EXPIRY -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val text = buildString {

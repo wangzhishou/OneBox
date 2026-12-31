@@ -248,7 +248,7 @@ private fun DailyPulseCompletionBadge(
     val ratio = if (totalCount > 0) (doneCount.toFloat() / totalCount.toFloat()).coerceIn(0f, 1f) else 0f
     val allDone = totalCount > 0 && doneCount >= totalCount
     val trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
-    val activeColor = if (allDone) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    val activeColor = if (allDone) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
     val textColor = if (allDone) {
         MaterialTheme.colorScheme.onTertiaryContainer
     } else {
@@ -400,7 +400,7 @@ private fun LunarAlmanacStrip(
             imageVector = Icons.Outlined.LineCalendar,
             contentDescription = null,
             modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         if (!festivalLabel.isNullOrBlank()) {
             Box(
@@ -598,8 +598,7 @@ private fun CompactWeekStrip(
                         .size(4.dp)
                         .background(
                             color = if (hasActivity) {
-                                if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 Color.Transparent
                             },
@@ -782,7 +781,7 @@ private fun DailyMonthCalendarSheet(
                                 color = when {
                                     isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
                                     dayInfo.solarTerm != null || dayInfo.lunarFestival != null || dayInfo.solarFestival != null ->
-                                        MaterialTheme.colorScheme.primary.copy(alpha = contentAlpha)
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = contentAlpha)
                                     else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
                                 },
                                 maxLines = 1,
@@ -793,8 +792,7 @@ private fun DailyMonthCalendarSheet(
                                     .size(4.dp)
                                     .background(
                                         color = if (hasActivity) {
-                                            if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
-                                            else MaterialTheme.colorScheme.primary
+                                            MaterialTheme.colorScheme.onPrimaryContainer
                                         } else {
                                             Color.Transparent
                                         },

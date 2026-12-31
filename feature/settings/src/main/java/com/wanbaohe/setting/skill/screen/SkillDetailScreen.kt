@@ -153,7 +153,7 @@ fun SkillDetailScreen(component: SkillDetailComponent) {
                         }
                     },
                     color = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Text(text = stringResource(SettingsR.string.skill_save_as_copy))
                 }

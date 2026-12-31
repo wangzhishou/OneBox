@@ -842,7 +842,7 @@ private fun AttachmentItem(
     val itemSubColor = when (item.processingState) {
         is AttachmentProcessingState.ERROR -> MaterialTheme.colorScheme.onErrorContainer
         is AttachmentProcessingState.COMPLETED -> MaterialTheme.colorScheme.onPrimaryContainer
-        is AttachmentProcessingState.PROCESSING -> MaterialTheme.colorScheme.primary
+        is AttachmentProcessingState.PROCESSING -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 

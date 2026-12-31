@@ -425,7 +425,7 @@ private fun DailyTimelineCard(
                         text = entry.highlightText,
                         style = dailyItemTitleStyle().copy(fontWeight = FontWeight.Medium),
                         color = when {
-                            entry.isPositiveHighlight -> MaterialTheme.colorScheme.primary
+                            entry.isPositiveHighlight -> MaterialTheme.colorScheme.onPrimaryContainer
                             entry.isNegativeHighlight -> contentColor
                             else -> contentColor
                         },

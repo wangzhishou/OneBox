@@ -399,7 +399,7 @@ internal fun CipherResultControls(
                 Icon(
                     imageVector = CoreIcons.Outlined.LineCheckCircleOutline,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(20.dp),
                 )
                 Text(

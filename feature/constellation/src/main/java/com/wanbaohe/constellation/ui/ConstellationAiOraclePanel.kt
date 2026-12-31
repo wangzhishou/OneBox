@@ -116,7 +116,7 @@ internal fun ConstellationAiOraclePanel(
                     Icon(
                         imageVector = Icons.Outlined.LineAutoFix,
                         contentDescription = null,
-                        tint = colorScheme.tertiary,
+                        tint = colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
@@ -271,7 +271,7 @@ internal fun ConstellationAiOraclePanel(
                         contentDescription = stringResource(
                             if (state.aiStreaming) CoreR.string.ai_duel_stop else R.string.constellation_ai_send
                         ),
-                        tint = colorScheme.primary,
+                        tint = colorScheme.onPrimaryContainer,
                     )
                 }
             }

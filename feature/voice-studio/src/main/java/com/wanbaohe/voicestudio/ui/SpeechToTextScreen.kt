@@ -468,7 +468,7 @@ private fun RadialMicVisualizer(
         remember { mutableStateOf(0f) }
     }
     val tickColor by animateColorAsState(
-        targetValue = if (isErrorTone) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        targetValue = if (isErrorTone) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer,
         label = "radialTickColor",
     )
 
@@ -604,7 +604,7 @@ private fun LiveTranscriptCard(
                 Text(
                     text = state.sttPartialText,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -739,7 +739,7 @@ private fun MicPermissionDeniedCard(context: Context) {
             Text(
                 text = stringResource(R.string.voice_studio_open_app_settings),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }

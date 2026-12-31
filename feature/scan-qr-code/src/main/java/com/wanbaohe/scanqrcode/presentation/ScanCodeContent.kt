@@ -782,7 +782,7 @@ private fun DecodingIndicator(modifier: Modifier = Modifier) {
                 .padding(10.dp)
                 .size(20.dp),
             strokeWidth = 2.dp,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
 }
@@ -817,7 +817,7 @@ private fun StandbyLensCard(
             Icon(
                 imageVector = ScanLensLineIcon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(46.dp),
             )
             Text(
@@ -1058,7 +1058,7 @@ private fun RecentResultsToggle(
         Icon(
             imageVector = Icons.Outlined.LineHistory,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(16.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))

@@ -144,7 +144,7 @@ internal fun BirthZodiacPickerSheet(
                             Icon(
                                 imageVector = Icons.Outlined.LineCalendar,
                                 contentDescription = null,
-                                tint = colorScheme.primary,
+                                tint = colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp),
                             )
                             Column {
@@ -427,7 +427,7 @@ internal fun ZodiacDetailSheet(
                                     text = "$yr",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) colorScheme.primary else colorScheme.onSurface,
+                                    color = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
                                 )
                             }
                         }
@@ -499,7 +499,7 @@ private fun RelationRow(
                         text = stringResource(zodiacNameRes(idx)),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = colorScheme.primary,
+                        color = colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -559,7 +559,7 @@ internal fun SynastryZodiacPickerSheet(
                                     Text(
                                         text = z.earthlyBranch,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = if (selected) colorScheme.onPrimaryContainer else colorScheme.tertiary,
+                                        color = if (selected) colorScheme.onPrimaryContainer else colorScheme.onTertiaryContainer,
                                     )
                                     Text(
                                         text = stringResource(zodiacNameRes(z.index)),
@@ -633,7 +633,7 @@ internal fun ZodiacAiPanel(
                     Icon(
                         imageVector = Icons.Outlined.LineAutoFix,
                         contentDescription = null,
-                        tint = colorScheme.tertiary,
+                        tint = colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
@@ -675,7 +675,7 @@ internal fun ZodiacAiPanel(
                     Text(
                         text = status.label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.tertiary,
+                        color = colorScheme.onTertiaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -712,7 +712,7 @@ internal fun ZodiacAiPanel(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(14.dp),
                                 strokeWidth = 2.dp,
-                                color = colorScheme.primary,
+                                color = colorScheme.onPrimaryContainer,
                             )
                             Text(
                                 text = stringResource(R.string.cz_ai_thinking),
@@ -774,7 +774,7 @@ internal fun ZodiacAiPanel(
                         Text(
                             text = prompt,
                             style = MaterialTheme.typography.labelMedium,
-                            color = colorScheme.primary,
+                            color = colorScheme.onPrimaryContainer,
                             maxLines = 1,
                         )
                     }
@@ -816,7 +816,7 @@ internal fun ZodiacAiPanel(
                         contentDescription = stringResource(
                             if (state.aiLoading) CoreR.string.ai_duel_stop else R.string.cz_ai_send
                         ),
-                        tint = colorScheme.primary,
+                        tint = colorScheme.onPrimaryContainer,
                     )
                 }
             }

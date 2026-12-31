@@ -72,14 +72,14 @@ internal fun NoiseSessionMetricsRow(
             label = stringResource(CoreR.string.noise_meter_metric_min),
             value = formatDbOneDecimal(state.minDb),
             unit = unit,
-            valueColor = colorScheme.tertiary,
+            valueColor = colorScheme.onTertiaryContainer,
             modifier = Modifier.weight(1f),
         )
         MetricTile(
             label = stringResource(CoreR.string.noise_meter_metric_avg),
             value = formatDbOneDecimal(state.avgDb),
             unit = unit,
-            valueColor = colorScheme.primary,
+            valueColor = colorScheme.onPrimaryContainer,
             modifier = Modifier.weight(1f),
         )
         MetricTile(

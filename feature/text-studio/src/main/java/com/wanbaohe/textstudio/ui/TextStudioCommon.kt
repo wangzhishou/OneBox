@@ -69,12 +69,12 @@ internal fun rememberStudioSyntaxPalette(): StudioSyntaxPalette {
     val scheme = MaterialTheme.colorScheme
     return remember(scheme) {
         StudioSyntaxPalette(
-            keyColor = scheme.primary,
+            keyColor = scheme.onPrimaryContainer,
             stringColor = scheme.onSurface,
-            numberColor = scheme.tertiary,
+            numberColor = scheme.onTertiaryContainer,
             punctuationColor = scheme.onSurfaceVariant,
-            jwtHeaderColor = scheme.primary,
-            jwtPayloadColor = scheme.tertiary,
+            jwtHeaderColor = scheme.onPrimaryContainer,
+            jwtPayloadColor = scheme.onTertiaryContainer,
             jwtSignatureColor = scheme.onSurfaceVariant,
         )
     }

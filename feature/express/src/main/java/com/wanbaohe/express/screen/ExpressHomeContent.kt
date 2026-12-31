@@ -265,7 +265,7 @@ private fun ExpressQueryComposer(
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontFamily = FontFamily.Monospace,
                                 ),
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
@@ -279,7 +279,7 @@ private fun ExpressQueryComposer(
                                 imageVector = Icons.Outlined.LinePackage,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                             Spacer(Modifier.width(5.dp))
                             Text(
@@ -770,7 +770,7 @@ fun ExpressErrorBanner(
             Icon(
                 imageVector = Icons.Outlined.LineError,
                 contentDescription = null,
-                tint = if (isErrorTone) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                tint = if (isErrorTone) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(8.dp))
@@ -785,7 +785,7 @@ fun ExpressErrorBanner(
                 Text(
                     text = stringResource(R.string.express_choose_carrier_action),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier
                         .clickable(onClick = onAction)
                         .padding(6.dp),

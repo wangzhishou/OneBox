@@ -97,7 +97,7 @@ fun LazyListScope.altitudeHistoryItems(
                 Icon(
                     imageVector = Icons.Outlined.LineAltitude,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(40.dp),
                 )
                 Spacer(Modifier.height(14.dp))
@@ -217,7 +217,7 @@ private fun AltitudeHistoryCard(
                     text = unit.suffix.uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(top = 1.dp),
                 )
             }

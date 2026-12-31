@@ -109,7 +109,7 @@ fun UiAutomationStatusHud(
                     Icon(
                         imageVector = Icons.Outlined.LineVisualAutomation,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(20.dp),
                     )
                     Column(

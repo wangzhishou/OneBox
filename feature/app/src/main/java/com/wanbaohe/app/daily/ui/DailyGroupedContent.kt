@@ -292,7 +292,7 @@ private fun DailyHabitsCard(
     DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineDoneAll,
-            iconTint = MaterialTheme.colorScheme.primary,
+            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
             title = stringResource(CoreR.string.daily_section_habits),
             badgeText = if (totalCount > 0) {
                 stringResource(CoreR.string.daily_habits_progress, doneCount, totalCount)
@@ -312,7 +312,7 @@ private fun DailyHabitsCard(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(ThemeCorners(50)),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 trackColor = MaterialTheme.colorScheme.surfaceContainer,
                 style = GlassStyle.Regular,
             )
@@ -405,7 +405,7 @@ private fun DailyTodoScheduleCard(
     DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineCheckCircleOutline,
-            iconTint = MaterialTheme.colorScheme.secondary,
+            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
             title = stringResource(CoreR.string.daily_section_todo_schedule),
             badgeText = badgeText,
             onHeaderClick = onOpenTodos,
@@ -626,7 +626,7 @@ private fun DailyWeightHealthCard(
     DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineHealing,
-            iconTint = MaterialTheme.colorScheme.tertiary,
+            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             title = stringResource(CoreR.string.daily_section_weight_health),
             onHeaderClick = onOpenHealthHome,
             trailingAction = {
@@ -823,7 +823,7 @@ private fun DailyBookkeepingCard(
     DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineBookkeeping,
-            iconTint = MaterialTheme.colorScheme.secondary,
+            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
             title = stringResource(CoreR.string.daily_section_bookkeeping),
             onHeaderClick = onOpenBookkeeping,
             trailingAction = {
@@ -891,7 +891,7 @@ private fun DailyBookkeepingCard(
                 BookkeepingRecordType.EXCLUDED -> ""
             }
             val amountColor = when (rec.type) {
-                BookkeepingRecordType.INCOME -> MaterialTheme.colorScheme.primary
+                BookkeepingRecordType.INCOME -> MaterialTheme.colorScheme.onPrimaryContainer
                 BookkeepingRecordType.EXPENSE -> MaterialTheme.colorScheme.onSurface
                 BookkeepingRecordType.EXCLUDED -> MaterialTheme.colorScheme.onSurfaceVariant
             }
@@ -983,7 +983,7 @@ private fun DailyNotesCard(
     DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineNote,
-            iconTint = MaterialTheme.colorScheme.primary,
+            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
             title = stringResource(CoreR.string.daily_section_notes),
             badgeText = notes.size.toString(),
             onHeaderClick = onCreateNote,
@@ -1064,7 +1064,7 @@ private fun DailyLifetimeCard(
     DailySectionContainer {
         DailySectionHeader(
             icon = Icons.Outlined.LineLifetime,
-            iconTint = MaterialTheme.colorScheme.tertiary,
+            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             title = stringResource(CoreR.string.daily_section_lifetime),
             onHeaderClick = onOpenLifetime,
         )
@@ -1106,7 +1106,7 @@ private fun DailyLifetimeCard(
                     imageVector = if (cd.isToday) Icons.Outlined.LineCelebration else Icons.Outlined.LineHourglass,
                     contentDescription = null,
                     modifier = Modifier.size(DailyCheckIconSize),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
                     text = localizedPresetEventName(cd.name, cd.isPreset),

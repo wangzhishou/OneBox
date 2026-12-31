@@ -171,7 +171,7 @@ fun MemoryManagementContent(
                 },
                 showBackground = false,
                 colors = IconButtonDefaults.iconButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
             ) {
                 Icon(
@@ -214,7 +214,7 @@ fun MemoryManagementContent(
                 },
                 showBackground = false,
                 colors = IconButtonDefaults.iconButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
             ) {
                 Icon(
@@ -247,7 +247,7 @@ fun MemoryManagementContent(
             Text(
                 text = date,
                 style = MaterialTheme.typography.labelMediumEmphasized,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             entries.forEach { entry ->
                 MemoryEntryCard(

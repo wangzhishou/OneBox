@@ -192,7 +192,7 @@ fun ChatErrorCard(
                     Text(
                         text = stringResource(R.string.login_button_text),
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -206,7 +206,7 @@ fun ChatErrorCard(
                     Text(
                         text = stringResource(R.string.ai_chat_engine_unavailable_configure_token),
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -220,7 +220,7 @@ fun ChatErrorCard(
                     Text(
                         text = stringResource(R.string.ai_chat_error_action_verify),
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -234,7 +234,7 @@ fun ChatErrorCard(
                     Text(
                         text = stringResource(R.string.ai_chat_error_action_get_points),
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -248,7 +248,7 @@ fun ChatErrorCard(
                     Text(
                         text = stringResource(R.string.ai_chat_error_action_switch_model),
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -267,7 +267,7 @@ fun ChatErrorCard(
                         }
                     ),
                     style = MaterialTheme.typography.labelMediumEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Icon(
                     imageVector = if (showDetails) {
@@ -277,7 +277,7 @@ fun ChatErrorCard(
                     },
                     contentDescription = null,
                     modifier = Modifier.size(OneBoxDesignSystem.chevronSize),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
         }

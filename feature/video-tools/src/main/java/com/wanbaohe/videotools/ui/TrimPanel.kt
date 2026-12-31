@@ -196,7 +196,7 @@ private fun TrimNudgeGroup(
             Text(
                 text = timeText,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Row(

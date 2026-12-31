@@ -253,7 +253,7 @@ fun BrowserBookmarksPage(
                             state = filterState,
                             lineLimits = TextFieldLineLimits.SingleLine,
                             textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
-                            cursorBrush = SolidColor(scheme.primary),
+                            cursorBrush = SolidColor(scheme.onPrimaryContainer),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }

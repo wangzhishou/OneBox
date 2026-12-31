@@ -242,7 +242,7 @@ fun HabitEditScreen(component: HabitEditComponent) {
                                 imageVector = Icons.Outlined.LineAlarm,
                                 contentDescription = null,
                                 tint = if (remindText != null) {
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },

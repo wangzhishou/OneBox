@@ -122,7 +122,7 @@ internal fun BirthSkyPickerSheet(
                             Icon(
                                 imageVector = Icons.Outlined.LineCalendar,
                                 contentDescription = null,
-                                tint = colorScheme.primary,
+                                tint = colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp),
                             )
                             Text(
@@ -174,7 +174,7 @@ internal fun BirthSkyPickerSheet(
                             Icon(
                                 imageVector = Icons.Outlined.LineAccessTime,
                                 contentDescription = null,
-                                tint = colorScheme.primary,
+                                tint = colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp),
                             )
                             Text(
@@ -408,7 +408,7 @@ private fun ZodiacAllTwelveGrid(
                     }
                     val container = if (selected) colorScheme.primaryContainer else colorScheme.surfaceContainer
                     val contentColor = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface
-                    val subColor = if (selected) colorScheme.onPrimaryContainer else colorScheme.primary
+                    val subColor = colorScheme.onPrimaryContainer
 
                     GlassCard(
                         onClick = { onSelect(zodiac.index) },
@@ -430,7 +430,7 @@ private fun ZodiacAllTwelveGrid(
                             Icon(
                                 imageVector = zodiacLineIcon(zodiac.index),
                                 contentDescription = null,
-                                tint = if (selected) colorScheme.onPrimaryContainer else colorScheme.primary,
+                                tint = colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(

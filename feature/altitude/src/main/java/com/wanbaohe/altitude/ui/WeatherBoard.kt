@@ -244,7 +244,7 @@ private fun DailyRow(
             modifier = Modifier.width(58.dp),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (isToday) colorScheme.primary else colorScheme.onSurface,
+            color = if (isToday) colorScheme.onPrimaryContainer else colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -257,20 +257,20 @@ private fun DailyRow(
             Icon(
                 imageVector = weatherIcon(day.iconDay),
                 contentDescription = day.textDay,
-                tint = colorScheme.primary,
+                tint = colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(20.dp),
             )
             if (precipRaw != null) {
                 Icon(
                     imageVector = Icons.Outlined.LineWaterDrop,
                     contentDescription = null,
-                    tint = colorScheme.tertiary,
+                    tint = colorScheme.onTertiaryContainer,
                     modifier = Modifier.size(10.dp),
                 )
                 Text(
                     text = "$precipRaw%",
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                    color = colorScheme.tertiary,
+                    color = colorScheme.onTertiaryContainer,
                     maxLines = 1,
                 )
             }

@@ -75,7 +75,7 @@ internal fun WhisperHistoryFilterMoreMenu(
                     com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineFavorite
                 },
                 contentColor = if (showFavoritesOnly) {
-                    MaterialTheme.colorScheme.primary
+                    MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },

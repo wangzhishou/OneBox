@@ -75,7 +75,7 @@ internal fun ObservationTimeBar(
 
     val labelStyle = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val dotColor = MaterialTheme.colorScheme.primary
+    val dotColor = MaterialTheme.colorScheme.onPrimaryContainer
 
     Row(
         modifier = modifier

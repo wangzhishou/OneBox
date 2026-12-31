@@ -394,7 +394,7 @@ fun EmptyMediaState(
                         MediaMusicIcon
                     },
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f),
                     modifier = Modifier.size(72.dp),
                 )
             }

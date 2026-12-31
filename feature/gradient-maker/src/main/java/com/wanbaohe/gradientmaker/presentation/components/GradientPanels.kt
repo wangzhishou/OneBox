@@ -446,7 +446,7 @@ private fun MeshColorSection(component: GradientMakerComponent) {
                 Text(
                     text = currentColor.toHex(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             GlassTonalButton(onClick = { showFullPicker = true }, style = GlassStyle.Thin) {
@@ -627,7 +627,7 @@ private fun PresetGlassCard(
                 text = stringResource(presetNameRes(preset.id)),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
@@ -885,7 +885,7 @@ private fun LabeledGlassSlider(
             text = valueText,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             maxLines = 1,
         )
     }

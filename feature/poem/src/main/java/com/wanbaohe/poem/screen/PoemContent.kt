@@ -768,7 +768,7 @@ private fun PoemEditorialVerses(
                             )
                             val charColor by animateColorAsState(
                                 targetValue = when {
-                                    isActive -> if (charProsody.isRhyme) sealRed else MaterialTheme.colorScheme.primary
+                                    isActive -> if (charProsody.isRhyme) sealRed else MaterialTheme.colorScheme.onPrimaryContainer
                                     else -> MaterialTheme.colorScheme.onSurface
                                 },
                                 label = "guqinCharColor",

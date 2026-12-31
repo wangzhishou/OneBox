@@ -179,7 +179,7 @@ fun BrowserDownloadsSheet(
                                     imageVector = Icons.Outlined.LineDownload,
                                     contentDescription = null,
                                     modifier = Modifier.size(20.dp),
-                                    tint = scheme.primary,
+                                    tint = scheme.onPrimaryContainer,
                                 )
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
@@ -334,7 +334,7 @@ fun BrowserDevToolsSheet(
                                             text = "[${log.level}] ${log.source}:${log.lineNumber}",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontFamily = FontFamily.Monospace,
-                                            color = if (log.level == "ERROR") scheme.onErrorContainer else scheme.primary,
+                                            color = if (log.level == "ERROR") scheme.onErrorContainer else scheme.onPrimaryContainer,
                                         )
                                         Text(
                                             text = log.message,
@@ -430,7 +430,7 @@ fun BrowserDevToolsSheet(
                             Text(
                                 text = "User-Agent",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = scheme.primary,
+                                color = scheme.onPrimaryContainer,
                             )
                             Text(
                                 text = activeUserAgent.ifBlank { "-" },
@@ -441,7 +441,7 @@ fun BrowserDevToolsSheet(
                             Text(
                                 text = "Cookies",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = scheme.primary,
+                                color = scheme.onPrimaryContainer,
                             )
                             Text(
                                 text = cookies.ifBlank { "(empty)" },

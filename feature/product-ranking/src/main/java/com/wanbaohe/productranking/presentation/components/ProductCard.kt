@@ -104,7 +104,7 @@ internal fun ProductCard(
                             text = stringResource(R.string.product_ranking_rank, product.rank),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(end = 8.dp),
                         )
                     }

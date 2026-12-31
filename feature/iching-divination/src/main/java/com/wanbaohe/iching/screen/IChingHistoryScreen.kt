@@ -356,7 +356,7 @@ private fun HistoryRecordCard(
                         Icon(
                             imageVector = Icons.Outlined.LineAiChat,
                             contentDescription = stringResource(R.string.iching_ai_title),
-                            tint = colorScheme.primary,
+                            tint = colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(13.dp),
                         )
                     }

@@ -232,7 +232,7 @@ internal fun TextToSpeechScreen(component: VoiceStudioComponent, state: VoiceStu
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            val countColor = if (overLimit) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            val countColor = if (overLimit) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer
             val totalColor = MaterialTheme.colorScheme.onSurfaceVariant
             Text(
                 text = buildAnnotatedString {
@@ -379,7 +379,7 @@ private fun SpeechRateCard(
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum",
                     ),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
 
@@ -409,14 +409,14 @@ private fun SpeechRateCard(
                                     .size(5.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (isCurrent) MaterialTheme.colorScheme.primary
+                                        if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer
                                         else MaterialTheme.colorScheme.outlineVariant
                                     )
                             )
                             Text(
                                 text = String.format(Locale.getDefault(), "%.1fx", preset),
                                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                             )
                         }

@@ -422,7 +422,7 @@ fun LandscapePerformanceBar(
                     imageVector = if (isDemoActive) Icons.Outlined.LineStop else Icons.Outlined.LineMusicNote,
                     contentDescription = stringResource(R.string.piano_demos_short),
                     tint = if (isDemoActive) {
-                        MaterialTheme.colorScheme.primary
+                        MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
@@ -457,7 +457,7 @@ fun LandscapePerformanceBar(
                 imageVector = Icons.Outlined.LineMetronome,
                 contentDescription = stringResource(R.string.piano_metronome),
                 tint = if (state.isMetronomeOn) {
-                    MaterialTheme.colorScheme.primary
+                    MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -616,7 +616,7 @@ private fun MiniOctaveRail(
                         cornerRadius = corner,
                     )
                     drawRoundRect(
-                        color = scheme.primary.copy(alpha = 0.78f),
+                        color = scheme.onPrimaryContainer.copy(alpha = 0.78f),
                         topLeft = Offset(winLeft, padY - 1.dp.toPx()),
                         size = Size(winW, innerH + 2.dp.toPx()),
                         cornerRadius = corner,
@@ -775,7 +775,7 @@ private fun TransportCluster(
                                     .clip(CircleShape)
                                     .background(
                                         if (activeBeat) {
-                                            if (b == 0) MaterialTheme.colorScheme.primary else metroFg
+                                            if (b == 0) MaterialTheme.colorScheme.onPrimaryContainer else metroFg
                                         } else {
                                             metroFg.copy(alpha = 0.28f)
                                         },

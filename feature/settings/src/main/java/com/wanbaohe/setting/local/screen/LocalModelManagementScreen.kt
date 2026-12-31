@@ -484,7 +484,7 @@ private fun RecommendedModelCard(
                 downloadState?.isDownloading == true -> GlassTextButton(
                     onClick = onCancel,
                     color = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.LineClose,
@@ -578,7 +578,7 @@ private fun DownloadedModelCard(
                 Text(
                     text = stringResource(R.string.local_models_current_chat_model),
                     style = MaterialTheme.typography.labelMediumEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             } else {
                 EngineFilterChip(

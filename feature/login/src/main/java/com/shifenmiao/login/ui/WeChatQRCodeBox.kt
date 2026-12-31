@@ -84,7 +84,7 @@ fun WeChatQRCodeBox() {
                     modifier = Modifier
                         .size(36.dp)
                         .align(Alignment.Center),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
@@ -98,7 +98,7 @@ fun WeChatQRCodeBox() {
         ) {
             GlassTextButton(
                 onClick = { ShareUtils.shareWechatQRCode() },
-                contentColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineShare,
@@ -116,7 +116,7 @@ fun WeChatQRCodeBox() {
                     Clipboard.copy(appContext.getString(R.string.profile_item_wechat_account))
                     Wechat.launch()
                 },
-                contentColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
                     imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.ContentCopy,

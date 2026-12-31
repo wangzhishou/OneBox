@@ -93,7 +93,7 @@ fun DynamicDataCard(
         FetchAction.REFRESH -> MaterialTheme.colorScheme.onSecondaryContainer
     }
     val statusColor = when {
-        value != null -> MaterialTheme.colorScheme.primary
+        value != null -> MaterialTheme.colorScheme.onPrimaryContainer
         failed || action == FetchAction.RETRY -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }

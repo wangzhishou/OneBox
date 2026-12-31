@@ -219,7 +219,7 @@ private fun JourneyScale(progress: Float, targetAge: Int, left: Long, expanded: 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.lifetime_life_journey), Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.titleSmall, color = scheme.onSurface)
-                Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+                Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleSmall, color = scheme.onPrimaryContainer)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(CoreR.string.lifetime_goal_age, targetAge), Modifier.weight(1f, fill = false),

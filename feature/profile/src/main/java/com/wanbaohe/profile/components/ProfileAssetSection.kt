@@ -212,7 +212,7 @@ private fun AssetCell(asset: Asset, index: Int, capsule: Boolean = false) {
             } else {
                 typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum")
             },
-            color = if (index == 0) colors.primary else colors.onSurface,
+            color = if (index == 0) colors.onPrimaryContainer else colors.onSurface,
             maxLines = 1,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,

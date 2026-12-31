@@ -301,7 +301,7 @@ private fun PresetGrid(
                                 contentDescription = null,
                                 modifier = Modifier.size(if (compact) 20.dp else 24.dp),
                                 tint = if (selected) {
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
@@ -312,7 +312,7 @@ private fun PresetGrid(
                                     imageVector = CoreIcons.Outlined.Check,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             }
                         }

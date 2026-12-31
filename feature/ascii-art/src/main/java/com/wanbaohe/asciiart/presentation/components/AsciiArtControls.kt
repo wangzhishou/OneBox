@@ -139,7 +139,7 @@ private fun CharsetSection(
         Text(
             text = stringResource(CoreRes.string.gradient),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.weight(1f)
         )
         if (onCollapse != null) {
@@ -221,7 +221,7 @@ private fun CharsetSection(
             Icon(
                 imageVector = CoreIcons.Outlined.LineDoneOutline,
                 contentDescription = stringResource(CoreRes.string.ui_ascii_stage_custom_apply),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -265,7 +265,7 @@ private fun RampChipLabel(
             fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
             lineHeight = 11.sp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1
         )
     }
@@ -283,7 +283,7 @@ private fun ToneSection(
         Text(
             text = stringResource(CoreRes.string.ui_ascii_stage_color_mapping),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.weight(1f)
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -389,7 +389,7 @@ private fun SliderRow(
                 text = valueText,
                 style = MaterialTheme.typography.labelLarge,
                 fontFamily = FontFamily.Monospace,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
         GlassCustomSlider(

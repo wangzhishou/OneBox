@@ -424,14 +424,14 @@ private fun ProfileHeroCard(
                         Icon(
                             imageVector = Icons.Outlined.LineSingleEdit,
                             contentDescription = null,
-                            tint = colorScheme.primary,
+                            tint = colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
                             text = stringResource(R.string.edit),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = colorScheme.primary,
+                            color = colorScheme.onPrimaryContainer,
                         )
                     }
                 }
@@ -531,7 +531,7 @@ private fun ProfileSectionCard(
                 Text(
                     text = stringResource(R.string.local_profile_tap_to_edit),
                     style = MaterialTheme.typography.labelSmall,
-                    color = colorScheme.primary,
+                    color = colorScheme.onPrimaryContainer,
                 )
             }
 

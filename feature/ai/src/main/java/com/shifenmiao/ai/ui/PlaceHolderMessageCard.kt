@@ -301,7 +301,7 @@ private fun PromptWorkCard(
                     Text(
                         text = promptBadgeLabel,
                         style = MaterialTheme.typography.labelSmallEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 if (updatedAtText != null) {

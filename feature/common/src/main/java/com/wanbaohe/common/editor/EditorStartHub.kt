@@ -296,7 +296,7 @@ private fun HubActionCard(
         titleColor = emphasizedContentColor
     } else {
         badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh
-        iconTint = MaterialTheme.colorScheme.primary
+        iconTint = MaterialTheme.colorScheme.onPrimaryContainer
         titleColor = MaterialTheme.colorScheme.onSurface
     }
 
@@ -476,14 +476,14 @@ private fun HubRecentFileCard(
                             text = item.badge,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1,
                         )
                     } else {
                         Icon(
                             imageVector = fileIcon,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp),
                         )
                     }

@@ -192,7 +192,7 @@ fun TodoDetailScreen(
                                     imageVector = Icons.Outlined.LineStar,
                                     contentDescription = null,
                                     tint = if (task.isStarred) {
-                                        MaterialTheme.colorScheme.primary
+                                        MaterialTheme.colorScheme.onPrimaryContainer
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     },
@@ -415,7 +415,7 @@ private fun TodoDetailContent(
                     color = MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
                 ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 onKeyboardAction = {
@@ -459,7 +459,7 @@ private fun TodoDetailContent(
             BasicTextField(
                 state = noteState,
                 textStyle = noteStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 1),
                 modifier = Modifier
                     .fillMaxWidth()

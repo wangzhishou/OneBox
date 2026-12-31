@@ -637,7 +637,7 @@ private fun EditorialDayHeader(date: Date) {
         Box(
             modifier = Modifier
                 .size(6.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                .background(MaterialTheme.colorScheme.onPrimaryContainer, CircleShape),
         )
         Text(
             text = primaryLabel,
@@ -807,7 +807,7 @@ private fun ActivityLogEditorialContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                         hyperlinkStyle = MaterialTheme.typography.bodySmall.copy(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
                         onHyperlinkClick = { localUrlNavigator.navigate(it) },
                         overflow = TextOverflow.Ellipsis,

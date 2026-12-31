@@ -121,7 +121,7 @@ internal fun VideoExportResultSheet(
                             text = "${taskState.percent}%",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                         val remaining = taskState.estimatedRemainingMs
                         Text(
@@ -252,7 +252,7 @@ private fun ExportResultContent(
                             text = "-${result.savedRatioPercent}%",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
 
@@ -287,14 +287,14 @@ private fun ExportResultContent(
                 Text(
                     text = stringResource(R.string.video_tools_fast_transmux_badge),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             if (result.fallbackToH264) {
                 Text(
                     text = stringResource(R.string.video_tools_hevc_fallback_badge),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
 

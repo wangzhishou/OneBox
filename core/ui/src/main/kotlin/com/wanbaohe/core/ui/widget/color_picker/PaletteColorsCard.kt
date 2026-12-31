@@ -181,7 +181,7 @@ fun PaletteColorsCard(
                             onClick = { editMode = !editMode },
                             containerColor = Color.Transparent,
                             contentColor = if (editMode) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             }

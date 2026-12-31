@@ -280,7 +280,7 @@ private fun SheetActionItem(
             contentDescription = null,
             modifier = Modifier.size(21.dp),
             tint = if (tint == MaterialTheme.colorScheme.onSurface) {
-                MaterialTheme.colorScheme.primary
+                MaterialTheme.colorScheme.onPrimaryContainer
             } else {
                 tint
             },

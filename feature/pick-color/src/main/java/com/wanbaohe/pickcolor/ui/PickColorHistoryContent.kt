@@ -331,7 +331,7 @@ private fun PickColorHistoryBlock(
                 if (isCurrent) {
                     Modifier.border(
                         width = 2.dp,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         shape = shape
                     )
                 } else {

@@ -494,7 +494,7 @@ private fun ClearDataCheckRow(
             imageVector = if (checked) Icons.Outlined.LineCheckCircleOutline else Icons.Outlined.LineCheckBoxBlank,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
-            tint = if (checked) scheme.primary else scheme.onSurfaceVariant,
+            tint = if (checked) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
         )
         Text(
             text = title,

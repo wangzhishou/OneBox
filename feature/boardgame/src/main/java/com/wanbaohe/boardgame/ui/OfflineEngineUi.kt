@@ -99,14 +99,14 @@ fun OfflineEngineHeaderButton(
                     progress = { fraction },
                     modifier = Modifier.size(20.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
         } else {
             Icon(
                 imageVector = Icons.Outlined.LineDownloadForOffline,
                 contentDescription = stringResource(R.string.boardgame_offline_engine_title),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }
@@ -143,7 +143,7 @@ fun OfflineEngineSheet(
                 Icon(
                     imageVector = Icons.Outlined.LineDownloadForOffline,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

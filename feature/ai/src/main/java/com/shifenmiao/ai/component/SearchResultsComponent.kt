@@ -153,13 +153,13 @@ private fun SearchResultsHeader(
             Icon(
                 imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(18.dp)
             )
             Text(
                 text = stringResource(R.string.ai_search_sources, citationCount),
                 style = MaterialTheme.typography.labelMediumEmphasized,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             if (query.isNotBlank()) {
                 Text(
@@ -254,7 +254,7 @@ private fun SearchCitationChip(
         Text(
             text = "[${citation.index}]",
             style = MaterialTheme.typography.labelSmallEmphasized,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.onPrimaryContainer
         )
 
         // 标题或域名
@@ -341,7 +341,7 @@ private fun SearchCitationCard(
                     Text(
                         text = "[${citation.index}]",
                         style = MaterialTheme.typography.labelMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
 
                     // Favicon

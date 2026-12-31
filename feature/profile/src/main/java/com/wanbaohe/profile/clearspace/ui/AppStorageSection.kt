@@ -240,7 +240,7 @@ private fun AppStorageOverviewCard(
                         imageVector = Icons.Outlined.LineStorage,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text = stringResource(R.string.clear_space_device_storage),
@@ -271,7 +271,7 @@ private fun AppStorageOverviewCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     trackColor = MaterialTheme.colorScheme.surfaceContainer,
                 )
                 Text(

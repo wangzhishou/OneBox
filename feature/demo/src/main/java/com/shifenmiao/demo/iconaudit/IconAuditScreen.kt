@@ -302,7 +302,7 @@ private fun AuditSummaryRow(
             Text(
                 text = copiedMessage ?: "当前筛选命中 $filteredCount 个",
                 fontSize = 11.sp,
-                color = if (copiedMessage != null) colorScheme.primary else colorScheme.onSurfaceVariant,
+                color = if (copiedMessage != null) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
             )
         }
         GlassFilterChip(
@@ -620,10 +620,10 @@ private fun issueColors(
     IconAuditIssue.OFF_CENTER,
     IconAuditIssue.STROKE_TOO_THIN,
     IconAuditIssue.STROKE_TOO_THICK,
-    -> colorScheme.tertiary to colorScheme.onTertiary
+    -> colorScheme.tertiaryContainer to colorScheme.onTertiaryContainer
     IconAuditIssue.NON_STANDARD_VIEWPORT,
     IconAuditIssue.NON_LINE_STYLE,
-    -> colorScheme.secondary to colorScheme.onSecondary
+    -> colorScheme.secondaryContainer to colorScheme.onSecondaryContainer
     null -> colorScheme.surfaceContainerHigh to colorScheme.onSurfaceVariant
 }
 

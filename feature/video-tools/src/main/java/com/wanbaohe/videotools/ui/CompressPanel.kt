@@ -185,14 +185,14 @@ internal fun CompressPanel(
                         formatFileSizeBytes(estimate.estimatedBytes),
                     ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 when {
                     estimate.alreadyUnderTarget -> {
                         Text(
                             text = stringResource(R.string.video_tools_already_under_target),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.tertiary,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                     }
 
@@ -203,7 +203,7 @@ internal fun CompressPanel(
                                 resolutionLabel(estimate.effectiveResolutionCap),
                             ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     }
 
@@ -211,7 +211,7 @@ internal fun CompressPanel(
                         Text(
                             text = stringResource(R.string.video_tools_already_compact_hint),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.tertiary,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
                     }
                 }

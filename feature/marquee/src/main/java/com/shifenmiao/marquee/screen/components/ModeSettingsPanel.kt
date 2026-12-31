@@ -92,7 +92,7 @@ internal fun MarqueeFormSliderItem(
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.Medium,
             )
         }
