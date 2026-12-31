@@ -2,7 +2,7 @@
 
 namespace onebox::android::pinball_shader {
 
-// ─── 1. 透底光学聚光台面、底盾光膜、连击流光条与焦散涟漪 Pass ──────────────────
+// ─── 1. 透底光学聚光台面、底盾光膜与焦散涟漪 Pass ──────────────────
 
 constexpr const char* kFullscreenVert = R"(#version 300 es
 precision highp float;
@@ -24,7 +24,7 @@ uniform vec4 uBoundsY;         // worldMinY, worldMaxY, overlayDim, isDark
 uniform vec4 uView;            // persp, relief, fullBleed, verticalScale
 uniform vec2 uShake;
 uniform vec4 uParams0;         // time, comboIntensity, dangerPulse, winProgress
-uniform vec4 uParams1;         // comboProgress, shieldCharges, shieldFlash, fastForward
+uniform vec2 uParams1;         // shieldCharges, shieldFlash
 uniform vec4 uPrimary;
 uniform vec4 uOnPrimary;
 uniform vec4 uOnTertiary;
@@ -63,9 +63,8 @@ void main() {
     float danger = uParams0.z;
     float winProg = uParams0.w;
 
-    float comboProg = uParams1.x;
-    float shieldCharges = uParams1.y;
-    float shieldFlash = uParams1.z;
+    float shieldCharges = uParams1.x;
+    float shieldFlash = uParams1.y;
 
     // 精确可逆单应透视反算（2D 下 persp=0 退化为纯线性映射）
     vec2 topDownPx = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
@@ -202,28 +201,9 @@ void main() {
             vec3 dCol = isDark > 0.5 ? mix(uErrorInk.rgb, vec3(1.0, 0.48, 0.45), 0.45) : uErrorInk.rgb;
             addLayer(outRgb, outA, dCol, band * (isDark > 0.5 ? 0.42 : 0.26) * stageFade);
         }
-
-        // 4. GLSL 底部连击能量流光条（彻底取代 Compose 120Hz 重组进度条）
-        if (comboProg > 0.005) {
-            float barY = maxY + 6.0;
-            float dBarY = abs(w.y - barY);
-            if (dBarY < 10.0) {
-                float halfSpan = (worldW * 0.42) * clamp(comboProg, 0.0, 1.0);
-                float dx = abs(w.x - worldW * 0.5) - halfSpan;
-                float barMask = (1.0 - smoothstep(-unitPerPx, unitPerPx, dx))
-                    * (1.0 - smoothstep(unitPerPx * 0.9, unitPerPx * 2.4, dBarY));
-                float barGlow = (1.0 - smoothstep(-4.0, 12.0, dx)) * exp(-dBarY * dBarY * 0.08) * 0.35;
-                vec3 cCol = mix(
-                    isDark > 0.5 ? mix(uPrimary.rgb, vec3(1.0), 0.38) : uOnPrimary.rgb,
-                    uOnTertiary.rgb,
-                    clamp(combo * 0.75, 0.0, 1.0)
-                );
-                addLayer(outRgb, outA, cCol, (barMask * 0.85 + barGlow) * stageFade);
-            }
-        }
     }
 
-    // 5. 通关净化光波
+    // 4. 通关净化光波
     if (hasWin) {
         vec2 winOrigin = vec2(worldW * 0.5, (minY + maxY) * 0.46);
         float dist = length(w - winOrigin);
@@ -236,7 +216,7 @@ void main() {
         }
     }
 
-    // 6. 活跃焦散涟漪
+    // 5. 活跃焦散涟漪
     for (int i = 0; i < 8; ++i) {
         if (i >= uRippleCount || w.x < -40.0) break;
         vec4 rip = uRipples[i];
@@ -280,7 +260,7 @@ void main() {
         }
     }
 
-    // 7. 浮层景深暗幕
+    // 6. 浮层景深暗幕
     if (overlayDim > 0.01 && fullBleed > 0.5) {
         vec3 scrim = isDark > 0.5 ? vec3(0.02, 0.025, 0.05) : vec3(0.10, 0.12, 0.18);
         addLayer(outRgb, outA, scrim, overlayDim * (isDark > 0.5 ? 0.56 : 0.28));

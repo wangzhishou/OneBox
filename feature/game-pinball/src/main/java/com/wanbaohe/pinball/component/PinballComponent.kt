@@ -199,7 +199,6 @@ class PinballComponent @AssistedInject internal constructor(
                 awaitingInitialStart = snapshot.integers[8] != 0,
                 fastForward = snapshot.integers[10] != 0,
                 showFastForwardHint = snapshot.integers[11] != 0,
-                comboProgress = snapshot.floats[0].coerceIn(0f, 1f),
                 ballCount = snapshot.integers[6].coerceAtLeast(1),
                 enlargedBallCount = snapshot.integers[7],
                 enlargeSeconds = snapshot.floats[1].coerceAtLeast(0f),

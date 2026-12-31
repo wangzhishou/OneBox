@@ -10,6 +10,7 @@ namespace onebox::pinball {
 namespace {
 
 inline constexpr std::size_t kMaxPinballParticles = 220U;
+inline constexpr float kPinballAudioGain = 2.1F;
 
 // 温润中低音区 D 大调五声音阶（D4..A5，保留清脆敲击韵律且绝不在 Pad 扬声器上刺耳）
 constexpr std::array<float, 9> kPentatonicScale{
@@ -399,7 +400,8 @@ void pushAudio(
     const auto* gameState = state(context);
     if (!gameState || gameState->soundMuted) return;
     const float pan = std::clamp((worldX / kWorldWidth) * 2.0F - 1.0F, -0.74F, 0.74F);
-    context.audioEvents().push(AudioEvent{freq, amp, duration, endFreq, pan, timbre});
+    const float boostedAmp = std::clamp(amp * kPinballAudioGain, 0.0F, 0.78F);
+    context.audioEvents().push(AudioEvent{freq, boostedAmp, duration, endFreq, pan, timbre});
 }
 
 void scheduleAudio(
@@ -414,9 +416,10 @@ void scheduleAudio(
 ) {
     if (gameState.soundMuted) return;
     const float pan = std::clamp((worldX / kWorldWidth) * 2.0F - 1.0F, -0.74F, 0.74F);
+    const float boostedAmp = std::clamp(amp * kPinballAudioGain, 0.0F, 0.78F);
     for (auto& slot : gameState.delayedNotes) {
         if (!slot.active) {
-            slot = DelayedAudioNote{delaySeconds, freq, amp, duration, endFreq, pan, timbre, true};
+            slot = DelayedAudioNote{delaySeconds, freq, boostedAmp, duration, endFreq, pan, timbre, true};
             return;
         }
     }
@@ -1169,12 +1172,8 @@ void renderSceneSystem(EngineContext& context, float) {
     scene->isDarkTheme = pal.isDarkTheme;
     scene->overlayDim = gameState->overlayDim;
     scene->comboIntensity = gameState->comboIntensity;
-    scene->comboProgress = (gameState->phase == Phase::Playing && gameState->combo > 1U)
-        ? std::clamp(gameState->comboSeconds / 2.6F, 0.0F, 1.0F)
-        : 0.0F;
     scene->dangerPulse = gameState->dangerPulse;
     scene->winProgress = gameState->winProgress;
-    scene->fastForward = gameState->fastForward ? 1.0F : 0.0F;
     scene->shieldCharges = static_cast<float>(gameState->shieldCharges);
     scene->shieldFlash = gameState->shieldFlash;
     scene->perspectiveAmount = gameState->perspectiveAmount;
@@ -1361,7 +1360,6 @@ void snapshotSystem(EngineContext& context, float) {
     snapshot.integers[12] = gameState->shieldCharges;
     snapshot.integers[13] = gameState->maxCombo;
     snapshot.integers[14] = static_cast<std::uint32_t>(gameState->levelElapsedSeconds);
-    snapshot.floats[0] = gameState->comboSeconds / 2.6F;
     snapshot.floats[1] = enlargeSeconds;
 
     if (gameState->hasPublishedSnapshot) {

@@ -45,7 +45,6 @@ data class PinballUiState(
     val viewMode: PinballViewMode = PinballViewMode.Mode2D,
     val fastForward: Boolean = false,
     val showFastForwardHint: Boolean = false,
-    val comboProgress: Float = 0f,
     val ballCount: Int = 1,
     val enlargedBallCount: Int = 0,
     val enlargeSeconds: Float = 0f,

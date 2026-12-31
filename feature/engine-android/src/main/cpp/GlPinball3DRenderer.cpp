@@ -271,7 +271,7 @@ void GlPinball3DRenderer::draw(const Pinball3DScene& scene, GLuint sceneFramebuf
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, noiseTexture_);
 
-    // ─── Pass 1: 透底光学舞台聚光池 + 护盾光膜 + 连击流光条 + 焦散涟漪 ───
+    // ─── Pass 1: 透底光学舞台聚光池 + 护盾光膜 + 焦散涟漪 ───
     glDisable(GL_BLEND);
     glUseProgram(stageProgram_);
     glUniform2f(stageResLoc_, fW, fH);
@@ -280,7 +280,7 @@ void GlPinball3DRenderer::draw(const Pinball3DScene& scene, GLuint sceneFramebuf
     glUniform4f(stageViewLoc_, persp, relief, scene.fullBleed, scaleY);
     glUniform2f(stageShakeLoc_, scene.shakeX, scene.shakeY);
     glUniform4f(stageParams0Loc_, scene.time, scene.comboIntensity, scene.dangerPulse, scene.winProgress);
-    glUniform4f(stageParams1Loc_, scene.comboProgress, scene.shieldCharges, scene.shieldFlash, scene.fastForward);
+    glUniform2f(stageParams1Loc_, scene.shieldCharges, scene.shieldFlash);
     glUniform4fv(stagePrimaryLoc_, 1, scene.primaryContainer.data());
     glUniform4fv(stageOnPrimaryLoc_, 1, scene.onPrimaryContainer.data());
     glUniform4fv(stageOnTertiaryLoc_, 1, scene.onTertiaryContainer.data());

@@ -851,10 +851,8 @@ struct Pinball3DScene {
     float isDarkTheme = 0.0F;
     float overlayDim = 0.0F;
     float comboIntensity = 0.0F;
-    float comboProgress = 0.0F;
     float dangerPulse = 0.0F;
     float winProgress = 0.0F;
-    float fastForward = 0.0F;
     float shieldCharges = 0.0F;
     float shieldFlash = 0.0F;
     float perspectiveAmount = 0.0F; // 0=2D, 0.22=2.5D, 1.0=3D 透视倾斜
