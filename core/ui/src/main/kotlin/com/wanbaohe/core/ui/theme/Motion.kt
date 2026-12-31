@@ -34,21 +34,22 @@ import com.t8rin.imagetoolbox.core.domain.utils.cast
 
 
 /**
- * M3 Expressive 兼容的纯物理弹簧动效方案：
- * Spatial（位移/尺寸/形变）使用轻微回弹弹簧，Effects（颜色/透明度）使用临界阻尼（1.0f）弹簧，
- * 保证手势打断时的速度连续性。
+ * M3 Expressive 兼容的纯物理弹簧动效方案（融合 Deslopify 弹性过冲与丝滑阻尼手感）：
+ * - FastSpatial（分段滑块/开关/图标弹出）：damping 0.68f 带来清脆利落的微过冲回弹；
+ * - DefaultSpatial（卡片/面板切换）：damping 0.78f 保持丝滑减速与自然落定；
+ * - Effects（颜色/透明度）：临界阻尼（1.0f）避免色彩抖动，保证手势打断时的速度连续性。
  */
 internal val CustomMotionScheme: MotionScheme = object : MotionScheme {
-    val SpringDefaultSpatialDamping = 0.85f
-    val SpringDefaultSpatialStiffness = 380.0f
+    val SpringDefaultSpatialDamping = 0.78f
+    val SpringDefaultSpatialStiffness = 420.0f
     val SpringDefaultEffectsDamping = 1.0f
     val SpringDefaultEffectsStiffness = 1600.0f
-    val SpringFastSpatialDamping = 0.78f
-    val SpringFastSpatialStiffness = 800.0f
+    val SpringFastSpatialDamping = 0.68f
+    val SpringFastSpatialStiffness = 640.0f
     val SpringFastEffectsDamping = 1.0f
     val SpringFastEffectsStiffness = 3800.0f
-    val SpringSlowSpatialDamping = 0.88f
-    val SpringSlowSpatialStiffness = 200.0f
+    val SpringSlowSpatialDamping = 0.84f
+    val SpringSlowSpatialStiffness = 240.0f
     val SpringSlowEffectsDamping = 1.0f
     val SpringSlowEffectsStiffness = 800.0f
 

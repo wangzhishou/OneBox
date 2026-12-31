@@ -327,7 +327,7 @@ private fun <T> GlassSegmentedButtonRowImpl(
     val indicatorScale = remember { Animatable(1f) }
 
     LaunchedEffect(selectedIndices) {
-        indicatorScale.snapTo(0.965f)
+        indicatorScale.snapTo(0.94f)
         indicatorScale.animateTo(
             targetValue = 1f,
             animationSpec = spatialSpec,
@@ -358,7 +358,7 @@ private fun <T> GlassSegmentedButtonRowImpl(
                             .layoutId(SEGMENT_INDICATOR_ID)
                             .graphicsLayer {
                                 scaleX = indicatorScale.value
-                                scaleY = 0.985f + (indicatorScale.value - 0.965f) / 0.035f * 0.015f
+                                scaleY = 0.975f + (indicatorScale.value - 0.94f) / 0.06f * 0.025f
                             }
                             .glassSelectionBackground(
                                 selected = true,
@@ -629,7 +629,7 @@ private fun GlassSegmentedButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressedScale by animateFloatAsState(
-        targetValue = if (enabled && isPressed) 0.97f else 1f,
+        targetValue = if (enabled && isPressed) 0.96f else 1f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "glassSegmentedButtonPressedScale",
     )

@@ -46,6 +46,7 @@ fun rememberTypography(
         Typography(
             fontFamily = fontRes.fontFamily
         ).withAppTitleScale()
+            .withOpticalTracking(isDenseScript = language in DenseScriptLanguages)
             .withLocalizedLineHeight(language)
     }
 }
@@ -75,6 +76,51 @@ private fun Typography.withAppTitleScale(): Typography = copy(
     titleSmallEmphasized = titleSmallEmphasized.copy(
         fontWeight = FontWeight.SemiBold,
     ),
+)
+
+/**
+ * 光学字距校准（借鉴 Deslopify 紧致排版美学）：
+ * - M3 默认在 titleMedium (+0.15sp)、labelLarge (+0.1sp)、bodyLarge (+0.5sp) 偏松散；
+ * - 英文/数字大标题与 UI 标签统一收紧负字距，提升现代紧凑感；
+ * - 中日韩密集文字仅在大标题轻微收紧（-0.01em ~ -0.02em），正文与控件归零（0sp），避免挤字。
+ */
+private fun Typography.withOpticalTracking(isDenseScript: Boolean): Typography {
+    val displayRatio = if (isDenseScript) -0.02f else -0.035f
+    val headlineRatio = if (isDenseScript) -0.015f else -0.025f
+    val titleLargeRatio = if (isDenseScript) -0.01f else -0.02f
+    val uiLabelRatio = if (isDenseScript) 0f else -0.01f
+    val bodyRatio = if (isDenseScript) 0f else -0.005f
+
+    return copy(
+        displayLarge = displayLarge.withTrackingRatio(displayRatio),
+        displayMedium = displayMedium.withTrackingRatio(displayRatio),
+        displaySmall = displaySmall.withTrackingRatio(displayRatio),
+        headlineLarge = headlineLarge.withTrackingRatio(headlineRatio),
+        headlineMedium = headlineMedium.withTrackingRatio(headlineRatio),
+        headlineSmall = headlineSmall.withTrackingRatio(headlineRatio),
+        titleLarge = titleLarge.withTrackingRatio(titleLargeRatio),
+        titleMedium = titleMedium.withTrackingRatio(uiLabelRatio),
+        titleSmall = titleSmall.withTrackingRatio(uiLabelRatio),
+        bodyLarge = bodyLarge.withTrackingRatio(bodyRatio),
+        bodyMedium = bodyMedium.withTrackingRatio(bodyRatio),
+        labelLarge = labelLarge.withTrackingRatio(uiLabelRatio),
+        displayLargeEmphasized = displayLargeEmphasized.withTrackingRatio(displayRatio),
+        displayMediumEmphasized = displayMediumEmphasized.withTrackingRatio(displayRatio),
+        displaySmallEmphasized = displaySmallEmphasized.withTrackingRatio(displayRatio),
+        headlineLargeEmphasized = headlineLargeEmphasized.withTrackingRatio(headlineRatio),
+        headlineMediumEmphasized = headlineMediumEmphasized.withTrackingRatio(headlineRatio),
+        headlineSmallEmphasized = headlineSmallEmphasized.withTrackingRatio(headlineRatio),
+        titleLargeEmphasized = titleLargeEmphasized.withTrackingRatio(titleLargeRatio),
+        titleMediumEmphasized = titleMediumEmphasized.withTrackingRatio(uiLabelRatio),
+        titleSmallEmphasized = titleSmallEmphasized.withTrackingRatio(uiLabelRatio),
+        bodyLargeEmphasized = bodyLargeEmphasized.withTrackingRatio(bodyRatio),
+        bodyMediumEmphasized = bodyMediumEmphasized.withTrackingRatio(bodyRatio),
+        labelLargeEmphasized = labelLargeEmphasized.withTrackingRatio(uiLabelRatio),
+    )
+}
+
+private fun TextStyle.withTrackingRatio(emRatio: Float): TextStyle = copy(
+    letterSpacing = if (emRatio == 0f) 0.sp else (fontSize.value * emRatio).sp,
 )
 
 private fun Typography.withLocalizedLineHeight(language: String): Typography {

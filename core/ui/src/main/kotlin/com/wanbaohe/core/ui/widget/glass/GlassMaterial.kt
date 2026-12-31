@@ -339,16 +339,16 @@ internal fun glassVeil(
         val rimBottomRight = rimBase.copy(
             alpha = (if (isLight) 0.56f else 0.20f) * rimStrength * controlRimScale,
         )
-        // 柔和浮起影：开了「卡片柔和阴影」后，凡是有完整轮廓的背景都要浮起来。
-        // 控件比大卡片再淡一档，避免一排芯片叠成脏边；深色底用更深的投影才分得开。
+        // Deslopify 光学有色柔和投影：浅色提升主题色相融合度（0.42f）并略降不透明度，
+        // 彻底告别发灰发脏的黑色单层投影，呈现通透瓷器感浮起层次。
         val ambientShadow = if (drawCardShadows && contour && enabled) {
             val alpha = when {
-                isLight && isControl -> 0.13f
-                isLight -> 0.16f
-                isControl -> 0.18f
-                else -> 0.22f
+                isLight && isControl -> 0.10f
+                isLight -> 0.13f
+                isControl -> 0.16f
+                else -> 0.20f
             }
-            lerp(scrimColor, surfaceTint, if (isLight) 0.24f else 0.06f).copy(alpha = alpha)
+            lerp(scrimColor, surfaceTint, if (isLight) 0.42f else 0.10f).copy(alpha = alpha)
         } else {
             Color.Transparent
         }
@@ -400,12 +400,12 @@ internal fun flatAmbientShadowColor(
     return remember(isControl, surface, scrimColor, surfaceTint) {
         val isLight = surface.luminance() > 0.5f
         val alpha = when {
-            isLight && isControl -> 0.12f
-            isLight -> 0.15f
-            isControl -> 0.18f
-            else -> 0.22f
+            isLight && isControl -> 0.10f
+            isLight -> 0.12f
+            isControl -> 0.16f
+            else -> 0.20f
         }
-        lerp(scrimColor, surfaceTint, if (isLight) 0.24f else 0.06f).copy(alpha = alpha)
+        lerp(scrimColor, surfaceTint, if (isLight) 0.42f else 0.10f).copy(alpha = alpha)
     }
 }
 
@@ -544,7 +544,8 @@ private fun Modifier.liquidGlassBackdrop(
 }
 
 /**
- * 柔影画在形状外侧，必须排在本层 clip / 液态采样之前。
+ * Deslopify 三层光学景深（极细冷色发丝轮廓 + 近距接触影 + 深层柔散环境光），
+ * 全部画在形状外侧（ClipOp.Difference）且缓存在 drawWithCache 中，半透明玻璃内部零发灰。
  * 发丝级细条（短边 < 16dp）不画，避免分割线变成一圈光晕。
  */
 private fun Modifier.ambientShadow(
@@ -557,44 +558,70 @@ private fun Modifier.ambientShadow(
         if (minSide < 16.dp) {
             return@drawWithCache onDrawBehind {}
         }
-        val blurRadiusPx: Float
-        val offsetYPx: Float
+        val contactBlurPx: Float
+        val contactOffsetYPx: Float
+        val ambientBlurPx: Float
+        val ambientOffsetYPx: Float
         val alphaScale: Float
         when {
             minSide >= 72.dp -> {
-                blurRadiusPx = 12.dp.toPx()
-                offsetYPx = 4.dp.toPx()
+                contactBlurPx = 2.5.dp.toPx()
+                contactOffsetYPx = 1.dp.toPx()
+                ambientBlurPx = 16.dp.toPx()
+                ambientOffsetYPx = 6.dp.toPx()
                 alphaScale = 1f
             }
             minSide >= 40.dp -> {
-                blurRadiusPx = 8.dp.toPx()
-                offsetYPx = 2.dp.toPx()
-                alphaScale = 0.85f
+                contactBlurPx = 2.dp.toPx()
+                contactOffsetYPx = 0.8.dp.toPx()
+                ambientBlurPx = 10.dp.toPx()
+                ambientOffsetYPx = 3.dp.toPx()
+                alphaScale = 0.86f
             }
             else -> {
-                blurRadiusPx = 6.dp.toPx()
-                offsetYPx = 1.5.dp.toPx()
+                contactBlurPx = 1.5.dp.toPx()
+                contactOffsetYPx = 0.5.dp.toPx()
+                ambientBlurPx = 7.dp.toPx()
+                ambientOffsetYPx = 2.dp.toPx()
                 alphaScale = 0.72f
             }
         }
         val outline = shape.createOutline(size, layoutDirection, this)
         val cardPath = Path().apply { addOutline(outline) }
-        val shadowPaint = Paint().apply {
+        val baseAlpha = shadowColor.alpha * alphaScale
+        val contactPaint = Paint().apply {
             nativePaint.apply {
                 isAntiAlias = true
-                color = shadowColor.copy(alpha = shadowColor.alpha * alphaScale).toArgb()
-                maskFilter = BlurMaskFilter(blurRadiusPx, BlurMaskFilter.Blur.NORMAL)
+                color = shadowColor.copy(alpha = (baseAlpha * 0.42f).coerceIn(0f, 1f)).toArgb()
+                maskFilter = BlurMaskFilter(contactBlurPx, BlurMaskFilter.Blur.NORMAL)
             }
         }
+        val ambientPaint = Paint().apply {
+            nativePaint.apply {
+                isAntiAlias = true
+                color = shadowColor.copy(alpha = (baseAlpha * 0.68f).coerceIn(0f, 1f)).toArgb()
+                maskFilter = BlurMaskFilter(ambientBlurPx, BlurMaskFilter.Blur.NORMAL)
+            }
+        }
+        val hairlineStroke = Stroke(width = 1.dp.toPx())
+        val hairlineColor = shadowColor.copy(alpha = (baseAlpha * 0.34f).coerceIn(0f, 0.06f))
         onDrawBehind {
             drawIntoCanvas { canvas ->
                 canvas.save()
                 // 只画在形状外侧，半透明玻璃内部不会发灰。
                 canvas.clipPath(cardPath, ClipOp.Difference)
-                canvas.translate(0f, offsetYPx)
-                canvas.drawPath(cardPath, shadowPaint)
+                canvas.save()
+                canvas.translate(0f, ambientOffsetYPx)
+                canvas.drawPath(cardPath, ambientPaint)
+                canvas.restore()
+                canvas.save()
+                canvas.translate(0f, contactOffsetYPx)
+                canvas.drawPath(cardPath, contactPaint)
+                canvas.restore()
                 canvas.restore()
             }
+            // 极淡冷色外发丝线（等价于 Deslopify 0 0 0 1.6px #0161970a），白底上界定轮廓而不生硬
+            drawOutline(outline = outline, color = hairlineColor, style = hairlineStroke)
         }
     }
 }
@@ -634,11 +661,24 @@ private fun Modifier.veilGlass(
                 null
             }
             val rimStroke = if (hasRim) Stroke(width = rimStrokeWidth) else null
+            // 顶部极细天光内高光（借鉴 Deslopify .circle-core inset 顶部反光），增强物理玻璃纵深感
+            val topSpecularBrush = if (hasRim && size.height >= 28.dp.toPx()) {
+                val specularHeight = (size.height * 0.16f).coerceAtMost(14.dp.toPx())
+                Brush.verticalGradient(
+                    0.0f to veil.rimTopLeft.copy(alpha = (veil.rimTopLeft.alpha * 0.24f).coerceAtMost(0.18f)),
+                    1.0f to Color.Transparent,
+                    startY = 0f,
+                    endY = specularHeight,
+                )
+            } else {
+                null
+            }
 
             onDrawWithContent {
                 if (veil.scrim.alpha > 0f) drawOutline(outline, veil.scrim)
                 if (veil.frost.alpha > 0f) drawOutline(outline, veil.frost)
                 if (veil.tint.alpha > 0f) drawOutline(outline, veil.tint)
+                if (topSpecularBrush != null) drawOutline(outline, topSpecularBrush)
                 drawContent()
                 if (rimOutline != null && rimBrush != null && rimStroke != null) {
                     translate(rimInset, rimInset) {
