@@ -30,6 +30,7 @@ dependencies {
     api(projects.core.base)
     api(projects.core.model)
     api(projects.core.theme)
+    implementation(projects.core.utils)
     api(projects.feature.common)
 }
 

@@ -20,8 +20,8 @@
 package com.wanbaohe.unitconverter.component
 
 import com.arkivanov.decompose.ComponentContext
-import java.text.DecimalFormatSymbols
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
+import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import com.wanbaohe.core.ui.utils.BaseComponent
 import com.wanbaohe.unitconverter.domain.CalculatorEvaluator
 import com.wanbaohe.unitconverter.domain.KinshipGender
@@ -129,7 +129,7 @@ class UnitConverterComponent @AssistedInject internal constructor(
 
     fun swapUnits() {
         _uiState.update { s ->
-            val decimalSeparator = DecimalFormatSymbols.getInstance().decimalSeparator
+            val decimalSeparator = LocaleUtils.getCurrentDecimalSeparator()
             val displayedResult = if (s.resultText.isNotEmpty()) s.resultText else s.inputText
             val newInput = if (decimalSeparator == '.') {
                 displayedResult

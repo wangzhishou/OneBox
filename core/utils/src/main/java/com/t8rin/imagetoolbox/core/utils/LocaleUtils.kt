@@ -26,6 +26,7 @@ package com.t8rin.imagetoolbox.core.utils
 import android.app.LocaleManager
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
+import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 object LocaleUtils {
@@ -80,6 +81,14 @@ object LocaleUtils {
         lockedTag?.let { return it }
         return computeLocaleTag().also { cachedTag = it }
     }
+
+    /**
+     * 返回与当前应用语言一致的小数分隔符。
+     * 不读 JVM 默认 locale：带 per-app locale 冷启动时 [Locale.getDefault]
+     * 可能与资源配置不一致，导致数字键盘与显示的小数点错位。
+     */
+    fun getCurrentDecimalSeparator(): Char =
+        DecimalFormatSymbols.getInstance(Locale.forLanguageTag(getCurrentLocaleTag())).decimalSeparator
 
     /**
      * 启动期锁定当前进程语言 tag（如国内渠道固定 "zh-CN"）。

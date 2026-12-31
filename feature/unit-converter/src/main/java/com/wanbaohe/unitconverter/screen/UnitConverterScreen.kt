@@ -19,7 +19,7 @@
 
 package com.wanbaohe.unitconverter.screen
 
-import java.text.DecimalFormatSymbols
+import com.t8rin.imagetoolbox.core.utils.LocaleUtils
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -232,7 +232,7 @@ private fun CalculatorTab(
     onEvaluate: () -> Unit,
 ) {
     var showHistory by remember { mutableStateOf(false) }
-    val decimalSeparator = remember { DecimalFormatSymbols.getInstance().decimalSeparator.toString() }
+    val decimalSeparator = remember { LocaleUtils.getCurrentDecimalSeparator().toString() }
 
     val keypadRows = remember(decimalSeparator) {
         listOf(
@@ -425,7 +425,7 @@ private fun ConverterTab(
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
     var keypadExpanded by remember { mutableStateOf(true) }
-    val decimalSeparator = remember { DecimalFormatSymbols.getInstance().decimalSeparator.toString() }
+    val decimalSeparator = remember { LocaleUtils.getCurrentDecimalSeparator().toString() }
 
     Column(modifier = modifier) {
         /* ── 可滚动内容 ── */
