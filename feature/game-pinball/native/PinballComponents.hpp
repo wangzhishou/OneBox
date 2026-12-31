@@ -11,14 +11,16 @@
 
 namespace onebox::pinball {
 
-inline constexpr float kClassicBallRadius = 11.0F;
-inline constexpr float kClassicEnlargedBallRadius = 17.5F;
+inline constexpr float kClassicBallRadius = 11.5F;
+inline constexpr float kClassicEnlargedBallRadius = 18.0F;
 inline constexpr float kDenseBallRadius = 8.0F;
-inline constexpr float kDenseEnlargedBallRadius = 10.2F;
+inline constexpr float kDenseEnlargedBallRadius = 10.5F;
 inline constexpr float kEnlargeDurationSeconds = 12.0F;
-inline constexpr std::size_t kMaxClassicBalls = 56;
-inline constexpr std::size_t kMaxFirstLevelBalls = 96;
-inline constexpr std::size_t kMaxDenseBalls = 84;
+inline constexpr float kPierceDurationSeconds = 6.5F;
+inline constexpr float kPaddleBoostDurationSeconds = 10.0F;
+inline constexpr std::size_t kMaxClassicBalls = 40;
+inline constexpr std::size_t kMaxFirstLevelBalls = 44;
+inline constexpr std::size_t kMaxDenseBalls = 48;
 inline constexpr std::size_t kBallTrailPoints = 6;
 inline constexpr std::size_t kMaxDelayedAudioNotes = 24;
 
@@ -49,6 +51,9 @@ enum class BrickEffect : std::uint32_t {
     Enlarge = 2,
     Armor = 3,
     Bomb = 4,
+    Laser = 5,
+    Pierce = 6,
+    Shield = 7,
 };
 
 struct PinballPalette {
@@ -97,6 +102,11 @@ struct DelayedAudioNote {
     bool active = false;
 };
 
+struct BrickVisual {
+    std::array<float, 4> color;
+    std::array<float, 4> accentColor;
+};
+
 struct PinballState {
     Entity sceneEntity = kInvalidEntity;
     Entity paddle = kInvalidEntity;
@@ -105,10 +115,16 @@ struct PinballState {
     Phase phaseBeforePause = Phase::Ready;
     std::uint32_t score = 0;
     std::uint32_t combo = 0;
+    std::uint32_t maxCombo = 0;
     std::uint32_t lives = 3;
     std::uint32_t level = 1;
     std::uint32_t remainingBricks = 0;
     std::uint32_t totalBricks = 0;
+    std::uint32_t shieldCharges = 0;
+    float shieldFlash = 0.0F;
+    float shieldGraceSeconds = 0.0F;
+    float paddleBoostSeconds = 0.0F;
+    float basePaddleHalfWidth = 144.0F;
     float paddleTargetX = 360.0F;
     float paddleTilt = 0.0F;
     float paddleDipY = 0.0F;
@@ -120,13 +136,14 @@ struct PinballState {
     bool soundMuted = false;
     bool fastForward = false;
     bool fullBleed = true;
-    std::uint32_t viewMode = 1U; // 0=2D, 1=2.5D, 2=3D
-    float perspectiveAmount = 0.22F;
-    float reliefAmount = 0.65F;
+    std::uint32_t viewMode = 0U; // 默认 0=2D（性能最优、极简锐利），支持 1=2.5D、2=3D
+    float perspectiveAmount = 0.0F;
+    float reliefAmount = 0.0F;
     float dynamicWorldMaxY = 1200.0F;
     float dynamicPaddleY = 1152.0F;
     float visualTime = 0.0F;
     float worldAgeSeconds = 0.0F;
+    float levelElapsedSeconds = 0.0F;
     float overlayDim = 0.0F;
     float targetOverlayDim = 0.0F;
     float winProgress = 0.0F;
@@ -137,6 +154,7 @@ struct PinballState {
     float audioCooldown = 0.0F;
     float wallAudioCooldown = 0.0F;
     float hapticCooldown = 0.0F;
+    float snapshotCooldown = 0.0F;
     std::uint32_t hapticSequence = 0;
     float hapticStrength = 0.0F;
     std::uint32_t lastComboMilestone = 0;
@@ -149,19 +167,28 @@ struct PinballState {
 
     // 瞄准光束预览
     float aimActive = 0.0F;
+    float aimOnPowerUp = 0.0F;
     float aimHitX = 360.0F;
     float aimHitY = 400.0F;
     std::uint32_t aimSegmentCount = 0;
     std::array<PinballAimSegment3D, Pinball3DScene::kMaxAimSegments> aimSegments{};
 
-    // 焦散涟漪、切面玻璃粒子与延迟琶音
+    // 焦散涟漪、十字棱光束、切面玻璃粒子与延迟琶音
     std::uint32_t rippleCursor = 0;
     std::array<PinballRipple3D, Pinball3DScene::kMaxRipples> ripples{};
+    std::uint32_t laserCursor = 0;
+    std::array<PinballLaserBeam3D, Pinball3DScene::kMaxLasers> lasers{};
     std::vector<SimPinballParticle> particles;
     std::array<DelayedAudioNote, kMaxDelayedAudioNotes> delayedNotes{};
     std::uint32_t randomState = 0x51C3A7E1U;
 
     PinballPalette palette{};
+    std::array<BrickVisual, 3> tileColors{};
+    float physicsHeightPx = 1000.0F;
+    float splitCooldown = 0.0F;
+    float paddleCooldown = 0.0F;
+    float bombAudioCooldown = 0.0F;
+    float laserAudioCooldown = 0.0F;
     StateSnapshot lastPublishedSnapshot{};
     bool hasPublishedSnapshot = false;
 };
@@ -169,6 +196,7 @@ struct PinballState {
 struct Ball {
     bool attached = true;
     float enlargeSeconds = 0.0F;
+    float pierceSeconds = 0.0F;
     float flash = 0.0F;
     float trailSampleAccum = 0.0F;
     std::uint32_t trailCount = 0;

@@ -27,8 +27,21 @@ OboeAudio::~OboeAudio() {
     stop();
 }
 
+void OboeAudio::clearReverb() {
+    for (auto& buf : combBufL_) buf.fill(0.0F);
+    for (auto& buf : combBufR_) buf.fill(0.0F);
+    combIdxL_.fill(0);
+    combIdxR_.fill(0);
+    combLpL_.fill(0.0F);
+    combLpR_.fill(0.0F);
+    masterLpL_ = 0.0F;
+    masterLpR_ = 0.0F;
+    smoothVoiceGain_ = 1.0F;
+}
+
 bool OboeAudio::start() {
     if (stream_) return true;
+    clearReverb();
     oboe::AudioStreamBuilder builder;
     const oboe::Result result = builder.setDirection(oboe::Direction::Output)
         ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
@@ -60,6 +73,7 @@ void OboeAudio::stop() {
     stream_->close();
     stream_.reset();
     for (auto& voice : voices_) voice = {};
+    clearReverb();
 }
 
 void OboeAudio::fadeAllVoices() {
@@ -84,18 +98,49 @@ void OboeAudio::startVoice(const AudioEvent& event) {
             return a.remaining < b.remaining;
         });
     }
+    // 旋律性琉璃音色注入 ±5 cents 微音高与 ±6% 力度人性化，消除电子机械感
+    const bool melodic = event.timbre == AudioTimbre::Bell
+        || event.timbre == AudioTimbre::Marimba
+        || event.timbre == AudioTimbre::Ceramic
+        || event.timbre == AudioTimbre::Harp;
+    const float pitchJitter = melodic ? (1.0F + nextNoise(noiseState_) * 0.0028F) : 1.0F;
+    const float ampJitter = melodic ? (1.0F + nextNoise(noiseState_) * 0.055F) : 1.0F;
+
     const float panAngle = (std::clamp(event.pan, -1.0F, 1.0F) * 0.5F + 0.5F) * kHalfPi;
     voice->phase = 0.0F;
     voice->phaseDetune = 0.0F;
-    voice->startFreq = std::clamp(event.frequency, 24.0F, 12000.0F);
-    voice->endFreq = event.endFrequency > 0.0F ? std::clamp(event.endFrequency, 20.0F, 12000.0F) : 0.0F;
-    voice->amplitude = std::clamp(event.amplitude, 0.0F, 0.85F);
+    voice->startFreq = std::clamp(event.frequency * pitchJitter, 24.0F, 12000.0F);
+    voice->endFreq = event.endFrequency > 0.0F ? std::clamp(event.endFrequency * pitchJitter, 20.0F, 12000.0F) : 0.0F;
+    voice->amplitude = std::clamp(event.amplitude * ampJitter, 0.0F, 0.85F);
     voice->gainL = std::cos(panAngle);
     voice->gainR = std::sin(panAngle);
     voice->lpNoise = 0.0F;
     voice->timbre = event.timbre;
     voice->remaining = std::max(1, static_cast<int32_t>(event.durationSeconds * static_cast<float>(sampleRate_)));
     voice->total = voice->remaining;
+}
+
+float OboeAudio::processReverbChannel(
+    std::array<std::array<float, 1664>, 4>& buffers,
+    const std::array<int, 4>& lengths,
+    std::array<int, 4>& indices,
+    std::array<float, 4>& lowpass,
+    float input
+) {
+    float sum = 0.0F;
+    for (std::size_t k = 0; k < 4; ++k) {
+        auto& buf = buffers[k];
+        int idx = indices[k];
+        const float out = buf[static_cast<std::size_t>(idx)];
+        const float lp = out * 0.46F + lowpass[k] * 0.54F;
+        lowpass[k] = lp;
+        buf[static_cast<std::size_t>(idx)] = input + lp * 0.60F;
+        ++idx;
+        if (idx >= lengths[k]) idx = 0;
+        indices[k] = idx;
+        sum += out;
+    }
+    return sum * 0.25F;
 }
 
 oboe::DataCallbackResult OboeAudio::onAudioReady(
@@ -129,12 +174,11 @@ oboe::DataCallbackResult OboeAudio::onAudioReady(
 
             switch (voice.timbre) {
                 case AudioTimbre::Bell: {
-                    // 光学晶体钟：极快起音 + 指数柔衰减 + 轻盈高次玻璃泛音
                     const float attack = std::min(1.0F, progress * 90.0F);
-                    const float decay = std::exp(-progress * 4.6F);
+                    const float decay = std::exp(-progress * 4.5F);
                     const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
                     const float env = attack * decay * tail * voice.amplitude;
-                    const float shimmer = std::exp(-progress * 10.5F);
+                    const float shimmer = std::exp(-progress * 10.0F);
                     const float s = (std::sin(voice.phase) * 0.72F
                         + std::sin(voice.phase * 2.0F) * 0.22F * shimmer
                         + std::sin(voice.phase * 3.01F) * 0.10F * shimmer) * env;
@@ -143,7 +187,6 @@ oboe::DataCallbackResult OboeAudio::onAudioReady(
                     break;
                 }
                 case AudioTimbre::Pad: {
-                    // 温润立体声铺底和弦：慢起音 + 余弦收尾 + 左右微失谐空间感
                     const float attack = std::min(1.0F, progress * 4.2F);
                     const float release = std::min(1.0F, (1.0F - progress) * 2.8F);
                     const float env = attack * release * voice.amplitude;
@@ -155,7 +198,6 @@ oboe::DataCallbackResult OboeAudio::onAudioReady(
                     break;
                 }
                 case AudioTimbre::Bass: {
-                    // 柔和低音脉冲：基频饱满 + 谐波随时间快速收暗模拟低通滤波
                     const float attack = std::min(1.0F, progress * 65.0F);
                     const float decay = std::exp(-progress * 3.4F);
                     const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
@@ -168,7 +210,6 @@ oboe::DataCallbackResult OboeAudio::onAudioReady(
                     break;
                 }
                 case AudioTimbre::Impact: {
-                    // 护盾震爆/碰撞：下潜低频共鸣 + 低通玻璃微气声
                     const float attack = std::min(1.0F, progress * 120.0F);
                     const float decay = std::exp(-progress * 5.2F);
                     const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
@@ -182,45 +223,71 @@ oboe::DataCallbackResult OboeAudio::onAudioReady(
                     break;
                 }
                 case AudioTimbre::Tick: {
-                    // 极轻玻璃节拍点：短促高频敲击 + 轻柔高通微尘
-                    const float attack = std::min(1.0F, progress * 160.0F);
-                    const float decay = std::exp(-progress * 9.5F);
+                    // 温润轻木/玻璃轻触，去刺耳高通白噪
+                    const float attack = std::min(1.0F, progress * 140.0F);
+                    const float decay = std::exp(-progress * 10.5F);
                     const float env = attack * decay * voice.amplitude;
-                    const float rawN = nextNoise(noiseState_);
-                    const float hp = rawN - voice.lpNoise;
-                    voice.lpNoise += (rawN - voice.lpNoise) * 0.35F;
-                    const float s = (std::sin(voice.phase) * 0.55F + hp * 0.28F) * env;
+                    const float s = (std::sin(voice.phase) * 0.82F
+                        + std::sin(voice.phase * 2.0F) * 0.14F * std::exp(-progress * 18.0F)) * env;
                     sampleL = s * voice.gainL;
                     sampleR = s * voice.gainR;
                     break;
                 }
                 case AudioTimbre::Marimba: {
-                    // 温润水晶木琴：饱满基频 + 极短 4 倍频敲击瞬态 + 柔和二次泛音
-                    const float attack = std::min(1.0F, progress * 110.0F);
-                    const float decay = std::exp(-progress * 4.4F);
+                    // 温润木琴：饱满基频 + 柔和二次泛音，极轻瞬态不刺耳
+                    const float attack = std::min(1.0F, progress * 95.0F);
+                    const float decay = std::exp(-progress * 4.5F);
                     const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
                     const float env = attack * decay * tail * voice.amplitude;
-                    const float strike = std::exp(-progress * 26.0F);
-                    const float shimmer = std::exp(-progress * 9.0F);
-                    const float s = (std::sin(voice.phase) * 0.78F
+                    const float strike = std::exp(-progress * 30.0F);
+                    const float shimmer = std::exp(-progress * 10.0F);
+                    const float s = (std::sin(voice.phase) * 0.84F
                         + std::sin(voice.phase * 2.0F) * 0.14F * shimmer
-                        + std::sin(voice.phase * 4.0F) * 0.24F * strike) * env;
+                        + std::sin(voice.phase * 3.0F) * 0.10F * strike) * env;
                     sampleL = s * voice.gainL;
                     sampleR = s * voice.gainR;
                     break;
                 }
                 case AudioTimbre::Ceramic: {
-                    // 清脆釉瓷/琉璃触击：基频 + 2.756x 非谐玻璃泛音 + 极短微滤噪点击
-                    const float attack = std::min(1.0F, progress * 180.0F);
-                    const float decay = std::exp(-progress * 8.2F);
+                    // 温润釉瓷触击：柔和二次谐波，去除尖锐非谐高频啸叫
+                    const float attack = std::min(1.0F, progress * 150.0F);
+                    const float decay = std::exp(-progress * 8.5F);
                     const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
                     const float env = attack * decay * tail * voice.amplitude;
-                    const float rawN = nextNoise(noiseState_);
-                    voice.lpNoise += (rawN - voice.lpNoise) * 0.28F;
-                    const float clickEnv = std::exp(-progress * 32.0F);
-                    const float s = (std::sin(voice.phase) * 0.62F
-                        + std::sin(voice.phase * 2.756F) * 0.26F * std::exp(-progress * 14.0F)
-                        + voice.lpNoise * 0.24F * clickEnv) * env;
+                    const float s = (std::sin(voice.phase) * 0.78F
+                        + std::sin(voice.phase * 2.0F) * 0.18F * std::exp(-progress * 14.0F)) * env;
+                    sampleL = s * voice.gainL;
+                    sampleR = s * voice.gainR;
+                    break;
+                }
+                case AudioTimbre::PrismBeam: {
+                    // 柔和晶体光束：温暖五度+八度谐波扫频，零刺耳高频噪
+                    const float attack = std::min(1.0F, progress * 110.0F);
+                    const float decay = std::exp(-progress * 4.4F);
+                    const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
+                    const float env = attack * decay * tail * voice.amplitude;
+                    const float sL = (std::sin(voice.phase) * 0.68F
+                        + std::sin(voice.phase * 1.5F) * 0.22F * std::exp(-progress * 6.0F)
+                        + std::sin(voice.phase * 2.0F) * 0.10F * std::exp(-progress * 9.0F)) * env;
+                    const float sR = (std::sin(voice.phaseDetune) * 0.68F
+                        + std::sin(voice.phaseDetune * 1.5F) * 0.22F * std::exp(-progress * 6.0F)
+                        + std::sin(voice.phaseDetune * 2.0F) * 0.10F * std::exp(-progress * 9.0F)) * env;
+                    sampleL = sL * voice.gainL;
+                    sampleR = sR * voice.gainR;
+                    voice.phaseDetune = wrapPhase(voice.phaseDetune + step * 1.0038F);
+                    break;
+                }
+                case AudioTimbre::Harp: {
+                    // 竖琴/琉璃拨弦：清亮二次与三次泛音迅速软化，余韵温润绵长
+                    const float attack = std::min(1.0F, progress * 120.0F);
+                    const float decay = std::exp(-progress * 3.6F);
+                    const float tail = std::min(1.0F, static_cast<float>(voice.remaining) * invReleaseClassic);
+                    const float env = attack * decay * tail * voice.amplitude;
+                    const float h2 = std::exp(-progress * 6.5F);
+                    const float h3 = std::exp(-progress * 12.0F);
+                    const float s = (std::sin(voice.phase) * 0.72F
+                        + std::sin(voice.phase * 2.0F) * 0.24F * h2
+                        + std::sin(voice.phase * 3.0F) * 0.12F * h3) * env;
                     sampleL = s * voice.gainL;
                     sampleR = s * voice.gainR;
                     break;
@@ -244,10 +311,26 @@ oboe::DataCallbackResult OboeAudio::onAudioReady(
         }
     }
 
-    // 柔和软限幅（tanh 近似），多声部叠加永不削波爆音
-    for (int32_t index = 0; index < numFrames * 2; ++index) {
-        const float x = output[index];
-        output[index] = x / (1.0F + std::abs(x) * 0.32F);
+    // 多声部自动增益均衡 + 柔顺低通滤波（约 3.6kHz 滚降，根治 Pad 扬声器多球刺耳啸叫）+ 立体声轻混响
+    int activeVoices = 0;
+    for (const auto& voice : voices_) {
+        if (voice.remaining > 0) ++activeVoices;
+    }
+    const float targetGain = 1.0F / std::sqrt(std::max(1.0F, static_cast<float>(activeVoices) * 0.52F));
+    const float lpAlpha = std::clamp(22000.0F * invSr, 0.25F, 0.48F);
+
+    for (int32_t frame = 0; frame < numFrames; ++frame) {
+        smoothVoiceGain_ += (targetGain - smoothVoiceGain_) * 0.008F;
+        const float dryL = output[frame * 2] * smoothVoiceGain_;
+        const float dryR = output[frame * 2 + 1] * smoothVoiceGain_;
+        const float wetL = processReverbChannel(combBufL_, kCombLenL, combIdxL_, combLpL_, dryL * 0.80F + dryR * 0.20F);
+        const float wetR = processReverbChannel(combBufR_, kCombLenR, combIdxR_, combLpR_, dryR * 0.80F + dryL * 0.20F);
+        const float rawL = dryL + wetL * 0.11F;
+        const float rawR = dryR + wetR * 0.11F;
+        masterLpL_ += (rawL - masterLpL_) * lpAlpha;
+        masterLpR_ += (rawR - masterLpR_) * lpAlpha;
+        output[frame * 2] = std::tanh(masterLpL_ * 1.10F) * 0.86F;
+        output[frame * 2 + 1] = std::tanh(masterLpR_ * 1.10F) * 0.86F;
     }
     return oboe::DataCallbackResult::Continue;
 }

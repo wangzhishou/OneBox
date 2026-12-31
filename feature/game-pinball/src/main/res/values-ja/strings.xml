@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">拡大 12秒</string>
     <string name="pinball_legend_bomb_short">爆破</string>
     <string name="pinball_legend_armor_short">3耐久装甲</string>
-    <string name="pinball_level_name_1">プリズム織錦</string>
-    <string name="pinball_level_name_2">静寂の中庭</string>
-    <string name="pinball_level_name_3">狭門のアーチ</string>
-    <string name="pinball_level_name_4">双錠の前室</string>
-    <string name="pinball_level_name_5">回廊の迷宮</string>
-    <string name="pinball_level_name_6">三叉の秘庫</string>
-    <string name="pinball_level_name_7">円環の要塞</string>
-    <string name="pinball_level_name_8">双城の終章</string>
     <string name="pinball_view_mode_switch">視点モード：%1$s</string>
+    <string name="pinball_pierce_active">貫通 · %1$d秒</string>
+    <string name="pinball_legend_laser_short">クロス光線</string>
+    <string name="pinball_legend_pierce_short">貫通 6秒</string>
+    <string name="pinball_legend_shield_short">底面シールド</string>
 </resources>

@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Crecer 12 s</string>
     <string name="pinball_legend_bomb_short">Bomba</string>
     <string name="pinball_legend_armor_short">Blindaje ×3</string>
-    <string name="pinball_level_name_1">Tapiz Prisma</string>
-    <string name="pinball_level_name_2">Patio Sereno</string>
-    <string name="pinball_level_name_3">Arco Estrecho</string>
-    <string name="pinball_level_name_4">Doble Cerrojo</string>
-    <string name="pinball_level_name_5">Laberinto</string>
-    <string name="pinball_level_name_6">Bóveda Tridente</string>
-    <string name="pinball_level_name_7">Núcleo Orbital</string>
-    <string name="pinball_level_name_8">Doble Ciudadela</string>
     <string name="pinball_view_mode_switch">Vista: %1$s</string>
+    <string name="pinball_pierce_active">Perforación · %1$ds</string>
+    <string name="pinball_legend_laser_short">Haz cruzado</string>
+    <string name="pinball_legend_pierce_short">Perfora 6s</string>
+    <string name="pinball_legend_shield_short">Escudo base</string>
 </resources>

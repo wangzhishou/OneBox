@@ -18,10 +18,11 @@ internal class GameHaptics(context: Context) {
         if (!vibrator.hasVibrator()) return
         val amount = strength.coerceIn(0.05f, 1f)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val primitive = if (amount > 0.65f) {
-                VibrationEffect.Composition.PRIMITIVE_CLICK
-            } else {
-                VibrationEffect.Composition.PRIMITIVE_TICK
+            val primitive = when {
+                amount > 0.72f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> VibrationEffect.Composition.PRIMITIVE_THUD
+                amount > 0.45f -> VibrationEffect.Composition.PRIMITIVE_CLICK
+                amount < 0.25f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> VibrationEffect.Composition.PRIMITIVE_LOW_TICK
+                else -> VibrationEffect.Composition.PRIMITIVE_TICK
             }
             if (vibrator.arePrimitivesSupported(primitive).firstOrNull() == true) {
                 vibrator.vibrate(

@@ -44,7 +44,7 @@ class PinballComponent @AssistedInject internal constructor(
         PinballUiState(
             bestScore = mkv.decodeInt(KEY_BEST_SCORE, 0),
             soundMuted = mkv.decodeBool(KEY_SOUND_MUTED, false),
-            viewMode = PinballViewMode.fromCode(mkv.decodeInt(KEY_VIEW_MODE, PinballViewMode.Mode25D.code)),
+            viewMode = PinballViewMode.fromCode(mkv.decodeInt(KEY_VIEW_MODE, PinballViewMode.Mode2D.code)),
             clearedLevelsMask = mkv.decodeInt(KEY_CLEARED_LEVELS_MASK, 0) and PINBALL_ALL_LEVELS_MASK,
             totalLevelClears = mkv.decodeInt(KEY_TOTAL_LEVEL_CLEARS, 0),
             fullClearCount = mkv.decodeInt(KEY_FULL_CLEAR_COUNT, 0),
@@ -80,17 +80,19 @@ class PinballComponent @AssistedInject internal constructor(
         safeTopNorm: Float,
         safeBottomNorm: Float,
         fullBleed: Boolean,
+        physicsHeightPx: Float,
     ) {
         if (widthPx <= 0f || heightPx <= 0f) return
-        val key = "${widthPx.toInt()}x${heightPx.toInt()}:${(safeTopNorm * 1000).toInt()}:${(safeBottomNorm * 1000).toInt()}:$fullBleed"
+        val key = "${widthPx.toInt()}x${heightPx.toInt()}:${(safeTopNorm * 1000).toInt()}:${(safeBottomNorm * 1000).toInt()}:$fullBleed:$physicsHeightPx"
         if (key == lastViewportKey) return
         lastViewportKey = key
-        val payload = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN).apply {
+        val payload = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN).apply {
             putFloat(widthPx)
             putFloat(heightPx)
             putFloat(safeTopNorm)
             putFloat(safeBottomNorm)
             putFloat(if (fullBleed) 1f else 0f)
+            putFloat(physicsHeightPx)
         }
         engineController.dispatch(GAME_COMMAND_VIEWPORT, payload.array())
     }
@@ -187,10 +189,12 @@ class PinballComponent @AssistedInject internal constructor(
                 score = score,
                 bestScore = bestScore,
                 combo = snapshot.integers[1],
+                maxCombo = snapshot.integers[13],
                 lives = snapshot.integers[2],
                 remainingBricks = snapshot.integers[3],
                 totalBricks = totalBricks,
                 level = level,
+                levelElapsedSeconds = snapshot.integers[14].coerceAtLeast(0),
                 phase = phase,
                 awaitingInitialStart = snapshot.integers[8] != 0,
                 fastForward = snapshot.integers[10] != 0,
@@ -199,6 +203,8 @@ class PinballComponent @AssistedInject internal constructor(
                 ballCount = snapshot.integers[6].coerceAtLeast(1),
                 enlargedBallCount = snapshot.integers[7],
                 enlargeSeconds = snapshot.floats[1].coerceAtLeast(0f),
+                pierceSeconds = snapshot.floats[2].coerceAtLeast(0f),
+                shieldCharges = snapshot.integers[12].coerceAtLeast(0),
                 clearedLevelsMask = clearedMask,
                 totalLevelClears = totalClears,
                 fullClearCount = fullClears,

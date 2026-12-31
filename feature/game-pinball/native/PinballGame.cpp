@@ -132,7 +132,8 @@ void addBrick(
     auto& collider = registry.add<BoxCollider>(brickEntity);
     collider.halfSize = size * 0.5F;
     collider.restitution = 0.98F;
-    collider.layer = 4;
+    // 1 血砖归属 layer 4（可被穿透彗星直穿）；多血装甲/硬化砖归属 layer 8（保持实体反弹）
+    collider.layer = hitPoints > 1 ? 8U : 4U;
     registry.add<Brick>(brickEntity) = Brick{
         hitPoints,
         hitPoints,
@@ -283,73 +284,113 @@ void instantiateDenseGrid(EngineContext& context, const DenseGrid& grid) {
     }
 }
 
-// 第 1 关：织锦初鸣（轻松解压爽关：68 枚对称脉冲分裂核心 + 12 枚连锁炸弹 + 14 枚变大晶块，首球即爆满屏 96 球风暴）
+// 第 1 关：光瀑圣殿（16×18 雕花大晶块漏斗阵，~274 块大晶块 + 84 枚高连锁宝石道具 + 3 条 V 型直通光廊 + 开局自带护盾）
 void buildFirstLevel(EngineContext& context) {
-    constexpr int rows = 24;
-    constexpr int cols = 24;
-    constexpr float pitchX = 27.6F;
-    constexpr float pitchY = 23.4F;
+    constexpr int rows = 18;
+    constexpr int cols = 16;
+    constexpr float pitchX = 44.0F;
+    constexpr float pitchY = 31.2F;
     constexpr float originX = 360.0F - (cols - 1) * 0.5F * pitchX;
     constexpr float originY = 148.0F;
-    constexpr Vec2 brickSize{24.6F, 20.6F};
+    constexpr Vec2 brickSize{41.2F, 28.4F};
 
-    constexpr std::array<std::array<int, 2>, 68> splitCells{{
-        // 底部宽容迎击新月带（随便怎么发都能 2 秒引爆多球爽感）
-        {{23, 5}}, {{23, 8}}, {{23, 11}}, {{23, 12}}, {{23, 15}}, {{23, 18}},
-        {{22, 7}}, {{22, 10}}, {{22, 13}}, {{22, 16}},
-        {{21, 3}}, {{21, 6}}, {{21, 9}}, {{21, 11}}, {{21, 12}}, {{21, 14}}, {{21, 17}}, {{21, 20}},
-        {{19, 4}}, {{19, 8}}, {{19, 11}}, {{19, 12}}, {{19, 15}}, {{19, 19}},
-        // 下半区钻石翼
-        {{17, 2}}, {{17, 6}}, {{17, 10}}, {{17, 13}}, {{17, 17}}, {{17, 21}},
-        {{15, 5}}, {{15, 8}}, {{15, 15}}, {{15, 18}},
-        {{14, 3}}, {{14, 10}}, {{14, 13}}, {{14, 20}},
-        // 中央核心花瓣
-        {{12, 4}}, {{12, 8}}, {{12, 11}}, {{12, 12}}, {{12, 15}}, {{12, 19}},
-        {{10, 6}}, {{10, 9}}, {{10, 14}}, {{10, 17}},
-        {{9, 3}}, {{9, 11}}, {{9, 12}}, {{9, 20}},
-        // 上半区扩散阵
-        {{7, 5}}, {{7, 8}}, {{7, 15}}, {{7, 18}},
-        {{5, 3}}, {{5, 7}}, {{5, 11}}, {{5, 12}}, {{5, 16}}, {{5, 20}},
-        {{3, 5}}, {{3, 9}}, {{3, 14}}, {{3, 18}},
-        {{1, 11}}, {{1, 12}},
+    auto isCarvedVoid = [](int r, int c) {
+        // 顶部柔和倒角王冠
+        if (r == 0 && (c <= 1 || c >= 14)) return true;
+        if (r == 1 && (c == 0 || c == 15)) return true;
+        // 底部三条 V 型迎击导流通道（任意角度发射 2 秒内直钻核心）
+        if (r == 17 && (c == 2 || c == 3 || c == 7 || c == 8 || c == 12 || c == 13)) return true;
+        if (r == 16 && (c == 7 || c == 8)) return true;
+        return false;
+    };
+
+    constexpr std::array<std::array<int, 2>, 38> splitCells{{
+        // 三处 V 型通道迎击口
+        {{16, 1}}, {{16, 4}}, {{16, 6}}, {{16, 9}}, {{16, 11}}, {{16, 14}},
+        {{15, 2}}, {{15, 7}}, {{15, 13}},
+        {{14, 5}}, {{14, 10}},
+        // 下半翼分裂阵列
+        {{12, 1}}, {{12, 4}}, {{12, 7}}, {{12, 8}}, {{12, 11}}, {{12, 14}},
+        {{10, 3}}, {{10, 6}}, {{10, 9}}, {{10, 12}},
+        // 中央核心晶簇
+        {{8, 2}}, {{8, 5}}, {{8, 10}}, {{8, 13}},
+        {{7, 7}}, {{7, 8}},
+        {{6, 1}}, {{6, 4}}, {{6, 11}}, {{6, 14}},
+        // 顶冠爆发链
+        {{4, 3}}, {{4, 7}}, {{4, 8}}, {{4, 12}},
+        {{2, 5}}, {{2, 10}},
+        {{1, 7}},
     }};
-    constexpr std::array<std::array<int, 2>, 14> enlargeCells{{
-        {{20, 2}}, {{20, 10}}, {{20, 13}}, {{20, 21}},
-        {{16, 4}}, {{16, 19}},
-        {{12, 6}}, {{12, 17}},
-        {{8, 2}}, {{8, 11}}, {{8, 12}}, {{8, 21}},
-        {{4, 6}}, {{4, 17}},
+    constexpr std::array<std::array<int, 2>, 14> bombCells{{
+        {{14, 3}}, {{14, 12}},
+        {{13, 8}},
+        {{11, 5}}, {{11, 10}},
+        {{9, 2}}, {{9, 7}}, {{9, 8}}, {{9, 13}},
+        {{6, 6}}, {{6, 9}},
+        {{3, 4}}, {{3, 11}},
+        {{2, 7}},
     }};
-    constexpr std::array<std::array<int, 2>, 12> bombCells{{
-        {{20, 7}}, {{20, 16}},
-        {{16, 11}}, {{16, 12}},
-        {{13, 4}}, {{13, 19}},
-        {{11, 11}}, {{11, 12}},
-        {{6, 4}}, {{6, 19}},
-        {{6, 11}}, {{6, 12}},
+    constexpr std::array<std::array<int, 2>, 10> laserCells{{
+        {{15, 5}}, {{15, 10}},
+        {{13, 7}},
+        {{10, 1}}, {{10, 14}},
+        {{8, 7}}, {{8, 8}},
+        {{5, 4}}, {{5, 11}},
+        {{3, 8}},
+    }};
+    constexpr std::array<std::array<int, 2>, 10> pierceCells{{
+        {{16, 2}}, {{16, 13}},
+        {{15, 8}},
+        {{13, 2}}, {{13, 13}},
+        {{11, 7}}, {{11, 8}},
+        {{7, 3}}, {{7, 12}},
+        {{4, 5}},
+    }};
+    constexpr std::array<std::array<int, 2>, 8> enlargeCells{{
+        {{15, 3}}, {{15, 12}},
+        {{11, 2}}, {{11, 13}},
+        {{7, 5}}, {{7, 10}},
+        {{4, 10}}, {{2, 8}},
+    }};
+    constexpr std::array<std::array<int, 2>, 4> shieldCells{{
+        {{16, 5}}, {{16, 10}},
+        {{9, 4}}, {{9, 11}},
     }};
 
     for (int row = 0; row < rows; ++row) {
         for (int col = 0; col < cols; ++col) {
+            if (isCarvedVoid(row, col)) continue;
             const Vec2 position{originX + col * pitchX, originY + row * pitchY};
-            // 对称菱形水波纹三阶色彩织锦
-            const float dist = std::abs(static_cast<float>(row) - 11.5F) + std::abs(static_cast<float>(col) - 11.5F);
-            const std::uint8_t variant = static_cast<std::uint8_t>(static_cast<int>(dist / 4.2F) % 3);
+            // 对称菱形水波纹三阶清透琉璃织锦
+            const float dist = std::abs(static_cast<float>(row) - 8.5F) + std::abs(static_cast<float>(col) - 7.5F);
+            const std::uint8_t variant = static_cast<std::uint8_t>(static_cast<int>(dist / 3.4F) % 3);
 
-            BrickEffect effect = BrickEffect::Normal;
             auto matches = [row, col](const auto& list) {
                 return std::any_of(list.begin(), list.end(), [row, col](const auto& cell) {
                     return cell[0] == row && cell[1] == col;
                 });
             };
-            if (matches(bombCells)) {
+            BrickEffect effect = BrickEffect::Normal;
+            std::uint32_t score = 90;
+            if (matches(laserCells)) {
+                effect = BrickEffect::Laser;
+                score = 200;
+            } else if (matches(bombCells)) {
                 effect = BrickEffect::Bomb;
+                score = 180;
+            } else if (matches(pierceCells)) {
+                effect = BrickEffect::Pierce;
+                score = 160;
+            } else if (matches(shieldCells)) {
+                effect = BrickEffect::Shield;
+                score = 150;
             } else if (matches(enlargeCells)) {
                 effect = BrickEffect::Enlarge;
+                score = 140;
             } else if (matches(splitCells)) {
                 effect = BrickEffect::Split;
+                score = 140;
             }
-            const std::uint32_t score = effect == BrickEffect::Bomb ? 160 : (effect == BrickEffect::Normal ? 80 : 120);
             addBrick(context, position, effect, 1, score, brickSize, variant);
         }
     }
@@ -812,7 +853,9 @@ const PinballRegistrar registrar;
 
 void PinballGame::onAttach(EngineContext& context) {
     context.audioEnabled = true;
-    context.grid().configure({kWorldWidth, kWorldHeight}, 36.0F);
+    context.enableDefaultParticles = false;
+    context.grid().configure({kWorldWidth, kWorldHeight}, 42.0F);
+    context.grid().setIncrementalStatic(true);
     context.gravity = {0.0F, 14.0F};
     context.events().subscribe<PaddleControlTag>();
     context.events().subscribe<BrickHitTag>();
@@ -820,17 +863,19 @@ void PinballGame::onAttach(EngineContext& context) {
     context.events().subscribe<HapticsTag>();
     context.events().subscribe<CameraTag>();
     context.systems().addPrePhysics(paddleControlSystem);
-    context.systems().addPrePhysics(aimPreviewSystem);
     context.systems().addPrePhysics(ballMotionSystem);
     context.systems().addPostPhysics(paddleBounceSystem);
     context.systems().addPostPhysics(brickHitSystem);
+    // Resolve collision timbres while destroyed bricks still have their components.
+    context.systems().addPostPhysics(pentatonicAudioSystem);
     context.systems().addPostPhysics(brickCleanupSystem);
     context.systems().addPostPhysics(roundSystem);
-    context.systems().addPostPhysics(pentatonicAudioSystem);
     context.systems().addPostPhysics(hapticsSystem);
     context.systems().addPostPhysics(cameraSystem);
-    context.systems().addPostPhysics(renderSceneSystem);
-    context.systems().addPostPhysics(snapshotSystem);
+    // 仅在每显示帧渲染前执行一次场景与快照同步，彻底解耦 120Hz 物理多步更新
+    context.systems().addPreRender(aimPreviewSystem);
+    context.systems().addPreRender(renderSceneSystem);
+    context.systems().addPreRender(snapshotSystem);
 }
 
 void PinballGame::onStart(EngineContext& context) {
@@ -934,17 +979,17 @@ void PinballGame::onCommand(EngineContext& context, const Command& command) {
     }
 
     if (command.type == kGameCommandViewport) {
-        if (command.payloadSize >= 16U) {
+        if (command.payloadSize >= 24U) {
             gameState->viewportWidth = std::max(1.0F, readFloat(command, 0));
             gameState->viewportHeight = std::max(1.0F, readFloat(command, 4));
-            gameState->safeTopNorm = std::clamp(readFloat(command, 8), 0.0F, 0.35F);
-            gameState->safeBottomNorm = std::clamp(readFloat(command, 12), 0.0F, 0.35F);
-            if (command.payloadSize >= 20U) {
-                gameState->fullBleed = readFloat(command, 16) > 0.5F;
-            } else {
-                gameState->fullBleed = gameState->viewportHeight >= gameState->viewportWidth;
+            gameState->safeTopNorm = std::clamp(readFloat(command, 8), 0.0F, 0.45F);
+            gameState->safeBottomNorm = std::clamp(readFloat(command, 12), 0.0F, 0.45F);
+            gameState->fullBleed = readFloat(command, 16) > 0.5F;
+            gameState->physicsHeightPx = std::max(1.0F, readFloat(command, 20));
+            // Rotating a live or paused game must not move the loss line through a ball.
+            if (gameState->phase == Phase::Ready && gameState->awaitingInitialStart) {
+                updateDynamicBounds(*gameState);
             }
-            updateDynamicBounds(*gameState);
         }
         return;
     }
@@ -1102,11 +1147,12 @@ void PinballGame::buildWorld(
     PinballPalette palette;
     bool soundMuted = false;
     bool fullBleed = true;
-    std::uint32_t viewMode = 1U;
-    float perspectiveAmount = 0.22F;
-    float reliefAmount = 0.65F;
+    std::uint32_t viewMode = 0U;
+    float perspectiveAmount = 0.0F;
+    float reliefAmount = 0.0F;
     float viewportW = 720.0F;
     float viewportH = 1280.0F;
+    float physicsHeight = 1000.0F;
     float safeTop = 0.10F;
     float safeBottom = 0.12F;
     float visualTime = 0.0F;
@@ -1121,6 +1167,7 @@ void PinballGame::buildWorld(
         reliefAmount = current->reliefAmount;
         viewportW = current->viewportWidth;
         viewportH = current->viewportHeight;
+        physicsHeight = current->physicsHeightPx;
         safeTop = current->safeTopNorm;
         safeBottom = current->safeBottomNorm;
         visualTime = current->visualTime;
@@ -1146,20 +1193,23 @@ void PinballGame::buildWorld(
     gameState.reliefAmount = reliefAmount;
     gameState.viewportWidth = viewportW;
     gameState.viewportHeight = viewportH;
+    gameState.physicsHeightPx = physicsHeight;
     gameState.safeTopNorm = safeTop;
     gameState.safeBottomNorm = safeBottom;
     gameState.visualTime = visualTime;
     gameState.overlayDim = overlayDim;
     gameState.targetOverlayDim = targetOverlayDim;
     gameState.awaitingInitialStart = awaitingInitialStart;
+    gameState.shieldCharges = level == 1U ? 1U : 0U;
     gameState.paddleTargetX = initialPaddleXForLevel(level);
     gameState.aimAngle = initialAimAngleForLevel(level);
     updateDynamicBounds(gameState);
     for (auto& rip : gameState.ripples) rip.ageSeconds = -1.0F;
+    for (auto& beam : gameState.lasers) beam.ageSeconds = -1.0F;
     registry.add<Camera2D>(stateEntity);
     auto& scene = registry.add<Pinball3DScene>(stateEntity);
     scene.bricks.reserve(1100U);
-    scene.balls.reserve(104U);
+    scene.balls.reserve(64U);
     scene.trails.reserve(240U);
     scene.particles.reserve(240U);
 
@@ -1180,12 +1230,13 @@ void PinballGame::buildWorld(
     const float paddleWidth = level == 1U
         ? 288.0F
         : (level == 2U ? 216.0F : (level <= 4U ? 172.0F : 154.0F));
+    gameState.basePaddleHalfWidth = paddleWidth * 0.5F;
     const Entity paddle = registry.create();
     registry.add<Transform>(paddle).position = {gameState.paddleTargetX, gameState.dynamicPaddleY};
     registry.add<RigidBody>(paddle);
     registry.add<Velocity>(paddle);
     auto& paddleCollider = registry.add<BoxCollider>(paddle);
-    paddleCollider.halfSize = {paddleWidth * 0.5F, 11.0F};
+    paddleCollider.halfSize = {gameState.basePaddleHalfWidth, 11.0F};
     paddleCollider.restitution = 1.0F;
     paddleCollider.layer = 16;
     registry.add<PaddleTag>(paddle);
@@ -1193,6 +1244,8 @@ void PinballGame::buildWorld(
     const float restOffset = defaultBallRadiusForLevel(level) + 16.0F;
     gameState.paddle = paddle;
     gameState.ball = addBall(context, {gameState.paddleTargetX, gameState.dynamicPaddleY - restOffset}, {});
+    context.grid().setAlwaysVisit(paddle);
+    context.grid().markDirty();
     applyPalette(context);
 }
 
@@ -1217,13 +1270,7 @@ void PinballGame::launch(EngineContext& context) {
     }
     if (body) body->dynamic = true;
     if (velocity) {
-        float angle = gameState->aimAngle;
-        if (gameState->level == 1U && std::abs(angle) < 0.01F) {
-            angle = gameState->paddleTargetX < kWorldWidth * 0.5F ? 0.06F : -0.06F;
-        } else if (gameState->level == 2U && std::abs(angle) < 0.01F) {
-            angle = gameState->paddleTargetX < kWorldWidth * 0.5F ? 0.24F : -0.24F;
-        }
-        const Vec2 dir{std::sin(angle), -std::cos(angle)};
+        const Vec2 dir = launchDirection(*gameState);
         const float base = gameState->level == 1U
             ? 475.0F
             : (505.0F + std::min(gameState->level - 2U, 8U) * 18.0F);

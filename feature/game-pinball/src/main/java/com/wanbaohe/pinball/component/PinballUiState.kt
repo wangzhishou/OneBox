@@ -25,7 +25,7 @@ enum class PinballViewMode(val code: Int, val label: String) {
     }
 
     companion object {
-        fun fromCode(code: Int): PinballViewMode = entries.firstOrNull { it.code == code } ?: Mode25D
+        fun fromCode(code: Int): PinballViewMode = entries.firstOrNull { it.code == code } ?: Mode2D
     }
 }
 
@@ -33,20 +33,24 @@ data class PinballUiState(
     val score: Int = 0,
     val bestScore: Int = 0,
     val combo: Int = 0,
+    val maxCombo: Int = 0,
     val lives: Int = 3,
-    val remainingBricks: Int = 576,
-    val totalBricks: Int = 576,
+    val remainingBricks: Int = 274,
+    val totalBricks: Int = 274,
     val level: Int = 1,
+    val levelElapsedSeconds: Int = 0,
     val phase: PinballPhase = PinballPhase.Ready,
     val awaitingInitialStart: Boolean = true,
     val soundMuted: Boolean = false,
-    val viewMode: PinballViewMode = PinballViewMode.Mode25D,
+    val viewMode: PinballViewMode = PinballViewMode.Mode2D,
     val fastForward: Boolean = false,
     val showFastForwardHint: Boolean = false,
     val comboProgress: Float = 0f,
     val ballCount: Int = 1,
     val enlargedBallCount: Int = 0,
     val enlargeSeconds: Float = 0f,
+    val pierceSeconds: Float = 0f,
+    val shieldCharges: Int = 1,
     val clearedLevelsMask: Int = 0,
     val totalLevelClears: Int = 0,
     val fullClearCount: Int = 0,

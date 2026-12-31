@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Phóng to 12s</string>
     <string name="pinball_legend_bomb_short">Nổ lan</string>
     <string name="pinball_legend_armor_short">Giáp 3 lần</string>
-    <string name="pinball_level_name_1">Lăng Kính</string>
-    <string name="pinball_level_name_2">Sân Tĩnh Lặng</string>
-    <string name="pinball_level_name_3">Cổng Hẹp</string>
-    <string name="pinball_level_name_4">Sảnh Khóa Đôi</string>
-    <string name="pinball_level_name_5">Mê Cung</string>
-    <string name="pinball_level_name_6">Kho Đinh Ba</string>
-    <string name="pinball_level_name_7">Lõi Vòng Tròn</string>
-    <string name="pinball_level_name_8">Thành Đôi</string>
     <string name="pinball_view_mode_switch">Góc nhìn: %1$s</string>
+    <string name="pinball_pierce_active">Xuyên phá · %1$dgiây</string>
+    <string name="pinball_legend_laser_short">Tia chữ thập</string>
+    <string name="pinball_legend_pierce_short">Xuyên 6 giây</string>
+    <string name="pinball_legend_shield_short">Khiên đáy</string>
 </resources>

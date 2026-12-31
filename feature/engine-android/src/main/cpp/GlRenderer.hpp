@@ -156,6 +156,7 @@ private:
     bool fillViewport_ = false;
     bool transparentBackground_ = false;
     bool additiveBlending_ = false;
+    bool directOutput_ = false;
 };
 
 }  // namespace onebox::android

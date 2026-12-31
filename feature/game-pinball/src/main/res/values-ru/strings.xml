@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">Рост 12 с</string>
     <string name="pinball_legend_bomb_short">Взрыв</string>
     <string name="pinball_legend_armor_short">Броня ×3</string>
-    <string name="pinball_level_name_1">Призма</string>
-    <string name="pinball_level_name_2">Тихий двор</string>
-    <string name="pinball_level_name_3">Узкая арка</string>
-    <string name="pinball_level_name_4">Двойной замок</string>
-    <string name="pinball_level_name_5">Лабиринт</string>
-    <string name="pinball_level_name_6">Трезубец</string>
-    <string name="pinball_level_name_7">Кольцевое ядро</string>
-    <string name="pinball_level_name_8">Двойная цитадель</string>
     <string name="pinball_view_mode_switch">Режим вида: %1$s</string>
+    <string name="pinball_pierce_active">Пробитие · %1$dс</string>
+    <string name="pinball_legend_laser_short">Крест-луч</string>
+    <string name="pinball_legend_pierce_short">Пробитие 6с</string>
+    <string name="pinball_legend_shield_short">Нижний щит</string>
 </resources>

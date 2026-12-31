@@ -17,9 +17,9 @@ object EngineCommands {
 }
 
 class EngineSnapshot(
-    val sequence: Long,
-    val eventSequence: Int,
-    val eventStrength: Float,
+    var sequence: Long,
+    var eventSequence: Int,
+    var eventStrength: Float,
     val integers: IntArray,
     val floats: FloatArray,
 )
@@ -27,6 +27,13 @@ class EngineSnapshot(
 class EngineController(gameId: String) : Closeable {
     private var handle = EngineNative.nativeCreate(gameId)
     private val snapshotBuffer = ByteBuffer.allocateDirect(SNAPSHOT_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+    private val reusableSnapshot = EngineSnapshot(
+        sequence = 0L,
+        eventSequence = 0,
+        eventStrength = 0f,
+        integers = IntArray(16),
+        floats = FloatArray(16),
+    )
     private val commandBuffer = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
 
     init {
@@ -75,13 +82,16 @@ class EngineController(gameId: String) : Closeable {
         }
         val sequence = snapshotBuffer.getLong(0)
         if (sequence == lastSequence) return null
-        return EngineSnapshot(
-            sequence = sequence,
-            eventSequence = snapshotBuffer.getInt(8),
-            eventStrength = snapshotBuffer.getFloat(12),
-            integers = IntArray(16) { index -> snapshotBuffer.getInt(16 + index * 4) },
-            floats = FloatArray(16) { index -> snapshotBuffer.getFloat(80 + index * 4) },
-        )
+        reusableSnapshot.sequence = sequence
+        reusableSnapshot.eventSequence = snapshotBuffer.getInt(8)
+        reusableSnapshot.eventStrength = snapshotBuffer.getFloat(12)
+        val ints = reusableSnapshot.integers
+        val floats = reusableSnapshot.floats
+        for (index in 0 until 16) {
+            ints[index] = snapshotBuffer.getInt(16 + index * 4)
+            floats[index] = snapshotBuffer.getFloat(80 + index * 4)
+        }
+        return reusableSnapshot
     }
 
     override fun close() {

@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">變大 12 秒</string>
     <string name="pinball_legend_bomb_short">連鎖引爆</string>
     <string name="pinball_legend_armor_short">3 血裝甲</string>
-    <string name="pinball_level_name_1">織錦初鳴</string>
-    <string name="pinball_level_name_2">靜謐庭院</string>
-    <string name="pinball_level_name_3">緋紫拱門</string>
-    <string name="pinball_level_name_4">雙鎖前廳</string>
-    <string name="pinball_level_name_5">折廊迷宮</string>
-    <string name="pinball_level_name_6">三叉秘庫</string>
-    <string name="pinball_level_name_7">環形堡壘</string>
-    <string name="pinball_level_name_8">雙城終章</string>
     <string name="pinball_view_mode_switch">視角模式：%1$s</string>
+    <string name="pinball_pierce_active">穿透 · %1$d 秒</string>
+    <string name="pinball_legend_laser_short">十字光束</string>
+    <string name="pinball_legend_pierce_short">穿透 6 秒</string>
+    <string name="pinball_legend_shield_short">底線護盾</string>
 </resources>

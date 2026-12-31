@@ -6,8 +6,8 @@
 
 package com.wanbaohe.pinball.screen
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +24,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -37,31 +37,32 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineCheckCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineInfo
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMedal
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlay
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineReplay
@@ -74,6 +75,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassSurface
 import com.wanbaohe.core.ui.widget.glass.GlassTextButton
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import com.wanbaohe.pinball.R
 import com.wanbaohe.pinball.component.PINBALL_MAX_LEVEL
 import com.wanbaohe.pinball.component.PinballUiState
@@ -81,188 +83,12 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val AllLevels = (1..PINBALL_MAX_LEVEL).toList()
-private val LevelRows = AllLevels.chunked(4)
-
-@Composable
-internal fun pinballLevelName(level: Int): String = when (level.coerceIn(1, PINBALL_MAX_LEVEL)) {
-    1 -> stringResource(R.string.pinball_level_name_1)
-    2 -> stringResource(R.string.pinball_level_name_2)
-    3 -> stringResource(R.string.pinball_level_name_3)
-    4 -> stringResource(R.string.pinball_level_name_4)
-    5 -> stringResource(R.string.pinball_level_name_5)
-    6 -> stringResource(R.string.pinball_level_name_6)
-    7 -> stringResource(R.string.pinball_level_name_7)
-    else -> stringResource(R.string.pinball_level_name_8)
-}
-
-/**
- * 手机竖屏 Ready 态无弹窗底部轻停靠坞：
- * - 零遮罩完整露出 3D 琉璃砖阵与悬浮挡板；
- * - 单行横排 1~8 选关胶囊（点击即实时切换背后 3D 舞台）；
- * - 底部主 CTA + 轻量化手势直发提示。
- */
-@Composable
-internal fun PinballPortraitReadyDock(
-    state: PinballUiState,
-    palette: GameTonalPalette,
-    onLaunch: () -> Unit,
-    onSelectLevel: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val dimens = AppTheme.dimens
-    Column(
-        modifier = modifier
-            .widthIn(max = 420.dp)
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = dimens.pageHorizontal, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        // 关卡名 + 历史最佳胶囊
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GlassSurface(
-                style = GlassStyle.Thin,
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                borderWidth = 0.dp,
-            ) {
-                Text(
-                    text = "${stringResource(R.string.pinball_level_option, state.level)} · ${pinballLevelName(state.level)}",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontFeatureSettings = "tnum",
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                )
-            }
-            if (state.bestScore > 0) {
-                ColoredGlassSurface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    style = GlassStyle.Thin,
-                    shape = CircleShape,
-                    borderWidth = 0.dp,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.LineMedal,
-                            contentDescription = null,
-                            modifier = Modifier.size(13.dp),
-                            tint = palette.onPrimaryContainer,
-                        )
-                        Text(
-                            text = state.bestScore.toString(),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.Medium,
-                                fontFeatureSettings = "tnum",
-                            ),
-                            color = palette.onPrimaryContainer,
-                        )
-                    }
-                }
-            }
-        }
-
-        // 单行紧致 1~8 关卡直选条（实时预览对应 3D 阵型，手机单屏一眼全览 1~8 关）
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
-        ) {
-            items(AllLevels, key = { it }) { level ->
-                val isCurrent = level == state.level
-                val isCleared = state.isLevelCleared(level)
-                val desc = stringResource(R.string.pinball_level_option, level)
-                GlassButton(
-                    onClick = { onSelectLevel(level) },
-                    color = when {
-                        isCurrent -> MaterialTheme.colorScheme.primaryContainer
-                        isCleared -> MaterialTheme.colorScheme.secondaryContainer
-                        else -> MaterialTheme.colorScheme.surfaceContainer
-                    },
-                    contentColor = when {
-                        isCurrent -> palette.onPrimaryContainer
-                        isCleared -> palette.onSecondaryContainer
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    shape = CircleShape,
-                    borderWidth = 0.dp,
-                    contentPadding = PaddingValues(horizontal = 11.dp, vertical = 0.dp),
-                    modifier = Modifier
-                        .heightIn(min = 40.dp)
-                        .semantics { contentDescription = desc },
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = level.toString(),
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontFeatureSettings = "tnum",
-                            ),
-                        )
-                        if (isCleared) {
-                            Icon(
-                                imageVector = Icons.Outlined.LineCheckCircleOutline,
-                                contentDescription = null,
-                                modifier = Modifier.size(12.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // 主发射按钮
-        GlassButton(
-            onClick = onLaunch,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 50.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = palette.onPrimaryContainer,
-            shape = CircleShape,
-            pressedShape = MaterialTheme.shapes.large,
-            borderWidth = 0.dp,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LinePlay,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(
-                    if (state.score == 0 && state.lives == 3) R.string.pinball_ready else R.string.pinball_launch
-                ),
-                style = MaterialTheme.typography.titleSmallEmphasized,
-            )
-        }
-
-        Text(
-            text = stringResource(R.string.pinball_aim_hint),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
 /**
  * 暂停悬浮玻璃卡（保留背后定格 3D 舞台）
  */
 @Composable
 internal fun PinballPausedOverlay(
+    hasConsole: Boolean,
     state: PinballUiState,
     palette: GameTonalPalette,
     onResume: () -> Unit,
@@ -277,6 +103,10 @@ internal fun PinballPausedOverlay(
             style = MaterialTheme.typography.titleMediumEmphasized,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (hasConsole) {
+            CompactLevelGrid(state, palette, onSelectLevel, showHelp = true)
+            return@PinballOverlayCardFrame
+        }
         Text(
             text = state.score.toString(),
             style = MaterialTheme.typography.displaySmall.copy(
@@ -286,7 +116,6 @@ internal fun PinballPausedOverlay(
             color = MaterialTheme.colorScheme.onSurface,
         )
         StageClearProgressRow(state = state, palette = palette)
-        PowerUpLegendCompact(palette = palette)
 
         GlassButton(
             onClick = onResume,
@@ -314,6 +143,7 @@ internal fun PinballPausedOverlay(
             state = state,
             palette = palette,
             onSelectLevel = onSelectLevel,
+            showHelp = true,
         )
 
         FlexBox(
@@ -389,7 +219,7 @@ internal fun PinballGameOverOverlay(
                     fontWeight = FontWeight.SemiBold,
                     fontFeatureSettings = "tnum",
                 ),
-                color = palette.errorInk,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = stringResource(R.string.pinball_best_value, state.bestScore),
@@ -539,6 +369,8 @@ internal fun PinballLevelCompleteOverlay(
 
     PinballOverlayCardFrame(modifier = modifier) {
         ProceduralPrismEmblem(
+            level = state.level,
+            fullClear = state.justEarnedFullClearReward,
             primary = MaterialTheme.colorScheme.primaryContainer,
             onPrimary = palette.onPrimaryContainer,
             tertiary = MaterialTheme.colorScheme.tertiaryContainer,
@@ -556,9 +388,14 @@ internal fun PinballLevelCompleteOverlay(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                justifyContent(FlexJustifyContent.Center)
+                alignItems(FlexAlignItems.Center)
+                gap(8.dp)
+            },
         ) {
             ColoredGlassSurface(
                 color = MaterialTheme.colorScheme.primaryContainer,
@@ -575,6 +412,21 @@ internal fun PinballLevelCompleteOverlay(
                     color = palette.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                 )
+            }
+            if (state.maxCombo >= 4) {
+                GlassSurface(
+                    style = GlassStyle.Thin,
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    borderWidth = 0.dp,
+                ) {
+                    Text(
+                        text = stringResource(R.string.pinball_combo, state.maxCombo),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    )
+                }
             }
             GlassSurface(
                 style = GlassStyle.Thin,
@@ -655,18 +507,20 @@ internal fun PinballOverlayCardFrame(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = dimens.pageHorizontal, vertical = 20.dp),
+            .padding(horizontal = dimens.pageHorizontal, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
+        val shape = MaterialTheme.shapes.extraLarge
         GlassSurface(
             modifier = Modifier
                 .widthIn(max = 368.dp)
                 .fillMaxWidth(),
             style = GlassStyle.Dense,
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = shape,
             color = MaterialTheme.colorScheme.surfaceContainer,
-            borderWidth = 0.8.dp,
+            borderWidth = 0.dp,
         ) {
             Column(
                 modifier = Modifier
@@ -696,7 +550,8 @@ private fun StageClearProgressRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "${stringResource(R.string.pinball_level_option, state.level)} · ${pinballLevelName(state.level)}",
+                text = stringResource(R.string.pinball_level_option, state.level),
+                modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -724,7 +579,39 @@ private fun CompactLevelGrid(
     state: PinballUiState,
     palette: GameTonalPalette,
     onSelectLevel: (Int) -> Unit,
+    showHelp: Boolean = false,
 ) {
+    var levelsOpen by remember { mutableStateOf(false) }
+    var helpOpen by remember { mutableStateOf(false) }
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GlassTextButton(onClick = { levelsOpen = !levelsOpen }) {
+            Text(stringResource(R.string.pinball_select_level))
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                if (levelsOpen) Icons.Outlined.LineExpandLess else Icons.Outlined.LineExpandMore,
+                null,
+                Modifier.size(OneBoxDesignSystem.chevronSize),
+            )
+        }
+        if (showHelp) {
+            GlassTextButton(onClick = { helpOpen = !helpOpen }) {
+                Icon(Icons.Outlined.LineInfo, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(CoreR.string.button_help))
+            }
+        }
+    }
+    if (showHelp && helpOpen) {
+        PowerUpLegendCompact(palette)
+        Text(stringResource(R.string.pinball_aim_hint), style = MaterialTheme.typography.bodyMedium)
+        if (LocalConfiguration.current.keyboard == Configuration.KEYBOARD_QWERTY) {
+            Text(stringResource(R.string.pinball_keyboard_hint), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    if (!levelsOpen) return
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -754,57 +641,7 @@ private fun CompactLevelGrid(
                 textAlign = TextAlign.Center,
             )
         }
-        LevelRows.forEach { levels ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                levels.forEach { level ->
-                    val isCurrent = level == state.level
-                    val isCleared = state.isLevelCleared(level)
-                    val desc = stringResource(R.string.pinball_level_option, level)
-                    GlassButton(
-                        onClick = { onSelectLevel(level) },
-                        color = when {
-                            isCurrent -> MaterialTheme.colorScheme.primaryContainer
-                            isCleared -> MaterialTheme.colorScheme.secondaryContainer
-                            else -> MaterialTheme.colorScheme.surfaceContainer
-                        },
-                        contentColor = when {
-                            isCurrent -> palette.onPrimaryContainer
-                            isCleared -> palette.onSecondaryContainer
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        borderWidth = 0.dp,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 42.dp)
-                            .semantics { contentDescription = desc },
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                text = level.toString(),
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontFeatureSettings = "tnum",
-                                ),
-                            )
-                            if (isCleared) {
-                                Icon(
-                                    imageVector = Icons.Outlined.LineCheckCircleOutline,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(12.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        PinballLevelSelector(state, palette, twoRows = true, onSelectLevel)
     }
 }
 
@@ -812,6 +649,9 @@ internal enum class PinballLegendGlyph {
     Split,
     Enlarge,
     Bomb,
+    Laser,
+    Pierce,
+    Shield,
     Armor,
 }
 
@@ -820,7 +660,7 @@ internal fun PowerUpLegendCompact(
     palette: GameTonalPalette,
     modifier: Modifier = Modifier,
 ) {
-    val armorTileColor = lerp(palette.neutralContainer, palette.errorContainer, 0.30f)
+    val armorTileColor = palette.errorContainer
     FlexBox(
         modifier = modifier.fillMaxWidth(),
         config = {
@@ -837,16 +677,34 @@ internal fun PowerUpLegendCompact(
             label = stringResource(R.string.pinball_legend_split_short),
         )
         PowerUpChip(
-            containerColor = palette.secondaryContainer,
-            inkColor = palette.onSecondaryContainer,
-            glyph = PinballLegendGlyph.Enlarge,
-            label = stringResource(R.string.pinball_legend_enlarge_short),
+            containerColor = palette.primaryContainer,
+            inkColor = palette.onPrimaryContainer,
+            glyph = PinballLegendGlyph.Laser,
+            label = stringResource(R.string.pinball_legend_laser_short),
         )
         PowerUpChip(
             containerColor = palette.errorContainer,
             inkColor = palette.errorInk,
             glyph = PinballLegendGlyph.Bomb,
             label = stringResource(R.string.pinball_legend_bomb_short),
+        )
+        PowerUpChip(
+            containerColor = palette.tertiaryContainer,
+            inkColor = palette.onPrimaryContainer,
+            glyph = PinballLegendGlyph.Pierce,
+            label = stringResource(R.string.pinball_legend_pierce_short),
+        )
+        PowerUpChip(
+            containerColor = palette.secondaryContainer,
+            inkColor = palette.onSecondaryContainer,
+            glyph = PinballLegendGlyph.Enlarge,
+            label = stringResource(R.string.pinball_legend_enlarge_short),
+        )
+        PowerUpChip(
+            containerColor = palette.primaryContainer,
+            inkColor = palette.onPrimaryContainer,
+            glyph = PinballLegendGlyph.Shield,
+            label = stringResource(R.string.pinball_legend_shield_short),
         )
         PowerUpChip(
             containerColor = armorTileColor,
@@ -889,7 +747,8 @@ private fun PowerUpChip(
                         drawLine(inkColor, Offset(cx, cy - half), Offset(cx, cy + half), sw, StrokeCap.Round)
                     }
                     PinballLegendGlyph.Enlarge -> {
-                        drawCircle(inkColor, size.minDimension * 0.22f, Offset(cx, cy), style = Stroke(size.minDimension * 0.12f))
+                        drawCircle(inkColor, size.minDimension * 0.22f, Offset(cx, cy), style = Stroke(size.minDimension * 0.10f))
+                        drawCircle(inkColor, size.minDimension * 0.07f, Offset(cx, cy))
                     }
                     PinballLegendGlyph.Bomb -> {
                         val d = size.minDimension * 0.27f
@@ -900,6 +759,33 @@ private fun PowerUpChip(
                         diamondPath.lineTo(cx - d, cy)
                         diamondPath.close()
                         drawPath(diamondPath, inkColor)
+                        drawCircle(containerColor, size.minDimension * 0.075f, Offset(cx, cy))
+                    }
+                    PinballLegendGlyph.Laser -> {
+                        val half = size.minDimension * 0.30f
+                        val sw = size.minDimension * 0.12f
+                        drawLine(inkColor, Offset(cx - half, cy), Offset(cx + half, cy), sw, StrokeCap.Round)
+                        drawLine(inkColor, Offset(cx, cy - half), Offset(cx, cy + half), sw, StrokeCap.Round)
+                        drawCircle(containerColor, size.minDimension * 0.08f, Offset(cx, cy))
+                    }
+                    PinballLegendGlyph.Pierce -> {
+                        val sw = size.minDimension * 0.11f
+                        val d = size.minDimension * 0.22f
+                        drawLine(inkColor, Offset(cx - d, cy + d * 0.3f), Offset(cx, cy - d * 0.8f), sw, StrokeCap.Round)
+                        drawLine(inkColor, Offset(cx, cy - d * 0.8f), Offset(cx + d, cy + d * 0.3f), sw, StrokeCap.Round)
+                    }
+                    PinballLegendGlyph.Shield -> {
+                        val sw = size.minDimension * 0.11f
+                        drawArc(
+                            color = inkColor,
+                            startAngle = 200f,
+                            sweepAngle = 140f,
+                            useCenter = false,
+                            topLeft = Offset(cx - size.minDimension * 0.24f, cy - size.minDimension * 0.16f),
+                            size = Size(size.minDimension * 0.48f, size.minDimension * 0.48f),
+                            style = Stroke(sw, cap = StrokeCap.Round),
+                        )
+                        drawCircle(inkColor, size.minDimension * 0.07f, Offset(cx, cy + size.minDimension * 0.08f))
                     }
                     PinballLegendGlyph.Armor -> {
                         val inset = size.minDimension * 0.22f
@@ -927,51 +813,32 @@ private fun PowerUpChip(
  */
 @Composable
 private fun ProceduralPrismEmblem(
+    level: Int,
+    fullClear: Boolean,
     primary: Color,
     onPrimary: Color,
     tertiary: Color,
     modifier: Modifier = Modifier,
 ) {
-    val diamond = remember { Path() }
-    Canvas(modifier = modifier) {
-        val cx = size.width * 0.5f
-        val cy = size.height * 0.5f
-        val r = size.minDimension * 0.44f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(primary.copy(alpha = 0.72f), tertiary.copy(alpha = 0.22f), Color.Transparent),
-                center = Offset(cx, cy),
-                radius = r * 1.15f,
-            ),
-            radius = r * 1.15f,
-            center = Offset(cx, cy),
-        )
-        drawCircle(
-            color = onPrimary.copy(alpha = 0.36f),
-            radius = r * 0.88f,
-            center = Offset(cx, cy),
-            style = Stroke(width = 1.5.dp.toPx()),
-        )
-        for (i in 0 until 8) {
-            val ang = (i * 45.0) * PI / 180.0
-            val p0 = Offset(cx + (cos(ang) * r * 0.68f).toFloat(), cy + (sin(ang) * r * 0.68f).toFloat())
-            val p1 = Offset(cx + (cos(ang) * r * 0.96f).toFloat(), cy + (sin(ang) * r * 0.96f).toFloat())
-            drawLine(
-                color = onPrimary.copy(alpha = if (i % 2 == 0) 0.72f else 0.32f),
-                start = p0,
-                end = p1,
-                strokeWidth = 1.4.dp.toPx(),
-                cap = StrokeCap.Round,
-            )
+    Box(modifier, contentAlignment = Alignment.Center) {
+        GlassSurface(
+            modifier = Modifier.fillMaxSize(),
+            style = GlassStyle.Medium,
+            color = if (fullClear) tertiary else primary,
+            shape = CircleShape,
+            borderWidth = 0.dp,
+        ) {}
+        if (fullClear) {
+            repeat(PINBALL_MAX_LEVEL) { index ->
+                val angle = index * PI / 4.0
+                LevelBlueprintMiniature(
+                    index + 1, onPrimary,
+                    Modifier.offset((26 * cos(angle)).dp, (26 * sin(angle)).dp).size(12.dp),
+                )
+            }
+            Icon(Icons.Outlined.LineMedal, null, Modifier.size(22.dp), tint = onPrimary)
+        } else {
+            LevelBlueprintMiniature(level, onPrimary, Modifier.size(34.dp, 30.dp))
         }
-        val d = r * 0.42f
-        diamond.reset()
-        diamond.moveTo(cx, cy - d)
-        diamond.lineTo(cx + d * 0.85f, cy)
-        diamond.lineTo(cx, cy + d)
-        diamond.lineTo(cx - d * 0.85f, cy)
-        diamond.close()
-        drawPath(path = diamond, color = onPrimary)
-        drawCircle(color = primary, radius = d * 0.28f, center = Offset(cx, cy))
     }
 }

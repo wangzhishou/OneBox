@@ -8,8 +8,8 @@ namespace onebox {
 Engine::Engine(std::unique_ptr<IGame> game)
     : context_(registry_, events_, audioEvents_, snapshots_, grid_, systems_, worker_),
       game_(std::move(game)) {
-    events_.subscribe<ParticleSystemTag>();
     if (game_) game_->onAttach(context_);
+    if (context_.enableDefaultParticles) events_.subscribe<ParticleSystemTag>();
 }
 
 Engine::~Engine() {
@@ -41,7 +41,12 @@ void Engine::update(float deltaSeconds) {
     spatialGridSystem(context_, deltaSeconds);
     physicsSystem(context_, deltaSeconds);
     for (const auto system : systems_.postPhysics()) system(context_, deltaSeconds);
-    particleSystem(context_, deltaSeconds);
+    if (context_.enableDefaultParticles) particleSystem(context_, deltaSeconds);
+}
+
+void Engine::prepareRender() {
+    if (!started_) return;
+    for (const auto system : systems_.preRender()) system(context_, 0.0F);
 }
 
 bool Engine::dispatch(const Command& command) {

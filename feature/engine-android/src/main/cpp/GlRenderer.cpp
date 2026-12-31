@@ -851,7 +851,8 @@ void GlRenderer::clear(const Camera2D& camera) {
     fillViewport_ = camera.fillViewport;
     transparentBackground_ = camera.clearColor[3] < 0.99F;
     additiveBlending_ = camera.additiveBlending;
-    glBindFramebuffer(GL_FRAMEBUFFER, scene_.framebuffer);
+    directOutput_ = camera.directToScreen && camera.bloomStrength <= 0.001F && camera.toneMappingExposure <= 0.0F;
+    glBindFramebuffer(GL_FRAMEBUFFER, directOutput_ ? 0U : scene_.framebuffer);
     glViewport(0, 0, width_, height_);
     glDisable(GL_DEPTH_TEST);
     glClearColor(camera.clearColor[0], camera.clearColor[1], camera.clearColor[2], camera.clearColor[3]);
@@ -1004,7 +1005,7 @@ void GlRenderer::drawSurvive3D(const Survive3DScene& scene) {
 
 void GlRenderer::drawPinball3D(const Pinball3DScene& scene) {
     if (scene.transparentBackground) transparentBackground_ = true;
-    pinball3DRenderer_.draw(scene, scene_.framebuffer, width_, height_);
+    pinball3DRenderer_.draw(scene, directOutput_ ? 0U : scene_.framebuffer, width_, height_);
     glEnable(GL_BLEND);
     if (additiveBlending_) {
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
@@ -1109,6 +1110,7 @@ void GlRenderer::drawFullscreen(GLuint program, GLint textureUniformLocation, GL
 }
 
 void GlRenderer::postProcess(bool bloomEnabled) {
+    if (directOutput_) return;
     glDisable(GL_BLEND);
     const bool runBloom = bloomEnabled && bloomStrength_ > 0.001F;
     if (runBloom) {

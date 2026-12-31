@@ -17,6 +17,7 @@ public:
 
     void start();
     void update(float deltaSeconds);
+    void prepareRender();
     bool dispatch(const Command& command);
     void dispatchPayload(std::uint32_t type, std::vector<std::uint8_t> data);
 

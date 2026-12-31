@@ -50,13 +50,9 @@
     <string name="pinball_legend_enlarge_short">확대 12초</string>
     <string name="pinball_legend_bomb_short">폭발</string>
     <string name="pinball_legend_armor_short">3회 장갑</string>
-    <string name="pinball_level_name_1">프리즘 태피스트리</string>
-    <string name="pinball_level_name_2">고요한 안뜰</string>
-    <string name="pinball_level_name_3">좁은 아치</string>
-    <string name="pinball_level_name_4">이중 자물쇠 홀</string>
-    <string name="pinball_level_name_5">회랑 미궁</string>
-    <string name="pinball_level_name_6">삼지창 금고</string>
-    <string name="pinball_level_name_7">원형 요새</string>
-    <string name="pinball_level_name_8">쌍성 종장</string>
     <string name="pinball_view_mode_switch">시점 모드: %1$s</string>
+    <string name="pinball_pierce_active">관통 · %1$d초</string>
+    <string name="pinball_legend_laser_short">십자 광선</string>
+    <string name="pinball_legend_pierce_short">관통 6초</string>
+    <string name="pinball_legend_shield_short">바닥 보호막</string>
 </resources>

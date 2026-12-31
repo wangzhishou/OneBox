@@ -265,15 +265,19 @@ private:
                 accumulator = fixedStep;
             }
             const auto now = std::chrono::steady_clock::now();
-            const double frameSeconds = std::min(0.05, std::chrono::duration<double>(now - previous).count());
+            const double frameSeconds = std::min(0.035, std::chrono::duration<double>(now - previous).count());
             previous = now;
             accumulator += frameSeconds;
             int steps = 0;
-            while (accumulator >= fixedStep && steps < 6) {
+            while (accumulator >= fixedStep && steps < 3) {
                 engine_->update(static_cast<float>(fixedStep));
                 accumulator -= fixedStep;
                 ++steps;
             }
+            if (accumulator > fixedStep * 2.0) {
+                accumulator = 0.0;
+            }
+            engine_->prepareRender();
             renderer.resize(width_.load(std::memory_order_acquire), height_.load(std::memory_order_acquire));
             graph.execute(engine_->context().registry(), renderer);
             if (!running_.load(std::memory_order_acquire)) break;
