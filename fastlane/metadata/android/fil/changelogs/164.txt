@@ -1,0 +1,5 @@
+Maligayang Bagong Taon! Salamat sa pagsama — nawa'y makinis at puno ng inspirasyon ang taon mo.
+• Naayos ang malalang isyu: puting screen sa document preview, 3D display glitches, at pagkawala ng EXIF data.
+• Mas mahusay na pagpili ng larawan, pag-share ng file, malalaking font, at permission flow.
+• Mas makinis sa 120fps pinball upgrade, pinuhin na animations, at pinulidong disenyo.
+• Mas kumpletong mga pagsasalin at mas matatag na performance.

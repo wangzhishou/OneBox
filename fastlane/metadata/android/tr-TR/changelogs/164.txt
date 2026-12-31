@@ -1,0 +1,5 @@
+Mutlu Yıllar! Bizimle olduğunuz için teşekkürler — yeni yılın akıcı ve ilham dolu geçsin.
+• Ciddi sorunlar düzeltildi: belge önizlemede beyaz ekran, 3B görüntü hataları ve EXIF verisi kaybı.
+• Daha iyi fotoğraf seçimi, dosya paylaşımı, büyük yazı düzenleri ve izin akışı.
+• 120 fps pinball yükseltmesi, iyileştirilmiş animasyonlar ve rafine tasarımla daha akıcı deneyim.
+• Daha eksiksiz çeviriler ve daha yüksek kararlılık.

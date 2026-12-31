@@ -1,0 +1,5 @@
+Chúc mừng Năm mới! Cảm ơn bạn đã đồng hành — chúc bạn một năm mới suôn sẻ và đầy cảm hứng.
+• Sửa các lỗi nghiêm trọng: màn hình trắng khi xem trước tài liệu, lỗi hiển thị 3D và mất dữ liệu EXIF.
+• Cải thiện chọn ảnh, chia sẻ tệp, bố cục chữ lớn và quy trình xin quyền.
+• Mượt mà hơn với pinball 120fps, hiệu ứng chuyển động và giao diện tinh tế.
+• Bản dịch đầy đủ hơn và độ ổn định cao hơn.

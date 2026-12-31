@@ -1,0 +1,5 @@
+Buon anno! Grazie per essere con noi: ti auguriamo un anno fluido e ricco di ispirazione.
+• Risolti problemi gravi: anteprima dei documenti bianca, anomalie 3D e perdita di metadati EXIF.
+• Migliorati selezione immagini, condivisione file, caratteri grandi e gestione dei permessi.
+• Maggiore fluidità con il flipper a 120 fps, animazioni raffinate e grafica curata.
+• Traduzioni più complete e maggiore stabilità.

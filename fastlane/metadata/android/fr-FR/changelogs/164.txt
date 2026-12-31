@@ -1,0 +1,5 @@
+Bonne année ! Merci de votre fidélité — nous vous souhaitons une année fluide et inspirante.
+• Correction de problèmes majeurs : aperçu de document blanc, anomalies d'affichage 3D et perte de métadonnées EXIF.
+• Amélioration de la sélection d'images, du partage de fichiers, des grandes polices et des permissions.
+• Fluidité accrue avec le flipper en 120 i/s, des animations affinées et un design soigné.
+• Traductions complétées et stabilité améliorée.

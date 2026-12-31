@@ -1,0 +1,5 @@
+Feliz Ano Novo! Obrigado por estar com a gente — desejamos um ano cheio de fluidez e inspiração.
+• Corrigidos problemas graves: tela em branco na prévia de documentos, falhas em 3D e perda de dados EXIF.
+• Melhor seleção de imagens, compartilhamento de arquivos, fontes grandes e permissões.
+• Mais fluidez com o pinball a 120 fps, animações refinadas e visual aprimorado.
+• Traduções mais completas e maior estabilidade.

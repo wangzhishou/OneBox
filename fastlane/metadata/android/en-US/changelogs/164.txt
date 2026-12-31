@@ -1,0 +1,5 @@
+Happy New Year! Thank you for being with us — wishing you a smooth and inspiring year ahead.
+• Fixed severe issues including document preview blank screens, 3D rendering glitches, and EXIF metadata loss.
+• Better image picking, file sharing, large-font layouts, and permission flow.
+• Smoother performance with a 120fps pinball upgrade, refined animations, and polished visuals.
+• More complete translations and stability improvements.

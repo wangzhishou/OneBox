@@ -1,0 +1,5 @@
+Szczęśliwego Nowego Roku! Dziękujemy, że z nami jesteście — życzymy płynnego i pełnego inspiracji roku.
+• Naprawiono poważne błędy: biały ekran podglądu dokumentów, błędy wyświetlania 3D i utratę danych EXIF.
+• Lepszy wybór zdjęć, udostępnianie plików, układy dużej czcionki i proces uprawnień.
+• Większa płynność: pinball 120 kl./s, dopracowane animacje i odświeżony wygląd.
+• Pełniejsze tłumaczenia i wyższa stabilność.

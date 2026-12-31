@@ -1,0 +1,5 @@
+Frohes neues Jahr! Danke, dass Sie mit uns unterwegs sind – wir wünschen Ihnen ein reibungsloses und inspirierendes Jahr.
+• Schwerwiegende Fehler behoben: leere Dokumentvorschau, 3D-Darstellungsfehler und Verlust von EXIF-Daten.
+• Verbesserte Bildauswahl, Dateifreigabe, Layouts mit großer Schrift und Berechtigungsabläufe.
+• Flüssigere Leistung mit 120-fps-Flipper-Upgrade, verfeinerten Animationen und überarbeitetem Design.
+• Vollständigere Übersetzungen und höhere Stabilität.
