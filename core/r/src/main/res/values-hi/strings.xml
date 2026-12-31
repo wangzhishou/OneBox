@@ -2848,7 +2848,7 @@
     <string name="stepper_increase">बढ़ाएँ</string>
     <string name="webview_nothing_to_copy">कॉपी करने के लिए कुछ नहीं</string>
     <string name="emoji_picker_title">इमोजी चुनें</string>
-    <string name="piano_title">Piano</string>
+    <string name="piano_title">पियानो</string>
     <string name="piano_subtitle">Polyphonic synthesizer with chords, reverb, and glissando</string>
     <string name="piano_idle_subtitle">Touch keys to play · Glide to slide</string>
     <string name="piano_controls_title">Instrument &amp; Sound</string>
@@ -2856,12 +2856,12 @@
     <string name="piano_section_keyboard">Keyboard</string>
     <string name="piano_section_acoustics">Acoustics</string>
     <string name="piano_section_demos">Demo Melodies</string>
-    <string name="piano_timbre_grand">Grand</string>
-    <string name="piano_timbre_electric">Electric</string>
-    <string name="piano_timbre_music_box">Music Box</string>
-    <string name="piano_timbre_pad">Pad</string>
+    <string name="piano_timbre_grand">ग्रैंड</string>
+    <string name="piano_timbre_electric">इलेक्ट्रिक</string>
+    <string name="piano_timbre_music_box">संगीत बॉक्स</string>
+    <string name="piano_timbre_pad">पैड</string>
     <string name="piano_layout_dual">Dual Manual</string>
-    <string name="piano_layout_single">Single Row</string>
+    <string name="piano_layout_single">एक पंक्ति</string>
     <string name="piano_label_note">Note</string>
     <string name="piano_label_solfege">Solfege</string>
     <string name="piano_label_number">1–7</string>

@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ai_assistant_hub_title">AI सहायक हब</string>
+    <string name="ai_assistant_tab_whisper">AI Whisper</string>
+    <string name="ai_assistant_tab_settings">सेटिंग्स</string>
+    <string name="ai_assistant_robot_section_title">फ़्लोटिंग सहायक</string>
+    <string name="ai_assistant_robot_section_desc">फ़्लोटिंग AI सहायक की दृश्यता और शेक-टू-वेक जेस्चर नियंत्रित करें।</string>
+    <string name="ai_assistant_show_robot_title">फ़्लोटिंग AI सहायक दिखाएँ</string>
+    <string name="ai_assistant_show_robot_desc">होम स्क्रीन और सभी पेजों पर इंटरैक्टिव फ़्लोटिंग AI सहायक प्रदर्शित करें।</string>
+    <string name="ai_assistant_shake_wake_title">शेक करके AI सहायक जगाएँ</string>
+    <string name="ai_assistant_shake_wake_desc">AI चैट सहायक को तुरंत बुलाने के लिए फ़ोन को हल्का शेक करें।</string>
+    <string name="ai_assistant_toggle_section_title">बातचीत प्राथमिकताएँ</string>
+    <string name="ai_assistant_toggle_section_desc">AI बातचीत के लिए स्वचालित व्यवहार और सुविधा प्राथमिकताएँ नियंत्रित करें।</string>
+    <string name="ai_assistant_title_summary_toggle_title">इतिहास शीर्षक स्वतः बनाएँ</string>
+    <string name="ai_assistant_title_summary_toggle_desc">पहला प्रश्नोत्तर सहेजे जाने के बाद, बातचीत के लिए AI-निर्मित सारांश शीर्षक स्वतः बनाया जाता है। बंद करने पर डिफ़ॉल्ट या पहले संदेश का शीर्षक रखा जाता है।</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">तर्क डिफ़ॉल्ट रूप से खोलें</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">AI उत्तरों में तर्क सामग्री डिफ़ॉल्ट रूप से विस्तारित रहे या नहीं।</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">प्रॉम्प्ट डिफ़ॉल्ट रूप से खोलें</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">चैट में प्रॉम्प्ट सामग्री डिफ़ॉल्ट रूप से विस्तारित रहे या नहीं।</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">टूल कार्ड डिफ़ॉल्ट रूप से खोलें</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">AI उत्तरों में टूल-कॉल परिणाम कार्ड डिफ़ॉल्ट रूप से विस्तारित रहे या नहीं।</string>
+    <string name="ai_assistant_agent_section_title">एजेंट निष्पादन</string>
+    <string name="ai_assistant_agent_section_desc">एकल एजेंट ऑटो-रन में लगातार पुनरावृत्तियों की अधिकतम संख्या नियंत्रित करें। सीमा पूरी होने पर भी चैट पेज से मैन्युअल रूप से जारी रख सकते हैं।</string>
+    <string name="ai_assistant_max_iterations_title">अधिकतम लगातार पुनरावृत्तियाँ</string>
+    <string name="ai_assistant_max_iterations_desc">एकल एजेंट ऑटो-रन में पुनरावृत्तियों की अधिकतम संख्या। कॉन्फ़िगरेशन सीमा %1$d–%2$d पुनरावृत्तियाँ है।</string>
+    <string name="ai_assistant_max_iterations_decrement">अधिकतम पुनरावृत्तियाँ घटाएँ</string>
+    <string name="ai_assistant_max_iterations_increment">अधिकतम पुनरावृत्तियाँ बढ़ाएँ</string>
+    <string name="ai_assistant_context_compaction_toggle_title">स्मार्ट कॉन्टेक्स्ट संपीड़न</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">जब एजेंट कॉन्टेक्स्ट मॉडल सीमा के करीब पहुँचे, तो पुरानी बातचीत को AI द्वारा सारांशित कर सारांश के रूप में रखा जाता है, न कि हटाया। बंद करने पर पुराने संदेश सीधे काटे जाते हैं।</string>
+</resources>

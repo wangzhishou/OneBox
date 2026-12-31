@@ -2266,4 +2266,27 @@
     <string name="tag_present_in_image">In diesem Bild</string>
     <string name="total_image_size">Gesamt %1$s</string>
     <string name="current_image_size">Aktuell %1$s</string>
+    <string name="clear_recent_colors">Letzte Farben löschen</string>
+    <string name="color_transparent">Transparent</string>
+    <string name="filter_more">Mehr</string>
+    <string name="watermark_file_time_notice">Da dieses Foto keine Aufnahmezeit hat, wird die Datei-Änderungszeit verwendet. Dies ist nicht die Aufnahmezeit.</string>
+    <string name="watermark_filter_target">Filter auf das Foto anwenden</string>
+    <string name="watermark_filter_unsupported">Dieser Filter kann nicht auf das Foto angewendet werden</string>
+    <string name="watermark_mount_darkroom">Dunkelkammer</string>
+    <string name="watermark_mount_gallery">Galerieweiß</string>
+    <string name="watermark_mount_instant">Sofortbild</string>
+    <string name="watermark_mount_natural_ratio">An Foto anpassen</string>
+    <string name="watermark_mount_remove">Rahmen entfernen</string>
+    <string name="watermark_mount_width">Rahmenbreite</string>
+    <string name="watermark_no_photo_time">In diesem Foto wurde keine Aufnahmezeit gefunden.</string>
+    <string name="watermark_photo_mount_short">Rahmen</string>
+    <string name="watermark_restore_preset">Vorlage wiederherstellen</string>
+    <string name="watermark_restore_preset_sub">Zur ursprünglichen Anordnung der Vorlage zurückkehren. Dies kann rückgängig gemacht werden.</string>
+    <string name="watermark_restore_preset_title">Diese Vorlage wiederherstellen?</string>
+    <string name="watermark_time_fallback_text">Text, der ohne Aufnahmezeit angezeigt wird</string>
+    <string name="watermark_tools">Werkzeuge</string>
+    <string name="watermark_use_free">Freie Bearbeitung</string>
+    <string name="watermark_use_heading">Wasserzeichen-Stil</string>
+    <string name="watermark_use_label">Verwendungshinweis</string>
+    <string name="watermark_use_photo">Kameradaten</string>
 </resources>

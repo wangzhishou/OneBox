@@ -2266,4 +2266,27 @@
     <string name="tag_present_in_image">इस छवि में मौजूद</string>
     <string name="total_image_size">कुल %1$s</string>
     <string name="current_image_size">वर्तमान %1$s</string>
+    <string name="clear_recent_colors">हाल के रंग मिटाएँ</string>
+    <string name="color_transparent">पारदर्शी</string>
+    <string name="filter_more">अधिक</string>
+    <string name="watermark_file_time_notice">इस फ़ोटो में कैप्चर समय नहीं है, इसलिए फ़ाइल संशोधन समय उपयोग किया जा रहा है। यह कैप्चर समय नहीं है।</string>
+    <string name="watermark_filter_target">फ़ोटो पर फ़िल्टर लगाएँ</string>
+    <string name="watermark_filter_unsupported">यह फ़िल्टर फ़ोटो पर लागू नहीं किया जा सकता</string>
+    <string name="watermark_mount_darkroom">डार्करूम</string>
+    <string name="watermark_mount_gallery">गैलरी सफ़ेद</string>
+    <string name="watermark_mount_instant">तुरंत प्रिंट</string>
+    <string name="watermark_mount_natural_ratio">फ़ोटो फ़िट करें</string>
+    <string name="watermark_mount_remove">फ़्रेम हटाएँ</string>
+    <string name="watermark_mount_width">बॉर्डर चौड़ाई</string>
+    <string name="watermark_no_photo_time">इस फ़ोटो में कैप्चर समय नहीं मिला।</string>
+    <string name="watermark_photo_mount_short">फ़्रेम</string>
+    <string name="watermark_restore_preset">प्रीसेट बहाल करें</string>
+    <string name="watermark_restore_preset_sub">प्रीसेट की प्रारंभिक लेआउट पर लौटें। इसे पूर्ववत किया जा सकता है।</string>
+    <string name="watermark_restore_preset_title">यह प्रीसेट बहाल करें?</string>
+    <string name="watermark_time_fallback_text">कैप्चर समय न मिलने पर दिखाए जाने वाला टेक्स्ट</string>
+    <string name="watermark_tools">उपकरण</string>
+    <string name="watermark_use_free">मुक्त संपादन</string>
+    <string name="watermark_use_heading">वॉटरमार्क शैली</string>
+    <string name="watermark_use_label">उपयोग नोट</string>
+    <string name="watermark_use_photo">कैमरा विवरण</string>
 </resources>

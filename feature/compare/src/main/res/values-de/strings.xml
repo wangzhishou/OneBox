@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="swap_images">Bilder tauschen</string>
+    <string name="rotate_images">Bilder drehen</string>
+    <string name="toggle_image_labels">Bildbeschriftungen umschalten</string>
+    <string name="compare_start_title">Zwei Bilder vergleichen</string>
+    <string name="compare_start_subtitle">Bild A und B einzeln wählen oder ein Paar gleichzeitig auswählen</string>
+    <string name="compare_slot_a">Bild A (Referenz)</string>
+    <string name="compare_slot_b">Bild B (Vergleich)</string>
+    <string name="compare_slot_hint">Tippen zum Auswählen</string>
+    <string name="compare_pick_pair">2 gleichzeitig wählen</string>
+    <string name="compare_replace_a">A ersetzen</string>
+    <string name="compare_replace_b">B ersetzen</string>
+    <string name="compare_auto_align">Automatisch ausrichten</string>
+    <string name="compare_aligning">Wird ausgerichtet…</string>
+    <string name="compare_aligned">Ausgerichtet</string>
+    <string name="compare_align_failed">Nicht genügend übereinstimmende Merkmale</string>
+    <string name="compare_param_position">Trennung %1$d%%</string>
+    <string name="compare_param_opacity">Deckkraft %1$d%%</string>
+    <string name="compare_param_sensitivity">Empfindlichkeit %1$d</string>
+    <string name="compare_tap_hint">Bild antippen zum Wechseln zwischen A / B</string>
+    <string name="compare_mode_slide">Schieberegler</string>
+    <string name="compare_mode_side_by_side">Geteilt</string>
+    <string name="compare_mode_tap">Antippen</string>
+    <string name="compare_mode_transparency">Überblenden</string>
+    <string name="compare_mode_diff">Differenz</string>
+    <string name="compare_immersive">Vollbild</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ai_assistant_hub_title">KI-Assistent-Zentrale</string>
+    <string name="ai_assistant_tab_whisper">AI Whisper</string>
+    <string name="ai_assistant_tab_settings">Einstellungen</string>
+    <string name="ai_assistant_robot_section_title">Schwebender Assistent</string>
+    <string name="ai_assistant_robot_section_desc">Sichtbarkeit des schwebenden KI-Assistenten und Schüttel-Geste zum Aktivieren steuern.</string>
+    <string name="ai_assistant_show_robot_title">Schwebenden KI-Assistenten anzeigen</string>
+    <string name="ai_assistant_show_robot_desc">Interaktiven schwebenden KI-Assistenten auf dem Startbildschirm und allen Seiten anzeigen.</string>
+    <string name="ai_assistant_shake_wake_title">KI-Assistent durch Schütteln wecken</string>
+    <string name="ai_assistant_shake_wake_desc">Telefon sanft schütteln, um den KI-Chat-Assistenten schnell aufzurufen.</string>
+    <string name="ai_assistant_toggle_section_title">Gesprächseinstellungen</string>
+    <string name="ai_assistant_toggle_section_desc">Automatisches Verhalten und Funktionspräferenzen für die KI-Unterhaltung steuern.</string>
+    <string name="ai_assistant_title_summary_toggle_title">Verlaufstitel automatisch erzeugen</string>
+    <string name="ai_assistant_title_summary_toggle_desc">Nach dem Speichern der ersten Frage und Antwort wird automatisch ein zusammenfassender Titel per KI erzeugt. Wenn deaktiviert, bleibt der Standardtitel oder der Titel der ersten Nachricht.</string>
+    <string name="ai_assistant_reasoning_expand_toggle_title">Begründung standardmäßig ausklappen</string>
+    <string name="ai_assistant_reasoning_expand_toggle_desc">Ob Begründungsinhalte in KI-Antworten standardmäßig ausgeklappt sind.</string>
+    <string name="ai_assistant_prompt_expand_toggle_title">Prompts standardmäßig ausklappen</string>
+    <string name="ai_assistant_prompt_expand_toggle_desc">Ob Prompt-Inhalte im Chat standardmäßig ausgeklappt sind.</string>
+    <string name="ai_assistant_tool_call_expand_toggle_title">Werkzeugkarten standardmäßig ausklappen</string>
+    <string name="ai_assistant_tool_call_expand_toggle_desc">Ob Werkzeugergebniskarten in KI-Antworten standardmäßig ausgeklappt sind.</string>
+    <string name="ai_assistant_agent_section_title">Agentenausführung</string>
+    <string name="ai_assistant_agent_section_desc">Steuert die maximale Anzahl aufeinanderfolgender Durchläufe in einem automatischen Agentenlauf. Nach Erreichen des Limits kann im Chat manuell fortgefahren werden.</string>
+    <string name="ai_assistant_max_iterations_title">Maximale aufeinanderfolgende Durchläufe</string>
+    <string name="ai_assistant_max_iterations_desc">Maximale Anzahl von Durchläufen in einem automatischen Agentenlauf. Einstellbarer Bereich: %1$d–%2$d Durchläufe.</string>
+    <string name="ai_assistant_max_iterations_decrement">Maximale Durchläufe verringern</string>
+    <string name="ai_assistant_max_iterations_increment">Maximale Durchläufe erhöhen</string>
+    <string name="ai_assistant_context_compaction_toggle_title">Intelligente Kontextverdichtung</string>
+    <string name="ai_assistant_context_compaction_toggle_desc">Nähert sich der Agentenkontext dem Modelllimit, wird der frühere Verlauf per KI zusammengefasst und als Kurzfassung behalten statt verworfen. Wenn deaktiviert, werden ältere Nachrichten direkt abgeschnitten.</string>
+</resources>

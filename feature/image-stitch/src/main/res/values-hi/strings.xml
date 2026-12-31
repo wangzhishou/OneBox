@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="stitch_start_title">सिलाई मोड चुनें</string>
+    <string name="stitch_start_subtitle">पहले लेआउट चुनें, फिर सिलाई के लिए फ़ोटो चुनें</string>
+    <string name="stitch_start_pick_photos">फ़ोटो चुनें</string>
+    <string name="stitch_preset_dedup">लंबा स्क्रीनशॉट</string>
+    <string name="stitch_preset_dedup_desc">स्क्रीनशॉट्स के बीच ओवरलैप वाले क्षेत्र स्वतः पहचानें और हटाएँ</string>
+    <string name="stitch_preset_vertical">ऊर्ध्वाधर सिलाई</string>
+    <string name="stitch_preset_vertical_desc">फ़ोटो को ऊपर से नीचे जोड़कर एक सतत लंबी छवि बनाएँ</string>
+    <string name="stitch_preset_horizontal">क्षैतिज सिलाई</string>
+    <string name="stitch_preset_horizontal_desc">पैनोरमा या तुलना के लिए फ़ोटो को बगल में रखें</string>
+    <string name="stitch_preset_grid">ग्रिड कोलाज</string>
+    <string name="stitch_preset_grid_desc">कई फ़ोटो को व्यवस्थित पंक्तियों और स्तंभों में सजाएँ</string>
+    <string name="stitch_tab_layout">लेआउट</string>
+    <string name="stitch_tab_style">शैली</string>
+    <string name="stitch_tab_images">छवियाँ (%1$d)</string>
+    <string name="stitch_auto_dedup">ओवरलैप स्वतः हटाएँ</string>
+    <string name="stitch_auto_dedup_sub">ओवरलैप क्षेत्र मिलाएँ और स्थिति पट्टियाँ स्वतः काटें</string>
+    <string name="stitch_dedup_banner">समान चौड़ाई के स्क्रीनशॉट मिले</string>
+    <string name="stitch_dedup_banner_action">ओवरलैप हटाएँ</string>
+    <string name="stitch_seam_title">सीम %1$d फ़ाइन-ट्यून</string>
+    <string name="stitch_seam_reset">सीमें रीसेट करें</string>
+    <string name="stitch_need_more_images">सिलाई और निर्यात के लिए कम से कम एक और छवि जोड़ें</string>
+    <string name="stitch_export_scale">आउटपुट स्केल</string>
+</resources>

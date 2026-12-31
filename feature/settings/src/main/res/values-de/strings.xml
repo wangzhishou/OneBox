@@ -499,4 +499,11 @@
     <string name="vibration_strength_off">Aus</string>
     <string name="vibration_strength_light">Leicht</string>
     <string name="vibration_strength_strong">Stark</string>
+    <string name="ai_engine_protocol_badge_anthropic">Anthropic</string>
+    <string name="ai_engine_protocol_badge_jev">Jev</string>
+    <string name="ai_engine_protocol_badge_local">Lokal</string>
+    <string name="ai_engine_protocol_badge_openai">Kompatibel</string>
+    <string name="ai_engine_protocol_badge_pikafish">Pikafish</string>
+    <string name="ai_engine_protocol_badge_proxy">Proxy</string>
+    <string name="ai_engine_protocol_badge_responses">Responses</string>
 </resources>

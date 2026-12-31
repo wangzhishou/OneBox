@@ -72,4 +72,6 @@
     <string name="date_picker_apply">लागू करें</string>
     <string name="date_picker_input_title">तारीख दर्ज करें</string>
     <string name="date_picker_input_hint">सुझाव: तारीख दर्ज करने के बाद लागू करें पर टैप करें</string>
+    <string name="express_screen_subtitle">मार्ग ट्रैक करें और स्थानीय पार्सल प्रबंधित करें</string>
+    <string name="express_screen_title">पार्सल ट्रैकिंग</string>
 </resources>

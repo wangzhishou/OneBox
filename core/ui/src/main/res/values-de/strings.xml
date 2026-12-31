@@ -72,4 +72,6 @@
     <string name="date_picker_apply">Anwenden</string>
     <string name="date_picker_input_title">Datum eingeben</string>
     <string name="date_picker_input_hint">Tipp: Tippe nach der Eingabe des Datums auf Anwenden</string>
+    <string name="express_screen_subtitle">Wege verfolgen und lokale Sendungen verwalten</string>
+    <string name="express_screen_title">Sendungsverfolgung</string>
 </resources>

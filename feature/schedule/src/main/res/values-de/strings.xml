@@ -33,8 +33,8 @@
     <string name="schedule_action_open_todo">Todo öffnen</string>
     <string name="schedule_action_open_calendar">Kalender öffnen</string>
     <string name="schedule_event_section_title">Ereignisse</string>
-    <string name="schedule_empty_title">Nothing on your schedule</string>
-    <string name="schedule_empty_description">Add a task with a due date, then put it on the schedule. You will be reminded when it is due.</string>
+    <string name="schedule_empty_title">Ihr Zeitplan ist leer</string>
+    <string name="schedule_empty_description">Fügen Sie einer Aufgabe ein Fälligkeitsdatum hinzu und planen Sie sie ein. Sie werden bei Fälligkeit benachrichtigt.</string>
     <string name="schedule_provider_local">Lokal</string>
     <string name="schedule_provider_system">Systemkalender</string>
     <string name="schedule_provider_google">Google Kalender</string>
@@ -150,4 +150,5 @@
     <string name="schedule_notification_channel_desc">Erinnerungen für Aufgaben im Zeitplan</string>
     <string name="schedule_notification_timed">Es ist Zeit</string>
     <string name="schedule_notification_all_day">Heute fällig</string>
+    <string name="schedule_loading">Zeitplan wird geladen…</string>
 </resources>

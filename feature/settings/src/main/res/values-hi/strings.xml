@@ -499,4 +499,11 @@
     <string name="vibration_strength_off">बंद</string>
     <string name="vibration_strength_light">हल्का</string>
     <string name="vibration_strength_strong">तेज़</string>
+    <string name="ai_engine_protocol_badge_anthropic">Anthropic</string>
+    <string name="ai_engine_protocol_badge_jev">Jev</string>
+    <string name="ai_engine_protocol_badge_local">स्थानीय</string>
+    <string name="ai_engine_protocol_badge_openai">संगत</string>
+    <string name="ai_engine_protocol_badge_pikafish">Pikafish</string>
+    <string name="ai_engine_protocol_badge_proxy">प्रॉक्सी</string>
+    <string name="ai_engine_protocol_badge_responses">Responses</string>
 </resources>

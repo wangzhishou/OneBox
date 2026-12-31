@@ -72,4 +72,6 @@
     <string name="date_picker_apply">تطبيق</string>
     <string name="date_picker_input_title">أدخل التاريخ</string>
     <string name="date_picker_input_hint">تلميح: اضغط على تطبيق بعد إدخال التاريخ</string>
+    <string name="express_screen_subtitle">تتبع المسارات وإدارة الطرود المحلية</string>
+    <string name="express_screen_title">تتبع الطرود</string>
 </resources>

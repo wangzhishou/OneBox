@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="swap_images">छवियाँ बदलें</string>
+    <string name="rotate_images">छवियाँ घुमाएँ</string>
+    <string name="toggle_image_labels">छवि लेबल दिखाएँ/छिपाएँ</string>
+    <string name="compare_start_title">दो छवियाँ तुलना करें</string>
+    <string name="compare_start_subtitle">छवि A और B अलग-अलग चुनें, या एक साथ जोड़ी चुनें</string>
+    <string name="compare_slot_a">छवि A (संदर्भ)</string>
+    <string name="compare_slot_b">छवि B (तुलना)</string>
+    <string name="compare_slot_hint">चुनने के लिए टैप करें</string>
+    <string name="compare_pick_pair">एक साथ 2 चुनें</string>
+    <string name="compare_replace_a">A बदलें</string>
+    <string name="compare_replace_b">B बदलें</string>
+    <string name="compare_auto_align">स्वतः संरेखित करें</string>
+    <string name="compare_aligning">संरेखित हो रहा है…</string>
+    <string name="compare_aligned">संरेखित</string>
+    <string name="compare_align_failed">पर्याप्त मिलते-जुलते बिंदु नहीं</string>
+    <string name="compare_param_position">विभाजन %1$d%%</string>
+    <string name="compare_param_opacity">पारदर्शिता %1$d%%</string>
+    <string name="compare_param_sensitivity">संवेदनशीलता %1$d</string>
+    <string name="compare_tap_hint">A / B बदलने के लिए छवि पर टैप करें</string>
+    <string name="compare_mode_slide">स्लाइड</string>
+    <string name="compare_mode_side_by_side">विभाजित</string>
+    <string name="compare_mode_tap">टैप</string>
+    <string name="compare_mode_transparency">मिश्रित</string>
+    <string name="compare_mode_diff">अंतर</string>
+    <string name="compare_immersive">पूर्णस्क्रीन</string>
+</resources>

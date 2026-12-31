@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="stitch_start_title">Fügemodus wählen</string>
+    <string name="stitch_start_subtitle">Zuerst ein Layout wählen, dann die Fotos für das Fügen auswählen</string>
+    <string name="stitch_start_pick_photos">Fotos auswählen</string>
+    <string name="stitch_preset_dedup">Langer Screenshot</string>
+    <string name="stitch_preset_dedup_desc">Überlappende Bereiche zwischen Screenshots automatisch erkennen und entfernen</string>
+    <string name="stitch_preset_vertical">Vertikal fügen</string>
+    <string name="stitch_preset_vertical_desc">Fotos von oben nach unten zu einem nahtlosen Langbild stapeln</string>
+    <string name="stitch_preset_horizontal">Horizontal fügen</string>
+    <string name="stitch_preset_horizontal_desc">Fotos nebeneinander für Panoramen oder Vergleiche anordnen</string>
+    <string name="stitch_preset_grid">Raster-Collage</string>
+    <string name="stitch_preset_grid_desc">Mehrere Fotos in ordentlichen Zeilen und Spalten anordnen</string>
+    <string name="stitch_tab_layout">Layout</string>
+    <string name="stitch_tab_style">Stil</string>
+    <string name="stitch_tab_images">Bilder (%1$d)</string>
+    <string name="stitch_auto_dedup">Überlappung automatisch entfernen</string>
+    <string name="stitch_auto_dedup_sub">Überlappende Bereiche abgleichen und Statusleisten automatisch zuschneiden</string>
+    <string name="stitch_dedup_banner">Screenshots mit gleicher Breite erkannt</string>
+    <string name="stitch_dedup_banner_action">Überlappung entfernen</string>
+    <string name="stitch_seam_title">Naht %1$d feinjustieren</string>
+    <string name="stitch_seam_reset">Nähte zurücksetzen</string>
+    <string name="stitch_need_more_images">Mindestens ein weiteres Bild zum Fügen und Exportieren hinzufügen</string>
+    <string name="stitch_export_scale">Ausgabeskalierung</string>
+</resources>
