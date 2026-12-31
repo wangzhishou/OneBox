@@ -19,11 +19,13 @@
 
 package com.wanbaohe.profile.settingItem
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Grid
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +33,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -107,26 +110,37 @@ private fun ProfileShortcutGrid(
     items: List<ProfileSetting>,
     render: @Composable (ProfileSetting, Modifier) -> Unit,
 ) {
-    val count = items.count { it != ProfileSetting.AIModelWorkSettings }
+    val headers = items.filter { it == ProfileSetting.AIModelWorkSettings }
+    val shortcuts = items.filterNot { it == ProfileSetting.AIModelWorkSettings }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(4.dp)) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-        // 较长的翻译优先排两列，避免单词被窄格拆断。
-        val cellWidth = if (Locale.current.language == "zh") 80.dp else 124.dp
-        val columns = when {
-            count > 0 && maxWidth >= cellWidth * scale * count -> count
-            count > 1 && maxWidth >= 160.dp * scale -> 2
-            else -> 1
-        }
-        Grid(
-            modifier = Modifier.fillMaxWidth(),
-            config = { repeat(columns) { column(1.fr) } },
-        ) {
-            items.forEach { item ->
-                val cell = if (item == ProfileSetting.AIModelWorkSettings) {
-                    Modifier.gridItem(columnSpan = columns)
-                } else Modifier
-                key(item.id) { render(item, cell) }
+        // 中文短标题支持更紧凑的单格宽度，常规手机可 5 项排 1 行；放不下时按最少行数均衡折行居中。
+        val minCellWidth = if (Locale.current.language == "zh") 64.dp else 104.dp
+        val maxCols = (maxWidth / (minCellWidth * scale)).toInt().coerceAtLeast(1)
+        val columns = balancedShortcutColumns(shortcuts.size, maxCols)
+        val slotWidth = maxWidth / columns
+        Column(Modifier.fillMaxWidth()) {
+            headers.forEach { item ->
+                key(item.id) { render(item, Modifier.fillMaxWidth()) }
+            }
+            shortcuts.chunked(columns).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    rowItems.forEach { item ->
+                        key(item.id) { render(item, Modifier.width(slotWidth)) }
+                    }
+                }
             }
         }
     }
+}
+
+private fun balancedShortcutColumns(count: Int, maxCols: Int): Int {
+    if (count <= 1) return 1
+    val capped = maxCols.coerceIn(1, count)
+    val rows = (count + capped - 1) / capped
+    return (count + rows - 1) / rows
 }
