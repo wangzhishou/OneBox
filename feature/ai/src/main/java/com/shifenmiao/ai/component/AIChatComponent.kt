@@ -37,6 +37,7 @@ import com.shifenmiao.ai.error.AiChatErrorFactory
 import com.shifenmiao.ai.logic.ChatInputComponent
 import com.shifenmiao.ai.mediator.MessageRemoteMediator
 import com.shifenmiao.ai.request.OnDeviceLlmService
+import com.wanbaohe.ai.request.AiProviderCapabilities
 import com.shifenmiao.ai.memory.ConversationMemoryPolicyRepository
 import com.shifenmiao.ai.memory.MemoryRepository
 import com.shifenmiao.ai.model.MessageUiModel
@@ -921,7 +922,9 @@ open class AIChatComponent @AssistedInject internal constructor(
             val currentQuestion = questionMessageEntityList.lastOrNull { it.role == RoleType.USER.value }?.question
                 ?: _questionMessageEntity.value.question
             val replay = replayToolHistory.isNotBlank()
-            val enableWebSearch = !replay && AIChatStorage.isEnableWebSearch.value
+            val enableWebSearch = !replay &&
+                AIChatStorage.isEnableWebSearch.value &&
+                AiProviderCapabilities.canUseNativeWebSearch(_conversation.value.engine)
             val shouldEnableReasoning = enableReasoning && _conversation.value.engine.model.canReasoning
             // 有执行回执时仅重写回答。即使供应商仍返回工具调用，也不交给执行器。
             val tools = if (replay) null else if (isAgentRequest) {

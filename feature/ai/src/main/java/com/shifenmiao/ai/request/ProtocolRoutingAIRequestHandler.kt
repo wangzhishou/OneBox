@@ -45,23 +45,26 @@ import com.shifenmiao.model.ai.AnthropicMessagesRequest
 import com.shifenmiao.model.ai.AnthropicMessagesResponse
 import com.shifenmiao.model.ai.AnthropicTool
 import com.shifenmiao.model.ai.AiEngine
-import com.shifenmiao.model.ai.AiProvider
 import com.shifenmiao.model.ai.AiRequestProtocol
 import com.shifenmiao.model.ai.AuthType
+import com.shifenmiao.model.ai.BaiduWebSearch
 import com.shifenmiao.model.ai.ChatCompletionChunk
 import com.shifenmiao.model.ai.ChatCompletionRequest
 import com.shifenmiao.model.ai.ChunkChoice
+import com.shifenmiao.model.ai.CompletionTokensDetails
 import com.shifenmiao.model.ai.ContentBlock
 import com.shifenmiao.model.ai.ContentItem
 import com.shifenmiao.model.ai.Conversation
 import com.shifenmiao.model.ai.FunctionCall
 import com.shifenmiao.model.ai.FunctionCallDelta
 import com.shifenmiao.model.ai.ImageSource
+import com.shifenmiao.model.ai.ImageUrl
 import com.shifenmiao.model.ai.ListOrStringContent
 import com.shifenmiao.model.ai.Message
 import com.shifenmiao.model.ai.RequestMessage
 import com.shifenmiao.model.ai.ReasoningOptions
 import com.shifenmiao.model.ai.StreamOptions
+import com.shifenmiao.model.ai.ThinkingOptions
 import com.shifenmiao.model.ai.ToolCall
 import com.shifenmiao.model.ai.RoleType
 import com.shifenmiao.model.ai.ToolCallDelta
@@ -81,6 +84,8 @@ import com.shifenmiao.network.api.AnthropicCompatibleService
 import com.shifenmiao.network.api.OpenAICompatibleService
 import com.shifenmiao.network.api.OpenAIWithApiKeyService
 import com.shifenmiao.network.api.OwnProxyAIService
+import com.wanbaohe.ai.request.AiProviderCapabilities
+import com.wanbaohe.ai.request.DirectChatProvider
 import com.t8rin.logger.makeLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -628,7 +633,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
     ): Call<ResponseBody> {
         val engine = conversation.engine
         val url = AiRequestUrlResolver.resolveRequestUrl(engine)
-        val mappedRequest = mapToResponsesRequest(request)
+        val mappedRequest = mapToResponsesRequest(request, engine)
         if (!AiRequestUrlResolver.shouldUseDirectRequest(engine)) {
             return if (streaming) {
                 ownProxyAIService.responsesWithStreaming(url = url, request = mappedRequest)
@@ -660,50 +665,175 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         request: LlmTurnRequest,
         engine: AiEngine
     ): ChatCompletionRequest {
+        val isProxyRoute = AiRequestUrlResolver.shouldUseProxyRequest(engine)
+        val hasTools = !request.tools.isNullOrEmpty()
+        val effectiveWebSearch = request.webSearchEnabled && AiProviderCapabilities.canUseNativeWebSearch(engine)
+
+        var enableWebSearch: Boolean? = null
+        var enableSearch: Boolean? = null
+        var enableThinking: Boolean? = null
+        var thinking: ThinkingOptions? = null
+        var reasoning: ReasoningOptions? = null
+        var reasoningEffort: String? = null
+        var webSearch: BaiduWebSearch? = null
+
+        if (isProxyRoute) {
+            if (effectiveWebSearch) enableWebSearch = true
+            if (request.reasoningEnabled) reasoning = ReasoningOptions(enabled = true)
+        } else {
+            when (AiProviderCapabilities.resolveDirectChatProvider(engine)) {
+                DirectChatProvider.OPENAI,
+                DirectChatProvider.GEMINI -> {
+                    if (request.reasoningEnabled) reasoningEffort = "medium"
+                }
+                DirectChatProvider.OPENROUTER -> {
+                    if (request.reasoningEnabled) reasoning = ReasoningOptions(enabled = true)
+                }
+                DirectChatProvider.QWEN -> {
+                    if (effectiveWebSearch) enableSearch = true
+                    if (engine.model.canReasoning) {
+                        // 阿里云 DashScope 部分开源思考模型仅支持流式思考，非流式时必须显式置 false
+                        enableThinking = request.reasoningEnabled && request.stream
+                    }
+                }
+                DirectChatProvider.DEEPSEEK -> {
+                    if (engine.model.canReasoning) {
+                        thinking = when {
+                            request.reasoningEnabled -> ThinkingOptions(type = "enabled")
+                            !request.model.contains("reasoner", ignoreCase = true) -> ThinkingOptions(type = "disabled")
+                            else -> null
+                        }
+                    }
+                }
+                DirectChatProvider.DOUBAO -> {
+                    if (engine.model.canReasoning) {
+                        thinking = ThinkingOptions(type = if (request.reasoningEnabled) "enabled" else "disabled")
+                    }
+                }
+                DirectChatProvider.ZHIPU -> {
+                    // 智谱部分新版 GLM 模型为强制思考，传 disabled 会报 1210，仅开启时显式传 enabled
+                    if (request.reasoningEnabled && engine.model.canReasoning) {
+                        thinking = ThinkingOptions(type = "enabled")
+                    }
+                }
+                DirectChatProvider.BAIDU -> {
+                    if (effectiveWebSearch) webSearch = BaiduWebSearch(enable = true)
+                }
+                DirectChatProvider.KIMI,
+                DirectChatProvider.OTHER -> Unit
+            }
+        }
+
         return ChatCompletionRequest(
             model = request.model,
             stream = request.stream,
             streamOptions = if (request.stream) StreamOptions(includeUsage = true) else null,
-            messages = request.messages.map { message ->
-                message.toRequestMessage().adjustReasoningContentForChatProvider(engine)
-            },
+            messages = buildChatCompletionMessages(request.messages, engine, hasTools),
             tools = request.tools,
-            enableWebSearch = request.webSearchEnabled,
-            reasoning = if (request.reasoningEnabled) {
-                ReasoningOptions(enabled = true)
-            } else {
-                null
-            }
+            enableWebSearch = enableWebSearch,
+            enableSearch = enableSearch,
+            enableThinking = enableThinking,
+            thinking = thinking,
+            reasoning = reasoning,
+            reasoningEffort = reasoningEffort,
+            webSearch = webSearch,
         )
     }
 
+    /**
+     * 将统一消息序列转换为 Chat Completions 请求消息列表：
+     * - tool 消息只保留标准字段（role / tool_call_id / 纯文本 content），不附带非标准 name；
+     * - 工具返回的图片在连续 tool 结果之后合并为一条 user 多模态消息回传，
+     *   避免 OpenAI Chat Completions 拒绝 tool 消息里的 image_url 且不破坏并行 tool_call 配对。
+     */
+    private fun buildChatCompletionMessages(
+        messages: List<LlmMessage>,
+        engine: AiEngine,
+        hasTools: Boolean,
+    ): List<RequestMessage> {
+        val result = mutableListOf<RequestMessage>()
+        val pendingToolImages = mutableListOf<ContentItem.ImageContent>()
 
-    private fun RequestMessage.adjustReasoningContentForChatProvider(engine: AiEngine): RequestMessage {
-        val providerName = engine.name.trim().lowercase()
-        val isAssistantToolCallMessage = role == RoleType.ASSISTANT.value && !toolCalls.isNullOrEmpty()
+        fun flushPendingToolImages() {
+            if (pendingToolImages.isEmpty()) return
+            result += RequestMessage.createMultiContentMessage(
+                role = RoleType.USER.value,
+                contentItems = buildList {
+                    add(
+                        ContentItem.TextContent(
+                            text = "Images returned by the preceding tool call(s):"
+                        )
+                    )
+                    addAll(pendingToolImages)
+                }
+            )
+            pendingToolImages.clear()
+        }
+
+        for (message in messages) {
+            if (message.role == RoleType.TOOL.value) {
+                result += RequestMessage(
+                    role = RoleType.TOOL.value,
+                    content = ListOrStringContent.StringContent(message.textContent()),
+                    toolCallId = message.toolCallId,
+                )
+                message.parts.filterIsInstance<LlmContentPart.ImageUrlPart>().forEach { imagePart ->
+                    pendingToolImages += ContentItem.ImageContent(imageUrl = ImageUrl(url = imagePart.url))
+                }
+            } else {
+                flushPendingToolImages()
+                result += message.toRequestMessage().adjustReasoningContentForChatProvider(engine, hasTools)
+            }
+        }
+        flushPendingToolImages()
+        return result
+    }
+
+    private fun RequestMessage.adjustReasoningContentForChatProvider(
+        engine: AiEngine,
+        hasTools: Boolean,
+    ): RequestMessage {
+        if (role != RoleType.ASSISTANT.value) {
+            return copy(reasoningContent = null)
+        }
+
+        val isAssistantToolCallMessage = !toolCalls.isNullOrEmpty()
+        val isDeepSeek = AiProviderCapabilities.isDeepSeek(engine)
+
+        // DeepSeek Thinking Mode 携带 tools 时要求所有历史 assistant 消息均回传 reasoning_content
+        if (isDeepSeek && (hasTools || isAssistantToolCallMessage)) {
+            return if (!reasoningContent.isNullOrBlank()) {
+                this
+            } else {
+                copy(reasoningContent = "")
+            }
+        }
 
         if (!isAssistantToolCallMessage) {
             return copy(reasoningContent = null)
         }
 
-        if (providerName == AiProvider.OpenAi.value) {
+        if (!AiProviderCapabilities.supportsChatReasoningContent(engine)) {
             return copy(reasoningContent = null)
         }
 
-        val needsExplicitReasoningContent = providerName == AiProvider.Kimi.value
         return when {
             !reasoningContent.isNullOrBlank() -> this
-            needsExplicitReasoningContent -> copy(reasoningContent = "")
+            AiProviderCapabilities.isKimi(engine) -> copy(reasoningContent = "")
             else -> this
         }
     }
 
-    private fun mapToResponsesRequest(request: LlmTurnRequest): ResponsesApiRequest {
+    private fun mapToResponsesRequest(
+        request: LlmTurnRequest,
+        engine: AiEngine
+    ): ResponsesApiRequest {
+        val effectiveWebSearch = request.webSearchEnabled && AiProviderCapabilities.canUseNativeWebSearch(engine)
         val tools = buildList<JsonObject> {
             request.tools?.forEach { tool ->
                 add(tool.toResponsesToolJson())
             }
-            if (request.webSearchEnabled) {
+            if (effectiveWebSearch) {
                 add(AppJson.encodeToJsonElement(ResponsesWebSearchTool()).jsonObject)
             }
         }.takeIf { it.isNotEmpty() }
@@ -785,15 +915,28 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
 
         val items = mutableListOf<ResponsesApiInputItem>()
         if (parts.isNotEmpty()) {
-            items += ResponsesApiInputItem.Message(
-                role = role,
-                content = parts.map { part ->
-                    when (part) {
-                        is LlmContentPart.Text -> ResponsesApiContentItem.InputText(text = part.text)
-                        is LlmContentPart.ImageUrlPart -> ResponsesApiContentItem.InputImage(imageUrl = part.url)
+            val isAssistant = role == RoleType.ASSISTANT.value
+            val contentItems = parts.mapNotNull { part ->
+                when (part) {
+                    is LlmContentPart.Text -> if (isAssistant) {
+                        ResponsesApiContentItem.OutputText(text = part.text)
+                    } else {
+                        ResponsesApiContentItem.InputText(text = part.text)
+                    }
+                    is LlmContentPart.ImageUrlPart -> if (isAssistant) {
+                        // Responses API 的 assistant 消息仅允许 output_text / refusal
+                        null
+                    } else {
+                        ResponsesApiContentItem.InputImage(imageUrl = part.url)
                     }
                 }
-            )
+            }
+            if (contentItems.isNotEmpty()) {
+                items += ResponsesApiInputItem.Message(
+                    role = role,
+                    content = contentItems
+                )
+            }
         }
         if (toolCalls.isNotEmpty()) {
             items += toolCalls.map {
@@ -886,24 +1029,60 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                     contentStates = contentStates
                 )
             )
-            "response.reasoning_text.delta", "response.reasoning_summary_text.delta" -> {
+            "response.reasoning_text.delta" -> {
                 listOfNotNull(
                     emitResponsesContentDelta(
                         outputIndex = json.intValue("output_index") ?: 0,
-                        contentIndex = json.intValue("content_index") ?: 0,
+                        contentIndex = json.intValue("content_index") ?: json.intValue("summary_index") ?: 0,
                         contentType = type,
                         delta = json.string("delta").orEmpty(),
                         contentStates = contentStates
                     )
                 )
             }
-            "response.output_text.done", "response.reasoning_text.done", "response.reasoning_summary_text.done" -> {
+            "response.reasoning_summary_text.delta" -> {
+                listOfNotNull(
+                    emitResponsesContentDelta(
+                        outputIndex = json.intValue("output_index") ?: 0,
+                        contentIndex = json.intValue("summary_index") ?: json.intValue("content_index") ?: 0,
+                        contentType = type,
+                        delta = json.string("delta").orEmpty(),
+                        contentStates = contentStates
+                    )
+                )
+            }
+            "response.output_text.done", "response.reasoning_text.done" -> {
                 listOfNotNull(
                     emitResponsesContentSnapshot(
                         outputIndex = json.intValue("output_index") ?: 0,
-                        contentIndex = json.intValue("content_index") ?: 0,
+                        contentIndex = json.intValue("content_index") ?: json.intValue("summary_index") ?: 0,
                         contentType = type,
                         text = json.string("text").orEmpty(),
+                        contentStates = contentStates,
+                        deduplicateAgainstState = true
+                    )
+                )
+            }
+            "response.reasoning_summary_text.done" -> {
+                listOfNotNull(
+                    emitResponsesContentSnapshot(
+                        outputIndex = json.intValue("output_index") ?: 0,
+                        contentIndex = json.intValue("summary_index") ?: json.intValue("content_index") ?: 0,
+                        contentType = type,
+                        text = json.string("text").orEmpty(),
+                        contentStates = contentStates,
+                        deduplicateAgainstState = true
+                    )
+                )
+            }
+            "response.reasoning_summary_part.added", "response.reasoning_summary_part.done" -> {
+                val part = json.objectValue("part") ?: return emptyList()
+                listOfNotNull(
+                    emitResponsesContentSnapshot(
+                        outputIndex = json.intValue("output_index") ?: 0,
+                        contentIndex = json.intValue("summary_index") ?: json.intValue("content_index") ?: 0,
+                        contentType = part.string("type"),
+                        text = part.string("text").orEmpty(),
                         contentStates = contentStates,
                         deduplicateAgainstState = true
                     )
@@ -1203,7 +1382,7 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
     private fun String?.toResponseContentKind(): ResponseContentKind? {
         return when (this) {
             "output_text", "input_text", "text", "response.output_text.delta", "response.output_text.done" -> ResponseContentKind.TEXT
-            "reasoning_text", "reasoning_summary_text", "response.reasoning_text.delta", "response.reasoning_text.done", "response.reasoning_summary_text.delta", "response.reasoning_summary_text.done" -> ResponseContentKind.REASONING
+            "summary_text", "reasoning_text", "reasoning_summary_text", "response.reasoning_text.delta", "response.reasoning_text.done", "response.reasoning_summary_text.delta", "response.reasoning_summary_text.done" -> ResponseContentKind.REASONING
             else -> null
         }
     }
@@ -1216,9 +1395,28 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
     }
 
     private fun JsonObject.toUsageEvent(): LlmStreamEvent.UsageUpdated? {
-        return runCatching {
-            AppJson.decodeFromJsonElement(com.shifenmiao.model.ai.Usage.serializer(), this)
-        }.getOrNull()?.takeIf { it.totalTokens > 0 }?.let { LlmStreamEvent.UsageUpdated(it) }
+        val promptTokens = intValue("input_tokens") ?: intValue("prompt_tokens") ?: 0
+        val completionTokens = intValue("output_tokens") ?: intValue("completion_tokens") ?: 0
+        val totalTokens = intValue("total_tokens") ?: (promptTokens + completionTokens)
+        if (totalTokens <= 0) return null
+
+        val cachedTokens = objectValue("input_tokens_details")?.intValue("cached_tokens")
+            ?: intValue("prompt_cache_hit_tokens")
+            ?: 0
+        val reasoningTokens = objectValue("output_tokens_details")?.intValue("reasoning_tokens")
+            ?: objectValue("completion_tokens_details")?.intValue("reasoning_tokens")
+            ?: 0
+        return LlmStreamEvent.UsageUpdated(
+            Usage(
+                promptTokens = promptTokens,
+                completionTokens = completionTokens,
+                promptCacheHitTokens = cachedTokens,
+                totalTokens = totalTokens,
+                completionTokensDetails = reasoningTokens.takeIf { it > 0 }?.let {
+                    CompletionTokensDetails(reasoningTokens = it)
+                }
+            )
+        )
     }
 
     private fun ChatCompletionChunk.toErrorEvent(): LlmStreamEvent.Error {
@@ -1297,17 +1495,10 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
         request: ChatCompletionRequest
     ): AnthropicMessagesRequest {
         val systemMessage = request.messages
-            .firstOrNull { it.role == RoleType.SYSTEM.value }
-            ?.let { msg ->
-                when (val content = msg.content) {
-                    is ListOrStringContent.StringContent -> content.content
-                    is ListOrStringContent.ListContent -> {
-                        content.items.filterIsInstance<ContentItem.TextContent>()
-                            .joinToString("\n") { it.text }
-                    }
-                    null -> null
-                }
-            }
+            .filter { it.role == RoleType.SYSTEM.value }
+            .mapNotNull { msg -> extractTextContent(msg.content).takeIf { it.isNotBlank() } }
+            .joinToString("\n\n")
+            .takeIf { it.isNotBlank() }
 
         val anthropicTools = request.tools?.map { toolDef ->
             AnthropicTool(
@@ -1371,22 +1562,31 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                         )
                     )
                 } else {
-                    result.add(
-                        AnthropicMessage(
-                            role = RoleType.ASSISTANT.value,
-                            content = convertContent(msg.content)
+                    val converted = convertContent(msg.content)
+                    val hasContent = when (converted) {
+                        is String -> converted.isNotBlank()
+                        is List<*> -> converted.isNotEmpty()
+                        else -> true
+                    }
+                    if (hasContent) {
+                        result.add(
+                            AnthropicMessage(
+                                role = RoleType.ASSISTANT.value,
+                                content = converted
+                            )
                         )
-                    )
+                    }
                 }
             }
 
             RoleType.TOOL.value -> {
+                val imageBlocks = extractAnthropicImageBlocks(msg.content)
                 val toolResultBlock = ContentBlock(
                     type = "tool_result",
                     toolUseId = msg.toolCallId ?: "",
-                    toolContent = extractTextContent(msg.content)
+                    toolContent = extractTextContent(msg.content).takeIf { it.isNotBlank() }
+                        ?: if (imageBlocks.isEmpty()) "Done" else null
                 )
-                val imageBlocks = extractAnthropicImageBlocks(msg.content)
                 result.add(
                     AnthropicMessage(
                         role = RoleType.USER.value,
@@ -1401,12 +1601,20 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             "tool_calls" -> Unit
 
             else -> {
-                result.add(
-                    AnthropicMessage(
-                        role = msg.role,
-                        content = convertContent(msg.content)
+                val converted = convertContent(msg.content)
+                val hasContent = when (converted) {
+                    is String -> converted.isNotBlank()
+                    is List<*> -> converted.isNotEmpty()
+                    else -> true
+                }
+                if (hasContent) {
+                    result.add(
+                        AnthropicMessage(
+                            role = msg.role,
+                            content = converted
+                        )
                     )
-                )
+                }
             }
         }
 
@@ -1437,10 +1645,14 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
             } else {
                 combined
             }
-            merged[merged.lastIndex] = AnthropicMessage(
-                role = msg.role,
-                content = if (blocks.isEmpty()) "" else blocks
-            )
+            if (blocks.isEmpty()) {
+                merged.removeAt(merged.lastIndex)
+            } else {
+                merged[merged.lastIndex] = AnthropicMessage(
+                    role = msg.role,
+                    content = blocks
+                )
+            }
         }
         return merged
     }
@@ -1533,7 +1745,9 @@ class ProtocolRoutingAIRequestHandler @Inject constructor(
                 for (item in content.items) {
                     when (item) {
                         is ContentItem.TextContent -> {
-                            blocks.add(ContentBlock(type = "text", text = item.text))
+                            if (item.text.isNotBlank()) {
+                                blocks.add(ContentBlock(type = "text", text = item.text))
+                            }
                         }
 
                         is ContentItem.ImageContent -> {

@@ -29,6 +29,10 @@ import com.shifenmiao.model.ai.AuthType
 import com.shifenmiao.model.ai.ChatCompletionChunk
 import com.shifenmiao.model.ai.ChatCompletionRequest
 import com.shifenmiao.model.ai.ChunkChoice
+import com.shifenmiao.model.ai.ContentBlock
+import com.shifenmiao.model.ai.ContentItem
+import com.shifenmiao.model.ai.ImageSource
+import com.shifenmiao.model.ai.ImageUrl
 import com.shifenmiao.model.ai.Message
 import com.shifenmiao.model.ai.RequestMessage
 import com.shifenmiao.model.ai.RoleType
@@ -321,11 +325,17 @@ class AIPromptClient internal constructor(
         includeUsage = includeUsage,
     )
 
-    suspend fun execute(engine: AiEngine, input: String, systemPrompt: String): Response<ResponseBody> {
+    suspend fun execute(
+        engine: AiEngine,
+        input: String,
+        systemPrompt: String,
+        imageUrls: List<String> = emptyList(),
+    ): Response<ResponseBody> {
         return createCall(
             engine = engine,
             input = input,
             systemPrompt = systemPrompt,
+            imageUrls = imageUrls,
             streaming = false,
             includeUsage = false,
         ).awaitResponse()
@@ -335,21 +345,26 @@ class AIPromptClient internal constructor(
         engine: AiEngine,
         input: String,
         systemPrompt: String,
+        imageUrls: List<String> = emptyList(),
         streaming: Boolean,
         includeUsage: Boolean,
     ): Call<ResponseBody> {
         val url = resolveRequestUrl(engine)
         val direct = AiRequestUrlResolver.shouldUseDirectRequest(engine)
-        val messages = buildList {
-            if (systemPrompt.isNotBlank()) add(RoleType.SYSTEM.value to systemPrompt)
-            add(RoleType.USER.value to input)
-        }
         return when (engine.requestProtocol) {
             AiRequestProtocol.ANTHROPIC_COMPATIBLE -> {
+                val userContent: Any = if (imageUrls.isEmpty()) {
+                    input
+                } else {
+                    buildList {
+                        if (input.isNotBlank()) add(ContentBlock(type = "text", text = input))
+                        imageUrls.forEach { add(imageUrlToAnthropicBlock(it)) }
+                    }
+                }
                 val request = AnthropicMessagesRequest(
                     model = engine.model.name,
                     system = systemPrompt.takeIf { it.isNotBlank() },
-                    messages = listOf(AnthropicMessage(RoleType.USER.value, input)),
+                    messages = listOf(AnthropicMessage(RoleType.USER.value, userContent)),
                     stream = streaming,
                 )
                 if (direct) {
@@ -383,10 +398,24 @@ class AIPromptClient internal constructor(
                 }
             }
             AiRequestProtocol.RESPONSES_COMPATIBLE -> {
+                val userParts = buildList {
+                    if (imageUrls.isEmpty() || input.isNotBlank()) {
+                        add(ResponsesApiContentItem.InputText(text = input))
+                    }
+                    imageUrls.forEach { add(ResponsesApiContentItem.InputImage(imageUrl = it)) }
+                }
                 val request = ResponsesApiRequest(
                     model = engine.model.name,
-                    input = messages.map { (role, text) ->
-                        ResponsesApiInputItem.Message(role = role, content = listOf(ResponsesApiContentItem.InputText(text = text)))
+                    input = buildList {
+                        if (systemPrompt.isNotBlank()) {
+                            add(
+                                ResponsesApiInputItem.Message(
+                                    role = RoleType.SYSTEM.value,
+                                    content = listOf(ResponsesApiContentItem.InputText(text = systemPrompt)),
+                                )
+                            )
+                        }
+                        add(ResponsesApiInputItem.Message(role = RoleType.USER.value, content = userParts))
                     },
                     stream = streaming,
                 )
@@ -423,9 +452,24 @@ class AIPromptClient internal constructor(
                 }
             }
             AiRequestProtocol.OPENAI_COMPATIBLE, AiRequestProtocol.OWN_PROXY -> {
+                val userMessage = if (imageUrls.isEmpty()) {
+                    RequestMessage.createTextMessage(role = RoleType.USER.value, text = input)
+                } else {
+                    RequestMessage.createMultiContentMessage(
+                        role = RoleType.USER.value,
+                        contentItems = listOf(ContentItem.TextContent(text = input)) +
+                            imageUrls.map { ContentItem.ImageContent(imageUrl = ImageUrl(url = it)) },
+                    )
+                }
+                val chatMessages = buildList {
+                    if (systemPrompt.isNotBlank()) {
+                        add(RequestMessage.createTextMessage(role = RoleType.SYSTEM.value, text = systemPrompt))
+                    }
+                    add(userMessage)
+                }
                 val request = ChatCompletionRequest(
                     model = engine.model.name,
-                    messages = messages.map { (role, text) -> RequestMessage.createTextMessage(role = role, text = text) },
+                    messages = chatMessages,
                     stream = streaming,
                     streamOptions = if (streaming && includeUsage) StreamOptions(includeUsage = true) else null,
                 )
@@ -464,6 +508,25 @@ class AIPromptClient internal constructor(
             AiRequestProtocol.JEV, AiRequestProtocol.PIKAFISH, AiRequestProtocol.LOCAL_ON_DEVICE ->
                 error("Unsupported prompt protocol: ${engine.requestProtocol}")
         }
+    }
+
+    private fun imageUrlToAnthropicBlock(imageUrl: String): ContentBlock {
+        val imageSource = if (imageUrl.startsWith("data:")) {
+            val commaIndex = imageUrl.indexOf(',')
+            if (commaIndex > 0) {
+                val mediaType = imageUrl.substring(5, commaIndex).removeSuffix(";base64")
+                ImageSource(
+                    type = "base64",
+                    mediaType = mediaType,
+                    data = imageUrl.substring(commaIndex + 1),
+                )
+            } else {
+                ImageSource(type = "url", url = imageUrl)
+            }
+        } else {
+            ImageSource(type = "url", url = imageUrl)
+        }
+        return ContentBlock(type = "image", source = imageSource)
     }
 
     fun decodeResponse(body: String, protocol: AiRequestProtocol): ChatCompletionChunk {

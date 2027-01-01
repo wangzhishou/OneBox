@@ -49,7 +49,7 @@ data class ResponsesApiRequest(
     @SerialName("stream")
     val stream: Boolean = true,
     /**
-     * Responses API 同时支持 function tool 与内建 tool（如 web_search_preview），
+     * Responses API 同时支持 function tool 与内建 tool（如 web_search），
      * 这里统一转成 JsonObject，避免 Any/Parcelize 序列化问题。
      */
     @SerialName("tools")
@@ -94,6 +94,12 @@ sealed class ResponsesApiContentItem {
     ) : ResponsesApiContentItem()
 
     @Serializable
+    data class OutputText(
+        @SerialName("type") val type: String = "output_text",
+        @SerialName("text") val text: String,
+    ) : ResponsesApiContentItem()
+
+    @Serializable
     data class InputImage(
         @SerialName("type") val type: String = "input_image",
         @SerialName("image_url") val imageUrl: String,
@@ -105,7 +111,7 @@ sealed class ResponsesApiContentItem {
  */
 @Serializable
 data class ResponsesWebSearchTool(
-    @SerialName("type") val type: String = "web_search_preview"
+    @SerialName("type") val type: String = "web_search"
 )
 
 /** 请求模型仅编码:按运行时类型委托具体子类序列化器,不带多态判别字段 */
@@ -140,6 +146,8 @@ object ResponsesApiContentItemSerializer : KSerializer<ResponsesApiContentItem> 
         val element = when (value) {
             is ResponsesApiContentItem.InputText ->
                 jsonEncoder.json.encodeToJsonElement(ResponsesApiContentItem.InputText.serializer(), value)
+            is ResponsesApiContentItem.OutputText ->
+                jsonEncoder.json.encodeToJsonElement(ResponsesApiContentItem.OutputText.serializer(), value)
             is ResponsesApiContentItem.InputImage ->
                 jsonEncoder.json.encodeToJsonElement(ResponsesApiContentItem.InputImage.serializer(), value)
         }

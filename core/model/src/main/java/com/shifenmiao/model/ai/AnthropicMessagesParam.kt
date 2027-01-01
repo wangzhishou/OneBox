@@ -138,10 +138,10 @@ data class ImageSource(
     val type: String = "base64",
 
     @SerialName("media_type")
-    val mediaType: String = "image/jpeg",
+    val mediaType: String? = null,
 
     @SerialName("data")
-    val data: String = "",
+    val data: String? = null,
 
     @SerialName("url")
     val url: String? = null

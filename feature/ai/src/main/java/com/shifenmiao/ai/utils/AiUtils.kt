@@ -61,6 +61,7 @@ import com.shifenmiao.model.event.AppEventBus
 import com.shifenmiao.model.user.event.VerifyContactEvent
 import com.shifenmiao.ai.context.ContextWindowManager
 import com.shifenmiao.network.AiRequestUrlResolver
+import com.wanbaohe.ai.request.AiProviderCapabilities
 import com.shifenmiao.storage.RemoteConfigStorage
 import com.shifenmiao.storage.TokenStorage
 import com.wanbaohe.network.HttpErrorBodyParser
@@ -183,13 +184,21 @@ object AiUtils {
         includeToolCallHistory: Boolean = true,
     ): List<LlmMessage> {
         val listMessage = mutableListOf<LlmMessage>()
+        val engine = conversation.engine
+        val keepToolCallReasoning = AiProviderCapabilities.supportsChatReasoningContent(engine)
+        val keepPlainAssistantReasoning = includeToolCallHistory &&
+            AiProviderCapabilities.requiresHistoryAssistantReasoningOnTools(engine)
         for (messageEntity in messageEntityList) {
             // 如果 assistant 消息包含 toolCalls JSON，需要重建完整的工具调用链：
             // assistant(tool_calls) → tool(result) × N，否则 LLM 会因缺少 tool result 而报错。
             if (includeToolCallHistory && messageEntity.role == RoleType.ASSISTANT.value && messageEntity.toolCalls.isNotBlank()) {
                 // 将 assistant 的文本内容和 tool_calls 合并到同一条消息中（符合 OpenAI API 规范）
                 val cleanedAnswer = cleanContentForLLMContext(messageEntity.answer)
-                val cleanedReasoning = cleanContentForLLMContext(messageEntity.reasoningContent)
+                val cleanedReasoning = if (keepToolCallReasoning) {
+                    cleanContentForLLMContext(messageEntity.reasoningContent)
+                } else {
+                    null
+                }
                 val toolMessages = rebuildToolCallMessages(
                     toolCallsJson = messageEntity.toolCalls,
                     content = cleanedAnswer,
@@ -198,7 +207,13 @@ object AiUtils {
                 listMessage.addAll(toolMessages.map { it.toLlmMessage() })
             } else {
                 listMessage.add(
-                    convertToMessage(messageEntity, contentReader, imageDao, conversation.id).toLlmMessage()
+                    convertToMessage(
+                        messageEntity = messageEntity,
+                        contentReader = contentReader,
+                        imageDao = imageDao,
+                        conversationId = conversation.id,
+                        includeAssistantReasoning = keepPlainAssistantReasoning,
+                    ).toLlmMessage()
                 )
             }
         }
@@ -346,15 +361,22 @@ object AiUtils {
         contentReader: (suspend (String) -> String?)? = null,
         imageDao: ImageDao? = null,
         conversationId: String = "",
+        includeAssistantReasoning: Boolean = false,
     ): RequestMessage {
         return if (messageEntity.role == RoleType.USER.value) {
             buildUserRequestMessage(messageEntity, contentReader, imageDao, conversationId)
         } else {
             // 清理可能残留在历史 DB 数据中的 UI 装饰文本和 AIGC 零宽标记
             val content = cleanContentForLLMContext(messageEntity.answer)
+            val reasoning = if (includeAssistantReasoning && messageEntity.role == RoleType.ASSISTANT.value) {
+                cleanContentForLLMContext(messageEntity.reasoningContent)
+            } else {
+                null
+            }
             RequestMessage.createTextMessage(
                 role = messageEntity.role,
-                text = content
+                text = content,
+                reasoningContent = reasoning
             )
         }
     }

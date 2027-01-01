@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.ai.logic.ChatInputComponent
+import com.wanbaohe.ai.request.AiProviderCapabilities
 import com.wanbaohe.base.ui.icon.IconRegistry
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.ui.ai.providerAccentColor
@@ -168,7 +169,7 @@ fun MoreInputSection(
                     }
                 )
             )
-            if (currentAIModel.canNetwork) {
+            if (currentAIModel.canNetwork && AiProviderCapabilities.supportsNativeWebSearch(currentAIEngine)) {
                 add(
                     MoreInputOption.Toggle(
                         icon = com.t8rin.imagetoolbox.core.resources.Icons.Rounded.Language,

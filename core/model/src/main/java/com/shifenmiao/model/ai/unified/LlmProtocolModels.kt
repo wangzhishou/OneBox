@@ -61,7 +61,7 @@ data class LlmTurnRequest(
  * 内建能力开关，供不同协议 Adapter 各自映射。
  * 例如：
  * - Chat Completions: enable_web_search / web_search
- * - Responses API: web_search_preview tool
+ * - Responses API: web_search tool
  */
 enum class LlmBuiltinTool {
     WEB_SEARCH

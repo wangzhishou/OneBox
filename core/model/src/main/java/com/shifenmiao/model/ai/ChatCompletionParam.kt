@@ -98,9 +98,20 @@ data class ChatCompletionRequest(
     @SerialName("tools")
     val tools: List<ToolDefinition>? = null,
     @SerialName("enable_web_search")
-    val enableWebSearch: Boolean = false,
+    val enableWebSearch: Boolean? = null,
+    /** 阿里云 DashScope / 通义千问 OpenAI 兼容模式联网搜索开关 */
+    @SerialName("enable_search")
+    val enableSearch: Boolean? = null,
+    /** 阿里云 DashScope / 通义千问 OpenAI 兼容模式深度思考开关 */
+    @SerialName("enable_thinking")
+    val enableThinking: Boolean? = null,
+    /** DeepSeek 等厂商 OpenAI 兼容模式思考开关（{"type":"enabled"|"disabled"}） */
+    @SerialName("thinking")
+    val thinking: ThinkingOptions? = null,
     @SerialName("reasoning")
     val reasoning: ReasoningOptions? = null,
+    @SerialName("reasoning_effort")
+    val reasoningEffort: String? = null,
     /**
      * 百度AI搜索增强选项
      */
@@ -115,6 +126,13 @@ data class ReasoningOptions(
     val effort: String = "medium",
     @SerialName("enabled")
     val enabled: Boolean? = null,
+) : Parcelable
+
+@Parcelize
+@Serializable
+data class ThinkingOptions(
+    @SerialName("type")
+    val type: String,
 ) : Parcelable
 
 @Parcelize
