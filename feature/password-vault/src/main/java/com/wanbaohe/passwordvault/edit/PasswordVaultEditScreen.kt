@@ -81,7 +81,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMinus
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibility
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineVisibilityOff
@@ -590,7 +590,7 @@ private fun OtpBindingSection(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         Icon(
-                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner,
+                            imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                         )

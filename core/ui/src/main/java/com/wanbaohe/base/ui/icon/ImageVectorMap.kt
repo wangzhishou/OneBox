@@ -525,7 +525,6 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LinePlace
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePrint
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePublic
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQq
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQueryStats
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineQuestionMark
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRabbit
@@ -1033,7 +1032,6 @@ object IconRegistry {
         "Print" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePrint },
         "Public" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LinePublic },
         "Qq" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQq },
-        "QrScanner" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner },
         "QueryStats" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQueryStats },
         "QuestionMark" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQuestionMark },
         "Rabbit" to { com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineRabbit },

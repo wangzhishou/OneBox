@@ -398,7 +398,6 @@ private fun LineIconsPreview() {
         "Public" to Icons.Outlined.LinePublic,
         "Qq" to Icons.Outlined.LineQq,
         "QrCode" to Icons.Outlined.LineQrCode,
-        "QrScanner" to Icons.Outlined.LineQrScanner,
         "QueryStats" to Icons.Outlined.LineQueryStats,
         "QuestionMark" to Icons.Outlined.LineQuestionMark,
         "QuickTiles" to Icons.Outlined.LineQuickTiles,

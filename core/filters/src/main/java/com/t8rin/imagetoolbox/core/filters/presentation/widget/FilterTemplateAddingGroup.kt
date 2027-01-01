@@ -56,7 +56,7 @@ import com.wanbaohe.core.ui.widget.enhanced.EnhancedIconButton
 import com.t8rin.imagetoolbox.core.utils.getString
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoFix
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineFileOpen
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 
 @SuppressLint("StringFormatInvalid")
 @Composable
@@ -101,7 +101,7 @@ internal fun FilterTemplateAddingGroup(
             onFailure = {
                 AppToastHost.showToast(
                     message = getString(R.string.scanned_qr_code_isnt_filter_template),
-                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner
+                    icon = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan
                 )
             }
         )
@@ -148,7 +148,7 @@ internal fun FilterTemplateAddingGroup(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer
         ) {
             Icon(
-                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner,
+                imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan,
                 contentDescription = "Scan QR"
             )
         }

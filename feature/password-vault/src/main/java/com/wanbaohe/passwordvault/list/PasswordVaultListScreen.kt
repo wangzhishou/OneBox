@@ -74,7 +74,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineLabel
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePasswordVault
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearchOff
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSettings
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShieldKey
@@ -479,7 +479,7 @@ private fun TwoFactorTabContent(
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
             ) {
                 Icon(
-                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner,
+                    imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                 )
@@ -926,7 +926,7 @@ private fun TwoFactorEmptyPlaceholder(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )

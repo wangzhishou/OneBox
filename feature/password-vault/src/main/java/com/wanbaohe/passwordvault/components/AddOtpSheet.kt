@@ -60,7 +60,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImportExport
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePhotoLibrary
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.wanbaohe.base.ui.button.ConfirmButton
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassButton
@@ -154,7 +154,7 @@ fun AddOtpSheet(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                 ) {
                     Icon(
-                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineQrScanner,
+                        imageVector = com.t8rin.imagetoolbox.core.resources.Icons.Outlined.LineScan,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )

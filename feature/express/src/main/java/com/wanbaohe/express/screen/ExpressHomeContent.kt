@@ -60,7 +60,7 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
 import com.t8rin.imagetoolbox.core.resources.icons.line.LinePackage
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.wanbaohe.core.ui.utils.helper.AppToastHost
 import com.wanbaohe.core.ui.utils.helper.rememberBarcodeScanner
@@ -307,7 +307,7 @@ private fun ExpressQueryComposer(
                     glassBorderWidth = 0.dp,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.LineQrScanner,
+                        imageVector = Icons.Outlined.LineScan,
                         contentDescription = stringResource(R.string.express_scan_waybill),
                         modifier = Modifier.size(20.dp),
                     )

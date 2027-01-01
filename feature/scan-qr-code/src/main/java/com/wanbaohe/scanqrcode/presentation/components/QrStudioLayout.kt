@@ -51,7 +51,7 @@ import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineError
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineExpandLess
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineImageSearch
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineZoomIn
 import com.wanbaohe.core.ui.widget.editor.CollapsibleFloatingBar
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
@@ -124,7 +124,7 @@ internal fun QrFloatingActions(
             collapseIcon = Icons.Outlined.LineExpandLess,
             collapseIconSize = OneBoxDesignSystem.chevronSize,
         ) {
-            QrAction(Icons.Outlined.LineQrScanner, scan, onScan, showLabels)
+            QrAction(Icons.Outlined.LineScan, scan, onScan, showLabels)
             QrAction(Icons.Outlined.LineImageSearch, gallery, onGallery, showLabels)
             if (onZoom != null) QrAction(Icons.Outlined.LineZoomIn, stringResource(R.string.zoom), onZoom, false)
             if (onWarning != null) QrAction(

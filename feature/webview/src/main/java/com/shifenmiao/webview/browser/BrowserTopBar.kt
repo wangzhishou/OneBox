@@ -92,8 +92,8 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineFilterFrames
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLocHome
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineLock
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineMore
-import com.t8rin.imagetoolbox.core.resources.icons.line.LineQrScanner
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineRestartAlt
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineScan
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineSearch
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineShield
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStop
@@ -981,7 +981,7 @@ private fun OpticalAddressCapsule(
                         modifier = Modifier.size(34.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.LineQrScanner,
+                            imageVector = Icons.Outlined.LineScan,
                             contentDescription = stringResource(R.string.browser_scan_qr),
                             modifier = Modifier.size(17.dp),
                             tint = scheme.onSurfaceVariant,
