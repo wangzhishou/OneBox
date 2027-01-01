@@ -77,17 +77,22 @@ class DefaultCalendarRegionService @Inject constructor(
     }
 
     private fun country(selection: String): String {
-        if (selection != CalendarRegionService.SYSTEM) return selection
-        // On Android 13+, even Resources.getSystem() may contain the per-app language.
-        val system = LocaleManagerCompat.getSystemLocales(context)[0] ?: return "001"
-        return system.getUnicodeLocaleType("rg")?.take(2)?.uppercase(Locale.ROOT)
-            ?: system.country.ifEmpty { "001" }
+        val raw = if (selection != CalendarRegionService.SYSTEM) selection else {
+            // On Android 13+, even Resources.getSystem() may contain the per-app language.
+            val system = LocaleManagerCompat.getSystemLocales(context)[0] ?: return "001"
+            system.getUnicodeLocaleType("rg")?.take(2)?.uppercase(Locale.ROOT)
+                ?: system.country.ifEmpty { "001" }
+        }
+        return CalendarRegionService.normalize(raw)
     }
 
     private fun overlayKey(country: String) = booleanPreferencesKey("almanac_$country")
 
+    private fun defaultAlmanac(country: String): Boolean =
+        CalendarRegion.entries.find { it.name == country } in CalendarRegionService.chineseAlmanacRegions
+
     private fun resolve(prefs: Preferences): RegionalCalendar {
-        val selection = prefs[selectionKey] ?: CalendarRegionService.SYSTEM
+        val selection = CalendarRegionService.normalize(prefs[selectionKey] ?: CalendarRegionService.SYSTEM)
         val country = country(selection)
         val region = CalendarRegion.entries.find { it.name == country }
         val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
@@ -100,13 +105,13 @@ class DefaultCalendarRegionService @Inject constructor(
         }
         return RegionalCalendar(
             selection, country, region, locale, iso(week.firstDayOfWeek), weekend,
-            prefs[overlayKey(country)] ?: (region == CalendarRegion.CN),
+            prefs[overlayKey(country)] ?: defaultAlmanac(country),
             LocalDate.now(), region?.let { provider.load(it, locale) }.orEmpty(),
         )
     }
 
     override suspend fun select(code: String, byAgent: Boolean): CalendarChange {
-        val normalized = code.trim().uppercase(Locale.ROOT)
+        val normalized = CalendarRegionService.normalize(code.trim().uppercase(Locale.ROOT))
         if (normalized !in CalendarRegionService.choices) {
             return CalendarChange(calendars.first(), changed = false, unsupported = true)
         }
@@ -121,7 +126,7 @@ class DefaultCalendarRegionService @Inject constructor(
         update(byAgent) {
             val country = country(it[selectionKey] ?: CalendarRegionService.SYSTEM)
             val key = overlayKey(country)
-            val changed = (it[key] ?: (country == CalendarRegion.CN.name)) != enabled
+            val changed = (it[key] ?: defaultAlmanac(country)) != enabled
             if (changed) it[key] = enabled
             changed
         }

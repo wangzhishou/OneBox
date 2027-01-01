@@ -7,7 +7,7 @@ import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 
 enum class CalendarRegion {
-    CN, HK, TW, SG, JP, KR, IN, TH, VN, ID, PH,
+    CN, SG, JP, KR, IN, TH, VN, ID, PH,
     US, CA, GB, AU, DE, FR, ES, IT, PL, RU, UA, TR, EG, BR, MX,
 }
 
@@ -49,5 +49,14 @@ interface CalendarRegionService {
     companion object {
         const val SYSTEM = "SYSTEM"
         val choices = listOf(SYSTEM) + CalendarRegion.entries.map { it.name }
+
+        /** 默认开启农历、时辰、生肖与黄历覆盖层的东亚地区。 */
+        val chineseAlmanacRegions = setOf(CalendarRegion.CN, CalendarRegion.JP, CalendarRegion.KR)
+
+        /** 中国香港、中国澳门、中国台湾不单列日历地区，统一归入中国（含旧选择值与系统地区）。 */
+        fun normalize(code: String): String = when (code) {
+            "HK", "MO", "TW" -> CalendarRegion.CN.name
+            else -> code
+        }
     }
 }

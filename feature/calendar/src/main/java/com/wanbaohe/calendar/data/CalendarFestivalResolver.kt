@@ -45,14 +45,14 @@ object CalendarFestivalResolver {
         if (holiday != null && !holiday.workingWeekend) {
             add(DayFestival(holiday.name, if (holiday.publicHoliday) FestivalType.LegalHoliday else FestivalType.SolarFestival))
         }
-        if (!calendar.chineseAlmanac) return@buildList
+        // 农历/节气/中国节日只用于中国日历的节日标注；其他地区即使开了黄历覆盖层，
+        // 最近节日也只显示当地节假日，不混入中国的春节、清明等。
+        if (!calendar.chineseAlmanac || calendar.region != CalendarRegion.CN) return@buildList
         val annotation = annotations.get(date)
         if (annotation.term.isNotBlank()) add(DayFestival(annotation.term, FestivalType.SolarTerm))
-        // For CN, the public index already names the major lunar festivals.
-        if (holiday == null || calendar.region != CalendarRegion.CN) {
+        // 中国法定节假日表已包含主要农历节日，仅在无节假日时补充其余节日。
+        if (holiday == null) {
             annotation.lunar.forEach { add(DayFestival(it, FestivalType.LunarFestival)) }
-        }
-        if (calendar.region == CalendarRegion.CN && holiday == null) {
             annotation.solar.forEach { add(DayFestival(it, FestivalType.SolarFestival)) }
         }
     }

@@ -10,7 +10,7 @@ import holidays
 ROOT = Path(__file__).resolve().parents[1] / "src/main/assets/calendar"
 YEARS = range(2001, 2036)
 REGIONS = (
-    "CN HK TW SG JP KR IN TH VN ID PH "
+    "CN SG JP KR IN TH VN ID PH "
     "US CA GB AU DE FR ES IT PL RU UA TR EG BR MX"
 ).split()
 LANGUAGES = (
@@ -484,7 +484,7 @@ def generate(code: str):
         subdiv={"GB": "ENG", "CA": "ON"}.get(code),
     )
     public = holidays.country_holidays(code, language="en_US", **options)
-    extras = {"US": "unofficial", "HK": "optional", "UA": "workday"}.get(code)
+    extras = {"US": "unofficial", "UA": "workday"}.get(code)
     languages = [
         lang for lang in LANGUAGES
         if lang in public.supported_languages or lang in ("zh_CN", "zh_TW")
@@ -546,7 +546,7 @@ def generate(code: str):
             else:
                 translations.append("")
         index = names.setdefault(tuple(translations), len(names))
-        is_pub = date in public or code in {"CN", "HK", "UA"}
+        is_pub = date in public or code in {"CN", "UA"}
         if not is_pub:
             kind = "F"
         elif date in substituted_dates or is_observed_or_substitute(en_name):
