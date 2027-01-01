@@ -215,7 +215,6 @@ fun UnifiedCommandBar(
             )
         }
 
-        // 布局密度一键切换（仅工具/智能体/提示词/网页列表页呈现，避免在日常/玩法页误改全局布局）
         AnimatedVisibility(
             visible = showDensityToggle,
             enter = fadeIn(effectsSpec) + expandHorizontally(spatialSpec),

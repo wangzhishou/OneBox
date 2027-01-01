@@ -56,7 +56,7 @@ fun HomeContent(
 
     LaunchedEffect(pagerState.currentPage) {
         val kind = homeTabs.getOrNull(pagerState.currentPage)?.kind
-        onActiveTabSupportsDensityChange(kind is HomeTabKind.ListByType)
+        onActiveTabSupportsDensityChange(kind is HomeTabKind.ListByType || kind is HomeTabKind.Blog)
     }
 
     LaunchedEffect(selectTabRequest) {

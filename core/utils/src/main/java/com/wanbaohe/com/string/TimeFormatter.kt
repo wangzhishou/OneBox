@@ -20,6 +20,8 @@
 package com.wanbaohe.com.string
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import java.text.DateFormat
@@ -46,7 +48,7 @@ object TimeFormatter {
 
     /** 将 Date 格式化为相对时间描述 */
     @Composable
-    fun formatRelativeTime(date: Date): String {
+    fun formatRelativeTime(date: Date, compactDate: Boolean = false): String {
         val now = System.currentTimeMillis()
         val diff = now - date.time
         return when {
@@ -63,9 +65,13 @@ object TimeFormatter {
                 val days = (diff / TimeUnit.DAYS.toMillis(1)).toInt()
                 pluralStringResource(R.plurals.favorite_time_days_ago, days, days)
             }
-            else -> ltrIsolated(
-                DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(date)
-            )
+            else -> {
+                val locale = LocalConfiguration.current.locales[0]
+                remember(date.time, locale, compactDate) {
+                    val style = if (compactDate) DateFormat.SHORT else DateFormat.MEDIUM
+                    ltrIsolated(DateFormat.getDateInstance(style, locale).format(date))
+                }
+            }
         }
     }
 

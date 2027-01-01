@@ -21,8 +21,6 @@ package com.shifenmiao.online.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -32,6 +30,7 @@ import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,27 +39,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.shifenmiao.base.components.ErrorBox
-import com.wanbaohe.base.ui.card.PlaceholderCard
-import com.wanbaohe.core.ui.widget.glass.GlassPullToRefreshBox
 import com.shifenmiao.common.components.LoadingNextPageItem
 import com.shifenmiao.common.components.PageLoader
 import com.shifenmiao.core.R
 import com.shifenmiao.model.ScreenParams
 import com.shifenmiao.model.blog.BlogItem
 import com.shifenmiao.online.component.PlaygroundComponent
-import com.shifenmiao.online.ui.PlaygroundCard
+import com.shifenmiao.online.ui.catalogItems
 import com.shifenmiao.online.ui.itemGridContentPadding
-import com.shifenmiao.theme.AppFontMode
 import com.shifenmiao.theme.AppTheme
+import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.t8rin.imagetoolbox.core.settings.presentation.provider.LocalSettingsState
+import com.wanbaohe.base.ui.card.PlaceholderCard
 import com.wanbaohe.core.ui.utils.navigation.LocalOnNavigate
 import com.wanbaohe.core.ui.utils.navigation.Screen
+import com.wanbaohe.core.ui.widget.glass.GlassPullToRefreshBox
+import com.wanbaohe.online.ui.PlaygroundCard
+import com.wanbaohe.online.ui.PlaygroundFooter
 
 @Composable
 fun PlaygroundScreen(
@@ -70,7 +72,7 @@ fun PlaygroundScreen(
     val refreshError by playgroundComponent.refreshError.collectAsState()
     val pagingItems = playgroundComponent.getBlogFlow().collectAsLazyPagingItems()
     val onNavigator = LocalOnNavigate.current
-    val isGrid = LocalSettingsState.current.groupOptionsByTypes
+    val listStyle = LocalSettingsState.current.itemListStyle
     val gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState()
 
     LaunchedEffect(Unit) {
@@ -111,7 +113,7 @@ fun PlaygroundScreen(
             else -> {
                 PlaygroundGrid(
                     pagingItems = pagingItems,
-                    isGrid = isGrid,
+                    listStyle = listStyle,
                     gridState = gridState,
                     onBlogClick = { blog ->
                         onNavigator(
@@ -164,77 +166,64 @@ private fun EmptyPlaceholder(
 
 @Composable
 private fun PlaygroundGrid(
-    pagingItems: androidx.paging.compose.LazyPagingItems<BlogItem>,
-    isGrid: Boolean,
+    pagingItems: LazyPagingItems<BlogItem>,
+    listStyle: ItemListStyle,
     gridState: LazyStaggeredGridState,
     onBlogClick: (BlogItem) -> Unit,
     onCreateFeedback: () -> Unit,
 ) {
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
-    // 玩法页首页格与工具网格同口径：列数只按内容区真实宽度和字号决定。
-    BoxWithConstraints(modifier = Modifier.fillMaxHeight()) {
-        LazyVerticalStaggeredGrid(
-            state = gridState,
-            cacheWindow = cacheWindow,
-            modifier = Modifier.fillMaxSize(),
-            columns = playgroundGridColumns(isGrid, maxWidth),
-            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimens.contentGap),
-            verticalItemSpacing = AppTheme.dimens.contentGap,
-            contentPadding = itemGridContentPadding(),
-        ) {
-            items(
-                count = pagingItems.itemCount,
-                key = { index ->
-                    pagingItems[index]?.id?.let { "playground_blog_$it" }
-                        ?: "playground_placeholder_$index"
-                },
-                contentType = { "playground_blog" },
-            ) { index ->
-                val blog = pagingItems[index] ?: return@items
-                PlaygroundCard(
-                    blog = blog,
-                    onClick = { onBlogClick(blog) },
-                    index = index,
-                    modifier = Modifier.animateItem()
-                )
-            }
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    // 瀑布流优先双列，窄窗或大字时按标题可用宽度减列。
+    val columns = when (listStyle) {
+        ItemListStyle.Capsule -> StaggeredGridCells.Fixed(1)
+        ItemListStyle.Grid -> StaggeredGridCells.Adaptive(156.dp * scale)
+        ItemListStyle.Columns -> StaggeredGridCells.Adaptive(336.dp * scale)
+    }
+    val gap = if (listStyle == ItemListStyle.Capsule) 8.dp else AppTheme.dimens.contentGap
+    LazyVerticalStaggeredGrid(
+        state = gridState,
+        cacheWindow = cacheWindow,
+        modifier = Modifier.fillMaxSize(),
+        columns = columns,
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalItemSpacing = gap,
+        contentPadding = itemGridContentPadding(),
+    ) {
+        catalogItems(
+            count = pagingItems.itemCount,
+            style = listStyle,
+            itemKey = { index ->
+                pagingItems.peek(index)?.id?.let { "playground_blog_$it" }
+                    ?: "playground_placeholder_$index"
+            },
+        ) { index ->
+            val blog = pagingItems[index] ?: return@catalogItems
+            PlaygroundCard(
+                blog = blog,
+                listStyle = listStyle,
+                index = index,
+                onClick = { onBlogClick(blog) },
+                modifier = if (listStyle == ItemListStyle.Capsule) Modifier else Modifier.animateItem(),
+            )
+        }
 
-            if (pagingItems.loadState.append is LoadState.Loading) {
-                item(key = "playground_append_loading", contentType = "playground_append_loading") {
-                    LoadingNextPageItem(modifier = Modifier)
-                }
-            }
-
-            item(key = "playground_footer_placeholder", contentType = "playground_footer") {
-                PlaceholderCard(
-                    onClick = onCreateFeedback,
-                    title = stringResource(R.string.playground_footer_title),
-                    description = stringResource(R.string.playground_footer_description),
-                )
+        if (pagingItems.loadState.append is LoadState.Loading) {
+            item(
+                key = "playground_append_loading",
+                contentType = "playground_append_loading",
+                span = StaggeredGridItemSpan.FullLine,
+            ) {
+                LoadingNextPageItem(modifier = Modifier)
             }
         }
-    }
-}
 
-/** 与首页工具网格同口径：先看内容容器真实宽度，再看字号，大字主动减列。 */
-@Composable
-private fun playgroundGridColumns(isGrid: Boolean, availableWidth: Dp): StaggeredGridCells {
-    val fontMode = AppTheme.uiProfile.fontMode
-    return when {
-        !isGrid -> StaggeredGridCells.Adaptive(
-            minSize = if (fontMode == AppFontMode.ExtraLarge) 320.dp else 300.dp
-        )
-
-        availableWidth < 360.dp -> StaggeredGridCells.Fixed(1)
-        fontMode == AppFontMode.ExtraLarge && availableWidth < 480.dp ->
-            StaggeredGridCells.Fixed(1)
-
-        availableWidth < 600.dp -> StaggeredGridCells.Fixed(2)
-        fontMode == AppFontMode.ExtraLarge && availableWidth < 720.dp ->
-            StaggeredGridCells.Fixed(2)
-
-        else -> StaggeredGridCells.Adaptive(
-            minSize = if (fontMode == AppFontMode.ExtraLarge) 300.dp else 260.dp
-        )
+        item(
+            key = "playground_footer_placeholder",
+            contentType = "playground_footer",
+            span = StaggeredGridItemSpan.FullLine,
+        ) {
+            PlaygroundFooter(detailed = listStyle == ItemListStyle.Columns, onClick = onCreateFeedback)
+        }
     }
 }
