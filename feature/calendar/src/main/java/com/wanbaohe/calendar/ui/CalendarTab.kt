@@ -170,31 +170,27 @@ fun CalendarTab(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "date", contentType = "date") {
-            CalendarLandscape(state, onRegion, onAlmanac)
+            CalendarLandscape(state, onRegion, onAlmanac, currentTimeSlotGanZhi) { lunar ->
+                FlexBox(config = {
+                    wrap(FlexWrap.Wrap)
+                    columnGap(8.dp)
+                    rowGap(6.dp)
+                }) {
+                    InfoChip(
+                        icon = zodiacIconFor(lunar.zodiac),
+                        label = stringResource(R.string.zodiac_chip, localizedZodiac(lunar.zodiac)),
+                        onClick = { onOpenZodiac(lunar.zodiac, state.currentYear) },
+                    )
+                    InfoChip(
+                        icon = constellationIconFor(lunar.constellation),
+                        label = stringResource(R.string.constellation_chip, localizedConstellation(lunar.constellation)),
+                        onClick = { onOpenConstellation(lunar.constellation) },
+                    )
+                }
+            }
         }
         item(key = "month", contentType = "month") {
             RegionalMonth(state, onSelectDate, onPreviousMonth, onNextMonth, onReset)
-        }
-        state.lunarDate?.let { lunar ->
-            item(key = "lunar", contentType = "lunar") {
-                val localizer = rememberCalendarLocalizer()
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        localizer.lunarMonthDay(lunar.month, lunar.day, lunar.isLeapMonth) + " · " +
-                            localizer.ganZhiSummary(lunar.ganZhiMonth, lunar.ganZhiDay, currentTimeSlotGanZhi),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    FlexBox(config = { wrap(FlexWrap.Wrap); columnGap(8.dp); rowGap(6.dp) }) {
-                        InfoChip(zodiacIconFor(lunar.zodiac), stringResource(R.string.zodiac_chip, localizedZodiac(lunar.zodiac))) {
-                            onOpenZodiac(lunar.zodiac, state.currentYear)
-                        }
-                        InfoChip(constellationIconFor(lunar.constellation),
-                            stringResource(R.string.constellation_chip, localizedConstellation(lunar.constellation))) {
-                            onOpenConstellation(lunar.constellation)
-                        }
-                    }
-                }
-            }
         }
         if (state.yiJi.yi.isNotEmpty() || state.yiJi.ji.isNotEmpty()) {
             item(key = "yiJi", contentType = "yiJi") {
@@ -1273,30 +1269,31 @@ private fun RowScope.DirectionTile(
 private fun InfoChip(
     icon: ImageVector,
     label: String,
-    onClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
+            .clip(CircleShape)
             .glassBackground(
-                style = GlassStyle.Thin,
+                style = GlassStyle.Medium,
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MaterialTheme.colorScheme.primaryContainer,
             )
-            .let { if (onClick != null) it.clip(CircleShape).clickable(onClick = onClick) else it }
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(16.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
 }

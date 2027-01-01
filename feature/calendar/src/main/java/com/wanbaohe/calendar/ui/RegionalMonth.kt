@@ -19,14 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,8 +45,8 @@ import com.wanbaohe.calendar.R
 import com.wanbaohe.calendar.calendar_view.screenLogic.CalendarViewState
 import com.wanbaohe.calendar.data.CalendarDayInfo
 import com.wanbaohe.calendar.data.FestivalType
+import com.wanbaohe.calendar.data.LunarDate
 import com.wanbaohe.core.interfaces.calendar.CalendarRegionService
-import com.wanbaohe.core.interfaces.calendar.RegionalCalendar
 import com.wanbaohe.core.ui.widget.controls.selection.DataSelector
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.*
@@ -69,6 +63,8 @@ internal fun CalendarLandscape(
     state: CalendarViewState,
     onRegion: (String) -> Unit,
     onAlmanac: (Boolean) -> Unit,
+    currentHour: String,
+    signs: @Composable (LunarDate) -> Unit,
 ) {
     val calendar = state.calendar ?: return
     val date = state.date
@@ -81,52 +77,48 @@ internal fun CalendarLandscape(
         date.dayOfWeek.getDisplayName(TextStyle.FULL, calendar.locale)
     }
     val day = remember(state.calendarDays, date) { state.calendarDays.firstOrNull { it.date == date } }
-    val summary = when {
+    val occasion = when {
         day?.workingWeekend == true -> stringResource(CoreR.string.calendar_workday)
         day != null && day.events.isNotEmpty() -> remember(day, localizer) {
             day.events.map { localizer.festivalName(it.name, it.type) }.distinct().joinToString(" · ")
         }
-        day?.lunarDay != null && day.lunarMonth != null ->
-            localizer.lunarMonthDay(day.lunarMonth, day.lunarDay, day.isLeapMonth)
-        else -> remember(date, calendar.locale) {
-            date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(calendar.locale))
-        }
+        else -> null
+    }
+    val lunar = state.lunarDate?.takeIf { calendar.chineseAlmanac && calendar.region != null }
+    val lunarDate = lunar?.let { localizer.lunarMonthDay(it.month, it.day, it.isLeapMonth) }
+    val summary = occasion ?: lunarDate ?: remember(date, calendar.locale) {
+        date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(calendar.locale))
     }
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = ThemeCorners(28.dp),
-        colors = tintedGlassCardColors(colors.primaryContainer),
         style = GlassStyle.Medium,
     ) {
         Box(Modifier.fillMaxWidth()) {
-            Horizon(Modifier.matchParentSize(), date.monthValue)
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        weekday, Modifier.weight(1f), style = MaterialTheme.typography.titleMediumEmphasized,
-                        color = colors.onPrimaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Row(
-                        Modifier.widthIn(max = 176.dp).clip(CircleShape)
-                            .glassBackground(GlassStyle.Medium, shape = CircleShape, color = colors.surfaceContainer)
-                            .clickable { show = true }.padding(horizontal = 12.dp).heightIn(min = 42.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(Icons.Outlined.LinePublic, stringResource(CoreR.string.calendar_region), Modifier.size(17.dp), colors.onSurface)
-                        Text(regionLabel, Modifier.weight(1f, false), color = colors.onSurface,
-                            style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Icon(Icons.Outlined.LineExpandMore, null, Modifier.size(OneBoxDesignSystem.chevronSize), colors.onSurface)
-                    }
-                }
-                Text(
-                    text = date.dayOfMonth.toString().padStart(2, '0'),
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontFamily = FontFamily.Serif, fontSize = 74.sp, lineHeight = 78.sp,
-                        letterSpacing = (-3).sp, fontWeight = FontWeight.Medium,
-                    ), color = colors.onPrimaryContainer,
+            DuskCardLandscape(Modifier.matchParentSize())
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                DateHeadline(
+                    day = date.dayOfMonth,
+                    weekday = weekday,
+                    summary = summary,
+                    region = regionLabel,
+                    hasAlmanac = lunar != null,
+                    onRegionClick = { show = true },
                 )
-                Text(summary, Modifier.fillMaxWidth(.54f), style = MaterialTheme.typography.bodyMediumEmphasized,
-                    color = colors.onPrimaryContainer)
+                if (lunar != null) {
+                    val stems = remember(lunar, currentHour, localizer) {
+                        localizer.ganZhiSummary(lunar.ganZhiMonth, lunar.ganZhiDay, currentHour)
+                    }
+                    Text(
+                        text = if (occasion == null) stems else "$lunarDate · $stems",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                    signs(lunar)
+                }
             }
         }
     }
@@ -159,75 +151,67 @@ internal fun CalendarLandscape(
 }
 
 @Composable
-private fun countryName(code: String, locale: Locale) = remember(code, locale) {
-    Locale.Builder().setRegion(code).build().getDisplayCountry(locale)
+private fun DateHeadline(
+    day: Int,
+    weekday: String,
+    summary: String,
+    region: String,
+    hasAlmanac: Boolean,
+    onRegionClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Give long region names their own line before they can squeeze the date.
+        val compact = maxWidth < 300.dp * LocalDensity.current.fontScale
+        Column {
+            if (compact) {
+                RegionButton(region, Modifier.align(Alignment.End), onRegionClick)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = if (hasAlmanac || compact) 76.dp else 124.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = day.toString().padStart(2, '0'),
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontFamily = FontFamily.Serif, fontSize = 68.sp, lineHeight = 74.sp,
+                        letterSpacing = (-3).sp, fontWeight = FontWeight.Medium,
+                    ),
+                    color = colors.onSurface,
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(weekday, style = MaterialTheme.typography.titleMediumEmphasized, color = colors.onSurface)
+                    Text(summary, style = MaterialTheme.typography.bodyMediumEmphasized, color = colors.primary)
+                }
+                if (!compact) {
+                    RegionButton(region, Modifier.align(Alignment.Top), onRegionClick)
+                }
+            }
+        }
+    }
 }
 
-/** Layered, theme-derived print. Paths are rebuilt only on size or palette changes. */
 @Composable
-private fun Horizon(modifier: Modifier, month: Int) {
-    val palette = MaterialTheme.colorScheme
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val sun = if (month in 4..9) palette.tertiary else palette.error
-    Box(modifier.drawWithCache {
-        val w = size.width
-        val h = size.height
-        val center = Offset(w * .77f, h * .61f)
-        val radius = minOf(w * .086f, h * .18f)
-        val layers = listOf(
-            Path().apply {
-                moveTo(w * .42f, h)
-                cubicTo(w * .61f, h * .95f, w * .56f, h * .56f, w * .76f, h * .77f)
-                cubicTo(w * .88f, h * .86f, w * .89f, h * .51f, w, h * .49f)
-                lineTo(w, h)
-                close()
-            },
-            Path().apply {
-                moveTo(w * .33f, h)
-                cubicTo(w * .58f, h * .92f, w * .64f, h * .73f, w * .79f, h * .85f)
-                cubicTo(w * .87f, h * .92f, w * .93f, h * .65f, w, h * .62f)
-                lineTo(w, h)
-                close()
-            },
-            Path().apply {
-                moveTo(w * .48f, h)
-                cubicTo(w * .62f, h * .88f, w * .74f, h, w * .82f, h * .93f)
-                cubicTo(w * .9f, h * .89f, w * .95f, h * .75f, w, h * .78f)
-                lineTo(w, h)
-                close()
-            },
-        )
-        val inks = listOf(
-            lerp(palette.primaryContainer, palette.primary, .24f),
-            lerp(palette.primaryContainer, palette.primary, .47f),
-            lerp(palette.primaryContainer, palette.primary, .82f),
-        )
-        val birds = Path().apply {
-            fun wings(x: Float, y: Float, span: Float) {
-                val r = span * radius
-                moveTo(x * w - r, y * h - r * .6f)
-                quadraticTo(x * w - r * .3f, y * h - r * .5f, x * w, y * h)
-                quadraticTo(x * w + r * .4f, y * h - r * .4f, x * w + r, y * h - r * .3f)
-            }
-            wings(.48f, .48f, .25f)
-            wings(.54f, .41f, .18f)
-            wings(.56f, .53f, .14f)
-        }
-        val outline = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round)
-        val disc = Brush.verticalGradient(
-            listOf(lerp(palette.tertiaryContainer, sun, .8f), palette.tertiaryContainer),
-            center.y - radius, center.y + radius * 1.5f,
-        )
-        val ring = Stroke(.8.dp.toPx())
-        onDrawBehind {
-            scale(if (rtl) -1f else 1f, 1f) {
-                drawCircle(inks.first(), radius * 1.16f, center, style = ring)
-                drawCircle(disc, radius, center)
-                drawPath(birds, inks.last(), style = outline)
-                layers.forEachIndexed { index, path -> drawPath(path, inks[index]) }
-            }
-        }
-    })
+private fun RegionButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier.widthIn(max = 136.dp).clip(CircleShape)
+            .glassBackground(GlassStyle.Medium, shape = CircleShape, color = colors.surfaceContainerHigh)
+            .clickable(onClick = onClick).padding(horizontal = 12.dp).heightIn(min = 40.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.Outlined.LinePublic, stringResource(CoreR.string.calendar_region), Modifier.size(17.dp), colors.onSurface)
+        Text(label, Modifier.weight(1f, false), color = colors.onSurface,
+            style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(Icons.Outlined.LineExpandMore, null, Modifier.size(OneBoxDesignSystem.chevronSize), colors.onSurface)
+    }
+}
+
+@Composable
+private fun countryName(code: String, locale: Locale) = remember(code, locale) {
+    Locale.Builder().setRegion(code).build().getDisplayCountry(locale)
 }
 
 @Composable

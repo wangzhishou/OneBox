@@ -97,10 +97,16 @@ class CalendarViewComponent @AssistedInject internal constructor(
                 val previous = _uiState.value
                 val month = YearMonth.from(date)
                 val reuse = previous.calendar == calendar && YearMonth.from(previous.date) == month
+                val y = date.year
+                val m = date.monthValue
+                val d = date.dayOfMonth
+                // Publish the whole date card together so later rows never move the month grid.
                 val base = withContext(defaultDispatcher) {
                     CalendarViewState(
                         date, calendar,
                         if (reuse) previous.calendarDays else CalendarFestivalResolver.month(calendar, month),
+                        lunarDate = if (calendar.chineseAlmanac) LunarCalendarCalculator.solarToLunar(y, m, d) else null,
+                        timeSlots = if (calendar.chineseAlmanac) LunarJavaBridge.getTimeSlots(y, m, d) else emptyList(),
                     )
                 }
                 _uiState.value = base
@@ -109,14 +115,9 @@ class CalendarViewComponent @AssistedInject internal constructor(
                 }
                 _uiState.value = withUpcoming
                 if (!calendar.chineseAlmanac) return@collectLatest
-                val y = date.year
-                val m = date.monthValue
-                val d = date.dayOfMonth
                 val details = withContext(defaultDispatcher) {
                     withUpcoming.copy(
-                        lunarDate = LunarCalendarCalculator.solarToLunar(y, m, d),
                         yiJi = YiJiCalculator.getYiJi(y, m, d),
-                        timeSlots = LunarJavaBridge.getTimeSlots(y, m, d),
                     )
                 }
                 _uiState.value = details
