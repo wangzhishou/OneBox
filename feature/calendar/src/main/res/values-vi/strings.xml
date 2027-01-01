@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">Ngày %3$d tháng %2$d năm %1$d %4$s</string>
     <string name="zodiac_chip">Cầm tinh %1$s</string>
     <string name="constellation_chip">Cung %1$s</string>
-    <string name="upcoming_festivals_title">Tiết khí và ngày lễ 30 ngày tới</string>
     <string name="intl_festival_label">Ngày lễ quốc tế</string>
     <string name="legal_holiday_label">Ngày lễ quốc gia</string>
     <string name="days_until">Còn %1$d ngày</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">Đại Thanh</string>
     <string name="calendar_share_style_theme">Theo chủ đề</string>
     <string name="calendar_share_style_vermilion">Chu sa</string>
-    <string name="calendar_share_today_prefix">Hôm nay</string>
     <string name="calendar_share_toggle_note">Lời tâm tình</string>
     <string name="calendar_share_toggle_today">Ngày lễ hôm nay</string>
     <string name="calendar_share_toggle_upcoming">Ngày lễ sắp tới</string>

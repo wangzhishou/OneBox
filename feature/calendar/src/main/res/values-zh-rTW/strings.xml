@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">%1$d年%2$d月%3$d日 %4$s</string>
     <string name="zodiac_chip">生肖%1$s</string>
     <string name="constellation_chip">%1$s座</string>
-    <string name="upcoming_festivals_title">未來30天節氣與節日</string>
     <string name="intl_festival_label">國際節日</string>
     <string name="legal_holiday_label">國家法定假日</string>
     <string name="days_until">還有%1$d天</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">黛青</string>
     <string name="calendar_share_style_theme">跟隨主題</string>
     <string name="calendar_share_style_vermilion">硃砂</string>
-    <string name="calendar_share_today_prefix">今日</string>
     <string name="calendar_share_toggle_note">心語</string>
     <string name="calendar_share_toggle_today">今日節日</string>
     <string name="calendar_share_toggle_upcoming">未來節日</string>

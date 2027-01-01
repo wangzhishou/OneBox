@@ -144,8 +144,15 @@
     <string name="recent_visits">Нещодавні</string>
     <string name="clear_recent_records">Очистити історію</string>
     <string name="recent_empty_hint">Немає нещодавніх записів</string>
-    <string name="calendar">Вічний календар</string>
-    <string name="calendar_description">Пошук за місячним календарем і сприятливими днями, безкоштовний пошук сприятливих днів для переїзду.</string>
+    <string name="calendar">Календар</string>
+    <string name="calendar_description">Свята за регіонами та зворотний відлік. Можна ввімкнути китайський місячний календар.</string>
+    <string name="calendar_region">Регіон календаря</string>
+    <string name="calendar_gregorian">Григоріанський календар</string>
+    <string name="calendar_chinese_almanac">Китайський місячний календар і альманах</string>
+    <string name="calendar_upcoming">Найближчі свята</string>
+    <string name="calendar_workday">Робочий день</string>
+    <string name="calendar_region_summary">Переглянути або змінити регіон календаря</string>
+    <string name="calendar_region_error">Регіон не підтримується. Виберіть із %1$s.</string>
     <string name="calendar_view">Календар</string>
     <string name="calendar_view_description">Перегляд місячного календаря, сезонів, сприятливих/несприятливих справ, годин тощо</string>
     <string name="bazi">Розрахунок Бацзи</string>

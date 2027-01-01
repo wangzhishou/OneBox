@@ -131,25 +131,27 @@ class CalendarLocalizer(
 
     /** 月历网格单元格副文本（优先节气/节日短名，普通日非中文用 M11 / 5，彻底避免省略号截断）。 */
     fun gridLunarLabel(dayInfo: CalendarDayInfo): String {
-        dayInfo.solarTerm?.takeIf { it.isNotBlank() }?.let { return solarTermShort(it) }
-        dayInfo.lunarFestival?.takeIf { it.isNotBlank() }?.let { return festivalShort(it) }
-        dayInfo.solarFestival?.takeIf { it.isNotBlank() }?.let { return festivalShort(it) }
+        dayInfo.events.firstOrNull()?.let {
+            return if (it.type == FestivalType.SolarTerm) solarTermShort(it.name) else festivalShort(it.name)
+        }
+        val lunarDay = dayInfo.lunarDay ?: return ""
+        val lunarMonth = dayInfo.lunarMonth ?: return ""
         if (isChinese) {
-            return if (dayInfo.lunarDay == 1) {
-                lunarMonthShortName(dayInfo.lunarMonth, dayInfo.isLeapMonth)
+            return if (lunarDay == 1) {
+                lunarMonthShortName(lunarMonth, dayInfo.isLeapMonth)
             } else {
-                lunarDayName(dayInfo.lunarDay)
+                lunarDayName(lunarDay)
             }
         }
-        return if (dayInfo.lunarDay == 1) {
+        return if (lunarDay == 1) {
             val resId = if (dayInfo.isLeapMonth) {
                 R.string.calendar_lunar_compact_leap_month
             } else {
                 R.string.calendar_lunar_compact_month
             }
-            resources.getString(resId, dayInfo.lunarMonth)
+            resources.getString(resId, lunarMonth)
         } else {
-            resources.getString(R.string.calendar_lunar_compact_day, dayInfo.lunarDay)
+            resources.getString(R.string.calendar_lunar_compact_day, lunarDay)
         }
     }
 
@@ -269,14 +271,29 @@ class CalendarLocalizer(
 
     fun festivalShort(raw: String): String {
         val clean = normalizeFestivalKey(raw)
-        if (isSimplifiedChinese) return raw.trim()
+        if (isSimplifiedChinese) return compactChineseFestival(raw)
         CalendarL10nKeys.FESTIVAL[clean]?.let { idx ->
             return festivalShortNames.getOrElse(idx) { raw.trim() }
         }
         CalendarL10nKeys.SOLAR_TERM[clean]?.let { idx ->
             return solarTermShortNames.getOrElse(idx) { raw.trim() }
         }
-        return raw.trim()
+        return if (isChinese) compactChineseFestival(raw) else raw.trim()
+    }
+
+    private fun compactChineseFestival(raw: String): String {
+        val primary = raw.trim()
+            .substringBefore(';')
+            .substringBefore(" · ")
+            .replace(Regex("（(补假|補假|补休|補休)）$"), "")
+            .trim()
+        return when (primary) {
+            "农历除夕" -> "除夕"
+            "農曆除夕" -> "除夕"
+            "春节延长假期" -> "春节"
+            "春節延長假期" -> "春節"
+            else -> primary
+        }
     }
 
     fun festivalName(name: String, type: FestivalType): String = when (type) {

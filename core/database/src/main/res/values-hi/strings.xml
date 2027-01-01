@@ -103,6 +103,8 @@
     <string name="sys_prompt_chinese_zodiac_title">3D चीनी राशि सिस्टम प्रॉम्प्ट</string>
     <string name="sys_prompt_chinese_zodiac_desc">3D राशि मंच में चीनी राशि संस्कृति, गान-झी, ना-यिन पंचतत्व और मिलान की व्याख्या के लिए प्रयुक्त</string>
 
+    <string name="sys_prompt_calendar_share_title">कैलेंडर शेयर कार्ड</string>
+    <string name="sys_prompt_calendar_share_desc">चुनी हुई तारीख और क्षेत्रीय त्योहारों पर एक छोटा संदेश लिखें</string>
     <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
     <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
     <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>

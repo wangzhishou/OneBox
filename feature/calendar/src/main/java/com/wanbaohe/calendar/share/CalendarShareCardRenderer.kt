@@ -195,7 +195,7 @@ object CalendarShareCardRenderer {
         val hasFestival = hasToday || hasUpcoming
         val hasNote = options.showNote && data.note.isNotBlank()
 
-        var y = 1360f
+        var y = if (data.lunarBannerText.isBlank()) 900f else 1360f
         val weatherTop = if (hasWeather) {
             val top = y
             y += WEATHER_CARD_HEIGHT + WEATHER_CARD_GAP
@@ -307,8 +307,10 @@ object CalendarShareCardRenderer {
                 if (options.showTodayFestival && data.todayFestivals.isNotEmpty()) {
                     drawTodayFestivalTag(data, textMeasurer)
                 }
-                drawLunarBanner(data, textMeasurer)
-                drawAlmanacBand(data, textMeasurer)
+                if (data.lunarBannerText.isNotBlank()) {
+                    drawLunarBanner(data, textMeasurer)
+                    drawAlmanacBand(data, textMeasurer)
+                }
 
                 layout.weatherTop?.let { top ->
                     data.weather?.let { weather ->
@@ -456,19 +458,22 @@ object CalendarShareCardRenderer {
             letterSpacing = 3f
         )
 
-        drawCloudOrnament(
-            center = Offset(126f, 154f),
-            scale = 1.4f,
-            color = accent,
-            alpha = 0.34f
-        )
-        drawCloudOrnament(
-            center = Offset(954f, 154f),
-            scale = 1.4f,
-            color = accent,
-            alpha = 0.34f,
-            mirrored = true
-        )
+        val showChineseOrnaments = data.lunarBannerText.isNotBlank()
+        if (showChineseOrnaments) {
+            drawCloudOrnament(
+                center = Offset(126f, 154f),
+                scale = 1.4f,
+                color = accent,
+                alpha = 0.34f
+            )
+            drawCloudOrnament(
+                center = Offset(954f, 154f),
+                scale = 1.4f,
+                color = accent,
+                alpha = 0.34f,
+                mirrored = true
+            )
+        }
 
         val year = textMeasurer.oneLine(
             text = if (labels.locale.language == "zh") "${data.solarYear}${labels.yearSuffix}" else data.solarYear.toString(),
@@ -484,36 +489,49 @@ object CalendarShareCardRenderer {
         drawRight(month, right = WIDTH - 88f, baselineY = 252f)
 
         val ruleColor = accent.copy(alpha = 0.55f)
-        drawLine(ruleColor, Offset(88f, 292f), Offset(470f, 292f), 2f)
-        drawLine(ruleColor, Offset(610f, 292f), Offset(WIDTH - 88f, 292f), 2f)
+        if (showChineseOrnaments) {
+            drawLine(ruleColor, Offset(88f, 292f), Offset(470f, 292f), 2f)
+            drawLine(ruleColor, Offset(610f, 292f), Offset(WIDTH - 88f, 292f), 2f)
 
-        drawCircle(
-            color = accent,
-            radius = 19f,
-            center = Offset(WIDTH / 2f, 292f),
-            style = Stroke(width = 3f)
-        )
-        drawRoundRect(
-            color = accent,
-            topLeft = Offset(WIDTH / 2f - 7f, 292f - 7f),
-            size = Size(14f, 14f),
-            cornerRadius = CornerRadius(1.5f),
-            style = Stroke(width = 3f)
-        )
+            drawCircle(
+                color = accent,
+                radius = 19f,
+                center = Offset(WIDTH / 2f, 292f),
+                style = Stroke(width = 3f)
+            )
+            drawRoundRect(
+                color = accent,
+                topLeft = Offset(WIDTH / 2f - 7f, 292f - 7f),
+                size = Size(14f, 14f),
+                cornerRadius = CornerRadius(1.5f),
+                style = Stroke(width = 3f)
+            )
 
-        drawCloudOrnament(
-            center = Offset(492f, 292f),
-            scale = 0.55f,
-            color = accent,
-            alpha = 0.42f
-        )
-        drawCloudOrnament(
-            center = Offset(588f, 292f),
-            scale = 0.55f,
-            color = accent,
-            alpha = 0.42f,
-            mirrored = true
-        )
+            drawCloudOrnament(
+                center = Offset(492f, 292f),
+                scale = 0.55f,
+                color = accent,
+                alpha = 0.42f
+            )
+            drawCloudOrnament(
+                center = Offset(588f, 292f),
+                scale = 0.55f,
+                color = accent,
+                alpha = 0.42f,
+                mirrored = true
+            )
+        } else {
+            drawLine(ruleColor, Offset(88f, 292f), Offset(WIDTH / 2f - 18f, 292f), 1.8f)
+            drawLine(ruleColor, Offset(WIDTH / 2f + 18f, 292f), Offset(WIDTH - 88f, 292f), 1.8f)
+            val diamond = Path().apply {
+                moveTo(WIDTH / 2f, 292f - 6f)
+                lineTo(WIDTH / 2f + 7f, 292f)
+                lineTo(WIDTH / 2f, 292f + 6f)
+                lineTo(WIDTH / 2f - 7f, 292f)
+                close()
+            }
+            drawPath(diamond, accent.copy(alpha = 0.65f))
+        }
     }
 
     // ─── 日期主体 ────────────────────────────────────────────────────
@@ -524,42 +542,45 @@ object CalendarShareCardRenderer {
     ) {
         val palette = data.palette
         val accent = palette.accent
+        val showChineseOrnaments = data.lunarBannerText.isNotBlank()
 
-        drawVerticalRule(x = 246f, top = 326f, bottom = 826f, color = accent)
-        drawVerticalRule(x = 834f, top = 326f, bottom = 826f, color = accent)
-        drawCornerAsset(
-            vector = Icons.Filled.OrnamentCornerTlRed,
-            x = 246f, y = 326f, width = 72f, height = 44f,
-            xDir = 1f, yDir = 1f, alpha = 0.75f, tint = accent
-        )
-        drawCornerAsset(
-            vector = Icons.Filled.OrnamentCornerTlRed,
-            x = 834f, y = 326f, width = 72f, height = 44f,
-            xDir = -1f, yDir = 1f, alpha = 0.75f, tint = accent
-        )
-        drawCornerAsset(
-            vector = Icons.Filled.OrnamentCornerTlRed,
-            x = 246f, y = 826f, width = 72f, height = 44f,
-            xDir = 1f, yDir = -1f, alpha = 0.75f, tint = accent
-        )
-        drawCornerAsset(
-            vector = Icons.Filled.OrnamentCornerTlRed,
-            x = 834f, y = 826f, width = 72f, height = 44f,
-            xDir = -1f, yDir = -1f, alpha = 0.75f, tint = accent
-        )
-        drawCloudOrnament(
-            center = Offset(195f, 798f),
-            scale = 0.7f,
-            color = accent,
-            alpha = 0.32f
-        )
-        drawCloudOrnament(
-            center = Offset(885f, 798f),
-            scale = 0.7f,
-            color = accent,
-            alpha = 0.32f,
-            mirrored = true
-        )
+        if (showChineseOrnaments) {
+            drawVerticalRule(x = 246f, top = 326f, bottom = 826f, color = accent)
+            drawVerticalRule(x = 834f, top = 326f, bottom = 826f, color = accent)
+            drawCornerAsset(
+                vector = Icons.Filled.OrnamentCornerTlRed,
+                x = 246f, y = 326f, width = 72f, height = 44f,
+                xDir = 1f, yDir = 1f, alpha = 0.75f, tint = accent
+            )
+            drawCornerAsset(
+                vector = Icons.Filled.OrnamentCornerTlRed,
+                x = 834f, y = 326f, width = 72f, height = 44f,
+                xDir = -1f, yDir = 1f, alpha = 0.75f, tint = accent
+            )
+            drawCornerAsset(
+                vector = Icons.Filled.OrnamentCornerTlRed,
+                x = 246f, y = 826f, width = 72f, height = 44f,
+                xDir = 1f, yDir = -1f, alpha = 0.75f, tint = accent
+            )
+            drawCornerAsset(
+                vector = Icons.Filled.OrnamentCornerTlRed,
+                x = 834f, y = 826f, width = 72f, height = 44f,
+                xDir = -1f, yDir = -1f, alpha = 0.75f, tint = accent
+            )
+            drawCloudOrnament(
+                center = Offset(195f, 798f),
+                scale = 0.7f,
+                color = accent,
+                alpha = 0.32f
+            )
+            drawCloudOrnament(
+                center = Offset(885f, 798f),
+                scale = 0.7f,
+                color = accent,
+                alpha = 0.32f,
+                mirrored = true
+            )
+        }
 
         val day = textMeasurer.oneLine(
             text = data.solarDay.toString(),
@@ -577,6 +598,24 @@ object CalendarShareCardRenderer {
             color = accent,
             weight = FontWeight.Bold
         )
+        if (!showChineseOrnaments) {
+            val subtitle = buildString {
+                append(data.weekday)
+                if (data.labels.regionName.isNotBlank()) {
+                    append(" · ")
+                    append(data.labels.regionName)
+                }
+            }
+            var subStyle = serif(size = 38f, color = accent, weight = FontWeight.SemiBold, letterSpacing = 1f)
+            var subLayout = textMeasurer.oneLine(subtitle, subStyle)
+            val maxSubWidth = 860f
+            if (subLayout.size.width > maxSubWidth) {
+                subStyle = subStyle.copy(fontSize = subStyle.fontSize * (maxSubWidth / subLayout.size.width))
+                subLayout = textMeasurer.oneLine(subtitle, subStyle)
+            }
+            drawCentered(subLayout, centerX = WIDTH / 2f, baselineY = 844f)
+            return
+        }
         if (data.labels.locale.language == "zh") {
             drawVerticalChars(
                 text = data.ganZhiYear + data.labels.yearSuffix,
@@ -724,8 +763,7 @@ object CalendarShareCardRenderer {
             .joinToString(" · ") { it.name }
         val text = buildString {
             append(formatCalendarMonthDay(data.solarMonth, data.solarDay, labels.locale))
-            append(" · ")
-            append(festivalNames)
+            if (festivalNames.isNotBlank()) append(" · ").append(festivalNames)
         }
 
         var style = serif(

@@ -1242,9 +1242,10 @@ object AppNavigationRegistry {
                 routeKey = "calendar",
                 canonicalName = "screen.calendar",
                 title = "万年历",
-                description = "打开万年历，支持查看农历日历、八字排盘、择日查询、历法转换",
+                description = "打开万年历，查看地区节假日、倒计时、农历、八字排盘、择日与历法转换",
                 aliases = listOf(
                     "calendar", "lunar_calendar", "wan_nian_li",
+                    "calendar_region", "calendar region", "holidays", "日历地区", "节假日",
                     "bazi", "ba_zi", "eight_characters",
                     "auspicious_day", "ji_ri", "huang_dao_ji_ri",
                     "convert", "li_fa_zhuan_huan",

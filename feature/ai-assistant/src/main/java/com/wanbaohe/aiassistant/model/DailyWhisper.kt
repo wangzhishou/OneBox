@@ -43,6 +43,7 @@ data class DailyWhisper(
     val content: String,
     val avatarId: String,
     val isFavorite: Boolean = false,
+    val calendarKey: String = "",
 )
 
 /** 历史物语的分类标签；新内容由集中管理的提示词自由选择方向 */

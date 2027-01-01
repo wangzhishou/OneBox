@@ -144,8 +144,15 @@
     <string name="recent_visits">Ostatnie</string>
     <string name="clear_recent_records">Wyczyść historię</string>
     <string name="recent_empty_hint">Brak ostatnio używanych</string>
-    <string name="calendar">Kalendarz wieczny</string>
-    <string name="calendar_description">Sprawdzanie kalendarza księżycowego i pomyślnych dni, bezpłatne wyszukiwanie pomyślnych dni na przeprowadzkę.</string>
+    <string name="calendar">Kalendarz</string>
+    <string name="calendar_description">Święta i odliczanie według regionu oraz opcjonalny chiński kalendarz księżycowy.</string>
+    <string name="calendar_region">Region kalendarza</string>
+    <string name="calendar_gregorian">Kalendarz gregoriański</string>
+    <string name="calendar_chinese_almanac">Chiński kalendarz księżycowy i almanach</string>
+    <string name="calendar_upcoming">Nadchodzące święta</string>
+    <string name="calendar_workday">Dzień roboczy</string>
+    <string name="calendar_region_summary">Sprawdź lub zmień region kalendarza</string>
+    <string name="calendar_region_error">Nieobsługiwany region. Wybierz spośród %1$s.</string>
     <string name="calendar_view">Kalendarz</string>
     <string name="calendar_view_description">Sprawdź kalendarz księżycowy, terminy solarne, dobre i złe dni, godziny i inne codzienne informacje</string>
     <string name="bazi">Układ BaZi</string>

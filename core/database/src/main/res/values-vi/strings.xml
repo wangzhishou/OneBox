@@ -102,6 +102,8 @@
     <string name="sys_prompt_chinese_zodiac_title">Lời nhắc hệ thống 12 Con Giáp 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">Dùng để giải mã văn hóa 12 con giáp, can chi, ngũ hành nạp âm và tương hợp trong sân khấu 3D</string>
 
+    <string name="sys_prompt_calendar_share_title">Thẻ chia sẻ lịch</string>
+    <string name="sys_prompt_calendar_share_desc">Viết lời nhắn ngắn theo ngày đã chọn và các ngày lễ trong khu vực</string>
     <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
     <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
     <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>

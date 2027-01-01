@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">%4$s、%2$d/%3$d/%1$d</string>
     <string name="zodiac_chip">十二支: %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">今後30日間の二十四節気と祝日</string>
     <string name="intl_festival_label">国際的な祭り</string>
     <string name="legal_holiday_label">祝日</string>
     <string name="days_until">あと%1$d日</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">黛青</string>
     <string name="calendar_share_style_theme">テーマに従う</string>
     <string name="calendar_share_style_vermilion">朱砂</string>
-    <string name="calendar_share_today_prefix">今日</string>
     <string name="calendar_share_toggle_note">心の言葉</string>
     <string name="calendar_share_toggle_today">今日の祝日</string>
     <string name="calendar_share_toggle_upcoming">今後の祝日</string>

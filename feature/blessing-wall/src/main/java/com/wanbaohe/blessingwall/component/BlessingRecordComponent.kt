@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -75,14 +76,13 @@ class BlessingRecordComponent @AssistedInject internal constructor(
     private fun loadMonthRecords(yearMonth: YearMonth) {
         monthRecordsJob?.cancel()
         monthRecordsJob = componentScope.launch {
-            val calendarDayLabels = withContext(defaultDispatcher) {
-                blessingCalendarService.getMonthLabels(yearMonth)
-            }
-            _uiState.update {
-                it.copy(
-                    currentYearMonth = yearMonth,
-                    calendarDayLabels = calendarDayLabels,
-                )
+            launch {
+                blessingCalendarService.calendars.collectLatest { calendar ->
+                    val labels = withContext(defaultDispatcher) {
+                        blessingCalendarService.getMonthLabels(yearMonth, calendar)
+                    }
+                    _uiState.update { it.copy(firstDay = calendar.firstDay, calendarDayLabels = labels) }
+                }
             }
             val monthKey = yearMonth.format(monthFormatter)
             combine(

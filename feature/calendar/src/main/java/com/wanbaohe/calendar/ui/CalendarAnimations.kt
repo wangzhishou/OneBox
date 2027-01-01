@@ -19,13 +19,12 @@
 
 package com.wanbaohe.calendar.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -44,34 +43,10 @@ import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
  */
 @Composable
 fun CalendarTabSkeleton(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-    ) {
-        // 模拟 SelectedDayCard
-        SkeletonBlock(height = 250, shape = ThemeCorners(16.dp))
-        Spacer(modifier = Modifier.height(12.dp))
-        // 模拟月导航栏
-        SkeletonBlock(height = 304, shape = ThemeCorners(OneBoxDesignSystem.mediumRadius))
-        Spacer(modifier = Modifier.height(8.dp))
-        // 模拟星期标题行
-        Spacer(modifier = Modifier.height(4.dp))
-        // 模拟宜忌双卡
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SkeletonBlock(
-                height = 120,
-                shape = ThemeCorners(16.dp),
-                modifier = Modifier.weight(1f)
-            )
-            SkeletonBlock(
-                height = 120,
-                shape = ThemeCorners(16.dp),
-                modifier = Modifier.weight(1f)
-            )
-        }
+    Column(modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        SkeletonBlock(height = 170, shape = ThemeCorners(28.dp))
+        Spacer(Modifier.height(14.dp))
+        SkeletonBlock(height = 348, shape = ThemeCorners(24.dp))
     }
 }
 

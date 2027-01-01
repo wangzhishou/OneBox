@@ -41,36 +41,32 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Calendar
+import com.wanbaohe.core.interfaces.calendar.CalendarRegionService
+import com.wanbaohe.core.interfaces.calendar.RegionalCalendar
+import java.time.LocalDate
+import java.time.YearMonth
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
 
-/**
- * 日历查看子组件状态
- */
 @Immutable
 data class CalendarViewState(
-    val currentYear: Int = Calendar.getInstance().get(Calendar.YEAR),
-    val currentMonth: Int = Calendar.getInstance().get(Calendar.MONTH) + 1,
-    val selectedDay: Int = Calendar.getInstance().get(Calendar.DAY_OF_MONTH),
+    val date: LocalDate,
+    val calendar: RegionalCalendar? = null,
+    val calendarDays: List<CalendarDayInfo> = emptyList(),
+    val upcomingFestivalItems: List<UpcomingFestivalItem> = emptyList(),
     val lunarDate: LunarDate? = null,
     val yiJi: YiJi = YiJi(),
     val timeSlots: List<LunarTimeSlot> = emptyList(),
     val fotoData: FotoData? = null,
     val taoData: TaoData? = null,
-    val calendarDays: List<CalendarDayInfo> = emptyList(),
-    val nextSolarTerm: Pair<String, String>? = null,
-    val upcomingFestivalItems: List<UpcomingFestivalItem> = emptyList(),
-    val isDataReady: Boolean = false,
-)
+) {
+    val currentYear get() = date.year
+    val currentMonth get() = date.monthValue
+    val selectedDay get() = date.dayOfMonth
+}
 
-/**
- * 日历查看子组件
- *
- * 职责：月历网格、选中日详情、宜忌、时辰、佛历道历、未来节日
- */
 class CalendarViewComponent @AssistedInject internal constructor(
     @Assisted componentContext: ComponentContext,
     @Assisted("initialYear") private val initialYear: Int,
@@ -78,140 +74,73 @@ class CalendarViewComponent @AssistedInject internal constructor(
     @Assisted("initialDay") private val initialDay: Int,
     @Assisted val onGoBack: () -> Unit,
     @Assisted val onNavigate: (Screen) -> Unit,
+    private val regions: CalendarRegionService,
     dispatchersHolder: DispatchersHolder,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
-    private val _uiState = MutableStateFlow(
-        createInitialState(initialYear, initialMonth, initialDay)
+    private val selected = MutableStateFlow(
+        runCatching {
+            val today = LocalDate.now()
+            val month = YearMonth.of(
+                initialYear.takeIf { it in 1900..2100 } ?: today.year,
+                initialMonth.takeIf { it in 1..12 } ?: today.monthValue,
+            )
+            month.atDay((initialDay.takeIf { it > 0 } ?: today.dayOfMonth).coerceAtMost(month.lengthOfMonth()))
+        }.getOrElse { LocalDate.now() }
     )
-    private var refreshJob: Job? = null
+    private val _uiState = MutableStateFlow(CalendarViewState(selected.value))
     val uiState = _uiState.asStateFlow()
 
     init {
-        refreshCalendar()
-    }
-
-    /** 选择日期（支持跨月选择） */
-    fun selectDate(year: Int, month: Int, day: Int) {
-        val state = _uiState.value
-        val monthChanged = (year != state.currentYear || month != state.currentMonth)
-        _uiState.value = state.copy(
-            currentYear = year,
-            currentMonth = month,
-            selectedDay = day
-        )
-        if (monthChanged) {
-            refreshCalendar()
-        } else {
-            refreshSelectedDayInfo()
-        }
-    }
-
-    /** 切换到上一个月 */
-    fun previousMonth() {
-        val state = _uiState.value
-        val newMonth = if (state.currentMonth == 1) 12 else state.currentMonth - 1
-        val newYear = if (state.currentMonth == 1) state.currentYear - 1 else state.currentYear
-        _uiState.value = state.copy(currentYear = newYear, currentMonth = newMonth, selectedDay = 1)
-        refreshCalendar()
-    }
-
-    /** 切换到下一个月 */
-    fun nextMonth() {
-        val state = _uiState.value
-        val newMonth = if (state.currentMonth == 12) 1 else state.currentMonth + 1
-        val newYear = if (state.currentMonth == 12) state.currentYear + 1 else state.currentYear
-        _uiState.value = state.copy(currentYear = newYear, currentMonth = newMonth, selectedDay = 1)
-        refreshCalendar()
-    }
-
-    /** 回到今天 */
-    fun goToToday() {
-        val now = Calendar.getInstance()
-        _uiState.value = _uiState.value.copy(
-            currentYear = now.get(Calendar.YEAR),
-            currentMonth = now.get(Calendar.MONTH) + 1,
-            selectedDay = now.get(Calendar.DAY_OF_MONTH)
-        )
-        refreshCalendar()
-    }
-
-    private fun createInitialState(
-        initialYear: Int,
-        initialMonth: Int,
-        initialDay: Int,
-    ): CalendarViewState {
-        val cal = Calendar.getInstance()
-        val year = if (initialYear > 0) initialYear else cal.get(Calendar.YEAR)
-        val month = if (initialMonth > 0) initialMonth else cal.get(Calendar.MONTH) + 1
-        val day = if (initialDay > 0) initialDay else cal.get(Calendar.DAY_OF_MONTH)
-        return CalendarViewState(currentYear = year, currentMonth = month, selectedDay = day)
-    }
-
-    // ─── 内部刷新方法 ────────────────────────────────────────────────
-
-    private fun refreshCalendar() {
-        refreshJob?.cancel()
-        refreshJob = componentScope.launch {
-            val state = _uiState.value
-            val days = withContext(defaultDispatcher) {
-                LunarCalendarCalculator.getMonthCalendarDays(state.currentYear, state.currentMonth)
-            }
-            _uiState.value = _uiState.value.copy(calendarDays = days)
-            refreshSelectedDayInfo()
-        }
-    }
-
-    private fun refreshSelectedDayInfo() {
-        refreshJob?.cancel()
-        refreshJob = componentScope.launch {
-            val state = _uiState.value
-            val year = state.currentYear
-            val month = state.currentMonth
-            val day = state.selectedDay
-
-            // 第一阶段：加载核心日历数据（农历、宜忌、时辰），快速显示
-            val (lunar, yiJi, timeSlots, nextSolarTerm) = withContext(defaultDispatcher) {
-                val l = LunarCalendarCalculator.solarToLunar(year, month, day)
-                val y = YiJiCalculator.getYiJi(year, month, day)
-                val t = LunarJavaBridge.getTimeSlots(year, month, day)
-                val n = LunarCalendarCalculator.getNextSolarTerm(year, month, day)
-                CoreDayInfo(l, y, t, n)
-            }
-            ensureActive()
-            _uiState.value = _uiState.value.copy(
-                lunarDate = lunar,
-                yiJi = yiJi,
-                timeSlots = timeSlots,
-                nextSolarTerm = nextSolarTerm,
-                isDataReady = true,
-            )
-
-            // 第二阶段：后台加载节日数据
-            launch {
-                val upcomingItems = withContext(defaultDispatcher) {
-                    CalendarFestivalResolver.upcoming(year, month, day)
-                }
-                ensureActive()
-                _uiState.value = _uiState.value.copy(
-                    upcomingFestivalItems = upcomingItems
-                )
-            }
-            // 第三阶段：后台加载佛历/道历数据
-            launch {
-                val (foto, tao) = withContext(defaultDispatcher) {
-                    Pair(
-                        LunarJavaBridge.getFotoData(year, month, day),
-                        LunarJavaBridge.getTaoData(year, month, day)
+        componentScope.launch {
+            combine(selected, regions.calendars, ::Pair).collectLatest { (date, calendar) ->
+                val previous = _uiState.value
+                val month = YearMonth.from(date)
+                val reuse = previous.calendar == calendar && YearMonth.from(previous.date) == month
+                val base = withContext(defaultDispatcher) {
+                    CalendarViewState(
+                        date, calendar,
+                        if (reuse) previous.calendarDays else CalendarFestivalResolver.month(calendar, month),
                     )
                 }
-                ensureActive()
-                _uiState.value = _uiState.value.copy(
-                    fotoData = foto,
-                    taoData = tao
-                )
+                _uiState.value = base
+                val withUpcoming = withContext(defaultDispatcher) {
+                    base.copy(upcomingFestivalItems = CalendarFestivalResolver.upcoming(calendar, date))
+                }
+                _uiState.value = withUpcoming
+                if (!calendar.chineseAlmanac) return@collectLatest
+                val y = date.year
+                val m = date.monthValue
+                val d = date.dayOfMonth
+                val details = withContext(defaultDispatcher) {
+                    withUpcoming.copy(
+                        lunarDate = LunarCalendarCalculator.solarToLunar(y, m, d),
+                        yiJi = YiJiCalculator.getYiJi(y, m, d),
+                        timeSlots = LunarJavaBridge.getTimeSlots(y, m, d),
+                    )
+                }
+                _uiState.value = details
+                _uiState.value = withContext(defaultDispatcher) {
+                    details.copy(fotoData = LunarJavaBridge.getFotoData(y, m, d), taoData = LunarJavaBridge.getTaoData(y, m, d))
+                }
             }
         }
+    }
+
+    fun selectDate(date: LocalDate) {
+        if (date.year in 1900..2100) selected.value = date
+    }
+
+    fun previousMonth() = selectDate(selected.value.minusMonths(1))
+    fun nextMonth() = selectDate(selected.value.plusMonths(1))
+    fun goToToday() = selectDate(LocalDate.now())
+
+    fun selectRegion(code: String) {
+        componentScope.launch { regions.select(code) }
+    }
+
+    fun setChineseAlmanac(enabled: Boolean) {
+        componentScope.launch { regions.setChineseAlmanac(enabled) }
     }
 
     @AssistedFactory
@@ -226,10 +155,3 @@ class CalendarViewComponent @AssistedInject internal constructor(
         ): CalendarViewComponent
     }
 }
-
-private data class CoreDayInfo(
-    val lunar: LunarDate,
-    val yiJi: YiJi,
-    val timeSlots: List<LunarTimeSlot>,
-    val nextSolarTerm: Pair<String, String>?
-)

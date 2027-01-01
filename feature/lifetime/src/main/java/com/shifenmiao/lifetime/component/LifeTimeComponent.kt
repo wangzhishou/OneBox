@@ -26,7 +26,6 @@ import com.shifenmiao.lifetime.data.FrequencyEventRepository
 import com.shifenmiao.lifetime.data.LifeTimeRepository
 import com.shifenmiao.lifetime.data.PersonalMilestoneRepository
 import com.shifenmiao.lifetime.domain.CountdownCalculator
-import com.shifenmiao.lifetime.domain.CountdownSeedService
 import com.shifenmiao.lifetime.domain.FrequencyCalculator
 import com.shifenmiao.lifetime.domain.LifeTimeCalculator
 import com.shifenmiao.lifetime.domain.LifeTimeData
@@ -88,7 +87,6 @@ class LifeTimeComponent @AssistedInject internal constructor(
     private val frequencyEventRepository: FrequencyEventRepository,
     private val personalMilestoneRepository: PersonalMilestoneRepository,
     private val countdownRepository: CountdownEventRepository,
-    private val countdownSeedService: CountdownSeedService,
     private val countdownCalculator: CountdownCalculator,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
@@ -119,7 +117,6 @@ class LifeTimeComponent @AssistedInject internal constructor(
         loadPersonalMilestones()
         loadCountdowns()
         initializePresetEvents()
-        seedPresetCountdowns()
         startRealTimeUpdate()
     }
 
@@ -207,10 +204,6 @@ class LifeTimeComponent @AssistedInject internal constructor(
 
     private fun initializePresetEvents() {
         componentScope.launch { frequencyEventRepository.initializePresetEvents() }
-    }
-
-    private fun seedPresetCountdowns() {
-        componentScope.launch { countdownSeedService.seedIfNeeded() }
     }
 
     private fun loadFrequencyEvents() {

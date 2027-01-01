@@ -60,9 +60,8 @@ class LifeTimeCountdownDetailComponent @AssistedInject internal constructor(
      * 记录被别处删掉时也要及时退回。
      */
     private fun observeCountdown() {
-        countdownRepository.allCountdownsFlow
-            .onEach { items ->
-                val item = items.firstOrNull { it.id == countdownId }
+        countdownRepository.observeCountdown(countdownId)
+            .onEach { item ->
                 _uiState.emit(CountdownDetailUiState(countdown = item))
             }
             .launchIn(componentScope)

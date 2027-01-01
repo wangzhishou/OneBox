@@ -121,8 +121,15 @@
     <string name="recent_visits">Son</string>
     <string name="clear_recent_records">Temizle</string>
     <string name="recent_empty_hint">Son aktivite yok</string>
-    <string name="calendar">Çin Takvimi</string>
-    <string name="calendar_description">Ay takvimi, uğurlu tarih bulucu ve taşınma tarihi önerileri.</string>
+    <string name="calendar">Takvim</string>
+    <string name="calendar_description">Bölgesel tatiller, geri sayımlar ve isteğe bağlı Çin ay takvimi.</string>
+    <string name="calendar_region">Takvim bölgesi</string>
+    <string name="calendar_gregorian">Miladi takvim</string>
+    <string name="calendar_chinese_almanac">Çin ay takvimi ve yıllığı</string>
+    <string name="calendar_upcoming">Yaklaşan tatiller</string>
+    <string name="calendar_workday">İş günü</string>
+    <string name="calendar_region_summary">Takvim bölgesini görüntüle veya değiştir</string>
+    <string name="calendar_region_error">Desteklenmeyen bölge. Şunlardan birini seçin %1$s.</string>
     <string name="marquee">Kayan Yazı</string>
     <string name="marquee_description">Açık hava etkinlikleri, gösteriler ve festivaller için etkileşimli iletişim aracı — eğlence ve katılım katın.</string>
     <string name="settings_title">Ayarlar</string>

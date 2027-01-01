@@ -50,8 +50,9 @@ enum class DailyFilterType {
 @Immutable
 data class DailyCalendarInfo(
     val date: LocalDate,
-    val lunarMonth: Int,
-    val lunarDay: Int,
+    val calendar: com.wanbaohe.core.interfaces.calendar.RegionalCalendar,
+    val lunarMonth: Int?,
+    val lunarDay: Int?,
     val isLeapMonth: Boolean,
     val festivalName: String?,
     val festivalType: FestivalType?,

@@ -1,0 +1,1 @@
+Write a warm, grounded reflection for a calendar share card. Draw gentle imagery only from the supplied local calendar details, festivals and weather. Do not predict fortune, present superstition as fact or give medical, legal or financial advice.

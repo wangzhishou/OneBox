@@ -144,8 +144,15 @@
     <string name="recent_visits">Recenti</string>
     <string name="clear_recent_records">Cancella cronologia</string>
     <string name="recent_empty_hint">Nessun elemento recente</string>
-    <string name="calendar">Calendario perpetuo</string>
-    <string name="calendar_description">Consultazione del calendario lunare e dei giorni fausti, con ricerca gratuita dei giorni propizi per il trasloco.</string>
+    <string name="calendar">Calendario</string>
+    <string name="calendar_description">Festività regionali e conto alla rovescia con calendario lunare cinese facoltativo.</string>
+    <string name="calendar_region">Regione del calendario</string>
+    <string name="calendar_gregorian">Calendario gregoriano</string>
+    <string name="calendar_chinese_almanac">Calendario lunare e almanacco cinesi</string>
+    <string name="calendar_upcoming">Prossime festività</string>
+    <string name="calendar_workday">Giorno lavorativo</string>
+    <string name="calendar_region_summary">Vedi o cambia la regione del calendario</string>
+    <string name="calendar_region_error">Regione non supportata. Scegli tra %1$s.</string>
     <string name="calendar_view">Calendario</string>
     <string name="calendar_view_description">Visualizza informazioni giornaliere come calendario lunare, termini solari, attività consigliate e sconsigliate, ore</string>
     <string name="bazi">Tema astrologico BaZi</string>

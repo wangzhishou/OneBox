@@ -103,6 +103,8 @@
     <string name="sys_prompt_chinese_zodiac_title">Prompt do sistema Zodíaco Chinês 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">Usado para interpretar o zodíaco chinês, Gan-Zhi, os cinco elementos Na-Yin e sinastria no palco 3D</string>
 
+    <string name="sys_prompt_calendar_share_title">Cartão de calendário</string>
+    <string name="sys_prompt_calendar_share_desc">Escreva uma mensagem breve sobre a data e os feriados locais</string>
     <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
     <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
     <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>

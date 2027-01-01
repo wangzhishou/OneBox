@@ -90,7 +90,6 @@
     <string name="calendar_share_day_suffix">日</string>
     <string name="calendar_share_auspicious_title">吉时</string>
     <string name="calendar_share_transparent_background">透明背景</string>
-    <string name="calendar_share_today_prefix">今日</string>
     <string name="calendar_share_selected_day_prefix">当日</string>
     <string name="calendar_share_upcoming_prefix">未来</string>
     <string name="calendar_share_note_title">今日心语</string>
@@ -270,7 +269,6 @@
     <string name="full_solar_date_format">%1$d年%2$d月%3$d日 %4$s</string>
     <string name="zodiac_chip">生肖%1$s</string>
     <string name="constellation_chip">%1$s座</string>
-    <string name="upcoming_festivals_title">未来30天节气与节日</string>
     <string name="intl_festival_label">国际节日</string>
     <string name="legal_holiday_label">国家法定假日</string>
     <string name="days_until">还有%1$d天</string>

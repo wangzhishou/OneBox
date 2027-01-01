@@ -140,7 +140,11 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
         yearSuffix = stringResource(R.string.calendar_share_year_suffix),
         monthSuffix = stringResource(R.string.calendar_share_month_suffix),
         daySuffix = stringResource(R.string.calendar_share_day_suffix),
-        todayPrefix = stringResource(R.string.calendar_share_today_prefix),
+        regionName = remember(state.calendar) {
+            state.calendar?.let { calendar ->
+                calendar.region?.let { java.util.Locale.Builder().setRegion(it.name).build().getDisplayCountry(calendar.locale) }
+            }.orEmpty()
+        },
         selectedDayPrefix = stringResource(R.string.calendar_share_selected_day_prefix),
         auspiciousTitle = stringResource(R.string.calendar_share_auspicious_title),
         upcomingPrefix = stringResource(R.string.calendar_share_upcoming_prefix),
@@ -178,6 +182,7 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
         state.year,
         state.month,
         state.day,
+        state.calendar,
         state.lunarDate,
         state.yiJi,
         state.luckyHours,
@@ -189,12 +194,12 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
         palette,
         localizer,
     ) {
-        state.lunarDate?.let { lunar ->
+        state.calendar?.let {
             buildCalendarShareCardData(
                 year = state.year,
                 month = state.month,
                 day = state.day,
-                lunar = lunar,
+                lunar = state.lunarDate,
                 yiJi = state.yiJi,
                 luckyHours = state.luckyHours,
                 todayFestivals = todayFestivals,
@@ -209,7 +214,7 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
     }
 
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    var preview by remember { mutableStateOf<ImageBitmap?>(null) }
+    var preview by remember(state.calendar) { mutableStateOf<ImageBitmap?>(null) }
     var isRendering by remember { mutableStateOf(false) }
     var renderFailed by remember { mutableStateOf(false) }
     var renderAttempt by remember { mutableIntStateOf(0) }
@@ -355,7 +360,12 @@ fun CalendarShareScreen(component: CalendarShareComponent) {
                         shape = OneBoxDesignSystem.chipShape,
                         selected = state.showTodayFestival,
                         onClick = { component.setShowTodayFestival(!state.showTodayFestival) },
-                        label = { Text(stringResource(R.string.calendar_share_toggle_today)) },
+                        label = {
+                            Text(stringResource(
+                                if (state.calendar?.today == java.time.LocalDate.of(state.year, state.month, state.day))
+                                    R.string.calendar_share_toggle_today else R.string.calendar_share_selected_day_prefix
+                            ))
+                        },
                         colors = chipColors()
                     )
                     FilterChip(

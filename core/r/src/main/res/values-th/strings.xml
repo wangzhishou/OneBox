@@ -144,8 +144,15 @@
     <string name="recent_visits">ล่าสุด</string>
     <string name="clear_recent_records">ล้างประวัติ</string>
     <string name="recent_empty_hint">ยังไม่มีประวัติการใช้งานล่าสุด</string>
-    <string name="calendar">ปฏิทินหมื่นปี</string>
-    <string name="calendar_description">สอบถามปฏิทินจันทรคติและวันมงคล ให้บริการค้นหาวันมงคลสำหรับย้ายบ้านฟรี</string>
+    <string name="calendar">ปฏิทิน</string>
+    <string name="calendar_description">วันหยุดและการนับถอยหลังตามภูมิภาค พร้อมตัวเลือกแสดงปฏิทินจันทรคติจีน</string>
+    <string name="calendar_region">ภูมิภาคปฏิทิน</string>
+    <string name="calendar_gregorian">ปฏิทินเกรกอเรียน</string>
+    <string name="calendar_chinese_almanac">ปฏิทินจันทรคติและปฏิทินจีน</string>
+    <string name="calendar_upcoming">เทศกาลที่กำลังจะมาถึง</string>
+    <string name="calendar_workday">วันทำงาน</string>
+    <string name="calendar_region_summary">ดูหรือเปลี่ยนภูมิภาคปฏิทิน</string>
+    <string name="calendar_region_error">ไม่รองรับภูมิภาคนี้ โปรดเลือกจาก %1$s</string>
     <string name="calendar_view">ปฏิทิน</string>
     <string name="calendar_view_description">ดูข้อมูลรายวัน เช่น ปฏิทินจันทรคติ 24 Solar Terms ข้อควรและไม่ควร และยาม</string>
     <string name="bazi">ผังโป๊ยยี่</string>

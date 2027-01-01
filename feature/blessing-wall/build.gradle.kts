@@ -35,5 +35,4 @@ dependencies {
     api(projects.core.tts)
     api(projects.feature.common)
     implementation(projects.feature.engineAndroid)
-    implementation(libs.lunar.java)
 }

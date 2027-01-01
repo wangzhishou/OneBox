@@ -23,7 +23,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import com.arkivanov.decompose.ComponentContext
-import com.shifenmiao.base.utils.ActionUtils
 import com.shifenmiao.database.activity.ActivityLogRecorder
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -56,6 +55,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
+import com.wanbaohe.core.interfaces.calendar.CalendarRegionService
+import com.wanbaohe.core.interfaces.calendar.RegionalCalendar
 import kotlinx.coroutines.withContext
 
 @Immutable
@@ -63,6 +65,7 @@ data class CalendarShareUiState(
     val year: Int,
     val month: Int,
     val day: Int,
+    val calendar: RegionalCalendar? = null,
     val lunarDate: LunarDate? = null,
     val yiJi: YiJi = YiJi(),
     val luckyHours: List<CalendarShareLuckyHour> = emptyList(),
@@ -100,6 +103,7 @@ class CalendarShareComponent @AssistedInject internal constructor(
     @Assisted("day") initialDay: Int,
     @Assisted val onGoBack: () -> Unit,
     dispatchersHolder: DispatchersHolder,
+    private val regions: CalendarRegionService,
     private val weatherRepository: WeatherRepository,
     private val narrativeService: CalendarShareNarrativeService,
     private val imageSaver: CalendarShareImageSaver,
@@ -130,7 +134,6 @@ class CalendarShareComponent @AssistedInject internal constructor(
             year = date.year,
             month = date.monthValue,
             day = date.dayOfMonth,
-            note = preferences.note(dateKey),
             colorStyle = initialSettings.colorStyle,
             showTodayFestival = initialSettings.showTodayFestival,
             showUpcomingFestivals = initialSettings.showUpcomingFestivals,
@@ -148,10 +151,15 @@ class CalendarShareComponent @AssistedInject internal constructor(
         refresh()
     }
 
+    private fun noteKey(calendar: RegionalCalendar) =
+        if (calendar.country == "CN" && calendar.chineseAlmanac) dateKey
+        else "${dateKey}_${calendar.country}_${calendar.chineseAlmanac}"
+
     fun setNote(value: String) {
+        val calendar = _uiState.value.calendar ?: return
         val text = value.take(MAX_NOTE_LENGTH)
         _uiState.update { it.copy(note = text) }
-        preferences.saveNote(dateKey, text)
+        preferences.saveNote(noteKey(calendar), text)
     }
 
     fun setColorStyle(style: CalendarShareColorStyle) {
@@ -185,18 +193,18 @@ class CalendarShareComponent @AssistedInject internal constructor(
      */
     fun generateNote() {
         val snapshot = _uiState.value
-        val lunar = snapshot.lunarDate ?: return
+        val calendar = snapshot.calendar ?: return
+        val lunar = snapshot.lunarDate
         if (snapshot.isGeneratingNote) return
-        ActionUtils.showLogin(source = AI_SOURCE) {
+        narrativeService.runWithAccessGate(AI_SOURCE) {
             componentScope.launch {
+                if (_uiState.value.calendar != calendar) return@launch
                 _uiState.update { it.copy(isGeneratingNote = true) }
                 val result = narrativeService.generate(
                     CalendarShareNarrativeInput(
                         date = dateKey,
-                        weekday = LunarCalendarCalculator.getWeekDayName(
-                            date.year, date.monthValue, date.dayOfMonth
-                        ),
-                        lunar = buildString {
+                        weekday = date.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, calendar.locale),
+                        lunar = if (lunar == null) "" else buildString {
                             append(lunar.ganZhiYear)
                             append("年 ")
                             append(lunar.monthName)
@@ -209,9 +217,10 @@ class CalendarShareComponent @AssistedInject internal constructor(
                     )
                 )
                 _uiState.update { it.copy(isGeneratingNote = false) }
+                if (_uiState.value.calendar != calendar) return@launch
                 result.onSuccess(::setNote).onFailure { error ->
                     _events.emit(
-                        CalendarShareEvent.Message(error.message ?: "AI 生成失败")
+                        CalendarShareEvent.Message(error.message ?: AppContext.getString(com.shifenmiao.core.R.string.ai_empty_response_error))
                     )
                 }
             }
@@ -273,22 +282,18 @@ class CalendarShareComponent @AssistedInject internal constructor(
             message = message,
             trigger = ReviewPromptTrigger.SAVE_SUCCESS
         )
-        val lunar = _uiState.value.lunarDate
+        val title = AppContext.getString(R.string.calendar_share_page_title)
         val description = SaveSuccessNotifier.linkifiedMessage(
             message = buildString {
-                append("保存分享卡 · ")
+                append(title)
+                append(" · ")
                 append(dateKey)
-                if (lunar != null) {
-                    append(" 农历")
-                    append(lunar.monthName)
-                    append(lunar.dayName)
-                }
                 if (fileName.isNotBlank()) {
                     append(" · ")
                     append(fileName)
                 }
                 if (savePath.isNotBlank()) {
-                    append(" 保存到 ")
+                    append(" · ")
                     append(savePath)
                 }
             },
@@ -329,36 +334,35 @@ class CalendarShareComponent @AssistedInject internal constructor(
 
     private fun refresh() {
         componentScope.launch {
-            val core = withContext(defaultDispatcher) {
-                val lunar = LunarCalendarCalculator.solarToLunar(
-                    date.year, date.monthValue, date.dayOfMonth
-                )
-                CalendarShareCore(
-                    lunar = lunar,
-                    yiJi = YiJiCalculator.getYiJi(
+            regions.calendars.collectLatest { calendar ->
+                val updated = withContext(defaultDispatcher) {
+                    val lunar = if (calendar.chineseAlmanac) LunarCalendarCalculator.solarToLunar(
                         date.year, date.monthValue, date.dayOfMonth
-                    ),
-                    luckyHours = LunarJavaBridge.getTimeSlots(
-                        date.year, date.monthValue, date.dayOfMonth
-                    ).toShareLuckyHours(),
-                    todayFestivals = CalendarFestivalResolver.today(lunar),
-                    upcomingFestivals = CalendarFestivalResolver.upcoming(
-                        date.year, date.monthValue, date.dayOfMonth
-                    ),
-                )
+                    ) else null
+                    CalendarShareCore(
+                        lunar = lunar,
+                        yiJi = if (lunar != null) YiJiCalculator.getYiJi(
+                            date.year, date.monthValue, date.dayOfMonth
+                        ) else YiJi(),
+                        luckyHours = if (lunar != null) LunarJavaBridge.getTimeSlots(
+                            date.year, date.monthValue, date.dayOfMonth
+                        ).toShareLuckyHours() else emptyList(),
+                        todayFestivals = CalendarFestivalResolver.events(calendar, date),
+                        upcomingFestivals = CalendarFestivalResolver.upcoming(calendar, date),
+                    )
+                }
+                val note = withContext(ioDispatcher) { preferences.note(noteKey(calendar)) }
+                _uiState.update {
+                    it.copy(
+                        note = note,
+                        calendar = calendar, lunarDate = updated.lunar, yiJi = updated.yiJi,
+                        luckyHours = updated.luckyHours, todayFestivals = updated.todayFestivals,
+                        upcomingFestivals = updated.upcomingFestivals, isDataReady = true,
+                    )
+                }
             }
-            _uiState.update {
-                it.copy(
-                    lunarDate = core.lunar,
-                    yiJi = core.yiJi,
-                    luckyHours = core.luckyHours,
-                    todayFestivals = core.todayFestivals,
-                    upcomingFestivals = core.upcomingFestivals,
-                    isDataReady = true,
-                )
-            }
-            if (isToday) loadWeather()
         }
+        if (isToday) loadWeather()
     }
 
     private fun loadWeather() {
@@ -400,7 +404,7 @@ class CalendarShareComponent @AssistedInject internal constructor(
     }
 
     private data class CalendarShareCore(
-        val lunar: LunarDate,
+        val lunar: LunarDate?,
         val yiJi: YiJi,
         val luckyHours: List<CalendarShareLuckyHour>,
         val todayFestivals: List<DayFestival>,

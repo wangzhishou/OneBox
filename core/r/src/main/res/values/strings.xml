@@ -162,8 +162,15 @@
     <string name="recent_empty_hint">No recent activity</string>
 
     <!--calendar-->
-    <string name="calendar">Chinese Calendar</string>
-    <string name="calendar_description">Lunar calendar, auspicious date finder, and moving date suggestions.</string>
+    <string name="calendar">Calendar</string>
+    <string name="calendar_description">Regional holidays and countdowns with an optional Chinese lunar calendar.</string>
+    <string name="calendar_region">Calendar region</string>
+    <string name="calendar_gregorian">Gregorian calendar</string>
+    <string name="calendar_chinese_almanac">Chinese lunar calendar &amp; almanac</string>
+    <string name="calendar_upcoming">Upcoming holidays</string>
+    <string name="calendar_workday">Working day</string>
+    <string name="calendar_region_summary">Read or change the calendar region</string>
+    <string name="calendar_region_error">Unsupported region. Choose from %1$s.</string>
 
     <!--Marquee-->
     <string name="marquee">Scrolling Marquee</string>

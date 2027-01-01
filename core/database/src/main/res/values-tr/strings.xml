@@ -103,6 +103,8 @@
     <string name="sys_prompt_chinese_zodiac_title">3B Çin Burçları Sistem İstemi</string>
     <string name="sys_prompt_chinese_zodiac_desc">3B sahnede Çin burçları kültürünü, Gan-Zhi, Na-Yin beş elementini ve uyumu yorumlamak için kullanılır</string>
 
+    <string name="sys_prompt_calendar_share_title">Takvim paylaşım kartı</string>
+    <string name="sys_prompt_calendar_share_desc">Seçilen tarih ve yerel tatillerden ilham alan kısa bir not yazın</string>
     <string name="sys_prompt_poem_insight_title">Klasik Şiir Yorumu İstemi</string>
     <string name="sys_prompt_poem_insight_desc">İmge, teknik ve duygu açısından şiirsel değerlendirme üretmek için kullanılır</string>
     <string name="sys_prompt_poem_translation_title">Klasik Şiir Çevirisi İstemi</string>

@@ -47,10 +47,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
 
 data class AIAssistantHubUiState(
     val selectedTab: AIAssistantTab = AIAssistantTab.WHISPER,
     val history: List<DailyWhisper> = emptyList(),
+    val calendarKey: String? = null,
     val showFavoritesOnly: Boolean = false,
     val isGenerating: Boolean = false,
     val errorMessage: String? = null,
@@ -61,7 +63,7 @@ data class AIAssistantHubUiState(
         get() = if (showFavoritesOnly) history.filter { it.isFavorite } else history
 
     val latestWhisper: DailyWhisper?
-        get() = history.firstOrNull()
+        get() = history.firstOrNull { it.calendarKey == calendarKey }
 }
 
 class AIAssistantHubComponent @AssistedInject internal constructor(
@@ -115,8 +117,8 @@ class AIAssistantHubComponent @AssistedInject internal constructor(
 
     init {
         componentScope.launch {
-            repository.history.collect { list ->
-                _uiState.update { it.copy(history = list) }
+            combine(repository.history, service.calendarKeys, ::Pair).collect { (list, key) ->
+                _uiState.update { it.copy(history = list, calendarKey = key) }
             }
         }
         componentScope.launch {

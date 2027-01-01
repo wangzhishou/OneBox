@@ -28,6 +28,7 @@ android.namespace = "com.wanbaohe.calendar"
 
 dependencies {
     implementation(libs.androidxCore)
+    implementation(libs.datastore.preferences.android)
     implementation(libs.appCompat)
     implementation(libs.lunar.java)
     implementation(projects.core.weather)

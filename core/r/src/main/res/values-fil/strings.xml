@@ -121,8 +121,15 @@
     <string name="recent_visits">Kamakailan</string>
     <string name="clear_recent_records">I-clear</string>
     <string name="recent_empty_hint">Walang kamakailang aktibidad</string>
-    <string name="calendar">Kalendaryong Tsino</string>
-    <string name="calendar_description">Lunar calendar, tagahanap ng mapalad na petsa, at mga mungkahi sa petsa ng paglipat.</string>
+    <string name="calendar">Kalendaryo</string>
+    <string name="calendar_description">Mga pista opisyal at countdown ayon sa rehiyon, na may opsyonal na kalendaryong lunar ng Tsina.</string>
+    <string name="calendar_region">Rehiyon ng kalendaryo</string>
+    <string name="calendar_gregorian">Kalendaryong Gregorian</string>
+    <string name="calendar_chinese_almanac">Kalendaryong lunar at almanakeng Tsino</string>
+    <string name="calendar_upcoming">Mga darating na pagdiriwang</string>
+    <string name="calendar_workday">Araw ng trabaho</string>
+    <string name="calendar_region_summary">Tingnan o baguhin ang rehiyon ng kalendaryo</string>
+    <string name="calendar_region_error">Hindi suportado ang rehiyon. Pumili sa %1$s.</string>
     <string name="marquee">Scrolling Marquee</string>
     <string name="marquee_description">Isang interaktibong tool sa komunikasyon para sa mga outdoor event, pagtatanghal, at festival — magdagdag ng saya at pakikilahok.</string>
     <string name="settings_title">Mga Setting</string>

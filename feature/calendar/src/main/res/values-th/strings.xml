@@ -114,7 +114,6 @@
     <string name="calendar_share_day_suffix">วัน</string>
     <string name="calendar_share_auspicious_title">ฤกษ์ดี</string>
     <string name="calendar_share_transparent_background">พื้นหลังโปร่งใส</string>
-    <string name="calendar_share_today_prefix">วันนี้</string>
     <string name="calendar_share_selected_day_prefix">วันนั้น</string>
     <string name="calendar_share_upcoming_prefix">อนาคต</string>
     <string name="calendar_share_note_title">ข้อคิดประจำวัน</string>
@@ -285,7 +284,6 @@
     <string name="full_solar_date_format">%4$s, %1$d ปี %2$d เดือน %3$d วัน</string>
     <string name="zodiac_chip">ปีนักษัตร%1$s</string>
     <string name="constellation_chip">ราศี%1$s</string>
-    <string name="upcoming_festivals_title">เทศกาลและวันสำคัญ 30 วันข้างหน้า</string>
     <string name="intl_festival_label">วันสำคัญสากล</string>
     <string name="legal_holiday_label">วันหยุดราชการ</string>
     <string name="days_until">อีก %1$d วัน</string>

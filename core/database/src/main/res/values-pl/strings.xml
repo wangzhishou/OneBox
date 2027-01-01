@@ -87,6 +87,8 @@
     <string name="sys_prompt_chinese_zodiac_title">Prompt systemowy Chińskiego Zodiaku 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">Służy do interpretacji chińskiego zodiaku, Gan-Zhi, pięciu żywiołów Na-Yin i synastrii w scenie 3D</string>
 
+    <string name="sys_prompt_calendar_share_title">Kartka z kalendarza</string>
+    <string name="sys_prompt_calendar_share_desc">Krótka notatka inspirowana wybraną datą i lokalnymi świętami</string>
     <string name="sys_prompt_poem_insight_title">Prompt do analizy klasycznej poezji</string>
     <string name="sys_prompt_poem_insight_desc">Służy do tworzenia analizy obrazów, środków artystycznych i emocji w wierszu</string>
     <string name="sys_prompt_poem_translation_title">Prompt do tłumaczenia klasycznej poezji</string>

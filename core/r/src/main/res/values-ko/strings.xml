@@ -121,8 +121,15 @@
     <string name="recent_visits">최근</string>
     <string name="clear_recent_records">지우기</string>
     <string name="recent_empty_hint">최근 활동 없음</string>
-    <string name="calendar">중국 달력</string>
-    <string name="calendar_description">음력 달력, 길일 찾기, 이사 날짜 추천.</string>
+    <string name="calendar">달력</string>
+    <string name="calendar_description">지역별 공휴일과 남은 일수를 확인하고 중국 음력도 표시할 수 있어요.</string>
+    <string name="calendar_region">캘린더 지역</string>
+    <string name="calendar_gregorian">그레고리력</string>
+    <string name="calendar_chinese_almanac">중국 음력 및 황력</string>
+    <string name="calendar_upcoming">다가오는 기념일</string>
+    <string name="calendar_workday">근무일</string>
+    <string name="calendar_region_summary">캘린더 지역 확인 또는 변경</string>
+    <string name="calendar_region_error">지원하지 않는 지역입니다. %1$s 중에서 선택하세요.</string>
     <string name="marquee">스크롤 마퀴</string>
     <string name="marquee_description">야외 이벤트, 공연, 축제를 위한 인터랙티브 커뮤니케이션 도구 — 재미와 참여를 더하세요.</string>
     <string name="settings_title">설정</string>

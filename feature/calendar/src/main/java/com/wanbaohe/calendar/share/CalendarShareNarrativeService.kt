@@ -22,6 +22,8 @@ package com.wanbaohe.calendar.share
 import com.shifenmiao.common.ai.AIPromptExecutor
 import com.shifenmiao.common.ai.AiLanguagePrompt
 import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.database.chat_prompt.dao.PromptDao
+import com.shifenmiao.database.chat_prompt.entity.PromptEntity
 import com.shifenmiao.interfaces.singleton.AppContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,12 +33,17 @@ import kotlinx.coroutines.CancellationException
  * 分享页的 AI 心语。
  *
  * 走 [AIPromptExecutor] 的 MANAGED 计费：登录门槛与积分闸门由执行器统一处理，
- * 代理路由成功后才扣积分；BYOK 直连不扣。调用方只负责先拉起登录。
+ * 代理路由成功后才扣积分；BYOK 直连不扣。调用方通过统一门控检查访问权限。
  */
 @Singleton
 class CalendarShareNarrativeService @Inject constructor(
     private val executor: AIPromptExecutor,
+    private val prompts: dagger.Lazy<PromptDao>,
 ) {
+
+    fun runWithAccessGate(source: String, allowed: () -> Unit) {
+        executor.runWithAccessGate(source = source, onAllowed = allowed)
+    }
 
     suspend fun generate(input: CalendarShareNarrativeInput): Result<String> = try {
         val response = executor.execute(
@@ -66,11 +73,10 @@ class CalendarShareNarrativeService @Inject constructor(
         Result.failure(throwable)
     }
 
-    private fun systemPrompt(): String = buildString {
-        appendLine("You write one short, warm, grounded reflection for a Chinese calendar share card.")
-        appendLine("Use the date, lunar date, solar term/festival, Yi (auspicious) and Ji (inauspicious) items,")
-        appendLine("and weather only as gentle imagery. Do not predict fortune, do not give medical, legal or")
-        appendLine("financial advice, and do not present superstition as fact.")
+    private suspend fun systemPrompt(): String = buildString {
+        val preset = prompts.get().getSystemPromptByKey(PromptEntity.SYSTEM_PROMPT_KEY_CALENDAR_SHARE)
+            ?.prompt?.takeIf { it.isNotBlank() }
+        appendLine(preset ?: "Write a short calendar note using only the supplied regional details.")
         appendLine("Output ONE sentence only: 20-40 Chinese characters, or about 10-14 words in other")
         appendLine("languages (keep it under 70 characters).")
         appendLine("No title, no quotation marks, no explanation, no bullet points.")
@@ -110,7 +116,7 @@ data class CalendarShareNarrativeInput(
 ) {
     fun toPrompt(): String = buildString {
         appendLine("Date: $date ($weekday)")
-        appendLine("Lunar: $lunar")
+        if (lunar.isNotBlank()) appendLine("Lunar: $lunar")
         if (festivals.isNotBlank()) appendLine("Festival/solar term: $festivals")
         if (yi.isNotEmpty()) appendLine("Yi (suitable): ${yi.joinToString("、")}")
         if (ji.isNotEmpty()) appendLine("Ji (avoid): ${ji.joinToString("、")}")

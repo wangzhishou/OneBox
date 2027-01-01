@@ -121,8 +121,15 @@
     <string name="recent_visits">Terbaru</string>
     <string name="clear_recent_records">Bersihkan</string>
     <string name="recent_empty_hint">Tidak ada aktivitas terbaru</string>
-    <string name="calendar">Kalender Cina</string>
-    <string name="calendar_description">Kalender lunar, pencari tanggal baik, dan saran tanggal pindah.</string>
+    <string name="calendar">Kalender</string>
+    <string name="calendar_description">Hari libur dan hitung mundur per wilayah dengan opsi kalender lunar Tionghoa.</string>
+    <string name="calendar_region">Wilayah kalender</string>
+    <string name="calendar_gregorian">Kalender Gregorian</string>
+    <string name="calendar_chinese_almanac">Kalender lunar dan almanak Tionghoa</string>
+    <string name="calendar_upcoming">Hari raya mendatang</string>
+    <string name="calendar_workday">Hari kerja</string>
+    <string name="calendar_region_summary">Lihat atau ubah wilayah kalender</string>
+    <string name="calendar_region_error">Wilayah tidak didukung. Pilih dari %1$s.</string>
     <string name="marquee">Teks Berjalan</string>
     <string name="marquee_description">Alat komunikasi interaktif untuk acara luar ruangan, pertunjukan, dan festival — tambah keseruan dan keterlibatan.</string>
     <string name="settings_title">Pengaturan</string>

@@ -33,7 +33,10 @@ import com.shifenmiao.core.R as CoreR
 import com.t8rin.imagetoolbox.core.utils.appContext
 import com.wanbaohe.aiassistant.data.DailyWhisperRepository
 import com.wanbaohe.aiassistant.model.DailyWhisper
-import com.wanbaohe.core.interfaces.calendar.DailyAlmanacProvider
+import com.wanbaohe.core.interfaces.calendar.CalendarRegionService
+import com.wanbaohe.core.interfaces.calendar.RegionalCalendar
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import com.wanbaohe.core.interfaces.profile.LocalPersonalProfileStore
 import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
@@ -55,12 +58,10 @@ class DailyWhisperService @Inject constructor(
     private val repository: DailyWhisperRepository,
     private val editorAiPrompts: Lazy<EditorAiPrompts>,
     private val personalProfileStore: Lazy<LocalPersonalProfileStore>,
-    private val dailyAlmanacProvider: Lazy<DailyAlmanacProvider>,
+    private val regions: Lazy<CalendarRegionService>,
 ) {
-    /** 本地已生成物语流（MMKV 后台加载，不阻塞冷启），供首页门厅响应式展示今日物语。 */
-    val historyFlow = repository.history
-
-    fun todayDateKey(): String = repository.todayDateKey()
+    private val RegionalCalendar.key get() = "$country:$chineseAlmanac"
+    val calendarKeys get() = regions.get().calendars.map { it.key }
 
     /**
      * 将“每日物语”注册到悬浮助手气泡插件系统。
@@ -75,7 +76,7 @@ class DailyWhisperService @Inject constructor(
                 override suspend fun produce(context: AssistantTipContext): AssistantBubbleMessage? {
                     if (!repository.tryMarkTipShownToday()) return null
 
-                    val todayWhisper = repository.latestToday()
+                    val todayWhisper = repository.latestToday(calendarKeys.first())
                     val text = todayWhisper?.content ?: defaultTimeGreeting()
                     return AssistantBubbleMessage(
                         text = text,
@@ -98,13 +99,14 @@ class DailyWhisperService @Inject constructor(
     suspend fun generateWhisper(
         onDelta: (String) -> Unit = {},
     ): Result<DailyWhisper> {
-        val recent = repository.recentContents(limit = 6)
+        val calendar = regions.get().calendars.first()
+        val recent = repository.recentContents(calendar.key, limit = 6)
         val profile = withContext(Dispatchers.IO) { personalProfileStore.get().profile.value }
-        val almanac = runCatching { dailyAlmanacProvider.get().today() }.getOrNull()
+        val label = withContext(Dispatchers.Default) { regions.get().dayLabel(calendar, calendar.today) }
         val input = buildString {
             append("Time of day: ").append(currentTimePeriodLabel()).append('\n')
-            almanac?.solarTerm?.takeIf { it.isNotBlank() }?.let {
-                append("Today's solar term: ").append(it).append('\n')
+            label?.let {
+                append("Today's local calendar event: ").append(it).append('\n')
             }
             if (profile.hasBirthDate) {
                 append("User local context (subtle inspiration only, do NOT explicitly mention zodiac/horoscope/profile unless natural): born ")
@@ -150,6 +152,7 @@ class DailyWhisperService @Inject constructor(
 
         val whisper = DailyWhisper(
             id = UUID.randomUUID().toString(),
+            calendarKey = calendar.key,
             dateKey = repository.todayDateKey(),
             timestamp = System.currentTimeMillis(),
             moodTag = "",

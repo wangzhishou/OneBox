@@ -86,40 +86,10 @@ object LunarCalendarCalculator {
         val lf = if (isLeap) null else LUNAR_FESTS["$lm-$ld"]
         val sf = SOLAR_FESTS["$sm-$sd"]
         val pz = getPengZu(sy, sm, sd); val dirs = getLuckyDirections(sy, sm, sd)
-        return LunarDate(year = ly, month = lm, day = ld, isLeapMonth = isLeap, ganZhiYear = getGanZhiYear(ly), ganZhiMonth = getGanZhiMonth(ly, lm), ganZhiDay = getGanZhiDay(sy, sm, sd), zodiac = getZodiac(ly), monthName = mn, dayName = dn, solarTerm = st, lunarFestival = lf, lunarFestivals = listOfNotNull(lf), solarFestival = sf, solarFestivals = listOfNotNull(sf), legalHolidayName = null, isLegalHoliday = false, constellation = getConstellation(sm, sd), star28 = getTwentyEightStar(sy, sm, sd), jianChu = getJianChu(sy, sm, sd, lm), naYin = getNaYin(sy, sm, sd), pengZuGan = pz.first, pengZuZhi = pz.second, xiShen = dirs["喜神"] ?: "", fuShen = dirs["福神"] ?: "", caiShen = dirs["财神"] ?: "", chong = "", sha = "", zhiShen = "", dayJiShen = "", dayXiongSha = "", taiShen = "", nineStar = "")
+        return LunarDate(year = ly, month = lm, day = ld, isLeapMonth = isLeap, ganZhiYear = getGanZhiYear(ly), ganZhiMonth = getGanZhiMonth(ly, lm), ganZhiDay = getGanZhiDay(sy, sm, sd), zodiac = getZodiac(ly), monthName = mn, dayName = dn, solarTerm = st, lunarFestival = lf, lunarFestivals = listOfNotNull(lf), solarFestival = sf, solarFestivals = listOfNotNull(sf), constellation = getConstellation(sm, sd), star28 = getTwentyEightStar(sy, sm, sd), jianChu = getJianChu(sy, sm, sd, lm), naYin = getNaYin(sy, sm, sd), pengZuGan = pz.first, pengZuZhi = pz.second, xiShen = dirs["喜神"] ?: "", fuShen = dirs["福神"] ?: "", caiShen = dirs["财神"] ?: "", chong = "", sha = "", zhiShen = "", dayJiShen = "", dayXiongSha = "", taiShen = "", nineStar = "")
     }
-
-    fun getMonthCalendarDays(year: Int, month: Int): List<CalendarDayInfo> {
-        val r = mutableListOf<CalendarDayInfo>()
-        val c = java.util.GregorianCalendar(year, month - 1, 1)
-        val dim = c.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
-        val fdw = c.get(java.util.Calendar.DAY_OF_WEEK) - 1
-        val now = java.util.GregorianCalendar()
-        val ty = now.get(java.util.Calendar.YEAR); val tm = now.get(java.util.Calendar.MONTH) + 1; val td = now.get(java.util.Calendar.DAY_OF_MONTH)
-        if (fdw > 0) { val pc = java.util.GregorianCalendar(year, month - 2, 1); val pdim = pc.getActualMaximum(java.util.Calendar.DAY_OF_MONTH); val pm = if (month == 1) 12 else month - 1; val py = if (month == 1) year - 1 else year; for (i in (pdim - fdw + 1)..pdim) { val l = solarToLunar(py, pm, i); r.add(mk(py, pm, i, l, py == ty && pm == tm && i == td, false)) } }
-        for (d in 1..dim) { val l = solarToLunar(year, month, d); r.add(mk(year, month, d, l, year == ty && month == tm && d == td, true)) }
-        val rem = 7 - (r.size % 7); if (rem in 1..6) { val nm = if (month == 12) 1 else month + 1; val ny = if (month == 12) year + 1 else year; for (d in 1..rem) { val l = solarToLunar(ny, nm, d); r.add(mk(ny, nm, d, l, ny == ty && nm == tm && d == td, false)) } }
-        return r
-    }
-    private fun mk(y: Int, m: Int, d: Int, l: LunarDate, t: Boolean, cur: Boolean) = CalendarDayInfo(
-        solarYear = y,
-        solarMonth = m,
-        solarDay = d,
-        lunarDayName = l.solarTerm ?: l.lunarFestival ?: l.solarFestival ?: l.dayName,
-        lunarMonth = l.month,
-        lunarDay = l.day,
-        isLeapMonth = l.isLeapMonth,
-        solarTerm = l.solarTerm,
-        lunarFestival = l.lunarFestival,
-        solarFestival = l.solarFestival,
-        isToday = t,
-        isCurrentMonth = cur,
-        isLegalHoliday = l.isLegalHoliday && cur,
-        holidayBadge = if (l.isLegalHoliday && cur) "休" else null,
-    )
 
     fun getSolarTerm(y: Int, m: Int, d: Int): String? { val i1 = (m - 1) * 2; val i2 = i1 + 1; return when (d) { stDay(y, i1) -> SOLAR_TERMS[i1]; stDay(y, i2) -> SOLAR_TERMS[i2]; else -> null } }
-    fun getNextSolarTerm(y: Int, m: Int, d: Int): Pair<String, String>? { for (mo in m..12) { val s = if (mo == m) (m - 1) * 2 else (mo - 1) * 2; for (i in s..(mo - 1) * 2 + 1) { if (i >= 24) continue; val td2 = stDay(y, i); val tm2 = i / 2 + 1; if (tm2 > m || (tm2 == m && td2 >= d)) return SOLAR_TERMS[i] to "${tm2}月${td2}日" } }; return SOLAR_TERMS[0] to "1月${stDay(y + 1, 0)}日" }
     private fun stDay(y: Int, n: Int): Int { val yy = y % 100; val t20 = doubleArrayOf(6.11,20.84,4.15,19.02,6.50,20.93,5.63,20.65,6.36,21.37,6.22,21.81,7.75,23.13,8.09,23.13,8.28,23.35,8.44,23.22,8.17,22.36,7.66,22.18); val t21 = doubleArrayOf(5.4055,20.12,3.87,18.73,5.63,20.646,4.81,20.1,5.52,21.04,5.678,21.37,7.108,22.83,7.5,22.84,7.646,23.042,8.318,23.438,7.438,22.36,7.18,21.94); val c = if (y / 100 + 1 == 21) t21[n] else t20[n]; return (yy * 0.2422 + c).toInt() - (yy / 4) }
 
     private val LUNAR_FESTS = mapOf("1-1" to "春节", "1-15" to "元宵节", "2-2" to "龙抬头", "3-3" to "上巳节", "5-5" to "端午节", "7-7" to "七夕", "7-15" to "中元节", "8-15" to "中秋节", "9-9" to "重阳节", "10-1" to "寒衣节", "10-15" to "下元节", "12-8" to "腊八节", "12-23" to "小年", "12-30" to "除夕")
@@ -142,14 +112,3 @@ object LunarCalendarCalculator {
         return if (withLeapPrefix.endsWith("月")) withLeapPrefix else "${withLeapPrefix}月"
     }
 }
-
-data class CalendarDayInfo(
-    val solarYear: Int, val solarMonth: Int, val solarDay: Int,
-    val lunarDayName: String,
-    val lunarMonth: Int = 1, val lunarDay: Int = 1, val isLeapMonth: Boolean = false,
-    val solarTerm: String? = null, val lunarFestival: String? = null,
-    val solarFestival: String? = null,
-    val isToday: Boolean = false, val isCurrentMonth: Boolean = true,
-    val isLegalHoliday: Boolean = false,
-    val holidayBadge: String? = null
-)

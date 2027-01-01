@@ -53,14 +53,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.core.R as CoreR
 import com.shifenmiao.theme.AppTheme
 import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineBusiness
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineCalendar
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronLeft
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineChevronRight
@@ -72,7 +75,12 @@ import com.t8rin.imagetoolbox.core.resources.icons.line.LineKeyboardArrowRight
 import com.wanbaohe.app.daily.model.DailyCalendarInfo
 import com.wanbaohe.app.daily.model.DailyTimeScope
 import com.wanbaohe.app.daily.model.DailyViewMode
-import com.wanbaohe.calendar.data.LunarCalendarCalculator
+import com.wanbaohe.calendar.data.CalendarFestivalResolver
+import com.wanbaohe.calendar.data.CalendarDayInfo
+import com.wanbaohe.core.interfaces.calendar.RegionalCalendar
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.wanbaohe.calendar.ui.rememberCalendarLocalizer
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedModalBottomSheet
 import com.wanbaohe.core.ui.widget.glass.GlassIconButton
@@ -147,7 +155,7 @@ internal fun DailyDateHeader(
                     val titleText = if (timeScope == DailyTimeScope.ALL_RECENT) {
                         stringResource(CoreR.string.daily_timeline_range_hint)
                     } else {
-                        formatDateHeaderTitle(selectedDate, appLocale)
+                        remember(selectedDate, appLocale) { formatDateHeaderTitle(selectedDate, appLocale) }
                     }
                     Text(
                         text = titleText,
@@ -212,6 +220,7 @@ internal fun DailyDateHeader(
 
         // 第三行：紧贴于时光卡底部的紧凑周历条
         CompactWeekStrip(
+            calendar = calendarInfo?.calendar,
             selectedDate = selectedDate,
             today = today,
             isAllRecent = timeScope == DailyTimeScope.ALL_RECENT,
@@ -221,8 +230,9 @@ internal fun DailyDateHeader(
         )
     }
 
-    if (showMonthPicker) {
+    if (showMonthPicker && calendarInfo != null) {
         DailyMonthCalendarSheet(
+            calendar = calendarInfo.calendar,
             selectedDate = selectedDate,
             today = today,
             activeEpochDays = activeEpochDays,
@@ -379,7 +389,19 @@ private fun LunarAlmanacStrip(
     val jiText = jiJoined.takeIf { it.isNotBlank() }?.let {
         stringResource(CoreR.string.daily_almanac_ji_prefix, it)
     }
-    val lunarLabel = localizer.dailyStripLunarDate(info.lunarMonth, info.lunarDay, info.isLeapMonth)
+    val regionDisplayName = remember(info.calendar.region, info.calendar.locale) {
+        info.calendar.region?.let {
+            Locale.Builder().setRegion(it.name).build().getDisplayCountry(info.calendar.locale)
+        }
+    }
+    val lunarLabel = if (info.lunarMonth != null && info.lunarDay != null) {
+        localizer.dailyStripLunarDate(info.lunarMonth, info.lunarDay, info.isLeapMonth)
+    } else if (info.calendar.holiday(info.date)?.workingWeekend == true) {
+        stringResource(CoreR.string.calendar_workday)
+    } else if (info.festivalName == null) {
+        stringResource(CoreR.string.calendar_region) + " · " +
+            (regionDisplayName ?: stringResource(CoreR.string.calendar_gregorian))
+    } else null
     val summary = listOfNotNull(lunarLabel, yiText, jiText).joinToString(" · ")
     val festivalLabel = if (!info.festivalName.isNullOrBlank() && info.festivalType != null) {
         localizer.festivalName(info.festivalName, info.festivalType)
@@ -440,6 +462,7 @@ private fun LunarAlmanacStrip(
 
 @Composable
 private fun CompactWeekStrip(
+    calendar: RegionalCalendar?,
     selectedDate: LocalDate,
     today: LocalDate,
     isAllRecent: Boolean,
@@ -447,8 +470,9 @@ private fun CompactWeekStrip(
     onSelectDate: (LocalDate) -> Unit,
     onSelectAllRecent: () -> Unit,
 ) {
-    val weekStart = remember(selectedDate) {
-        selectedDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val weekStart = remember(selectedDate, calendar?.firstDay) {
+        selectedDate.with(TemporalAdjusters.previousOrSame(calendar?.firstDay ?: DayOfWeek.MONDAY))
     }
     val weekDays = remember(weekStart) {
         (0L..6L).map { weekStart.plusDays(it) }
@@ -527,7 +551,7 @@ private fun CompactWeekStrip(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Outlined.LineChevronLeft,
+                imageVector = if (isRtl) Icons.Outlined.LineChevronRight else Icons.Outlined.LineChevronLeft,
                 contentDescription = stringResource(CoreR.string.viewer_epub_previous),
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -535,7 +559,7 @@ private fun CompactWeekStrip(
         }
 
         // 7 天日历格
-        weekDays.forEachIndexed { index, date ->
+        weekDays.forEach { date ->
             val isSelected = !isAllRecent && date == selectedDate
             val isToday = date == today
             val hasActivity = date.toEpochDay() in activeEpochDays
@@ -548,6 +572,7 @@ private fun CompactWeekStrip(
             val textColor = when {
                 isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
                 isToday -> MaterialTheme.colorScheme.onSecondaryContainer
+                calendar?.isWeekend(date) == true -> MaterialTheme.colorScheme.tertiary
                 else -> MaterialTheme.colorScheme.onSurface
             }
             val subColor = when {
@@ -578,7 +603,7 @@ private fun CompactWeekStrip(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = weekdayLabels[index],
+                    text = weekdayLabels[date.dayOfWeek.ordinal],
                     style = MaterialTheme.typography.labelSmall,
                     color = subColor,
                     maxLines = 1,
@@ -618,7 +643,7 @@ private fun CompactWeekStrip(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Outlined.LineChevronRight,
+                imageVector = if (isRtl) Icons.Outlined.LineChevronLeft else Icons.Outlined.LineChevronRight,
                 contentDescription = stringResource(CoreR.string.viewer_epub_next),
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -629,6 +654,7 @@ private fun CompactWeekStrip(
 
 @Composable
 private fun DailyMonthCalendarSheet(
+    calendar: RegionalCalendar,
     selectedDate: LocalDate,
     today: LocalDate,
     activeEpochDays: Set<Long>,
@@ -640,20 +666,16 @@ private fun DailyMonthCalendarSheet(
         mutableStateOf(YearMonth.from(selectedDate))
     }
     val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val localizer = rememberCalendarLocalizer()
-    val monthDays = remember(displayedMonth) {
-        LunarCalendarCalculator.getMonthCalendarDays(displayedMonth.year, displayedMonth.monthValue)
+    val weeks by produceState<List<List<CalendarDayInfo>>>(emptyList(), displayedMonth, calendar) {
+        value = emptyList()
+        value = withContext(Dispatchers.Default) { CalendarFestivalResolver.month(calendar, displayedMonth).chunked(7) }
     }
-    val weeks = remember(monthDays) { monthDays.chunked(7) }
-    val weekdayHeaders = listOf(
-        stringResource(CoreR.string.daily_weekday_sun),
-        stringResource(CoreR.string.daily_weekday_mon),
-        stringResource(CoreR.string.daily_weekday_tue),
-        stringResource(CoreR.string.daily_weekday_wed),
-        stringResource(CoreR.string.daily_weekday_thu),
-        stringResource(CoreR.string.daily_weekday_fri),
-        stringResource(CoreR.string.daily_weekday_sat),
-    )
+    val weekdayHeaders = remember(calendar.firstDay, appLocale) {
+        List(7) { calendar.firstDay.plus(it.toLong()).getDisplayName(java.time.format.TextStyle.SHORT, appLocale) }
+    }
+    val monthTitle = remember(displayedMonth, appLocale) { formatYearMonthTitle(displayedMonth, appLocale) }
 
     EnhancedModalBottomSheet(
         visible = true,
@@ -686,13 +708,13 @@ private fun DailyMonthCalendarSheet(
                     style = GlassStyle.Thin,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.LineChevronLeft,
+                        imageVector = if (isRtl) Icons.Outlined.LineChevronRight else Icons.Outlined.LineChevronLeft,
                         contentDescription = stringResource(CoreR.string.daily_calendar_prev_month),
                         modifier = Modifier.size(20.dp),
                     )
                 }
                 Text(
-                    text = formatYearMonthTitle(displayedMonth, appLocale),
+                    text = monthTitle,
                     style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -701,7 +723,7 @@ private fun DailyMonthCalendarSheet(
                     style = GlassStyle.Thin,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.LineChevronRight,
+                        imageVector = if (isRtl) Icons.Outlined.LineChevronLeft else Icons.Outlined.LineChevronRight,
                         contentDescription = stringResource(CoreR.string.daily_calendar_next_month),
                         modifier = Modifier.size(20.dp),
                     )
@@ -728,7 +750,7 @@ private fun DailyMonthCalendarSheet(
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     week.forEach { dayInfo ->
-                        val cellDate = LocalDate.of(dayInfo.solarYear, dayInfo.solarMonth, dayInfo.solarDay)
+                        val cellDate = dayInfo.date
                         val isSelected = cellDate == selectedDate
                         val isToday = cellDate == today
                         val hasActivity = cellDate.toEpochDay() in activeEpochDays
@@ -762,7 +784,7 @@ private fun DailyMonthCalendarSheet(
                             verticalArrangement = Arrangement.spacedBy(1.dp),
                         ) {
                             Text(
-                                text = dayInfo.solarDay.toString(),
+                                text = cellDate.dayOfMonth.toString(),
                                 style = if (isSelected || isToday) {
                                     MaterialTheme.typography.labelLargeEmphasized
                                 } else {
@@ -771,22 +793,55 @@ private fun DailyMonthCalendarSheet(
                                 color = when {
                                     isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
                                     isToday -> MaterialTheme.colorScheme.onSecondaryContainer
+                                    dayInfo.isWeekend -> MaterialTheme.colorScheme.tertiary.copy(alpha = contentAlpha)
                                     else -> MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
                                 },
                                 maxLines = 1,
                             )
-                            Text(
-                                text = localizer.gridLunarLabel(dayInfo),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = when {
-                                    isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
-                                    dayInfo.solarTerm != null || dayInfo.lunarFestival != null || dayInfo.solarFestival != null ->
-                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = contentAlpha)
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            val isHoliday = dayInfo.events.firstOrNull()?.type == com.wanbaohe.calendar.data.FestivalType.LegalHoliday
+                            val subColor = when {
+                                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                                isHoliday -> MaterialTheme.colorScheme.error.copy(alpha = contentAlpha)
+                                dayInfo.events.isNotEmpty() -> MaterialTheme.colorScheme.primary.copy(alpha = contentAlpha)
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
+                            }
+                            if (dayInfo.workingWeekend && !localizer.isChinese) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LineBusiness,
+                                    contentDescription = stringResource(CoreR.string.calendar_workday),
+                                    modifier = Modifier.size(12.dp),
+                                    tint = subColor,
+                                )
+                            } else if (dayInfo.workingWeekend) {
+                                Text(
+                                    text = stringResource(CoreR.string.calendar_workday),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = subColor,
+                                    maxLines = 1,
+                                )
+                            } else if (calendar.chineseAlmanac) {
+                                val cellLabel = if (isHoliday && !localizer.isChinese) {
+                                    localizer.holidayBadge()
+                                } else {
+                                    remember(dayInfo, localizer) { localizer.gridLunarLabel(dayInfo) }
+                                }
+                                Text(
+                                    text = cellLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = subColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            } else if (dayInfo.events.isNotEmpty()) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(vertical = 4.dp)
+                                        .size(5.dp)
+                                        .background(color = subColor, shape = CircleShape),
+                                )
+                            } else {
+                                Spacer(modifier = Modifier.height(13.dp))
+                            }
                             Box(
                                 modifier = Modifier
                                     .size(4.dp)
@@ -820,10 +875,14 @@ private fun formatDateHeaderTitle(date: LocalDate, locale: Locale): String {
 }
 
 private fun formatYearMonthTitle(ym: YearMonth, locale: Locale): String {
-    val pattern = if (locale.language == Locale.CHINESE.language || locale.language == Locale.JAPANESE.language) {
-        "yyyy年M月"
-    } else {
-        "MMMM yyyy"
+    val pattern = runCatching {
+        android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM")
+    }.getOrElse {
+        if (locale.language == Locale.CHINESE.language || locale.language == Locale.JAPANESE.language) {
+            "yyyy年M月"
+        } else {
+            "MMMM yyyy"
+        }
     }
     return ym.format(DateTimeFormatter.ofPattern(pattern, locale))
 }

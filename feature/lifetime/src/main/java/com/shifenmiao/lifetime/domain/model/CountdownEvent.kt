@@ -54,7 +54,8 @@ data class CountdownEvent(
     fun nextOccurrence(now: LocalDate = LocalDate.now()): LocalDate? {
         if (!isLunarTarget) {
             val base = targetDate ?: return null
-            if (!base.isBefore(now)) return base
+            // 地区日历按实际发生日期生成，浮动节日不能按公历年份顺延。
+            if (id < 0 || !base.isBefore(now)) return base
             // 节日按"每年生效"直接滚动到当前年份及之后最近一次，避免循环上限截断
             if (!isFromHoliday) return base
             val yearDiff = (now.year - base.year).coerceAtLeast(0).toLong()

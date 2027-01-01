@@ -121,8 +121,15 @@
     <string name="recent_visits">最近使った項目</string>
     <string name="clear_recent_records">クリア</string>
     <string name="recent_empty_hint">最近のアクティビティはありません</string>
-    <string name="calendar">中国暦</string>
-    <string name="calendar_description">旧暦、吉日検索、引っ越し日のおすすめ。</string>
+    <string name="calendar">カレンダー</string>
+    <string name="calendar_description">地域ごとの祝日とカウントダウン。中国の旧暦も表示できます。</string>
+    <string name="calendar_region">カレンダーの地域</string>
+    <string name="calendar_gregorian">グレゴリオ暦</string>
+    <string name="calendar_chinese_almanac">中国の旧暦・二十四節気・暦注</string>
+    <string name="calendar_upcoming">今後の祝日・行事</string>
+    <string name="calendar_workday">出勤日</string>
+    <string name="calendar_region_summary">カレンダーの地域を確認・変更</string>
+    <string name="calendar_region_error">未対応の地域です。%1$s から選択してください。</string>
     <string name="marquee">スクロールマーキー</string>
     <string name="marquee_description">屋外イベント、パフォーマンス、フェスティバル向けのインタラクティブなコミュニケーションツール — 楽しさと参加感を追加します。</string>
     <string name="settings_title">設定</string>

@@ -126,8 +126,15 @@
     <string name="recent_visits">الأخيرة</string>
     <string name="clear_recent_records">مسح</string>
     <string name="recent_empty_hint">لا يوجد نشاط حديث</string>
-    <string name="calendar">التقويم الصيني</string>
-    <string name="calendar_description">التقويم القمري، واختيار التواريخ الميمونة، واقتراح مواعيد الانتقال.</string>
+    <string name="calendar">التقويم</string>
+    <string name="calendar_description">العطلات حسب المنطقة والعد التنازلي لها مع إمكانية عرض التقويم القمري الصيني.</string>
+    <string name="calendar_region">منطقة التقويم</string>
+    <string name="calendar_gregorian">التقويم الميلادي</string>
+    <string name="calendar_chinese_almanac">التقويم القمري الصيني والتقويم التقليدي</string>
+    <string name="calendar_upcoming">الأعياد القادمة</string>
+    <string name="calendar_workday">يوم عمل</string>
+    <string name="calendar_region_summary">عرض منطقة التقويم أو تغييرها</string>
+    <string name="calendar_region_error">منطقة غير مدعومة. اختر من %1$s.</string>
     <string name="marquee">الشريط المتحرك</string>
     <string name="marquee_description">أداة تواصل تفاعلية للفعاليات الخارجية والعروض والمهرجانات — تضيف المتعة والتفاعل.</string>
     <string name="settings_title">الإعدادات</string>

@@ -222,7 +222,7 @@ abstract class AppDatabase : RoomDatabase() {
          * v17 诗词赏析/译文预置更新。
          * v18 系统默认与 Agent 执行协议收敛为单源精简英文（消除中间轮次播报冲突、显著降低 Token 消耗）。
          */
-        private const val SYSTEM_PRESET_VERSION = 18
+        private const val SYSTEM_PRESET_VERSION = 19
 
         /**
          * 预置技能版本号：递增会强制重新 upsert skill 表的 BUNDLED 行。
@@ -737,6 +737,14 @@ abstract class AppDatabase : RoomDatabase() {
                                 displayTitle = ctx.getString(R.string.sys_prompt_chinese_zodiac_title),
                                 description = ctx.getString(R.string.sys_prompt_chinese_zodiac_desc),
                                 promptText = loadRawPrompt(ctx, R.raw.prompt_chinese_zodiac_guide)
+                            )
+                            upsertSystemPreset(
+                                db = db,
+                                now = now,
+                                systemKey = PromptEntity.SYSTEM_PROMPT_KEY_CALENDAR_SHARE,
+                                displayTitle = ctx.getString(R.string.sys_prompt_calendar_share_title),
+                                description = ctx.getString(R.string.sys_prompt_calendar_share_desc),
+                                promptText = loadRawPrompt(ctx, R.raw.prompt_calendar_share)
                             )
                             upsertSystemPreset(
                                 db = db,

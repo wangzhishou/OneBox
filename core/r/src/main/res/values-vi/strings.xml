@@ -140,8 +140,15 @@
     <string name="recent_visits">Gần đây</string>
     <string name="clear_recent_records">Xóa lịch sử</string>
     <string name="recent_empty_hint">Chưa có lịch sử sử dụng gần đây</string>
-    <string name="calendar">Lịch vạn niên</string>
-    <string name="calendar_description">Tra cứu âm lịch, ngày hoàng đạo, cung cấp tra cứu ngày tốt chuyển nhà miễn phí.</string>
+    <string name="calendar">Lịch</string>
+    <string name="calendar_description">Ngày lễ và đếm ngược theo khu vực, với tùy chọn hiển thị âm lịch Trung Quốc.</string>
+    <string name="calendar_region">Khu vực lịch</string>
+    <string name="calendar_gregorian">Lịch Gregory</string>
+    <string name="calendar_chinese_almanac">Âm lịch và hoàng lịch Trung Quốc</string>
+    <string name="calendar_upcoming">Ngày lễ sắp tới</string>
+    <string name="calendar_workday">Ngày làm việc</string>
+    <string name="calendar_region_summary">Xem hoặc thay đổi khu vực lịch</string>
+    <string name="calendar_region_error">Khu vực không được hỗ trợ. Chọn trong %1$s.</string>
     <string name="calendar_view">Lịch</string>
     <string name="calendar_view_description">Xem âm lịch, tiết khí, nên kiêng, giờ tốt và thông tin mỗi ngày</string>
     <string name="bazi">Lập lá số bát tự</string>

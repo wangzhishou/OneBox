@@ -23,8 +23,13 @@ import com.shifenmiao.database.FeatureDatabase
 import com.shifenmiao.database.lifetime.dao.CountdownEventDao
 import com.shifenmiao.database.lifetime.entity.CountdownEventEntity
 import com.shifenmiao.lifetime.domain.model.CountdownEvent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import com.shifenmiao.database.lifetime.entity.LifetimeSeedStateEntity
+import com.wanbaohe.core.interfaces.calendar.CalendarRegionService
+import com.wanbaohe.core.interfaces.calendar.RegionalCalendar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,38 +39,130 @@ import javax.inject.Singleton
  */
 @Singleton
 class CountdownEventRepository @Inject constructor(
-    database: FeatureDatabase
+    database: FeatureDatabase,
+    private val regions: CalendarRegionService,
 ) {
     private val dao: CountdownEventDao = database.countdownEventDao()
 
-    val allCountdownsFlow: Flow<List<CountdownEvent>> = dao.getAllCountdowns()
-        .map { entities -> entities.map { it.toDomainModel() } }
+    private val seedState = database.lifetimeSeedStateDao()
+
+    // Virtual presets never enter Room until edited. Negative IDs leave SQLite auto IDs untouched.
+    // Multi-day holidays share their first day's ID so dismissing day 1 suppresses days 2..N.
+    private fun holidayFirstDay(calendar: RegionalCalendar, date: LocalDate, name: String): LocalDate {
+        var first = date
+        var steps = 0
+        while (steps < 14 && calendar.holiday(first.minusDays(1))?.name == name) {
+            first = first.minusDays(1)
+            steps++
+        }
+        return first
+    }
+
+    private fun suggestions(calendar: RegionalCalendar, start: LocalDate): List<CountdownEvent> = buildList {
+        val region = calendar.region
+        if (region == null) {
+            // Generic Gregorian fallback: keep New Year's Day (localized via PresetDisplayNames).
+            val upper = start.plusDays(90L)
+            for (year in listOf(start.year, start.year + 1)) {
+                val jan1 = LocalDate.of(year, 1, 1)
+                if (!jan1.isBefore(start) && !jan1.isAfter(upper)) {
+                    add(
+                        CountdownEvent(
+                            id = -(GENERIC_COUNTRY_KEY * 1_000_000 + jan1.toEpochDay()),
+                            name = "元旦",
+                            targetDate = jan1,
+                            iconKey = "Celebration",
+                            isPreset = true,
+                            isFromHoliday = true,
+                            createdAt = 0L,
+                        )
+                    )
+                }
+            }
+            return@buildList
+        }
+        val countryKey = region.name.fold(0L) { acc, char -> acc * 100 + char.code }
+        val seenFirstDays = hashSetOf<LocalDate>()
+        for (offset in 0L..90L) {
+            val date = start.plusDays(offset)
+            val holiday = calendar.holiday(date) ?: continue
+            if (holiday.workingWeekend || holiday.isSubstitute) continue
+            val firstDay = holidayFirstDay(calendar, date, holiday.name)
+            if (!seenFirstDays.add(firstDay)) continue
+            add(
+                CountdownEvent(
+                    id = -(countryKey * 1_000_000 + firstDay.toEpochDay()),
+                    name = holiday.name,
+                    targetDate = date,
+                    iconKey = "Celebration",
+                    isPreset = true,
+                    isFromHoliday = true,
+                    createdAt = 0L,
+                )
+            )
+        }
+    }
+
+    class CountdownSnapshot internal constructor(
+        private val personal: List<CountdownEvent>,
+        private val hidden: Set<String>,
+    ) {
+        private val saved = personal.mapTo(hashSetOf()) { it.id }
+
+        internal fun merge(holidays: List<CountdownEvent>) =
+            personal + holidays.filterNot { it.id in saved || "holiday:${it.id}" in hidden }
+    }
+
+    val savedCountdowns = combine(dao.getAllCountdowns(), seedState.dismissedHolidays()) { rows, dismissed ->
+        // Keep legacy presets with user notes, custom dates or names. Never delete old records.
+        val personal = rows.filterNot { row ->
+            row.isPreset && row.isFromHoliday && row.note == null && row.color == null &&
+                (row.isLunarTarget || row.sortOrder.toLong() == row.targetDate) &&
+                row.name in legacyHolidayNames
+        }.map { it.toDomainModel() }
+        CountdownSnapshot(personal, dismissed.toHashSet())
+    }.flowOn(Dispatchers.Default)
+
+    fun forDate(saved: CountdownSnapshot, calendar: RegionalCalendar, date: LocalDate) =
+        saved.merge(suggestions(calendar, date))
+
+    val allCountdownsFlow = combine(savedCountdowns, regions.calendars) { saved, calendar ->
+        forDate(saved, calendar, calendar.today)
+    }.flowOn(Dispatchers.Default)
+
+    // A daily timeline can open a holiday outside today's 90-day window.
+    fun observeCountdown(id: Long) = combine(savedCountdowns, regions.calendars) { saved, calendar ->
+        val date = if (id < 0) LocalDate.ofEpochDay(-(id % 1_000_000)) else calendar.today
+        forDate(saved, calendar, date).firstOrNull { it.id == id }
+    }.flowOn(Dispatchers.Default)
 
     suspend fun addCountdown(event: CountdownEvent): Long {
         return dao.insertCountdown(event.toEntity())
     }
 
     suspend fun updateCountdown(event: CountdownEvent) {
-        dao.updateCountdown(event.toEntity())
+        val personal = event.copy(isPreset = false, isFromHoliday = false)
+        if (event.id < 0) dao.insertCountdown(personal.toEntity()) else dao.updateCountdown(personal.toEntity())
     }
 
-    suspend fun deleteCountdown(event: CountdownEvent) {
-        dao.deleteCountdown(event.toEntity())
-    }
+    suspend fun deleteCountdown(event: CountdownEvent) = deleteCountdownById(event.id)
 
     suspend fun deleteCountdownById(id: Long) {
+        if (id < 0) seedState.markSeeded(LifetimeSeedStateEntity(seedKey = "holiday:$id"))
         dao.deleteCountdownById(id)
     }
 
-    suspend fun getCountdownById(id: Long): CountdownEvent? {
-        return dao.getCountdownById(id)?.toDomainModel()
+    suspend fun getCountdownById(id: Long): CountdownEvent? =
+        observeCountdown(id).first()
+
+    private val legacyHolidayNames by lazy {
+        com.wanbaohe.calendar.data.LunarCalendarCalculator.SOLAR_FESTIVALS.values.toSet() +
+            com.wanbaohe.calendar.data.LunarCalendarCalculator.LUNAR_FESTIVALS.values +
+            setOf("母亲节", "父亲节", "万圣节", "感恩节", "黑色星期五", "跨年夜")
     }
 
-    suspend fun getPresetCountdownsCount(): Int = dao.getPresetCountdownsCount()
-
-    /** 批量插入预置节日（用 IGNORE 策略避免重复） */
-    suspend fun insertPresets(presets: List<CountdownEventEntity>) {
-        dao.insertCountdowns(presets)
+    private companion object {
+        const val GENERIC_COUNTRY_KEY = 9999L
     }
 }
 

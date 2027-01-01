@@ -25,21 +25,7 @@ import com.shifenmiao.lifetime.R
 import com.shifenmiao.lifetime.domain.model.CountdownStatus
 import com.shifenmiao.lifetime.domain.model.MilestoneStatus
 
-/**
- * 预置数据展示名本地化。
- *
- * 预置频率事件与预置倒数日（节日）在播种时以中文 name/unit 写入数据库
- * （见 FrequencyEventRepository.initializePresetEvents 与 CountdownSeedService），
- * 这些中文值同时作为稳定的映射 key；展示层统一在此映射到多语言字符串资源。
- * 用户自建内容（isPreset = false）不在映射表内，直接回退展示数据库中的值。
- */
-
-/**
- * 预置事件/节日展示名：按播种时的中文 name 映射到字符串资源。
- * 映射表覆盖 [com.shifenmiao.lifetime.data.FrequencyEventRepository] 的预置频率事件、
- * feature:calendar 的 SOLAR_FESTIVALS / LUNAR_FESTIVALS 全部节日名，
- * 以及 LunarHolidayProvider 为非中文环境自建的国际节日（万圣节/感恩节/黑色星期五/母亲节/父亲节/跨年夜）。
- */
+/** 预置频率事件与旧版节日使用中文键，新版地区节日已经由日历服务本地化。 */
 @Composable
 fun localizedPresetEventName(name: String, isPreset: Boolean): String {
     if (!isPreset) return name

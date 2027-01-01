@@ -140,8 +140,15 @@
     <string name="recent_visits">Récent</string>
     <string name="clear_recent_records">Effacer l\'historique</string>
     <string name="recent_empty_hint">Aucun historique d\'utilisation récente</string>
-    <string name="calendar">Calendrier perpétuel</string>
-    <string name="calendar_description">Consultation du calendrier lunaire et des jours fastes, avec recherche gratuite de jours propices au déménagement.</string>
+    <string name="calendar">Calendrier</string>
+    <string name="calendar_description">Jours fériés par région et comptes à rebours, avec calendrier lunaire chinois en option.</string>
+    <string name="calendar_region">Région du calendrier</string>
+    <string name="calendar_gregorian">Calendrier grégorien</string>
+    <string name="calendar_chinese_almanac">Calendrier lunaire et almanach chinois</string>
+    <string name="calendar_upcoming">Prochaines fêtes</string>
+    <string name="calendar_workday">Jour travaillé</string>
+    <string name="calendar_region_summary">Voir ou modifier la région du calendrier</string>
+    <string name="calendar_region_error">Région non prise en charge. Choisissez parmi %1$s.</string>
     <string name="calendar_view">Calendrier</string>
     <string name="calendar_view_description">Consultez les informations quotidiennes : calendrier lunaire, termes solaires, activités propices et défavorables, heures, etc.</string>
     <string name="bazi">Thème des Huit Caractères</string>

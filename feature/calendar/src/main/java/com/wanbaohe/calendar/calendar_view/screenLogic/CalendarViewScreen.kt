@@ -25,7 +25,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.wanbaohe.calendar.data.CalendarDailyAlmanacProvider
-import com.wanbaohe.calendar.data.CalendarUiState
 import com.wanbaohe.calendar.ui.CalendarTab
 import com.wanbaohe.calendar.ui.CalendarTabSkeleton
 import com.wanbaohe.core.ui.utils.navigation.Screen
@@ -34,39 +33,17 @@ import com.wanbaohe.core.ui.utils.navigation.Screen
 fun CalendarViewScreen(component: CalendarViewComponent) {
     val state by component.uiState.collectAsState()
 
-    val adaptedState = CalendarUiState(
-        currentYear = state.currentYear,
-        currentMonth = state.currentMonth,
-        selectedDay = state.selectedDay,
-        lunarDate = state.lunarDate,
-        yiJi = state.yiJi,
-        timeSlots = state.timeSlots,
-        fotoData = state.fotoData,
-        taoData = state.taoData,
-        calendarDays = state.calendarDays,
-        nextSolarTerm = state.nextSolarTerm,
-        upcomingFestivalItems = state.upcomingFestivalItems,
-        isDataReady = state.isDataReady,
-    )
-
-    if (!state.isDataReady) {
+    if (state.calendar == null) {
         CalendarTabSkeleton(modifier = Modifier.fillMaxSize())
     } else {
         CalendarTab(
-            state = adaptedState,
+            state = state,
+            onRegion = component::selectRegion,
+            onAlmanac = component::setChineseAlmanac,
             onSelectDate = component::selectDate,
             onPreviousMonth = component::previousMonth,
             onNextMonth = component::nextMonth,
             onReset = component::goToToday,
-            onShare = {
-                component.onNavigate(
-                    Screen.CalendarShare(
-                        year = state.currentYear,
-                        month = state.currentMonth,
-                        day = state.selectedDay,
-                    )
-                )
-            },
             onOpenZodiac = { rawZodiac, year ->
                 val key = CalendarDailyAlmanacProvider.resolveZodiacKey(rawZodiac)
                 component.onNavigate(Screen.ChineseZodiac(zodiacKey = key, year = year))

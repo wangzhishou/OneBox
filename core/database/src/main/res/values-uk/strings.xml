@@ -87,6 +87,8 @@
     <string name="sys_prompt_chinese_zodiac_title">Системний промпт 3D-китайського зодіаку</string>
     <string name="sys_prompt_chinese_zodiac_desc">Використовується для тлумачення китайського зодіаку, гань-чжи, п\'яти елементів на-інь та сумісності в 3D-сцені</string>
 
+    <string name="sys_prompt_calendar_share_title">Листівка календаря</string>
+    <string name="sys_prompt_calendar_share_desc">Коротка нотатка про вибрану дату та місцеві свята</string>
     <string name="sys_prompt_poem_insight_title">Classical Poetry Insight Prompt</string>
     <string name="sys_prompt_poem_insight_desc">Used to generate poetic appreciation covering imagery, technique, and emotion</string>
     <string name="sys_prompt_poem_translation_title">Classical Poetry Translation Prompt</string>

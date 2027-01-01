@@ -114,7 +114,6 @@
     <string name="calendar_share_day_suffix">dzień</string>
     <string name="calendar_share_auspicious_title">Pomyślna godzina</string>
     <string name="calendar_share_transparent_background">Przezroczyste tło</string>
-    <string name="calendar_share_today_prefix">Dzisiaj</string>
     <string name="calendar_share_selected_day_prefix">Bieżący dzień</string>
     <string name="calendar_share_upcoming_prefix">Przyszłość</string>
     <string name="calendar_share_note_title">Dzisiejsze przesłanie</string>
@@ -285,7 +284,6 @@
     <string name="full_solar_date_format">%1$d.%2$d.%3$d %4$s</string>
     <string name="zodiac_chip">Znak zodiaku: %1$s</string>
     <string name="constellation_chip">Znak: %1$s</string>
-    <string name="upcoming_festivals_title">Terminy słoneczne i święta w najbliższych 30 dniach</string>
     <string name="intl_festival_label">Święta międzynarodowe</string>
     <string name="legal_holiday_label">Święta państwowe</string>
     <string name="days_until">Pozostało %1$d dni</string>

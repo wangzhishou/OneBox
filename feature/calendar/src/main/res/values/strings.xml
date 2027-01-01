@@ -71,7 +71,6 @@
     <string name="calendar_share_day_suffix">Day</string>
     <string name="calendar_share_auspicious_title">Lucky hours</string>
     <string name="calendar_share_transparent_background">Transparent background</string>
-    <string name="calendar_share_today_prefix">Today</string>
     <string name="calendar_share_selected_day_prefix">Selected day</string>
     <string name="calendar_share_upcoming_prefix">Upcoming</string>
     <string name="calendar_share_note_title">Today’s note</string>
@@ -274,7 +273,6 @@
     <string name="full_solar_date_format">%4$s, %2$d/%3$d/%1$d</string>
     <string name="zodiac_chip">Zodiac: %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">Solar Terms &amp; Festivals in the Next 30 Days</string>
     <string name="intl_festival_label">International Festival</string>
     <string name="legal_holiday_label">Public Holiday</string>
     <string name="days_until">%1$d days left</string>

@@ -121,8 +121,15 @@
     <string name="recent_visits">Recentes</string>
     <string name="clear_recent_records">Limpar</string>
     <string name="recent_empty_hint">Sem atividade recente</string>
-    <string name="calendar">Calendário Chinês</string>
-    <string name="calendar_description">Calendário lunar, localizador de datas auspiciosas e sugestões de datas para mudança.</string>
+    <string name="calendar">Calendário</string>
+    <string name="calendar_description">Feriados por região e contagem regressiva com calendário lunar chinês opcional.</string>
+    <string name="calendar_region">Região do calendário</string>
+    <string name="calendar_gregorian">Calendário gregoriano</string>
+    <string name="calendar_chinese_almanac">Calendário lunar e almanaque chineses</string>
+    <string name="calendar_upcoming">Próximas festividades</string>
+    <string name="calendar_workday">Dia útil</string>
+    <string name="calendar_region_summary">Ver ou mudar a região do calendário</string>
+    <string name="calendar_region_error">Região não suportada. Escolha entre %1$s.</string>
     <string name="marquee">Letreiro Rolante</string>
     <string name="marquee_description">Uma ferramenta de comunicação interativa para eventos ao ar livre, apresentações e festivais — adicione diversão e engajamento.</string>
     <string name="settings_title">Configurações</string>

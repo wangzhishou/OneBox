@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">%4$s, %2$d/%3$d/%1$d</string>
     <string name="zodiac_chip">Burç: %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">Önümüzdeki 30 Gündeki Güneş Terimleri ve Festivaller</string>
     <string name="intl_festival_label">Uluslararası Festival</string>
     <string name="legal_holiday_label">Resmi Tatil</string>
     <string name="days_until">%1$d gün kaldı</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">Koyu Yeşil</string>
     <string name="calendar_share_style_theme">Temayı takip et</string>
     <string name="calendar_share_style_vermilion">Zinober</string>
-    <string name="calendar_share_today_prefix">Bugün</string>
     <string name="calendar_share_toggle_note">Gönül sözü</string>
     <string name="calendar_share_toggle_today">Bugünkü özel gün</string>
     <string name="calendar_share_toggle_upcoming">Yaklaşan özel günler</string>

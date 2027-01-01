@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -136,10 +136,14 @@ fun CalendarRouterScreen(component: CalendarRouterComponent) {
                 }
             }
 
-            CalendarBottomBar(
-                currentType = currentType,
-                onSwitch = component::switchTo
-            )
+            if (calendarState.calendar?.chineseAlmanac == true || currentType !is Screen.Calendar.Type.CalendarView) {
+                CalendarBottomBar(
+                    currentType = currentType,
+                    onSwitch = component::switchTo
+                )
+            } else {
+                Box(Modifier.navigationBarsPadding())
+            }
         }
     }
 }

@@ -121,8 +121,15 @@
     <string name="recent_visits">Kürzlich</string>
     <string name="clear_recent_records">Löschen</string>
     <string name="recent_empty_hint">Keine kürzlichen Aktivitäten</string>
-    <string name="calendar">Chinesischer Kalender</string>
-    <string name="calendar_description">Mondkalender, Glücksdatum-Suche und Umzugsterminvorschläge.</string>
+    <string name="calendar">Kalender</string>
+    <string name="calendar_description">Regionale Feiertage und Countdowns mit optionalem chinesischem Mondkalender.</string>
+    <string name="calendar_region">Kalenderregion</string>
+    <string name="calendar_gregorian">Gregorianischer Kalender</string>
+    <string name="calendar_chinese_almanac">Chinesischer Mondkalender und Almanach</string>
+    <string name="calendar_upcoming">Nächste Feiertage</string>
+    <string name="calendar_workday">Arbeitstag</string>
+    <string name="calendar_region_summary">Kalenderregion anzeigen oder ändern</string>
+    <string name="calendar_region_error">Nicht unterstützte Region. Wähle aus %1$s.</string>
     <string name="marquee">Laufschrift</string>
     <string name="marquee_description">Ein interaktives Kommunikationstool für Outdoor-Events, Aufführungen und Festivals – mehr Spaß und Engagement.</string>
     <string name="settings_title">Einstellungen</string>

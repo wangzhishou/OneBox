@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">%4$s, %2$d/%3$d/%1$d</string>
     <string name="zodiac_chip">राशि: %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">अगले 30 दिनों में सौर शब्द और त्योहार</string>
     <string name="intl_festival_label">अंतर्राष्ट्रीय त्योहार</string>
     <string name="legal_holiday_label">सार्वजनिक अवकाश</string>
     <string name="days_until">%1$d दिन शेष</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">गहरा नीला</string>
     <string name="calendar_share_style_theme">थीम का पालन करें</string>
     <string name="calendar_share_style_vermilion">सिंदूरी</string>
-    <string name="calendar_share_today_prefix">आज</string>
     <string name="calendar_share_toggle_note">मन की बात</string>
     <string name="calendar_share_toggle_today">आज का त्योहार</string>
     <string name="calendar_share_toggle_upcoming">आगामी त्योहार</string>

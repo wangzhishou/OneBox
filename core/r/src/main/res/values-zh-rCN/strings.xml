@@ -177,7 +177,14 @@
 
     <!--calendar-->
     <string name="calendar">万年历</string>
-    <string name="calendar_description">农历查询、黄道吉日查询,提供免费搬家吉日查询。</string>
+    <string name="calendar_description">查看各地区节假日和倒计时，可选农历、节气与黄历。</string>
+    <string name="calendar_region">日历地区</string>
+    <string name="calendar_gregorian">通用公历</string>
+    <string name="calendar_chinese_almanac">农历、节气与黄历</string>
+    <string name="calendar_upcoming">近期节日</string>
+    <string name="calendar_workday">班</string>
+    <string name="calendar_region_summary">查询或更改日历地区</string>
+    <string name="calendar_region_error">不支持该地区。可选地区为 %1$s。</string>
     <string name="calendar_view">日历</string>
     <string name="calendar_view_description">查看农历、节气、宜忌、时辰等每日信息</string>
     <string name="bazi">八字排盘</string>

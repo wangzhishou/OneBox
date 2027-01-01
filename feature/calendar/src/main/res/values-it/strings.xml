@@ -114,7 +114,6 @@
     <string name="calendar_share_day_suffix">Giorno</string>
     <string name="calendar_share_auspicious_title">Ora propizia</string>
     <string name="calendar_share_transparent_background">Sfondo trasparente</string>
-    <string name="calendar_share_today_prefix">Oggi</string>
     <string name="calendar_share_selected_day_prefix">Oggi</string>
     <string name="calendar_share_upcoming_prefix">Futuro</string>
     <string name="calendar_share_note_title">Pensiero del giorno</string>
@@ -285,7 +284,6 @@
     <string name="full_solar_date_format">%3$d/%2$d/%1$d %4$s</string>
     <string name="zodiac_chip">Segno %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">Termini solari e festività dei prossimi 30 giorni</string>
     <string name="intl_festival_label">Festività internazionali</string>
     <string name="legal_holiday_label">Festività nazionali</string>
     <string name="days_until">Mancano %1$d giorni</string>

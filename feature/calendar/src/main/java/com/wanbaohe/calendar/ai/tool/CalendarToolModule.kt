@@ -22,6 +22,8 @@ package com.wanbaohe.calendar.ai.tool
 import com.shifenmiao.ai.agent.tool.AgentTool
 import com.wanbaohe.calendar.data.CalendarDailyAlmanacProvider
 import com.wanbaohe.core.interfaces.calendar.DailyAlmanacProvider
+import com.wanbaohe.calendar.data.DefaultCalendarRegionService
+import com.wanbaohe.core.interfaces.calendar.CalendarRegionService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -39,6 +41,14 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object CalendarToolModule {
+
+    @Provides
+    fun regionService(impl: DefaultCalendarRegionService): CalendarRegionService = impl
+
+    @Provides
+    @IntoMap
+    @StringKey("calendar_region")
+    fun regionTool(tool: CalendarRegionTool): AgentTool = tool
 
     @Provides
     @Singleton

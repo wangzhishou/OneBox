@@ -57,10 +57,6 @@ data class LunarDate(
     val solarFestival: String? = null,
     /** 阳历/国际节日列表 */
     val solarFestivals: List<String> = emptyList(),
-    /** 法定节假日名称 */
-    val legalHolidayName: String? = null,
-    /** 是否法定休假日 */
-    val isLegalHoliday: Boolean = false,
     /** 星座 */
     val constellation: String = "",
     /** 二十八宿 */
@@ -369,24 +365,6 @@ data class TaoData(
  */
 @Immutable
 data class CalendarUiState(
-    /** 当前选中的公历年 */
-    val currentYear: Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR),
-    /** 当前选中的公历月 */
-    val currentMonth: Int = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1,
-    /** 当前选中的公历日 */
-    val selectedDay: Int = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH),
-    /** 当前选中日的农历信息 */
-    val lunarDate: LunarDate? = null,
-    /** 当前选中日的宜忌 */
-    val yiJi: YiJi = YiJi(),
-    /** 当前选中日的时辰数据 */
-    val timeSlots: List<LunarTimeSlot> = emptyList(),
-    /** 当前选中日的佛历数据 */
-    val fotoData: FotoData? = null,
-    /** 当前选中日的道历数据 */
-    val taoData: TaoData? = null,
-    /** 月历天数据 */
-    val calendarDays: List<CalendarDayInfo> = emptyList(),
     /** 八字数据 */
     val baZiData: BaZiData? = null,
     /** 大运数据 */
@@ -401,10 +379,6 @@ data class CalendarUiState(
     val baZiDay: Int = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH),
     /** 八字 Tab 独立时辰（0-23） */
     val baZiHour: Int = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY),
-    /** 下一个节气信息 */
-    val nextSolarTerm: Pair<String, String>? = null,
-    /** 未来节气/节日列表 */
-    val upcomingFestivalItems: List<UpcomingFestivalItem> = emptyList(),
     // ─── 转换 Tab 状态 ───
     /** 转换模式：true=阳历转阴历，false=阴历转阳历 */
     val isConvertSolarToLunar: Boolean = true,

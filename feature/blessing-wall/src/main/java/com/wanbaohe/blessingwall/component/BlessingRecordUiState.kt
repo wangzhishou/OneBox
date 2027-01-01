@@ -32,6 +32,7 @@ import java.time.YearMonth
 data class BlessingRecordUiState(
     val currentYearMonth: YearMonth = YearMonth.now(),
     val selectedDate: String? = null,
+    val firstDay: java.time.DayOfWeek = java.time.DayOfWeek.MONDAY,
     val calendarDayLabels: Map<LocalDate, BlessingCalendarDayLabel> = emptyMap(),
     val monthRecords: List<DailyBlessingRecord> = emptyList(),
     val selectedDayRecords: List<DailyBlessingRecord> = emptyList(),

@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.wanbaohe.calendar.R
 import com.wanbaohe.calendar.data.DayFestival
-import com.wanbaohe.calendar.data.LunarCalendarCalculator
 import com.wanbaohe.calendar.data.LunarDate
 import com.wanbaohe.calendar.data.LunarTimeSlot
 import com.wanbaohe.calendar.data.UpcomingFestivalItem
@@ -91,7 +90,7 @@ data class CalendarShareLabels(
     val yearSuffix: String,
     val monthSuffix: String,
     val daySuffix: String,
-    val todayPrefix: String,
+    val regionName: String,
     val selectedDayPrefix: String,
     val auspiciousTitle: String,
     val upcomingPrefix: String,
@@ -309,7 +308,7 @@ fun buildCalendarShareCardData(
     year: Int,
     month: Int,
     day: Int,
-    lunar: LunarDate,
+    lunar: LunarDate?,
     yiJi: YiJi,
     luckyHours: List<CalendarShareLuckyHour>,
     todayFestivals: List<DayFestival>,
@@ -326,20 +325,20 @@ fun buildCalendarShareCardData(
         solarYear = year,
         solarMonth = month,
         solarDay = day,
-        lunarMonthName = localizer.lunarMonthShortName(lunar.month, lunar.isLeapMonth),
-        lunarDayName = localizer.lunarDayName(lunar.day),
-        lunarBannerText = localizer.shareLunarBanner(
+        lunarMonthName = if (lunar == null) "" else localizer.lunarMonthShortName(lunar.month, lunar.isLeapMonth),
+        lunarDayName = if (lunar == null) "" else localizer.lunarDayName(lunar.day),
+        lunarBannerText = if (lunar == null) "" else localizer.shareLunarBanner(
             lunarPrefix = labels.lunarPrefix,
             month = lunar.month,
             day = lunar.day,
             isLeapMonth = lunar.isLeapMonth,
         ),
-        ganZhiYear = localizer.ganZhiPair(lunar.ganZhiYear),
-        ganZhiMonth = localizer.ganZhiPair(lunar.ganZhiMonth),
-        ganZhiDay = localizer.ganZhiPair(lunar.ganZhiDay),
-        zodiac = lunar.zodiac,
-        zodiacDisplay = if (localizer.isChinese) localizer.zodiac(lunar.zodiac) else localizer.shareZodiacYear(lunar.zodiac),
-        weekday = LunarCalendarCalculator.getWeekDayName(year, month, day),
+        ganZhiYear = if (lunar == null) "" else localizer.ganZhiPair(lunar.ganZhiYear),
+        ganZhiMonth = if (lunar == null) "" else localizer.ganZhiPair(lunar.ganZhiMonth),
+        ganZhiDay = if (lunar == null) "" else localizer.ganZhiPair(lunar.ganZhiDay),
+        zodiac = lunar?.zodiac.orEmpty(),
+        zodiacDisplay = if (lunar == null) "" else if (localizer.isChinese) localizer.zodiac(lunar.zodiac) else localizer.shareZodiacYear(lunar.zodiac),
+        weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, labels.locale),
         weekdayEn = date.dayOfWeek
             .getDisplayName(TextStyle.SHORT, labels.locale.takeUnless { it.language == "zh" } ?: Locale.ENGLISH)
             .uppercase(labels.locale),

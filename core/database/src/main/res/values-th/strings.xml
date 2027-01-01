@@ -81,6 +81,8 @@
     <string name="sys_prompt_chinese_zodiac_title">พรอมต์ระบบปีนักษัตรจีน 3D</string>
     <string name="sys_prompt_chinese_zodiac_desc">ใช้ตีความวัฒนธรรมปีนักษัตรจีน กานจือ ธาตุทั้งห้านาอิน และความเข้ากันในฉาก 3D</string>
 
+    <string name="sys_prompt_calendar_share_title">การ์ดแชร์ปฏิทิน</string>
+    <string name="sys_prompt_calendar_share_desc">เขียนข้อความสั้น ๆ จากวันที่เลือกและวันหยุดในภูมิภาค</string>
     <string name="sys_prompt_poem_insight_title">พรอมป์ตวิเคราะห์บทกวีจีนโบราณ</string>
     <string name="sys_prompt_poem_insight_desc">ใช้สร้างคำวิเคราะห์บทกวีครอบคลุมภาพ เทคนิค และอารมณ์</string>
     <string name="sys_prompt_poem_translation_title">พรอมป์ตแปลบทกวีจีนโบราณ</string>

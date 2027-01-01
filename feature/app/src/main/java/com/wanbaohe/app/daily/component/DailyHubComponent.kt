@@ -44,7 +44,6 @@ import com.shifenmiao.database.schedule.repo.ScheduleRepository
 import com.shifenmiao.interfaces.singleton.AppContext
 import com.shifenmiao.lifetime.data.CountdownEventRepository
 import com.shifenmiao.lifetime.domain.CountdownCalculator
-import com.shifenmiao.lifetime.domain.model.CountdownEvent
 import com.shifenmiao.marktodo.R as MarkTodoR
 import com.shifenmiao.marktodo.screenLogic.QuickAddTodoComponent
 import com.shifenmiao.model.ListItemType
@@ -57,6 +56,7 @@ import com.shifenmiao.storage.AppSharedStorage
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import com.t8rin.imagetoolbox.core.domain.resource.ResourceManager
 import com.wanbaohe.app.daily.data.DailyCalendarInfoProvider
+import com.wanbaohe.app.daily.model.DailyCalendarInfo
 import com.wanbaohe.app.daily.model.DailyBookkeepingItem
 import com.wanbaohe.app.daily.model.DailyBookkeepingSummary
 import com.wanbaohe.app.daily.model.DailyCountdownItem
@@ -168,7 +168,6 @@ class DailyHubComponent @AssistedInject internal constructor(
         DailyUiState(
             selectedDate = _selectedDate.value,
             today = LocalDate.now(),
-            calendarInfo = calendarInfoProvider.getInfo(_selectedDate.value),
             currency = AppSharedStorage.currency.value,
         )
     )
@@ -316,13 +315,13 @@ class DailyHubComponent @AssistedInject internal constructor(
 
     private fun observeAggregatedDailyData() {
         val controlsFlow: Flow<ControlSnapshot> = combine(
-            _selectedDate,
+            calendarInfoProvider.observe(_selectedDate),
             _timeScope,
             _viewMode,
             _filterType,
             AppSharedStorage.currency,
-        ) { date, scope, viewMode, filter, currency ->
-            ControlSnapshot(date, scope, viewMode, filter, currency)
+        ) { calendar, scope, viewMode, filter, currency ->
+            ControlSnapshot(calendar, scope, viewMode, filter, currency)
         }
 
         // 查询窗口同时覆盖「选中日期所在的整月（含前后一周）」以及「最近 30 天」，
@@ -375,7 +374,7 @@ class DailyHubComponent @AssistedInject internal constructor(
 
         val notesAndLifeFlow: Flow<NotesLifeBundle> = combine(
             notesInWindowFlow,
-            countdownEventRepository.allCountdownsFlow,
+            countdownEventRepository.savedCountdowns,
             householdRepository.observeItems(),
         ) { notes, countdowns, householdItems ->
             NotesLifeBundle(notes, countdowns, householdItems)
@@ -403,9 +402,7 @@ class DailyHubComponent @AssistedInject internal constructor(
         }
 
         componentScope.launch {
-            combine(controlsFlow, dataBundleFlow) { controls, data ->
-                buildUiState(controls, data)
-            }
+            combine(controlsFlow, dataBundleFlow, ::buildUiState)
                 .flowOn(Dispatchers.IO)
                 .collect { state ->
                     _uiState.value = state
@@ -419,7 +416,8 @@ class DailyHubComponent @AssistedInject internal constructor(
     ): DailyUiState {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now()
-        val selectedDate = controls.selectedDate
+        val calendarInfo = controls.calendarInfo
+        val selectedDate = calendarInfo.date
         val selectedEpochDay = selectedDate.toEpochDay()
         val dayStartMillis = selectedDate.atStartOfDay(zone).toInstant().toEpochMilli()
         val dayEndMillis = selectedDate.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1L
@@ -428,7 +426,6 @@ class DailyHubComponent @AssistedInject internal constructor(
             .atStartOfDay(zone).toInstant().toEpochMilli()
         val recentEndMillis = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1L
 
-        val calendarInfo = calendarInfoProvider.getInfo(selectedDate)
         val habitById = data.habits.associateBy { it.id }
 
         // 1. 习惯打卡（选中日）
@@ -510,7 +507,8 @@ class DailyHubComponent @AssistedInject internal constructor(
             .map { it.toDailyNoteItem() }
 
         // 7. 时光倒数日（按选中日基准计算；排除 nextOccurrence == null 的待定项进入临近横幅）
-        val allCountdowns = countdownCalculator.calculateAll(data.countdowns, selectedDate)
+        val countdowns = countdownEventRepository.forDate(data.countdowns, calendarInfo.calendar, selectedDate)
+        val allCountdowns = countdownCalculator.calculateAll(countdowns, selectedDate)
             .map { status ->
                 DailyCountdownItem(
                     id = status.event.id,
@@ -949,7 +947,7 @@ class DailyHubComponent @AssistedInject internal constructor(
         millisToLocalDate(millis, zone).toEpochDay()
 
     private data class ControlSnapshot(
-        val selectedDate: LocalDate,
+        val calendarInfo: DailyCalendarInfo,
         val timeScope: DailyTimeScope,
         val viewMode: DailyViewMode,
         val filterType: DailyFilterType,
@@ -980,7 +978,7 @@ class DailyHubComponent @AssistedInject internal constructor(
 
     private data class NotesLifeBundle(
         val notes: List<ItemWithCategories>,
-        val countdowns: List<CountdownEvent>,
+        val countdowns: CountdownEventRepository.CountdownSnapshot,
         val householdItems: List<HouseholdItemEntity>,
     )
 
@@ -993,7 +991,7 @@ class DailyHubComponent @AssistedInject internal constructor(
         val healthRecords: List<HealthRecordEntity>,
         val allWeightRecords: List<HealthRecordEntity>,
         val notes: List<ItemWithCategories>,
-        val countdowns: List<CountdownEvent>,
+        val countdowns: CountdownEventRepository.CountdownSnapshot,
         val householdItems: List<HouseholdItemEntity>,
     )
 

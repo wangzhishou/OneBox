@@ -24,9 +24,13 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.shifenmiao.database.lifetime.entity.LifetimeSeedStateEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface LifetimeSeedStateDao {
+
+    @Query("SELECT seedKey FROM lifetime_seed_state WHERE seedKey LIKE 'holiday:%'")
+    fun dismissedHolidays(): Flow<List<String>>
 
     @Query("SELECT EXISTS(SELECT 1 FROM lifetime_seed_state WHERE seedKey = :seedKey)")
     suspend fun isSeeded(seedKey: String): Boolean

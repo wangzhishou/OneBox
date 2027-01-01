@@ -121,8 +121,15 @@
     <string name="recent_visits">हाल ही में</string>
     <string name="clear_recent_records">साफ़ करें</string>
     <string name="recent_empty_hint">कोई हालिया गतिविधि नहीं</string>
-    <string name="calendar">चीनी कैलेंडर</string>
-    <string name="calendar_description">चंद्र कैलेंडर, शुभ तिथि खोजक, और स्थानांतरण तिथि सुझाव।</string>
+    <string name="calendar">कैलेंडर</string>
+    <string name="calendar_description">क्षेत्र के अनुसार छुट्टियाँ और उनकी उलटी गिनती। चीनी चंद्र कैलेंडर भी देख सकते हैं।</string>
+    <string name="calendar_region">कैलेंडर क्षेत्र</string>
+    <string name="calendar_gregorian">ग्रेगोरियन कैलेंडर</string>
+    <string name="calendar_chinese_almanac">चीनी चंद्र कैलेंडर और पंचांग</string>
+    <string name="calendar_upcoming">आगामी त्योहार</string>
+    <string name="calendar_workday">कार्य दिवस</string>
+    <string name="calendar_region_summary">कैलेंडर क्षेत्र देखें या बदलें</string>
+    <string name="calendar_region_error">यह क्षेत्र उपलब्ध नहीं है। इनमें से चुनें %1$s।</string>
     <string name="marquee">स्क्रॉलिंग मार्की</string>
     <string name="marquee_description">आउटडोर कार्यक्रमों, प्रदर्शनों और त्योहारों के लिए एक इंटरैक्टिव संचार उपकरण — मज़ा और जुड़ाव बढ़ाएं।</string>
     <string name="settings_title">सेटिंग्स</string>

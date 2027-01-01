@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">%4$s, %2$d/%3$d/%1$d</string>
     <string name="zodiac_chip">Zodiac: %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">Mga Solar Term at Pista sa Susunod na 30 Araw</string>
     <string name="intl_festival_label">Internasyonal na Pista</string>
     <string name="legal_holiday_label">Pampublikong Piyesta</string>
     <string name="days_until">%1$d araw na natitira</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">Dai Qing</string>
     <string name="calendar_share_style_theme">Sundin ang tema</string>
     <string name="calendar_share_style_vermilion">Cinnabar</string>
-    <string name="calendar_share_today_prefix">Ngayon</string>
     <string name="calendar_share_toggle_note">Mensahe ng puso</string>
     <string name="calendar_share_toggle_today">Pista ngayong araw</string>
     <string name="calendar_share_toggle_upcoming">Mga paparating na pista</string>

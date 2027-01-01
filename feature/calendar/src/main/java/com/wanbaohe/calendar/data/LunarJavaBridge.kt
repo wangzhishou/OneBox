@@ -31,24 +31,20 @@ object LunarJavaBridge {
     private const val LUNAR_CLASS = "com.nlf.calendar.Lunar"
     private const val FOTO_CLASS = "com.nlf.calendar.Foto"
     private const val TAO_CLASS = "com.nlf.calendar.Tao"
-    private const val HOLIDAY_UTIL_CLASS = "com.nlf.calendar.util.HolidayUtil"
 
     fun solarToLunarDate(year: Int, month: Int, day: Int): LunarDate? {
         val solar = createSolar(year, month, day) ?: return null
         val lunar = callAny(solar, "getLunar") ?: return null
-        val isLeapMonth = callBoolean(lunar, "isLeap")
 
         val lunarYear = callInt(lunar, "getYear")
         val lunarMonth = callInt(lunar, "getMonth")
+        val isLeapMonth = lunarMonth < 0
         val lunarDay = callInt(lunar, "getDay")
 
         if (lunarYear <= 0 || lunarMonth == 0 || lunarDay <= 0) return null
 
         val lunarFestivals = callStringList(lunar, "getFestivals")
         val solarFestivals = callStringList(solar, "getFestivals")
-        val holidayInfo = getHolidayInfo(year, month, day)
-
-
         return LunarDate(
             year = lunarYear,
             month = kotlin.math.abs(lunarMonth),
@@ -68,8 +64,6 @@ object LunarJavaBridge {
             lunarFestivals = lunarFestivals,
             solarFestival = solarFestivals.firstOrNull(),
             solarFestivals = solarFestivals,
-            legalHolidayName = holidayInfo?.name,
-            isLegalHoliday = holidayInfo?.isRestDay == true,
             constellation = callString(solar, "getXingZuo"),
             star28 = callString(lunar, "getXiu"),
             jianChu = callString(lunar, "getZhiXing"),
@@ -96,29 +90,6 @@ object LunarJavaBridge {
             dayXiongSha = joinNotEmpty(callStringList(lunar, "getDayXiongSha")),
             taiShen = callFirstString(lunar, "getDayPositionTai", "getDayPositionTaiDesc"),
             nineStar = callString(callAny(lunar, "getDayNineStar") ?: "", "toString")
-        )
-    }
-
-    private fun getHolidayInfo(year: Int, month: Int, day: Int): HolidayInfo? {
-        val holiday = runCatching {
-            val cls = Class.forName(HOLIDAY_UTIL_CLASS)
-            cls.getMethod(
-                "getHoliday",
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType
-            ).invoke(null, year, month, day)
-        }.getOrNull() ?: return null
-
-        val name = callFirstString(holiday, "getName", "toString").trim()
-        val isWork = callBooleanOrNull(holiday, "isWork")
-            ?: callBooleanOrNull(holiday, "getWork")
-            ?: false
-
-        // lunar-java 的 Holiday 中 isWork=true 通常代表调休上班，false 代表休假
-        return HolidayInfo(
-            name = name.takeIf { it.isNotBlank() },
-            isRestDay = !isWork
         )
     }
 
@@ -370,14 +341,6 @@ object LunarJavaBridge {
         }
     }.getOrDefault(false)
 
-    private fun callBooleanOrNull(target: Any, methodName: String): Boolean? = runCatching {
-        val value = target.javaClass.getMethod(methodName).invoke(target)
-        when (value) {
-            is Boolean -> value
-            else -> value?.toString()?.toBooleanStrictOrNull()
-        }
-    }.getOrNull()
-
     private fun callStringList(target: Any, methodName: String): List<String> {
         val raw = runCatching {
             target.javaClass.getMethod(methodName).invoke(target)
@@ -393,10 +356,4 @@ object LunarJavaBridge {
     }
 
     private fun joinNotEmpty(items: List<String>): String = items.joinToString(" ").trim()
-
-    private data class HolidayInfo(
-        val name: String?,
-        val isRestDay: Boolean
-    )
 }
-

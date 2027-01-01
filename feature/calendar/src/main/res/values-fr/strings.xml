@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">%4$s, %2$d/%3$d/%1$d</string>
     <string name="zodiac_chip">Zodiaque %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">Éclipses solaires et fêtes des 30 prochains jours</string>
     <string name="intl_festival_label">Fêtes internationales</string>
     <string name="legal_holiday_label">Jours fériés nationaux</string>
     <string name="days_until">Encore %1$d jours</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">Bleu ardoise</string>
     <string name="calendar_share_style_theme">Suivre le thème</string>
     <string name="calendar_share_style_vermilion">Cinabre</string>
-    <string name="calendar_share_today_prefix">Aujourd\'hui</string>
     <string name="calendar_share_toggle_note">Pensée du jour</string>
     <string name="calendar_share_toggle_today">Fête du jour</string>
     <string name="calendar_share_toggle_upcoming">Fêtes à venir</string>

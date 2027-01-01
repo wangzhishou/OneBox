@@ -193,7 +193,6 @@
     <string name="full_solar_date_format">%4$s, %2$d/%3$d/%1$d</string>
     <string name="zodiac_chip">Tierkreis: %1$s</string>
     <string name="constellation_chip">%1$s</string>
-    <string name="upcoming_festivals_title">Sonnenbegriffe &amp; Feste in den nächsten 30 Tagen</string>
     <string name="intl_festival_label">Internationales Fest</string>
     <string name="legal_holiday_label">Feiertag</string>
     <string name="days_until">Noch %1$d Tage</string>
@@ -253,7 +252,6 @@
     <string name="calendar_share_style_ink_green">Dunkelblaugrün</string>
     <string name="calendar_share_style_theme">Design folgen</string>
     <string name="calendar_share_style_vermilion">Zinnober</string>
-    <string name="calendar_share_today_prefix">Heute</string>
     <string name="calendar_share_toggle_note">Gedanken</string>
     <string name="calendar_share_toggle_today">Heutiger Feiertag</string>
     <string name="calendar_share_toggle_upcoming">Kommende Feiertage</string>

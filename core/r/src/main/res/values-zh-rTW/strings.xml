@@ -141,7 +141,14 @@
     <string name="clear_recent_records">清理記錄</string>
     <string name="recent_empty_hint">暫無最近使用記錄</string>
     <string name="calendar">萬年曆</string>
-    <string name="calendar_description">農曆查詢、黃道吉日查詢，提供免費搬家吉日查詢。</string>
+    <string name="calendar_description">查看各地區假日和倒數日，可選農曆、節氣與黃曆。</string>
+    <string name="calendar_region">日曆地區</string>
+    <string name="calendar_gregorian">通用公曆</string>
+    <string name="calendar_chinese_almanac">農曆、節氣與黃曆</string>
+    <string name="calendar_upcoming">近期節日</string>
+    <string name="calendar_workday">班</string>
+    <string name="calendar_region_summary">查詢或變更日曆地區</string>
+    <string name="calendar_region_error">不支援此地區。可選地區為 %1$s。</string>
     <string name="calendar_view">日曆</string>
     <string name="calendar_view_description">查看農曆、節氣、宜忌、時辰等每日資訊</string>
     <string name="bazi">八字排盤</string>

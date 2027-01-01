@@ -125,6 +125,7 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
                             currentYearMonth = uiState.currentYearMonth,
                             selectedDate = uiState.selectedDate,
                             dailyTotals = dailyTotals,
+                            firstDay = uiState.firstDay,
                             calendarDayLabels = uiState.calendarDayLabels,
                             onPreviousMonth = component::previousMonth,
                             onNextMonth = component::nextMonth,
@@ -168,6 +169,7 @@ fun BlessingRecordScreen(component: BlessingRecordComponent) {
                             currentYearMonth = uiState.currentYearMonth,
                             selectedDate = uiState.selectedDate,
                             dailyTotals = dailyTotals,
+                            firstDay = uiState.firstDay,
                             calendarDayLabels = uiState.calendarDayLabels,
                             onPreviousMonth = component::previousMonth,
                             onNextMonth = component::nextMonth,
@@ -371,6 +373,7 @@ private fun CalendarCard(
     currentYearMonth: YearMonth,
     selectedDate: String?,
     dailyTotals: Map<String, Int>,
+    firstDay: DayOfWeek,
     calendarDayLabels: Map<LocalDate, BlessingCalendarDayLabel>,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
@@ -437,9 +440,9 @@ private fun CalendarCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             if (isChineseLocale) {
-                ChineseWeekdayHeader(firstDayOfWeek = DayOfWeek.MONDAY)
+                ChineseWeekdayHeader(firstDayOfWeek = firstDay)
             } else {
-                LocalizedWeekdayHeader(locale = locale)
+                LocalizedWeekdayHeader(locale, firstDay)
             }
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -447,7 +450,7 @@ private fun CalendarCard(
             MonthCalendarGrid(
                 yearMonth = currentYearMonth,
                 selectedDate = selectedLocalDate,
-                firstDayOfWeek = DayOfWeek.MONDAY,
+                firstDayOfWeek = firstDay,
                 onDateClick = { date ->
                     onDateSelected(
                         if (date == selectedLocalDate) null else date.format(dateFormatter)
@@ -529,17 +532,9 @@ private fun CalendarCard(
 }
 
 @Composable
-private fun LocalizedWeekdayHeader(locale: Locale) {
-    val weekdays = remember(locale) {
-        listOf(
-            DayOfWeek.MONDAY,
-            DayOfWeek.TUESDAY,
-            DayOfWeek.WEDNESDAY,
-            DayOfWeek.THURSDAY,
-            DayOfWeek.FRIDAY,
-            DayOfWeek.SATURDAY,
-            DayOfWeek.SUNDAY,
-        ).map { it.getDisplayName(TextStyle.SHORT, locale) }
+private fun LocalizedWeekdayHeader(locale: Locale, firstDay: DayOfWeek) {
+    val weekdays = remember(locale, firstDay) {
+        List(7) { firstDay.plus(it.toLong()).getDisplayName(TextStyle.SHORT, locale) }
     }
     Row(modifier = Modifier.fillMaxWidth()) {
         weekdays.forEach { label ->

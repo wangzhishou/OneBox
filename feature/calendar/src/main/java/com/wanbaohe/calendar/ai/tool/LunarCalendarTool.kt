@@ -28,20 +28,25 @@ import com.shifenmiao.model.ai.ToolParameters
 import com.shifenmiao.model.ai.tool.ToolCategory
 import com.shifenmiao.model.ai.tool.ToolRiskLevel
 import com.wanbaohe.calendar.R
+import com.wanbaohe.calendar.data.CalendarFestivalResolver
 import com.wanbaohe.calendar.data.LunarCalendarCalculator
 import com.wanbaohe.calendar.data.LunarJavaBridge
 import com.wanbaohe.calendar.data.YiJiCalculator
+import com.wanbaohe.core.interfaces.calendar.CalendarRegionService
+import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 
 /**
- * AI Agent 工具：农历查询
+ * AI Agent 工具：日历与农历查询
  *
- * 查询指定公历日期的农历信息，包括干支、生肖、节气、宜忌、时辰吉凶等。
+ * 查询指定公历日期的地区节假日/调休状态，以及农历干支、生肖、节气、宜忌、时辰吉凶等。
  */
 class LunarCalendarTool @Inject constructor(
-    private val textProvider: AgentToolTextProvider
+    private val textProvider: AgentToolTextProvider,
+    private val regions: dagger.Lazy<CalendarRegionService>,
 ) : AgentTool {
 
     override val name: String = "lunar_calendar_query"
@@ -106,12 +111,31 @@ class LunarCalendarTool @Inject constructor(
         }
 
         return try {
+            val date = LocalDate.of(year, month, day)
+            val calendar = regions.get().calendars.first()
+            val regionalHoliday = calendar.holiday(date)
+            val regionalEvents = CalendarFestivalResolver.events(calendar, date)
             val lunar = LunarCalendarCalculator.solarToLunar(year, month, day)
             val yiJi = YiJiCalculator.getYiJi(year, month, day)
             val timeSlots = LunarJavaBridge.getTimeSlots(year, month, day)
 
             val result = buildString {
-                appendLine("# ${year}年${month}月${day}日 农历信息")
+                appendLine("# ${year}年${month}月${day}日 日历信息")
+                appendLine()
+                appendLine("## 地区日历")
+                appendLine("- 地区：${calendar.region?.name ?: "GENERIC"}（${calendar.country}）")
+                appendLine("- 星期：${date.dayOfWeek.name}（是否周末：${if (calendar.isWeekend(date)) "是" else "否"}）")
+                if (regionalHoliday != null) {
+                    val status = when {
+                        regionalHoliday.workingWeekend -> "调休上班日"
+                        regionalHoliday.publicHoliday -> "法定假日"
+                        else -> "节日/纪念日"
+                    }
+                    appendLine("- 当日假日：${regionalHoliday.name.ifBlank { status }}（$status）")
+                }
+                if (regionalEvents.isNotEmpty()) {
+                    appendLine("- 节日/节气：${regionalEvents.joinToString("、") { it.name }}")
+                }
                 appendLine()
                 appendLine("## 农历日期")
                 appendLine("- 农历：${lunar.year}年 ${lunar.monthName}${if (lunar.isLeapMonth) "(闰)" else ""} ${lunar.dayName}")

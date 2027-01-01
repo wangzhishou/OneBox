@@ -99,15 +99,15 @@ class DailyWhisperRepository @Inject constructor() {
         }
     }
 
-    suspend fun latestToday(): DailyWhisper? = withContext(persistDispatcher) {
+    suspend fun latestToday(calendarKey: String): DailyWhisper? = withContext(persistDispatcher) {
         initialLoadDone.await()
         val today = todayDateKey()
-        _history.value.firstOrNull { it.dateKey == today }
+        _history.value.firstOrNull { it.dateKey == today && it.calendarKey == calendarKey }
     }
 
-    suspend fun recentContents(limit: Int = 8): List<String> = withContext(persistDispatcher) {
+    suspend fun recentContents(calendarKey: String, limit: Int = 8): List<String> = withContext(persistDispatcher) {
         initialLoadDone.await()
-        _history.value.take(limit).map { it.content }
+        _history.value.filter { it.calendarKey == calendarKey }.take(limit).map { it.content }
     }
 
     fun save(whisper: DailyWhisper) {

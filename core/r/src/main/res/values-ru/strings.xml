@@ -121,8 +121,15 @@
     <string name="recent_visits">Недавние</string>
     <string name="clear_recent_records">Очистить</string>
     <string name="recent_empty_hint">Нет недавней активности</string>
-    <string name="calendar">Китайский календарь</string>
-    <string name="calendar_description">Лунный календарь, поиск благоприятных дат и предложения по переезду.</string>
+    <string name="calendar">Календарь</string>
+    <string name="calendar_description">Праздники по регионам и обратный отсчёт. Можно включить китайский лунный календарь.</string>
+    <string name="calendar_region">Регион календаря</string>
+    <string name="calendar_gregorian">Григорианский календарь</string>
+    <string name="calendar_chinese_almanac">Китайский лунный календарь и альманах</string>
+    <string name="calendar_upcoming">Ближайшие праздники</string>
+    <string name="calendar_workday">Рабочий день</string>
+    <string name="calendar_region_summary">Посмотреть или изменить регион календаря</string>
+    <string name="calendar_region_error">Регион не поддерживается. Выберите из %1$s.</string>
     <string name="marquee">Бегущая строка</string>
     <string name="marquee_description">Интерактивный инструмент для общения на открытом воздухе, мероприятиях и фестивалях — добавьте веселья и вовлеченности.</string>
     <string name="settings_title">Настройки</string>
