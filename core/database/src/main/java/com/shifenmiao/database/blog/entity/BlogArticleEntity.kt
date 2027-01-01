@@ -36,6 +36,7 @@ import androidx.room.PrimaryKey
         Index(value = ["remote_id", "blog_type"], unique = true),
         Index(value = ["blog_type"]),
         Index(value = ["published_at"]),
+        Index(value = ["document_id"]),
     ]
 )
 data class BlogArticleEntity(
@@ -55,4 +56,6 @@ data class BlogArticleEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long? = null,
     @ColumnInfo(name = "updated_at") val updatedAt: Long? = null,
     @ColumnInfo(name = "synced_at") val syncedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "document_id") val documentId: String? = null,
+    @ColumnInfo(name = "comment_count") val commentCount: Int? = null,
 )

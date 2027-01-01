@@ -34,6 +34,7 @@ import com.shifenmiao.model.blog.Author
 import com.shifenmiao.model.blog.BlogItem
 import com.shifenmiao.model.blog.Tag
 import com.shifenmiao.network.api.ApiService
+import com.shifenmiao.storage.BlogListStore
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -98,6 +99,14 @@ class BlogRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun adjustCommentCount(documentId: String, delta: Int) {
+        if (documentId.isBlank()) return
+        withContext(dispatchersHolder.ioDispatcher) {
+            appDatabase.blogArticleDao().incrementCommentCountByDocumentId(documentId, delta)
+            BlogListStore.adjustBlogDetailCommentCount(documentId, delta)
+        }
+    }
+
     private companion object {
         const val PAGE_SIZE = 10
         const val REFRESH_PAGE_SIZE = 50
@@ -111,6 +120,8 @@ private fun BlogItem.toEntity(
 ): BlogArticleEntity = BlogArticleEntity(
     remoteId = id,
     blogType = blogType,
+    documentId = documentId,
+    commentCount = commentCount,
     title = title,
     summary = summary,
     content = content,
@@ -143,6 +154,9 @@ private fun BlogArticleEntity.toBlogItem(): BlogItem {
 
     return BlogItem(
         id = remoteId,
+        type = blogType,
+        documentId = documentId,
+        commentCount = commentCount,
         title = title,
         summary = summary,
         content = content,

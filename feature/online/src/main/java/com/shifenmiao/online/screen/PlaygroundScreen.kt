@@ -66,7 +66,8 @@ import com.wanbaohe.online.ui.PlaygroundFooter
 
 @Composable
 fun PlaygroundScreen(
-    playgroundComponent: PlaygroundComponent
+    playgroundComponent: PlaygroundComponent,
+    onCommentClick: (BlogItem) -> Unit,
 ) {
     val isRefreshing by playgroundComponent.isRefreshing.collectAsState()
     val refreshError by playgroundComponent.refreshError.collectAsState()
@@ -127,7 +128,8 @@ fun PlaygroundScreen(
                             )
                         )
                     },
-                    onCreateFeedback = { onNavigator(createFeedbackScreen) }
+                    onCreateFeedback = { onNavigator(createFeedbackScreen) },
+                    onCommentClick = onCommentClick,
                 )
             }
         }
@@ -171,6 +173,7 @@ private fun PlaygroundGrid(
     gridState: LazyStaggeredGridState,
     onBlogClick: (BlogItem) -> Unit,
     onCreateFeedback: () -> Unit,
+    onCommentClick: (BlogItem) -> Unit,
 ) {
     val cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 0.3f) }
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -204,6 +207,9 @@ private fun PlaygroundGrid(
                 listStyle = listStyle,
                 index = index,
                 onClick = { onBlogClick(blog) },
+                onCommentClick = blog.documentId?.takeIf { it.isNotBlank() }?.let {
+                    { onCommentClick(blog) }
+                },
                 modifier = if (listStyle == ItemListStyle.Capsule) Modifier else Modifier.animateItem(),
             )
         }

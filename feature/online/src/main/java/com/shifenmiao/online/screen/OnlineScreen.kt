@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
+import com.shifenmiao.common.components.comments.COMMENT_UID_BLOG
 import com.shifenmiao.common.components.comments.CommentsHost
 import com.shifenmiao.model.HomeTabKey
 import com.shifenmiao.model.ListItemType
@@ -105,6 +106,16 @@ fun HomeContent(
             )
             is HomeTabKind.Blog -> PlaygroundScreen(
                 playgroundComponent = playgroundComponent,
+                onCommentClick = { blog ->
+                    blog.documentId?.takeIf { it.isNotBlank() }?.let { documentId ->
+                        itemListComponent.showComments(
+                            documentId = documentId,
+                            itemTitle = blog.title,
+                            uid = COMMENT_UID_BLOG,
+                            localItemId = 0,
+                        )
+                    }
+                },
             )
         }
     }

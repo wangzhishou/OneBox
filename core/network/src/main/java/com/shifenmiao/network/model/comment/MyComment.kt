@@ -41,6 +41,7 @@ data class MyComment(
     val createdAt: Long = 0,
     val sourceDocumentId: String? = null,
     val sourceTitle: String = "",
+    val uid: String? = null,
 )
 
 /** 我发表的评论列表响应 — 复用项目通用的 [Meta] / [Pagination] */

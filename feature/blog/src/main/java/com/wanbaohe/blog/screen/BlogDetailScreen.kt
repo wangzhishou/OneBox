@@ -19,7 +19,11 @@
 
 package com.wanbaohe.blog.screen
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,17 +33,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.shifenmiao.base.pullrefresh.PullToRefreshLayout
 import com.shifenmiao.base.pullrefresh.rememberPullToRefreshStateOnTime
 import com.shifenmiao.base.utils.DateUtils.convertElapsedTimeIntoText
 import com.shifenmiao.common.components.blog.BlogHeader
+import com.shifenmiao.common.components.comments.CommentsHost
 import com.shifenmiao.common.logic.AppComponent
 import com.shifenmiao.common.markdown.rememberOneBoxMarkdownContentState
 import com.shifenmiao.common.ui.BaseScreen
+import com.shifenmiao.core.R as CoreR
+import com.shifenmiao.model.blog.BLOG_TYPE_PLAYGROUND
 import com.shifenmiao.model.blog.BlogDetailState
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
 import com.wanbaohe.blog.logic.BlogComponent
 import com.wanbaohe.blog.ui.BlogContent
 import com.wanbaohe.core.ui.widget.enhanced.EnhancedTopAppBarType
+import com.wanbaohe.core.ui.widget.glass.GlassIconButton
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,6 +61,7 @@ fun BlogDetailScreen(
     blogComponent: BlogComponent
 ) {
     val blogDetailState by blogComponent.blogDetailState.collectAsState()
+    val isDetailRefreshing by blogComponent.isDetailRefreshing.collectAsState()
     val currentTitle = remember(blogDetailState) {
         mutableStateOf(
             (blogDetailState as? BlogDetailState.Success)?.blog?.title ?: ""
@@ -56,36 +70,77 @@ fun BlogDetailScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val markdownState = rememberOneBoxMarkdownContentState()
     val coroutineScope = rememberCoroutineScope()
-    BaseScreen(
-        title = {
-            BlogHeader(title = currentTitle.value, isFixed = false)
-        },
-        onGoBack = appComponent.onGoBack,
-        type = EnhancedTopAppBarType.Medium,
-        supportGlassEffect = true,
-        scrollBehavior = scrollBehavior,
-        onTitleClick = {
-            coroutineScope.launch { markdownState.scrollToContentStart() }
-        },
-        showNavigationBarsPadding = true
-    ) {
-        val pullRefreshLayoutState = rememberPullToRefreshStateOnTime(
-            onTimeUpdated = { timeElapsed ->
-                convertElapsedTimeIntoText(timeElapsed)
+
+    val loadedBlog = (blogDetailState as? BlogDetailState.Success)?.blog
+    val commentDocumentId = loadedBlog?.documentId?.takeIf { it.isNotBlank() }
+        ?: blogComponent.screenParams?.documentId?.takeIf { it.isNotBlank() }
+    val isPlayground = (loadedBlog?.type ?: blogComponent.screenParams?.blogType) == BLOG_TYPE_PLAYGROUND
+    val onCommentClick: (() -> Unit)? = if (isPlayground && commentDocumentId != null) {
+        {
+            blogComponent.showComments(
+                documentId = commentDocumentId,
+                itemTitle = loadedBlog?.title ?: blogComponent.screenParams?.title.orEmpty(),
+            )
+        }
+    } else {
+        null
+    }
+    val commentAction: (@Composable RowScope.() -> Unit)? = if (onCommentClick != null) {
+        {
+            GlassIconButton(onClick = onCommentClick, showBackground = false) {
+                Icon(
+                    imageVector = Icons.Outlined.LineChatBubble,
+                    contentDescription = stringResource(CoreR.string.comments_title),
+                    modifier = Modifier.size(22.dp),
+                )
             }
-        )
-        PullToRefreshLayout(
-            modifier = Modifier.fillMaxSize(),
-            pullRefreshLayoutState = pullRefreshLayoutState,
-            onRefresh = { blogComponent.refreshBlogDetail() },
-            isRefreshing = blogDetailState is BlogDetailState.PageLoading
+        }
+    } else {
+        null
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        BaseScreen(
+            title = {
+                BlogHeader(title = currentTitle.value, isFixed = false)
+            },
+            onGoBack = appComponent.onGoBack,
+            actions = commentAction,
+            type = EnhancedTopAppBarType.Medium,
+            supportGlassEffect = true,
+            scrollBehavior = scrollBehavior,
+            onTitleClick = {
+                coroutineScope.launch { markdownState.scrollToContentStart() }
+            },
+            showNavigationBarsPadding = true
         ) {
-            BlogContent(
-                blogComponent = blogComponent,
-                appComponent = appComponent,
-                onGoBack = { appComponent.onGoBack },
-                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-                markdownState = markdownState
+            val pullRefreshLayoutState = rememberPullToRefreshStateOnTime(
+                onTimeUpdated = { timeElapsed ->
+                    convertElapsedTimeIntoText(timeElapsed)
+                }
+            )
+            PullToRefreshLayout(
+                modifier = Modifier.fillMaxSize(),
+                pullRefreshLayoutState = pullRefreshLayoutState,
+                onRefresh = { blogComponent.refreshBlogDetail() },
+                isRefreshing = isDetailRefreshing
+            ) {
+                BlogContent(
+                    blogComponent = blogComponent,
+                    appComponent = appComponent,
+                    onGoBack = { appComponent.onGoBack },
+                    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                    markdownState = markdownState,
+                    onCommentClick = onCommentClick,
+                )
+            }
+        }
+
+        val commentsSlot by blogComponent.commentsSlot.subscribeAsState()
+        commentsSlot.child?.instance?.let { child ->
+            CommentsHost(
+                component = child.component,
+                onDismissed = { blogComponent.dismissComments(child.component) },
             )
         }
     }

@@ -57,6 +57,7 @@ data class UserNotification(
     val sourceTitle: String = "",
     /** 来源博客 documentId */
     val sourceDocumentId: String? = null,
+    val uid: String? = null,
 ) {
     companion object {
         const val TYPE_COMMENT_REPLY = "comment_reply"

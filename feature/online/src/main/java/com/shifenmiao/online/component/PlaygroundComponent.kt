@@ -126,7 +126,7 @@ class PlaygroundComponent @AssistedInject internal constructor(
 
     companion object {
         private const val TAG = "PlaygroundComponent"
-        const val BLOG_TYPE_PLAYGROUND = 2
+        const val BLOG_TYPE_PLAYGROUND: Int = com.shifenmiao.model.blog.BLOG_TYPE_PLAYGROUND
 
         /** 玩法 Tab 自动刷新最小间隔：5 分钟 */
         private const val REFRESH_INTERVAL_MS = 5 * 60 * 1000L

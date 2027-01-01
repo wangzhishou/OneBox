@@ -23,10 +23,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifenmiao.common.components.blog.AuthorInfo
@@ -40,7 +45,12 @@ import com.shifenmiao.common.markdown.rememberInAppLinkHandler
 import com.shifenmiao.common.markdown.rememberOneBoxMarkdownContentState
 import com.shifenmiao.core.R
 import com.shifenmiao.model.blog.BlogDetailState
+import com.t8rin.imagetoolbox.core.resources.Icons
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
 import com.wanbaohe.blog.logic.BlogComponent
+import com.wanbaohe.core.ui.widget.glass.GlassStyle
+import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
+import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 
 @Composable
 fun BlogContent(
@@ -49,6 +59,7 @@ fun BlogContent(
     onGoBack: () -> Unit = {},
     modifier: Modifier = Modifier,
     markdownState: OneBoxMarkdownContentState = rememberOneBoxMarkdownContentState(),
+    onCommentClick: (() -> Unit)? = null,
 ) {
     val blogDetailState by blogComponent.blogDetailState.collectAsState()
     val navigator = LocalUrlNavigator.current
@@ -90,6 +101,30 @@ fun BlogContent(
                     authorAvatar = author.avatar,
                     publishDate = blog.publishedAt
                 )
+            }
+            if (onCommentClick != null) {
+                val count = (blog?.commentCount ?: 0).coerceAtLeast(0)
+                Spacer(modifier = Modifier.height(16.dp))
+                GlassTonalButton(
+                    onClick = onCommentClick,
+                    shape = OneBoxDesignSystem.pillShape,
+                    style = GlassStyle.Regular,
+                    borderWidth = 0.dp,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.LineChatBubble,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = if (count > 0) {
+                            pluralStringResource(R.plurals.comments_count_format, count, count)
+                        } else {
+                            stringResource(R.string.comment)
+                        },
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(30.dp))
         },

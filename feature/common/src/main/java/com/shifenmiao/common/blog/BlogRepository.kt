@@ -39,4 +39,7 @@ interface BlogRepository {
      * 强制刷新指定 [blogType] 的数据，成功后替换本地缓存。
      */
     suspend fun refresh(blogType: Int): Result<Unit>
+
+    /** 按文章 cuid 增减本地评论计数缓存（Room 列表缓存与 MMKV 详情缓存），供角标即时刷新。 */
+    suspend fun adjustCommentCount(documentId: String, delta: Int)
 }

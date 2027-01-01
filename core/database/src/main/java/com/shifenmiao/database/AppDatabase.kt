@@ -140,7 +140,7 @@ import java.io.InputStreamReader
         ConversationMemoryPolicyEntity::class,
         EditorAiUsage::class,
     ],
-    version = 162
+    version = Release165Migrations.VERSION
 )
 @TypeConverters(Converters::class, SourceTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -357,6 +357,7 @@ abstract class AppDatabase : RoomDatabase() {
                         *Release144Migrations.app,
                         *Release145Migrations.app,
                         *Release162Migrations.app,
+                        *Release165Migrations.app,
                     )
                 if (isDebuggable) {
                     builder.fallbackToDestructiveMigration(true)

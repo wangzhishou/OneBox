@@ -38,12 +38,28 @@ object BlogListStore {
 
     fun loadBlogDetail(remoteId: String): BlogItem? {
         val key = "$KEY_BLOG_DETAIL_PREFIX$remoteId"
-        return mmkv.decodeParcelable(key, BlogItem::class.java)
+        // BlogItem 增加字段后旧 parcel 反序列化若失败直接回源网络，避免影响详情打开
+        return runCatching { mmkv.decodeParcelable(key, BlogItem::class.java) }.getOrNull()
     }
 
     fun clearBlogDetailCache(remoteId: String) {
         val key = "$KEY_BLOG_DETAIL_PREFIX$remoteId"
         mmkv.remove(key)
+    }
+
+    /** 同步增减 MMKV 里对应文章详情缓存的评论数，兼容以 documentId 或数字 id 作 key 的缓存。 */
+    fun adjustBlogDetailCommentCount(documentId: String, delta: Int) {
+        if (documentId.isBlank()) return
+        val detailKeys = mmkv.allKeys()
+            ?.filter { it.startsWith(KEY_BLOG_DETAIL_PREFIX) }
+            .orEmpty()
+        detailKeys.forEach { key ->
+            val cached = runCatching { mmkv.decodeParcelable(key, BlogItem::class.java) }.getOrNull()
+            if (cached?.documentId == documentId) {
+                val nextCount = ((cached.commentCount ?: 0) + delta).coerceAtLeast(0)
+                mmkv.encode(key, cached.copy(commentCount = nextCount), CACHE_TIMEOUT ?: (60 * 60))
+            }
+        }
     }
 
     fun clearAllBlogDetailsCache() {
@@ -61,7 +77,9 @@ object BlogListStore {
     fun loadBlogs(page: Int, pageSize: Int): DataList<BlogItem>? {
         val key = "$KEY_BLOGS_PREFIX${page}_$pageSize"
         @Suppress("UNCHECKED_CAST")
-        return mmkv.decodeParcelable(key, DataList::class.java) as? DataList<BlogItem>
+        return runCatching {
+            mmkv.decodeParcelable(key, DataList::class.java) as? DataList<BlogItem>
+        }.getOrNull()
     }
 
     fun clearBlogsCache() {

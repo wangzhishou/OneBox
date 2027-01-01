@@ -59,11 +59,17 @@ class FeedbackRepository(
         pagingSourceFlow.value?.invalidate()
     }
 
-    suspend fun getBlogDetail(remoteId: RemoteId, blogType: Int? = null): BlogItem? {
+    suspend fun getBlogDetail(
+        remoteId: RemoteId,
+        blogType: Int? = null,
+        forceRefresh: Boolean = false,
+    ): BlogItem? {
         val cacheKey = remoteId.value
-        val cachedBlog = BlogListStore.loadBlogDetail(cacheKey)
-        if (cachedBlog != null) {
-            return cachedBlog
+        if (!forceRefresh) {
+            val cachedBlog = BlogListStore.loadBlogDetail(cacheKey)
+            if (cachedBlog != null) {
+                return cachedBlog
+            }
         }
 
         return try {

@@ -27,6 +27,9 @@ import com.arkivanov.decompose.router.slot.childSlot
 import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.value.Value
 import com.shifenmiao.base.utils.ActionUtils
+import com.shifenmiao.common.blog.BlogRepository
+import com.shifenmiao.common.components.comments.COMMENT_UID_BLOG
+import com.shifenmiao.common.components.comments.COMMENT_UID_ITEM_LIST
 import com.shifenmiao.common.components.comments.CommentsComponent
 import com.shifenmiao.common.components.comments.commentUidForListType
 import com.shifenmiao.common.components.comments.commentUidForSourceTitle
@@ -89,6 +92,7 @@ class NotificationComponent @AssistedInject internal constructor(
     private val repository: NotificationRepository,
     private val appDatabase: AppDatabase,
     private val commentsComponentFactory: CommentsComponent.Factory,
+    private val blogRepository: BlogRepository,
 ) : BaseComponent(dispatchersHolder, componentContext) {
 
     private val _uiState = MutableStateFlow(NotificationUiState())
@@ -118,7 +122,13 @@ class NotificationComponent @AssistedInject internal constructor(
                     uid = config.uid,
                     focusCommentId = config.focusCommentId,
                     onClose = commentsNavigation::dismiss,
-                    onCommentCountChanged = {},
+                    onCommentCountChanged = { delta ->
+                        if (config.uid == COMMENT_UID_BLOG) {
+                            componentScope.launch(ioDispatcher) {
+                                blogRepository.adjustCommentCount(config.documentId, delta)
+                            }
+                        }
+                    },
                 )
             )
         }
@@ -181,6 +191,7 @@ class NotificationComponent @AssistedInject internal constructor(
             openComments(
                 documentId = item.sourceDocumentId.orEmpty(),
                 sourceTitle = item.sourceTitle,
+                sourceUid = item.uid,
                 focusCommentId = item.relatedCommentId,
             )
         }
@@ -200,6 +211,7 @@ class NotificationComponent @AssistedInject internal constructor(
         openComments(
             documentId = comment.sourceDocumentId.orEmpty(),
             sourceTitle = comment.sourceTitle,
+            sourceUid = comment.uid,
             focusCommentId = comment.id,
         )
     }
@@ -214,19 +226,27 @@ class NotificationComponent @AssistedInject internal constructor(
     /**
      * 打开来源内容的评论区.
      *
-     * uid 决定了查询的是哪张表的评论 (related = "<uid>:<documentId>"), 上报接口只给
-     * documentId + 来源标题, 所以先按本地同步下来的条目类型判断, 查不到再用
-     * "有标题=博客" 兜底 (go-proxy 只给 blog 回填 sourceTitle).
+     * uid 决定了查询的是哪张表的评论 (related = "<uid>:<documentId>"), 优先用服务端返回的
+     * uid; 老接口未返回 uid 时按本地同步下来的条目类型判断, 查不到再用 "有标题=博客" 兜底.
      */
-    private fun openComments(documentId: String, sourceTitle: String, focusCommentId: Int) {
+    private fun openComments(
+        documentId: String,
+        sourceTitle: String,
+        sourceUid: String? = null,
+        focusCommentId: Int,
+    ) {
         if (documentId.isBlank()) return
         componentScope.launch {
-            val localItem = withContext(ioDispatcher) {
+            val knownSourceUid = sourceUid?.takeIf { it == COMMENT_UID_BLOG || it == COMMENT_UID_ITEM_LIST }
+            val needLocalItem = knownSourceUid == null ||
+                (knownSourceUid == COMMENT_UID_ITEM_LIST && sourceTitle.isBlank())
+            val localItem = if (!needLocalItem) null else withContext(ioDispatcher) {
                 runCatching {
                     appDatabase.itemEntityDao().getItemByDocumentId(documentId)
                 }.getOrNull()
             }
-            val uid = localItem?.listType?.let(::commentUidForListType)
+            val uid = knownSourceUid
+                ?: localItem?.listType?.let(::commentUidForListType)
                 ?: commentUidForSourceTitle(sourceTitle)
             commentsNavigation.activate(
                 CommentsConfig(

@@ -48,4 +48,10 @@ interface BlogArticleDao {
 
     @Query("SELECT COUNT(*) FROM blog_article WHERE blog_type = :blogType")
     suspend fun countByType(blogType: Int): Int
+
+    @Query(
+        "UPDATE blog_article SET comment_count = MAX(0, COALESCE(comment_count, 0) + :delta) " +
+            "WHERE document_id = :documentId"
+    )
+    suspend fun incrementCommentCountByDocumentId(documentId: String, delta: Int)
 }

@@ -24,6 +24,9 @@ import com.shifenmiao.model.StrapiImage
 import kotlinx.serialization.Serializable
 import kotlinx.parcelize.Parcelize
 
+/** 玩法广场文章的 `blogs.type` / `blogType` 值（1=官方博客/帮助，3=用户反馈）。 */
+const val BLOG_TYPE_PLAYGROUND: Int = 2
+
 @Parcelize
 @Serializable
 data class BlogItem(
@@ -40,6 +43,7 @@ data class BlogItem(
     val author: Author? = null,
     val tags: List<Tag> = emptyList(),
     val documentId: String? = null,
+    val commentCount: Int? = null,
 ) : Parcelable
 
 @Parcelize

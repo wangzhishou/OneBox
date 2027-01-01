@@ -19,6 +19,7 @@
 
 package com.wanbaohe.online.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.LineBreak
@@ -64,6 +68,7 @@ import com.shifenmiao.model.blog.BlogItem
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAddCircleOutline
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineAutoStories
+import com.t8rin.imagetoolbox.core.resources.icons.line.LineChatBubble
 import com.t8rin.imagetoolbox.core.resources.icons.line.LineStar
 import com.t8rin.imagetoolbox.core.settings.domain.model.ItemListStyle
 import com.wanbaohe.base.ui.card.TonalCardPalette
@@ -73,6 +78,7 @@ import com.wanbaohe.core.ui.widget.glass.GlassCard
 import com.wanbaohe.core.ui.widget.glass.GlassStyle
 import com.wanbaohe.core.ui.widget.glass.GlassTonalButton
 import com.wanbaohe.core.ui.widget.glass.tintedGlassCardColors
+import com.wanbaohe.core.ui.widget.modifier.ThemeCorners
 import com.wanbaohe.core.ui.widget.system.OneBoxDesignSystem
 import java.util.Date
 
@@ -83,7 +89,9 @@ internal fun PlaygroundCard(
     index: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onCommentClick: (() -> Unit)? = null,
 ) {
+    val palette = TonalCardPaletteDefaults.forIndex(index)
     if (listStyle == ItemListStyle.Capsule) {
         val pin = if (blog.fixed) stringResource(R.string.pin) else null
         CompactSetting(
@@ -92,11 +100,21 @@ internal fun PlaygroundCard(
             themeIndex = index,
             modifier = if (pin != null) modifier.semantics { stateDescription = pin } else modifier,
             onClick = onClick,
+            control = if (onCommentClick != null) {
+                {
+                    PlaygroundCommentPill(
+                        commentCount = blog.commentCount ?: 0,
+                        palette = palette,
+                        onClick = onCommentClick,
+                    )
+                }
+            } else {
+                null
+            },
         )
         return
     }
 
-    val palette = TonalCardPaletteDefaults.forIndex(index)
     val cover = blog.picture?.firstOrNull()?.takeIf { it.url.isNotBlank() }
     GlassCard(
         onClick = onClick,
@@ -122,6 +140,7 @@ internal fun PlaygroundCard(
                 waterfall = true,
                 showSummary = cover == null,
                 onClick = onClick,
+                onCommentClick = onCommentClick,
                 modifier = Modifier.fillMaxWidth().padding(12.dp),
             )
         } else {
@@ -136,6 +155,7 @@ internal fun PlaygroundCard(
                     waterfall = false,
                     showSummary = true,
                     onClick = onClick,
+                    onCommentClick = onCommentClick,
                     modifier = Modifier.weight(1f),
                 )
                 if (cover != null) {
@@ -160,6 +180,7 @@ private fun PlaygroundText(
     waterfall: Boolean,
     showSummary: Boolean,
     onClick: () -> Unit,
+    onCommentClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
     val typography = MaterialTheme.typography
@@ -187,7 +208,7 @@ private fun PlaygroundText(
                 BlogTagChips(tags = blog.tags, onTagClick = { onClick() })
             }
         }
-        PlaygroundByline(blog, palette, waterfall)
+        PlaygroundByline(blog, palette, waterfall, onCommentClick)
     }
 }
 
@@ -196,6 +217,7 @@ private fun PlaygroundByline(
     blog: BlogItem,
     palette: TonalCardPalette,
     waterfall: Boolean,
+    onCommentClick: (() -> Unit)?,
 ) {
     val name = blog.author?.nickname.orEmpty().ifBlank { stringResource(R.string.default_user_nickname) }
     Row(
@@ -231,6 +253,51 @@ private fun PlaygroundByline(
                 color = palette.supportingContentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (onCommentClick != null) {
+            PlaygroundCommentPill(
+                commentCount = blog.commentCount ?: 0,
+                palette = palette,
+                onClick = onCommentClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaygroundCommentPill(
+    commentCount: Int,
+    palette: TonalCardPalette,
+    onClick: () -> Unit,
+) {
+    val count = commentCount.coerceAtLeast(0)
+    val description = if (count > 0) {
+        pluralStringResource(R.plurals.comments_count_format, count, count)
+    } else {
+        stringResource(R.string.comment)
+    }
+    Row(
+        modifier = Modifier
+            .clip(ThemeCorners(50))
+            .clickable(onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description }
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.LineChatBubble,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = palette.accentColor,
+        )
+        if (count > 0) {
+            Text(
+                text = if (count > 99) "99+" else count.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.supportingContentColor,
+                maxLines = 1,
             )
         }
     }

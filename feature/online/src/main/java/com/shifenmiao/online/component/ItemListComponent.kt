@@ -27,6 +27,8 @@ import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.slot.childSlot
 import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.value.Value
+import com.shifenmiao.common.blog.BlogRepository
+import com.shifenmiao.common.components.comments.COMMENT_UID_BLOG
 import com.shifenmiao.common.components.comments.CommentsComponent
 import com.shifenmiao.common.logic.CommonComponent
 import kotlinx.serialization.Serializable
@@ -68,6 +70,7 @@ class ItemListComponent @AssistedInject internal constructor(
     private val apiService: ApiService,
     private val itemSyncManager: ItemSyncManager,
     private val commentsComponentFactory: CommentsComponent.Factory,
+    private val blogRepository: BlogRepository,
 ) : CommonComponent(
     settingsManager,
     dispatchersHolder,
@@ -102,7 +105,7 @@ class ItemListComponent @AssistedInject internal constructor(
                     focusCommentId = config.focusCommentId,
                     onClose = commentsNavigation::dismiss,
                     onCommentCountChanged = { delta ->
-                        updateLocalCommentCount(config.localItemId, delta)
+                        updateLocalCommentCount(config.uid, config.documentId, config.localItemId, delta)
                     },
                 )
             )
@@ -137,9 +140,12 @@ class ItemListComponent @AssistedInject internal constructor(
         commentsNavigation.dismiss()
     }
 
-    private fun updateLocalCommentCount(localItemId: Int, delta: Int) {
-        if (localItemId <= 0) return
+    private fun updateLocalCommentCount(uid: String, documentId: String, localItemId: Int, delta: Int) {
         componentScope.launch(ioDispatcher) {
+            if (uid == COMMENT_UID_BLOG) {
+                blogRepository.adjustCommentCount(documentId, delta)
+            }
+            if (localItemId <= 0) return@launch
             val dao = appDatabase.itemEntityDao()
             val item = dao.getItemEntityById(localItemId) ?: return@launch
             val newCount = (item.commentCount ?: 0) + delta
