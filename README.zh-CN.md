@@ -21,9 +21,11 @@
   </p>
 
   <p>
-    <a href="https://play.google.com/store/apps/details?id=com.shifenmiao.app"><img src="https://img.shields.io/badge/Google%20Play-OneBox-34A853?logo=google-play&logoColor=white" alt="Google Play" /></a>
-    <a href="https://www.wanbaohe.com"><img src="https://img.shields.io/badge/%E5%9B%BD%E5%86%85%E5%AE%98%E7%BD%91-%E4%B8%87%E5%AE%9D%E7%9B%92-007AFF" alt="万宝盒国内官网" /></a>
-    <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=GitHub%20Releases&logo=github&color=24292e" alt="GitHub Releases" /></a>
+    <a href="https://play.google.com/store/apps/details?id=com.shifenmiao.app"><img src=".github/readme/badges/btn-google-play-zh.svg" height="54" alt="Google Play 下载（海外推荐 · 赠免费云积分）" /></a>&nbsp;&nbsp;<a href="https://www.wanbaohe.com"><img src=".github/readme/badges/btn-china-zh.svg" height="54" alt="国内官网下载（大陆推荐 · 赠免费云积分）" /></a>&nbsp;&nbsp;<a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src=".github/readme/badges/btn-apk-zh.svg" height="54" alt="本地 APK 下载（GitHub Releases）" /></a>
+  </p>
+
+  <p>
+    <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=Release&logo=github&color=24292e" alt="GitHub Releases" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0 License" /></a>
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-%E8%AF%B7%E5%96%9D%E5%92%96%E5%95%A1-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
     <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/f-droid/v/com.shifenmiao.app?label=F-Droid&color=1976D2" alt="F-Droid" /></a>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="54" viewBox="0 0 226 54" role="img" aria-label="Google Play">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141c24"/>
+      <stop offset="100%" stop-color="#0b1016"/>
+    </linearGradient>
+    <linearGradient id="cnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="apkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="224.5" height="52.5" rx="12" fill="url(#bg)" stroke="#2f5d43" stroke-width="1.5"/>
+  
+  <g transform="translate(17, 13) scale(1.15)">
+    <path d="M1.2 1.1C0.9 1.4 0.7 1.9 0.7 2.6v18.8c0 .7.2 1.2.5 1.5l.1.1 10.6-10.6v-.2L1.3 1l-.1.1z" fill="#4285F4"/>
+    <path d="M15.4 15.9L11.9 12.4v-.2l3.5-3.5.1.1 4.2 2.4c1.2.7 1.2 1.8 0 2.5l-4.2 2.4-.1-.2z" fill="#FBBC05"/>
+    <path d="M15.5 15.8L11.9 12.2 1.2 22.9c.4.4 1.1.5 1.8.1l12.5-7.2z" fill="#EA4335"/>
+    <path d="M15.5 8.6L3 1.4C2.3 1 1.6 1.1 1.2 1.5l10.7 10.7 3.6-3.6z" fill="#34A853"/>
+  </g>
+
+  <text x="53" y="21" fill="#86efac" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="500" letter-spacing="0.2">RECOMMENDED · FREE POINTS</text>
+  <text x="53" y="40" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="17.5" font-weight="700" letter-spacing="0.1">Google Play</text>
+</svg>

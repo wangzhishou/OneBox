@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="54" viewBox="0 0 204 54" role="img" aria-label="本地 APK 下载">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#171b22"/>
+      <stop offset="100%" stop-color="#0f1218"/>
+    </linearGradient>
+    <linearGradient id="cnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="apkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="202.5" height="52.5" rx="12" fill="url(#bg)" stroke="#334155" stroke-width="1.5"/>
+  
+  <g transform="translate(15, 13)">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="url(#apkGrad)"/>
+    <path d="M9.5 13.5c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5v1.5h-9v-1.5z" fill="#ffffff"/>
+    <line x1="11.2" y1="8.2" x2="9.8" y2="6.2" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+    <line x1="16.8" y1="8.2" x2="18.2" y2="6.2" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="12.2" cy="12.3" r="0.85" fill="#10B981"/>
+    <circle cx="15.8" cy="12.3" r="0.85" fill="#10B981"/>
+    <path d="M14 16.8v4.7m0 0l-2.6-2.4M14 21.5l2.6-2.4" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <text x="53" y="21" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.2">GitHub Releases</text>
+  <text x="53" y="40" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="700" letter-spacing="0.1">本地 APK 下载</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="54" viewBox="0 0 204 54" role="img" aria-label="Official Site">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111a2b"/>
+      <stop offset="100%" stop-color="#0a101d"/>
+    </linearGradient>
+    <linearGradient id="cnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="apkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="202.5" height="52.5" rx="12" fill="url(#bg)" stroke="#254c7a" stroke-width="1.5"/>
+  
+  <g transform="translate(15, 13)">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="url(#cnGrad)"/>
+    <path d="M14 6.5v10.2m0 0l-4.2-4.2M14 16.7l4.2-4.2M7.5 20.5h13" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <text x="53" y="21" fill="#93c5fd" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="500" letter-spacing="0.2">MAINLAND CHINA</text>
+  <text x="53" y="40" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" letter-spacing="0.1">Official Site</text>
+</svg>
