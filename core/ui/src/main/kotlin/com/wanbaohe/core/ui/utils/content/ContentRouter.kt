@@ -104,6 +104,24 @@ interface ContentRouter {
     )
 }
 
+private val SUPPORTED_ARCHIVE_EXTENSIONS = setOf(
+    "zip", "7z", "tar", "gz", "bz2", "xz", "lzma", "tgz", "tbz", "tbz2", "txz", "rar"
+)
+
+private val SUPPORTED_ARCHIVE_MIME_TYPES = setOf(
+    "application/zip",
+    "application/x-zip-compressed",
+    "application/x-7z-compressed",
+    "application/x-tar",
+    "application/gzip",
+    "application/x-gzip",
+    "application/x-bzip2",
+    "application/x-xz",
+    "application/x-lzma",
+    "application/x-rar-compressed",
+    "application/vnd.rar"
+)
+
 /**
  * 默认实现 — 根据 [ContentType] 分发到对应的 Screen 或外部应用。
  *
@@ -206,11 +224,9 @@ class DefaultContentRouter(
             }
 
             is ContentType.Archive -> {
-                // zip 走内置的浏览/解压页；rar/7z 等 App 内暂不支持，维持原来的外抛/回退行为。
-                val isZip = contentType.extension == "zip" ||
-                    contentType.mimeType == "application/zip" ||
-                    contentType.mimeType == "application/x-zip-compressed"
-                if (isZip) {
+                val supported = contentType.extension in SUPPORTED_ARCHIVE_EXTENSIONS ||
+                    contentType.mimeType in SUPPORTED_ARCHIVE_MIME_TYPES
+                if (supported) {
                     onNavigate(Screen.ZipBrowser(uri = uri))
                     shouldRecordFile = true
                     true

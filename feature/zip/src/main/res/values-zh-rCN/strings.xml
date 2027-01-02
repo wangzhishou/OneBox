@@ -32,7 +32,8 @@
     <string name="zip_extract_file">解压此文件</string>
     <string name="zip_entry_details">文件信息</string>
     <string name="zip_open_failed">无法打开这个压缩包</string>
-    <string name="zip_only_zip_supported">目前只支持浏览 ZIP 压缩包</string>
+    <string name="zip_only_zip_supported">暂不支持打开这种格式的压缩包</string>
+    <string name="zip_rar_compressed_extract_unsupported">已压缩的 RAR 内容支持浏览目录，暂不支持解压</string>
     <string name="zip_retry">重试</string>
     <string name="zip_details_path">路径</string>
     <string name="zip_details_size">原始大小</string>

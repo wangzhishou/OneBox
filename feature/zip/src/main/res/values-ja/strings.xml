@@ -32,7 +32,8 @@
     <string name="zip_extract_file">このファイルを展開</string>
     <string name="zip_entry_details">詳細</string>
     <string name="zip_open_failed">このアーカイブを開けませんでした</string>
-    <string name="zip_only_zip_supported">ここではZIPアーカイブのみ開けます</string>
+    <string name="zip_only_zip_supported">このアーカイブ形式はまだサポートされていません</string>
+    <string name="zip_rar_compressed_extract_unsupported">圧縮されたRAR項目は閲覧できますが、展開はまだサポートされていません</string>
     <string name="zip_retry">再試行</string>
     <string name="zip_details_path">パス</string>
     <string name="zip_details_size">元のサイズ</string>

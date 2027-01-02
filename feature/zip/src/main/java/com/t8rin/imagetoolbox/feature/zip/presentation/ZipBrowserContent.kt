@@ -61,6 +61,7 @@ import com.wanbaohe.core.ui.utils.helper.ContextUtils.takePersistablePermission
 import com.t8rin.imagetoolbox.feature.zip.R
 import com.t8rin.imagetoolbox.feature.zip.domain.ArchiveUnavailableException
 import com.t8rin.imagetoolbox.feature.zip.domain.EncryptedArchiveException
+import com.t8rin.imagetoolbox.feature.zip.domain.UnsupportedArchiveCompressionException
 import com.t8rin.imagetoolbox.feature.zip.domain.ZipArchiveEntry
 import com.t8rin.imagetoolbox.feature.zip.domain.ZipProgress
 import com.t8rin.imagetoolbox.feature.zip.presentation.components.ZipArchiveErrorState
@@ -289,6 +290,10 @@ private fun showZipFailure(resources: Resources, throwable: Throwable) {
 
         is ArchiveUnavailableException -> AppToastHost.showFailureToast(
             resources.getString(R.string.zip_archive_closed)
+        )
+
+        is UnsupportedArchiveCompressionException -> AppToastHost.showFailureToast(
+            resources.getString(R.string.zip_rar_compressed_extract_unsupported)
         )
 
         else -> AppToastHost.showFailureToast(throwable)

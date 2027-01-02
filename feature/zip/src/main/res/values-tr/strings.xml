@@ -32,7 +32,8 @@
     <string name="zip_extract_file">Bu dosyayı çıkar</string>
     <string name="zip_entry_details">Ayrıntılar</string>
     <string name="zip_open_failed">Bu arşiv açılamadı</string>
-    <string name="zip_only_zip_supported">Burada yalnızca ZIP arşivleri açılabilir</string>
+    <string name="zip_only_zip_supported">Bu arşiv biçimi henüz desteklenmiyor</string>
+    <string name="zip_rar_compressed_extract_unsupported">Sıkıştırılmış RAR girdileri görüntülenebilir, ancak çıkarılmaları henüz desteklenmiyor</string>
     <string name="zip_retry">Tekrar dene</string>
     <string name="zip_details_path">Yol</string>
     <string name="zip_details_size">Orijinal boyut</string>

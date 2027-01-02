@@ -32,7 +32,8 @@
     <string name="zip_extract_file">이 파일 추출</string>
     <string name="zip_entry_details">세부 정보</string>
     <string name="zip_open_failed">이 압축 파일을 열 수 없습니다</string>
-    <string name="zip_only_zip_supported">여기서는 ZIP 압축 파일만 열 수 있습니다</string>
+    <string name="zip_only_zip_supported">아직 지원하지 않는 압축 파일 형식입니다</string>
+    <string name="zip_rar_compressed_extract_unsupported">압축된 RAR 항목은 탐색할 수 있지만 아직 추출은 지원하지 않습니다</string>
     <string name="zip_retry">다시 시도</string>
     <string name="zip_details_path">경로</string>
     <string name="zip_details_size">원본 크기</string>

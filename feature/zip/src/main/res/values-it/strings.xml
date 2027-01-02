@@ -13,7 +13,8 @@
     <string name="zip_extract_file">Estrai questo file</string>
     <string name="zip_entry_details">Informazioni file</string>
     <string name="zip_open_failed">Impossibile aprire questo archivio</string>
-    <string name="zip_only_zip_supported">Al momento è supportata solo la visualizzazione di archivi ZIP</string>
+    <string name="zip_only_zip_supported">Questo formato di archivio non è ancora supportato</string>
+    <string name="zip_rar_compressed_extract_unsupported">Le voci compresse in RAR possono essere visualizzate, ma la loro estrazione non è ancora supportata</string>
     <string name="zip_retry">Riprova</string>
     <string name="zip_details_path">Percorso</string>
     <string name="zip_details_size">Dimensione originale</string>

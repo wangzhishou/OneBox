@@ -32,7 +32,8 @@
     <string name="zip_extract_file">Ekstrak file ini</string>
     <string name="zip_entry_details">Detail</string>
     <string name="zip_open_failed">Tidak dapat membuka arsip ini</string>
-    <string name="zip_only_zip_supported">Hanya arsip ZIP yang dapat dibuka di sini</string>
+    <string name="zip_only_zip_supported">Format arsip ini belum didukung</string>
+    <string name="zip_rar_compressed_extract_unsupported">Entri RAR terkompresi dapat dijelajahi, tetapi pengekstrakannya belum didukung</string>
     <string name="zip_retry">Coba lagi</string>
     <string name="zip_details_path">Jalur</string>
     <string name="zip_details_size">Ukuran asli</string>

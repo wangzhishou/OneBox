@@ -32,7 +32,8 @@
     <string name="zip_extract_file">استخراج هذا الملف</string>
     <string name="zip_entry_details">التفاصيل</string>
     <string name="zip_open_failed">تعذر فتح هذا الأرشيف</string>
-    <string name="zip_only_zip_supported">يمكن فتح أرشيفات ZIP فقط هنا</string>
+    <string name="zip_only_zip_supported">هذا التنسيق من الأرشيفات غير مدعوم بعد</string>
+    <string name="zip_rar_compressed_extract_unsupported">يمكن تصفح العناصر المضغوطة في ملفات RAR، لكن استخراجها غير مدعوم بعد</string>
     <string name="zip_retry">إعادة المحاولة</string>
     <string name="zip_details_path">المسار</string>
     <string name="zip_details_size">الحجم الأصلي</string>

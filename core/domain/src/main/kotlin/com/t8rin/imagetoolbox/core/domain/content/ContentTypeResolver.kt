@@ -192,12 +192,16 @@ class DefaultContentTypeResolver : ContentTypeResolver {
     private fun isArchiveMimeType(mimeType: String?): Boolean {
         return mimeType?.let {
             it == "application/zip" ||
+                it == "application/x-zip-compressed" ||
                 it == "application/x-rar-compressed" ||
+                it == "application/vnd.rar" ||
                 it == "application/x-7z-compressed" ||
                 it == "application/gzip" ||
+                it == "application/x-gzip" ||
                 it == "application/x-tar" ||
                 it == "application/x-bzip2" ||
-                it == "application/x-xz"
+                it == "application/x-xz" ||
+                it == "application/x-lzma"
         } == true
     }
 

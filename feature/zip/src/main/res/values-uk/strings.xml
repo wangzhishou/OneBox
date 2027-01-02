@@ -13,7 +13,8 @@
     <string name="zip_extract_file">Розпакувати цей файл</string>
     <string name="zip_entry_details">Інформація про файл</string>
     <string name="zip_open_failed">Не вдалося відкрити цей архів</string>
-    <string name="zip_only_zip_supported">Наразі підтримується лише перегляд ZIP-архівів</string>
+    <string name="zip_only_zip_supported">Цей формат архіву ще не підтримується</string>
+    <string name="zip_rar_compressed_extract_unsupported">Стискнені записи RAR можна переглядати, але їхнє розпакування ще не підтримується</string>
     <string name="zip_retry">Повторити</string>
     <string name="zip_details_path">Шлях</string>
     <string name="zip_details_size">Початковий розмір</string>

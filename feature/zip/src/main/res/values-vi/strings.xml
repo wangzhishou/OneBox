@@ -32,7 +32,8 @@
     <string name="zip_extract_file">Giải nén tệp này</string>
     <string name="zip_entry_details">Chi tiết</string>
     <string name="zip_open_failed">Không thể mở tệp nén này</string>
-    <string name="zip_only_zip_supported">Chỉ có thể mở tệp nén ZIP tại đây</string>
+    <string name="zip_only_zip_supported">Định dạng tệp nén này hiện chưa được hỗ trợ</string>
+    <string name="zip_rar_compressed_extract_unsupported">Có thể xem nội dung các mục RAR đã nén, nhưng chưa hỗ trợ giải nén</string>
     <string name="zip_retry">Thử lại</string>
     <string name="zip_details_path">Đường dẫn</string>
     <string name="zip_details_size">Kích thước gốc</string>

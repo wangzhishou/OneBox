@@ -32,7 +32,8 @@
     <string name="zip_extract_file">Extraer este archivo</string>
     <string name="zip_entry_details">Detalles</string>
     <string name="zip_open_failed">No se pudo abrir este archivo</string>
-    <string name="zip_only_zip_supported">Solo se pueden abrir archivos ZIP aquí</string>
+    <string name="zip_only_zip_supported">Este formato de archivo aún no es compatible</string>
+    <string name="zip_rar_compressed_extract_unsupported">Las entradas comprimidas de RAR se pueden explorar, pero su extracción aún no es compatible</string>
     <string name="zip_retry">Reintentar</string>
     <string name="zip_details_path">Ruta</string>
     <string name="zip_details_size">Tamaño original</string>

@@ -168,10 +168,30 @@
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="*/pdf" />
-                <!-- zip：交给内置压缩包浏览/解压页（feature/zip ZipBrowser） -->
+                <!-- zip / 7z / tar / gz / bz2 / xz / lzma / rar：交给内置压缩包浏览/解压页（feature/zip ZipBrowser） -->
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:pathSuffix=".zip" />
+                <data android:mimeType="application/x-7z-compressed" />
+                <data android:mimeType="application/x-tar" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-gzip" />
+                <data android:mimeType="application/x-bzip2" />
+                <data android:mimeType="application/x-xz" />
+                <data android:mimeType="application/x-lzma" />
+                <data android:mimeType="application/x-rar-compressed" />
+                <data android:mimeType="application/vnd.rar" />
+                <data android:pathSuffix=".7z" />
+                <data android:pathSuffix=".tar" />
+                <data android:pathSuffix=".gz" />
+                <data android:pathSuffix=".tgz" />
+                <data android:pathSuffix=".bz2" />
+                <data android:pathSuffix=".tbz" />
+                <data android:pathSuffix=".tbz2" />
+                <data android:pathSuffix=".xz" />
+                <data android:pathSuffix=".txz" />
+                <data android:pathSuffix=".lzma" />
+                <data android:pathSuffix=".rar" />
                 <!-- Office / OpenDocument / RTF / EPUB：交给内置离线预览（feature/file-viewer） -->
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />

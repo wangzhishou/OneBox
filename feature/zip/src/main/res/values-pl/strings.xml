@@ -13,7 +13,8 @@
     <string name="zip_extract_file">Wypakuj ten plik</string>
     <string name="zip_entry_details">Informacje o pliku</string>
     <string name="zip_open_failed">Nie można otworzyć tego archiwum</string>
-    <string name="zip_only_zip_supported">Obecnie obsługiwane jest tylko przeglądanie archiwów ZIP</string>
+    <string name="zip_only_zip_supported">Ten format archiwum nie jest jeszcze obsługiwany</string>
+    <string name="zip_rar_compressed_extract_unsupported">Skompresowane wpisy RAR można przeglądać, ale ich wypakowywanie nie jest jeszcze obsługiwane</string>
     <string name="zip_retry">Ponów</string>
     <string name="zip_details_path">Ścieżka</string>
     <string name="zip_details_size">Rozmiar oryginalny</string>

@@ -129,7 +129,11 @@ hrmDiagram = "1.1.0"
 hrmLatex = "1.8.1"
 hrmMarkdown = "1.8.1"
 hrmCodehigh = "1.3.0"
+commonsCompress = "1.27.1"
+tukaaniXz = "1.10"
 [libraries]
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompress" }
+tukaani-xz = { module = "org.tukaani:xz", version.ref = "tukaaniXz" }
 oboe = { module = "com.google.oboe:oboe", version.ref = "oboe" }
 games-frame-pacing = { module = "androidx.games:games-frame-pacing", version.ref = "gamesFramePacing" }
 hrm-markdown-parser = { module = "io.github.huarangmeng:markdown-parser", version.ref = "hrmMarkdown" }

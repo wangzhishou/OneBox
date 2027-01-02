@@ -32,7 +32,8 @@
     <string name="zip_extract_file">यह फ़ाइल निकालें</string>
     <string name="zip_entry_details">विवरण</string>
     <string name="zip_open_failed">यह संग्रह खोला नहीं जा सका</string>
-    <string name="zip_only_zip_supported">यहां केवल ZIP संग्रह खोले जा सकते हैं</string>
+    <string name="zip_only_zip_supported">इस संग्रह प्रारूप का अभी समर्थन नहीं है</string>
+    <string name="zip_rar_compressed_extract_unsupported">संपीड़ित RAR प्रविष्टियाँ ब्राउज़ की जा सकती हैं, लेकिन अभी उन्हें निकालने का समर्थन नहीं है</string>
     <string name="zip_retry">पुनः प्रयास करें</string>
     <string name="zip_details_path">पथ</string>
     <string name="zip_details_size">मूल आकार</string>

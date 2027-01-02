@@ -57,11 +57,14 @@ data class ZipArchiveEntry(
         get() = path.trimEnd('/').substringBeforeLast('/', "")
 }
 
-/** 用户选中的不是 zip（如 rar/7z）时抛出，页面据此提示"仅支持 zip"。 */
+/** 用户选中的文件扩展名、MIME 与魔数都不是支持的压缩包格式时抛出，页面据此提示格式不支持。 */
 class UnsupportedArchiveFormatException : Exception("Unsupported archive format")
 
 /** 压缩包条目使用了密码加密，Java 的 ZipFile 无法解密。 */
 class EncryptedArchiveException : Exception("Encrypted archive entry")
+
+/** 压缩包条目使用了暂不支持的压缩算法（如已压缩的 RAR 条目），可浏览但暂不可解压。 */
+class UnsupportedArchiveCompressionException : Exception("Unsupported archive compression method")
 
 /** 组件已经释放/压缩包已关闭时仍尝试解压。 */
 class ArchiveUnavailableException : Exception("Archive is not available")

@@ -32,7 +32,8 @@
     <string name="zip_extract_file">I-extract ang file na ito</string>
     <string name="zip_entry_details">Mga detalye</string>
     <string name="zip_open_failed">Hindi mabuksan ang archive na ito</string>
-    <string name="zip_only_zip_supported">Mga ZIP archive lang ang mabubuksan dito</string>
+    <string name="zip_only_zip_supported">Hindi pa sinusuportahan ang format na ito ng archive</string>
+    <string name="zip_rar_compressed_extract_unsupported">Maaaring i-browse ang mga compressed na RAR entry, ngunit hindi pa sinusuportahan ang pag-extract ng mga ito</string>
     <string name="zip_retry">Subukan muli</string>
     <string name="zip_details_path">Path</string>
     <string name="zip_details_size">Orihinal na laki</string>

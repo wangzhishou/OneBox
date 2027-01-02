@@ -30,7 +30,6 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
-import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import com.t8rin.imagetoolbox.core.domain.coroutines.DispatchersHolder
@@ -42,6 +41,13 @@ import com.t8rin.imagetoolbox.feature.zip.domain.ZipArchiveEntry
 import com.t8rin.imagetoolbox.feature.zip.domain.ZipManager
 import com.t8rin.imagetoolbox.feature.zip.domain.ZipProgress
 import com.t8rin.imagetoolbox.feature.zip.domain.ZipSourceFile
+import com.wanbaohe.feature.zip.data.archive.ArchiveExtractionHelper
+import com.wanbaohe.feature.zip.data.archive.ArchiveFormat
+import com.wanbaohe.feature.zip.data.archive.ArchiveFormatDetector
+import com.wanbaohe.feature.zip.data.archive.RarArchive
+import com.wanbaohe.feature.zip.data.archive.SevenZArchive
+import com.wanbaohe.feature.zip.data.archive.SingleCompressedArchive
+import com.wanbaohe.feature.zip.data.archive.TarArchive
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -51,7 +57,6 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.nio.charset.Charset
 import java.util.zip.ZipEntry
 import java.util.zip.ZipException
@@ -95,7 +100,7 @@ internal class AndroidZipManager @Inject constructor(
 
         fun report(doneFiles: Int, force: Boolean = false) {
             val now = SystemClock.elapsedRealtime()
-            if (force || now - lastReportedAt >= PROGRESS_INTERVAL_MS) {
+            if (force || now - lastReportedAt >= ArchiveExtractionHelper.PROGRESS_INTERVAL_MS) {
                 lastReportedAt = now
                 onProgress(
                     ZipProgress(
@@ -127,7 +132,7 @@ internal class AndroidZipManager @Inject constructor(
                             context.contentResolver.openInputStream(uri)?.use { rawInput ->
                                 output.putNextEntry(ZipEntry(entryName))
                                 BufferedInputStream(rawInput).use { input ->
-                                    copyWithProgress(input, output) { copied ->
+                                    ArchiveExtractionHelper.copyWithProgress(input, output) { copied ->
                                         doneBytes += copied
                                         report(doneFiles = index)
                                     }
@@ -144,7 +149,7 @@ internal class AndroidZipManager @Inject constructor(
             completed = true
         } finally {
             // 取消/失败时把已经创建出来的半成品压缩包删掉
-            if (!completed) deleteDocumentQuietly(destinationUri.toUri())
+            if (!completed) ArchiveExtractionHelper.deleteDocumentQuietly(context, destinationUri.toUri())
         }
     }
 
@@ -157,10 +162,8 @@ internal class AndroidZipManager @Inject constructor(
         onProgress: (ZipProgress) -> Unit
     ): ZipArchive = withContext(ioDispatcher) {
         val archiveUri = uri.toUri()
-        val displayName = resolveDisplayName(archiveUri) ?: "archive.zip"
-        if (!isZipArchive(displayName, runCatching { context.contentResolver.getType(archiveUri) }.getOrNull())) {
-            throw UnsupportedArchiveFormatException()
-        }
+        val displayName = resolveDisplayName(archiveUri) ?: "archive"
+        val mimeType = runCatching { context.contentResolver.getType(archiveUri) }.getOrNull()
 
         cleanupCacheOnFirstUse()
         val tempFile = copyToCache(
@@ -169,12 +172,43 @@ internal class AndroidZipManager @Inject constructor(
             onProgress = onProgress
         )
         try {
+            when (val format = ArchiveFormatDetector.detect(tempFile, displayName, mimeType)) {
+                null -> throw UnsupportedArchiveFormatException()
+                ArchiveFormat.ZIP -> openZipArchive(displayName, tempFile)
+                ArchiveFormat.SEVEN_Z ->
+                    SevenZArchive.open(context, displayName, tempFile, ioDispatcher)
+                ArchiveFormat.TAR,
+                ArchiveFormat.TAR_GZ,
+                ArchiveFormat.TAR_BZ2,
+                ArchiveFormat.TAR_XZ,
+                ArchiveFormat.TAR_LZMA ->
+                    TarArchive.open(context, displayName, tempFile, format, ioDispatcher)
+                ArchiveFormat.GZ,
+                ArchiveFormat.BZ2,
+                ArchiveFormat.XZ,
+                ArchiveFormat.LZMA ->
+                    SingleCompressedArchive.open(context, displayName, tempFile, format, ioDispatcher)
+                ArchiveFormat.RAR ->
+                    RarArchive.open(context, displayName, tempFile, ioDispatcher)
+            }
+        } catch (t: Throwable) {
+            tempFile.delete()
+            throw t
+        }
+    }
+
+    private fun openZipArchive(displayName: String, tempFile: File): ZipArchive {
+        var openedZip: ZipFile? = null
+        try {
             val zipFile = openZipFile(tempFile)
+            openedZip = zipFile
             val entriesByPath = linkedMapOf<String, Pair<ZipArchiveEntry, ZipEntry>>()
 
             zipFile.entries().toList().forEach { zipEntry ->
-                val path = normalizedEntryPath(zipEntry.name)
-                if (path.isBlank() || isHiddenArchiveEntry(path)) return@forEach
+                val path = ArchiveExtractionHelper.normalizedEntryPath(zipEntry.name)
+                if (path.isBlank() || ArchiveExtractionHelper.isHiddenArchiveEntry(path)) {
+                    return@forEach
+                }
 
                 val isDirectory = zipEntry.isDirectory || path.endsWith("/")
                 val entry = ZipArchiveEntry(
@@ -183,19 +217,16 @@ internal class AndroidZipManager @Inject constructor(
                     compressedSize = zipEntry.compressedSize.coerceAtLeast(0L),
                     lastModified = zipEntry.time,
                     isDirectory = isDirectory,
-                    mimeType = if (isDirectory) null else mimeTypeOf(path)
+                    mimeType = if (isDirectory) null else ArchiveExtractionHelper.mimeTypeOf(path)
                 )
                 entriesByPath[path] = entry to zipEntry
             }
 
-            val sortedEntries = entriesByPath.values
-                .map { it.first }
-                .sortedWith(
-                    compareBy<ZipArchiveEntry> { !it.isDirectory }
-                        .thenBy { it.path.lowercase() }
-                )
+            val sortedEntries = ArchiveExtractionHelper.sortEntries(
+                entriesByPath.values.map { it.first }
+            )
 
-            AndroidZipArchive(
+            return AndroidZipArchive(
                 name = displayName,
                 tempFile = tempFile,
                 zipFile = zipFile,
@@ -204,7 +235,7 @@ internal class AndroidZipManager @Inject constructor(
                 archiveSize = tempFile.length()
             )
         } catch (t: Throwable) {
-            tempFile.delete()
+            runCatching { openedZip?.close() }
             // Android 的 ZipFile 遇到传统加密条目会在构造时抛
             // ZipException("invalid CEN header (encrypted entry)")，这里转成可读的业务异常
             if (t is ZipException && t.message?.contains("encrypt", ignoreCase = true) == true) {
@@ -220,13 +251,13 @@ internal class AndroidZipManager @Inject constructor(
         onProgress: (ZipProgress) -> Unit
     ): File {
         val cacheDirectory = File(context.cacheDir, ZIP_CACHE_DIRECTORY).apply { mkdirs() }
-        val tempFile = File.createTempFile("archive_", ".zip", cacheDirectory)
+        val tempFile = File.createTempFile("archive_", ".bin", cacheDirectory)
         var copiedBytes = 0L
         var lastReportedAt = 0L
 
         fun report(force: Boolean = false) {
             val now = SystemClock.elapsedRealtime()
-            if (force || now - lastReportedAt >= PROGRESS_INTERVAL_MS) {
+            if (force || now - lastReportedAt >= ArchiveExtractionHelper.PROGRESS_INTERVAL_MS) {
                 lastReportedAt = now
                 onProgress(
                     ZipProgress(
@@ -242,7 +273,7 @@ internal class AndroidZipManager @Inject constructor(
             openArchiveInputStream(uri)?.use { input ->
                 BufferedInputStream(input).use { buffered ->
                     BufferedOutputStream(tempFile.outputStream()).use { output ->
-                        copyWithProgress(buffered, output) { copied ->
+                        ArchiveExtractionHelper.copyWithProgress(buffered, output) { copied ->
                             copiedBytes += copied
                             report()
                         }
@@ -287,25 +318,6 @@ internal class AndroidZipManager @Inject constructor(
     }
 
     /**
-     * 分块拷贝，按 64KB 缓冲推进度；每 80ms 只上报一次，避免大文件时刷新过密。
-     */
-    private suspend fun copyWithProgress(
-        input: InputStream,
-        output: OutputStream,
-        onBytesCopied: (Long) -> Unit
-    ) {
-        val buffer = ByteArray(COPY_BUFFER_SIZE)
-        while (true) {
-            coroutineContext.ensureActive()
-            val read = input.read(buffer)
-            if (read < 0) break
-            if (read == 0) continue
-            output.write(buffer, 0, read)
-            onBytesCopied(read.toLong())
-        }
-    }
-
-    /**
      * Java 的 ZipFile 在条目没有置 UTF-8 标志时默认按 UTF-8 解文件名。
      * Windows 资源管理器 / 老版 WinRAR / 7-Zip 常用 GBK 且不置标志，
      * 这里先按 UTF-8 打开，发现替换字符再退回 GBK 重开。
@@ -313,7 +325,7 @@ internal class AndroidZipManager @Inject constructor(
     private fun openZipFile(file: File): ZipFile {
         val utf8Zip = ZipFile(file, Charsets.UTF_8)
         val hasBrokenNames = runCatching {
-            utf8Zip.entries().toList().any { it.name.contains('\uFFFD') }
+            utf8Zip.entries().toList().any { it.name.contains('�') }
         }.getOrDefault(false)
 
         if (!hasBrokenNames) return utf8Zip
@@ -352,27 +364,6 @@ internal class AndroidZipManager @Inject constructor(
                     .listFiles()
                     ?.forEach { it.delete() }
             }
-        }
-    }
-
-    private fun deleteDocumentQuietly(uri: Uri) {
-        runCatching { DocumentFile.fromSingleUri(context, uri)?.delete() }
-        runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
-        runCatching { context.contentResolver.delete(uri, null, null) }
-    }
-
-    private fun deleteRecursively(document: DocumentFile) {
-        runCatching {
-            document.listFiles().forEach { child ->
-                if (child.isDirectory) deleteRecursively(child) else child.delete()
-            }
-        }
-        runCatching { document.delete() }
-    }
-
-    private fun renameToDesiredName(file: DocumentFile, desiredName: String) {
-        if (file.name != desiredName) {
-            runCatching { file.renameTo(desiredName) }
         }
     }
 
@@ -423,31 +414,6 @@ internal class AndroidZipManager @Inject constructor(
         }.getOrNull() ?: 0L
     }
 
-    private fun isZipArchive(displayName: String, mimeType: String?): Boolean {
-        val extension = displayName.substringAfterLast('.', "").lowercase()
-        return extension == "zip" || mimeType == "application/zip" ||
-            mimeType == "application/x-zip-compressed"
-    }
-
-    private fun normalizedEntryPath(rawName: String): String {
-        val path = rawName.replace('\\', '/').trimStart('/')
-        if (path.split('/').any { it == ".." || it == "." }) return ""
-        return path
-    }
-
-    private fun isHiddenArchiveEntry(path: String): Boolean {
-        val normalized = path.trimEnd('/')
-        return normalized == "__MACOSX" ||
-            normalized.startsWith("__MACOSX/") ||
-            normalized.substringAfterLast('/') == ".DS_Store"
-    }
-
-    private fun mimeTypeOf(path: String): String? {
-        val extension = path.substringAfterLast('.', "").lowercase()
-        if (extension.isBlank()) return null
-        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
-    }
-
     private fun uniqueEntryName(
         originalName: String,
         usedNames: MutableSet<String>
@@ -488,7 +454,7 @@ internal class AndroidZipManager @Inject constructor(
             entries.filterNot { it.isDirectory }
 
         private val rootFolderName: String =
-            name.substringBeforeLast('.', name).ifBlank { "archive" }
+            ArchiveExtractionHelper.stripArchiveRootName(name).ifBlank { "archive" }
 
         /**
          * 加密条目只会在解压时暴露，先探一遍再把整个解压拒掉，
@@ -509,71 +475,25 @@ internal class AndroidZipManager @Inject constructor(
             // 有一个加密条目就整包拒绝，避免解出一半才报错
             ensureNoEncryptedEntries()
 
-            val tree = DocumentFile.fromTreeUri(context, destinationTreeUri.toUri())
-                ?: throw IOException("Unable to open destination folder")
-            val root = createUniqueDirectory(tree, rootFolderName)
-                ?: throw IOException("Unable to create destination folder")
-            val directories = mutableMapOf("" to root)
-
-            val totalFiles = fileEntries.size
-            val totalBytes = totalSize
-            var doneBytes = 0L
-            var lastReportedAt = 0L
-
-            fun report(doneFiles: Int, force: Boolean = false) {
-                val now = SystemClock.elapsedRealtime()
-                if (force || now - lastReportedAt >= PROGRESS_INTERVAL_MS) {
-                    lastReportedAt = now
-                    onProgress(
-                        ZipProgress(
-                            doneBytes = doneBytes,
-                            totalBytes = totalBytes,
-                            doneFiles = doneFiles,
-                            totalFiles = totalFiles
-                        )
-                    )
-                }
-            }
-
-            onProgress(ZipProgress(totalBytes = totalBytes, totalFiles = totalFiles))
-
-            var completed = false
-            try {
+            ArchiveExtractionHelper.extractAllToFolder(
+                context = context,
+                destinationTreeUri = destinationTreeUri,
+                rootFolderName = rootFolderName,
+                totalBytes = totalSize,
+                totalFiles = fileEntries.size,
+                onProgress = onProgress
+            ) { session ->
                 fileEntries.forEachIndexed { index, entry ->
                     coroutineContext.ensureActive()
 
-                    val parent = ensureDirectory(
-                        parentPath = entry.parentPath,
-                        root = root,
-                        directories = directories
-                    )
                     val zipEntry = entriesByPath[entry.path]
                         ?: return@forEachIndexed
-                    val target = createUniqueFile(parent, entry.name, entry.mimeType)
-                        ?: throw IOException("Unable to create ${entry.name}")
-
                     zipFile.getInputStream(zipEntry).use { input ->
-                        context.contentResolver.openOutputStream(target.uri)?.use { output ->
-                            BufferedInputStream(input).use { buffered ->
-                                BufferedOutputStream(output).use { bufferedOutput ->
-                                    copyWithProgress(buffered, bufferedOutput) { copied ->
-                                        doneBytes += copied
-                                        report(doneFiles = index)
-                                    }
-                                }
-                            }
-                        } ?: throw IOException("Unable to write ${entry.name}")
+                        session.writeEntry(entry, index) { output, onBytes ->
+                            ArchiveExtractionHelper.copyWithProgress(input, output, onBytes)
+                        }
                     }
-
-                    report(doneFiles = index + 1, force = true)
                 }
-
-                report(doneFiles = totalFiles, force = true)
-                completed = true
-                root.uri.toString()
-            } finally {
-                // 取消/失败时把已经解出来的半成品文件夹整个删掉
-                if (!completed) deleteRecursively(root)
             }
         }
 
@@ -586,127 +506,21 @@ internal class AndroidZipManager @Inject constructor(
                 ?: throw IOException("Entry not found: ${entry.path}")
             if (isZipEntryEncrypted(zipFile, zipEntry)) throw EncryptedArchiveException()
 
-            val totalBytes = entry.size.coerceAtLeast(0L)
-            var doneBytes = 0L
-            var lastReportedAt = 0L
-
-            fun report(force: Boolean = false) {
-                val now = SystemClock.elapsedRealtime()
-                if (force || now - lastReportedAt >= PROGRESS_INTERVAL_MS) {
-                    lastReportedAt = now
-                    onProgress(
-                        ZipProgress(
-                            doneBytes = doneBytes,
-                            totalBytes = totalBytes,
-                            doneFiles = if (force) 1 else 0,
-                            totalFiles = 1
-                        )
-                    )
-                }
-            }
-
-            onProgress(ZipProgress(totalBytes = totalBytes, totalFiles = 1))
-
-            var completed = false
-            try {
+            ArchiveExtractionHelper.extractToDocument(
+                context = context,
+                destinationUri = destinationUri,
+                totalBytes = entry.size.coerceAtLeast(0L),
+                onProgress = onProgress
+            ) { output, onBytes ->
                 zipFile.getInputStream(zipEntry).use { input ->
-                    context.contentResolver.openOutputStream(destinationUri.toUri(), "w")?.use { output ->
-                        BufferedInputStream(input).use { buffered ->
-                            BufferedOutputStream(output).use { bufferedOutput ->
-                                copyWithProgress(buffered, bufferedOutput) { copied ->
-                                    doneBytes += copied
-                                    report()
-                                }
-                            }
-                        }
-                    } ?: throw IOException("Unable to write $destinationUri")
+                    ArchiveExtractionHelper.copyWithProgress(input, output, onBytes)
                 }
-                report(force = true)
-                completed = true
-            } finally {
-                if (!completed) deleteDocumentQuietly(destinationUri.toUri())
             }
         }
 
         override fun close() {
             runCatching { zipFile.close() }
             tempFile.delete()
-        }
-
-        private fun ensureDirectory(
-            parentPath: String,
-            root: DocumentFile,
-            directories: MutableMap<String, DocumentFile>
-        ): DocumentFile {
-            if (parentPath.isBlank()) return root
-
-            var current = root
-            var accumulatedPath = ""
-            parentPath.split('/').filter { it.isNotBlank() }.forEach { segment ->
-                accumulatedPath = if (accumulatedPath.isBlank()) {
-                    segment
-                } else {
-                    "$accumulatedPath/$segment"
-                }
-                current = directories.getOrPut(accumulatedPath) {
-                    current.findFile(segment)?.takeIf { it.isDirectory }
-                        ?: current.createDirectory(segment)
-                        ?: throw IOException("Unable to create folder $segment")
-                }
-            }
-            return current
-        }
-
-        private fun createUniqueDirectory(parent: DocumentFile, preferredName: String): DocumentFile? {
-            val safeName = preferredName.replace('/', '_').replace('\\', '_').ifBlank { "archive" }
-            if (parent.findFile(safeName) == null) {
-                parent.createDirectory(safeName)?.let { return it }
-            }
-
-            // 每次解压都落到新文件夹，避免重复解压时新旧文件混在同一目录里
-            var index = 1
-            while (index < 100) {
-                val candidate = "$safeName ($index)"
-                if (parent.findFile(candidate) == null) {
-                    parent.createDirectory(candidate)?.let { return it }
-                }
-                index++
-            }
-            return null
-        }
-
-        private fun createUniqueFile(
-            parent: DocumentFile,
-            preferredName: String,
-            mimeType: String?
-        ): DocumentFile? {
-            val safeName = preferredName.ifBlank { "file" }
-            val mime = mimeType ?: "application/octet-stream"
-            if (parent.findFile(safeName) == null) {
-                parent.createFile(mime, safeName)?.let { file ->
-                    renameToDesiredName(file, safeName)
-                    return file
-                }
-            }
-
-            val base = safeName.substringBeforeLast('.', safeName)
-            val extension = safeName.substringAfterLast('.', "")
-            var index = 1
-            while (index < 1000) {
-                val candidate = if (extension.isBlank()) {
-                    "$base ($index)"
-                } else {
-                    "$base ($index).$extension"
-                }
-                if (parent.findFile(candidate) == null) {
-                    parent.createFile(mime, candidate)?.let { file ->
-                        renameToDesiredName(file, candidate)
-                        return file
-                    }
-                }
-                index++
-            }
-            return null
         }
     }
 
@@ -715,7 +529,5 @@ internal class AndroidZipManager @Inject constructor(
 
     private companion object {
         const val ZIP_CACHE_DIRECTORY = "zip_browser"
-        const val COPY_BUFFER_SIZE = 64 * 1024
-        const val PROGRESS_INTERVAL_MS = 80L
     }
 }
