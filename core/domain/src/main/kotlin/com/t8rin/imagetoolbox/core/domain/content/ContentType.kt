@@ -70,13 +70,14 @@ sealed class ContentType {
             "sh", "bash", "zsh", "fish", "conf", "ini", "cfg",
             "properties", "gradle", "toml", "csv", "config",
             "gitignore", "editorconfig", "sql", "dart", "tex",
-            "clj", "bf", "cs", "swift", "php", "ps1", "bat"
+            "clj", "bf", "cs", "swift", "php", "ps1", "bat",
+            "srt", "vtt", "m3u", "gpx", "nfo"
         )
 
         /** 音频文件扩展名 */
         val AUDIO_EXTENSIONS = setOf(
             "mp3", "wav", "ogg", "flac", "aac", "m4a", "wma",
-            "opus", "aiff", "au", "ra", "ram"
+            "opus", "aiff", "au", "ra", "ram", "amr"
         )
 
         /** 视频文件扩展名 */
