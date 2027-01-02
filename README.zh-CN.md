@@ -34,10 +34,10 @@
 
   <p><sub>要求系统 <b>Android 8.0+（API 26）</b> · 仅支持 <b>arm64-v8a</b> · 海外版支持 <b>20 种界面语言</b>（国内包仅打包简体中文）</sub></p>
 
-  <a href=".github/readme/hero-zh-light.webp?v=2"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-zh-dark.webp?v=2" />
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-zh-light.webp?v=2" />
-    <img src=".github/readme/hero-zh-light.webp?v=2" width="100%" alt="万宝盒 OneBox —— 私有 AI 智能体与 120+ 精品离线工具" />
+  <a href=".github/readme/hero-zh-light.webp?v=3"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-zh-dark.webp?v=3" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-zh-light.webp?v=3" />
+    <img src=".github/readme/hero-zh-light.webp?v=3" width="100%" alt="万宝盒 OneBox —— AI 与 120+ 精品工具，All in One" />
   </picture></a>
 </div>
 

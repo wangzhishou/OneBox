@@ -34,10 +34,10 @@
 
   <p><sub>Requires <b>Android 8.0+ (API 26)</b> · <b>arm64-v8a</b> only · <b>20 UI languages</b> in international builds (Simplified Chinese only in China-store builds)</sub></p>
 
-  <a href=".github/readme/hero-en-light.webp?v=1"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-en-dark.webp?v=1" />
-    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-en-light.webp?v=1" />
-    <img src=".github/readme/hero-en-light.webp?v=1" width="100%" alt="OneBox — Private AI Agent &amp; 120+ Craft Tools" />
+  <a href=".github/readme/hero-en-light.webp?v=3"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-en-dark.webp?v=3" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/readme/hero-en-light.webp?v=3" />
+    <img src=".github/readme/hero-en-light.webp?v=3" width="100%" alt="OneBox — AI &amp; 120+ Tools, All in One" />
   </picture></a>
 </div>
 
