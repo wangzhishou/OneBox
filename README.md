@@ -3,15 +3,16 @@
 
   <h1>OneBox (万宝盒)</h1>
 
-  <p><strong>Your Private, Offline-First AI Agent &amp; 120+ Craft Toolbox for Android</strong></p>
+  <p><strong>One Open-Source App to Replace 15+ Single-Purpose Apps — Private Offline AI Agent, 120+ Craft Tools &amp; 124 File Formats</strong></p>
 
   <p>
-    Run AI models <b>100% on-device</b>, connect <b>your own API key or LAN Ollama</b> with zero middleman, or use the optional cloud —<br />
-    paired with <b>120+ continuously polished offline-first tools</b> and <b>124 file formats supported</b> in one native app.
+    <b>One Box</b> across 8 everyday categories · <b>One Entry</b> for 124 file formats · <b>One AI Agent</b> wired into 125 tools —<br />
+    run AI <b>100% on-device</b>, connect <b>your own API key or LAN Ollama</b> with zero middleman, or use the optional cloud. Apache-2.0, offline-first.
   </p>
 
   <p>
     <b>English</b> · <a href="README.zh-CN.md">简体中文</a> ·
+    <a href="#all-in-one">8 Categories</a> ·
     <a href="#download">Download</a> ·
     <a href="#quickstart">5-Min Quickstart</a> ·
     <a href="#ai-routing">AI Routing</a> ·
@@ -39,16 +40,62 @@
 
 ---
 
+<a id="all-in-one"></a>
+
+## ✨ Eight Categories, All in One
+
+Most "all-in-one" toolboxes feel like ad-riddled grab bags. OneBox is built around **three "One" principles** — **One Box** (8 cohesive native suites replacing 15+ single-purpose apps), **One Entry** (open 124 file formats directly), and **One Agent** (an auditable AI assistant that actually drives the toolbox, on-device or via your own API key). Click any poster to view full resolution:
+
 <div align="center">
   <table>
     <tr>
-      <td align="center"><a href=".github/readme/showcase-en-tools-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-tools.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-tools.webp?v=1" /><img src=".github/readme/showcase-en-light-tools.webp?v=1" width="185" alt="120+ offline tools in one native open-source app" /></picture></a><br /><sub><b>120+ Craft Offline Tools</b></sub></td>
-      <td align="center"><a href=".github/readme/showcase-en-ai-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-ai.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-ai.webp?v=1" /><img src=".github/readme/showcase-en-light-ai.webp?v=1" width="185" alt="Five on-device AI modalities that work in Airplane Mode" /></picture></a><br /><sub><b>5 On-Device AI Modalities</b></sub></td>
-      <td align="center"><a href=".github/readme/showcase-en-oss-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-oss.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-oss.webp?v=1" /><img src=".github/readme/showcase-en-light-oss.webp?v=1" width="185" alt="Auditable Apache-2.0 FOSS build with adaptive light and dark themes" /></picture></a><br /><sub><b>Apache-2.0 · Yours to Verify</b></sub></td>
-      <td align="center"><a href=".github/readme/showcase-en-viewer-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-en-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-en-light-viewer.webp?v=1" /><img src=".github/readme/showcase-en-light-viewer.webp?v=1" width="185" alt="124 file formats in one unified file entry" /></picture></a><br /><sub><b>124 Formats · One Entry</b></sub></td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-01-ai-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-01-ai-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-01-ai-light.webp" /><img src=".github/readme/categories/en-01-ai-light.webp" width="195" alt="AI Toolbox — All in One: On-device LLMs, BYOK, Ollama & 125-tool AI Agent" /></picture></a><br />
+        <b>AI Toolbox</b><br />
+        <sub>On-Device LLM · BYOK · Ollama · Agent</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-02-docs-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-02-docs-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-02-docs-light.webp" /><img src=".github/readme/categories/en-02-docs-light.webp" width="195" alt="Files & Docs — All in One: 124 file formats, PDF merge/split/compress & offline OCR" /></picture></a><br />
+        <b>Files &amp; Docs</b><br />
+        <sub>124 Formats · PDF Suite · Offline OCR</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-03-image-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-03-image-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-03-image-light.webp" /><img src=".github/readme/categories/en-03-image-light.webp" width="195" alt="Image & Photo — All in One: Crop, stitch, filters, EXIF strip & privacy redaction" /></picture></a><br />
+        <b>Image &amp; Photo</b><br />
+        <sub>Crop · Stitch · EXIF Strip · Redact</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-04-life-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-04-life-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-04-life-light.webp" /><img src=".github/readme/categories/en-04-life-light.webp" width="195" alt="Life & Productivity — All in One: To-Do, expenses, password vault, habits & inventory" /></picture></a><br />
+        <b>Life &amp; Productivity</b><br />
+        <sub>To-Do · Expenses · Vault · Inventory</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-05-dev-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-05-dev-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-05-dev-light.webp" /><img src=".github/readme/categories/en-05-dev-light.webp" width="195" alt="Dev & Text — All in One: Markdown preview, JSON/YAML/regex workshop, code editor & encryption" /></picture></a><br />
+        <b>Dev &amp; Text</b><br />
+        <sub>Markdown · JSON/Regex · Code · Hash</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-06-creative-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-06-creative-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-06-creative-light.webp" /><img src=".github/readme/categories/en-06-creative-light.webp" width="195" alt="Design & Creation — All in One: Layered photo studio, color palettes, gradients & text cards" /></picture></a><br />
+        <b>Design &amp; Creation</b><br />
+        <sub>Studio · Colors · Gradients · Text Card</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-07-utils-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-07-utils-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-07-utils-light.webp" /><img src=".github/readme/categories/en-07-utils-light.webp" width="195" alt="Utilities & Device — All in One: Browser, speed test, LAN QR file transfer & sensors" /></picture></a><br />
+        <b>Utilities &amp; Device</b><br />
+        <sub>Browser · Speed Test · LAN Share · QR</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/en-08-media-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/en-08-media-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/en-08-media-light.webp" /><img src=".github/readme/categories/en-08-media-light.webp" width="195" alt="Media & Games — All in One: 3D Chess vs Stockfish, Xiangqi, Go, Piano & video/audio tools" /></picture></a><br />
+        <b>Media &amp; Games</b><br />
+        <sub>3D Chess · Go · Piano · Video/Audio</sub>
+      </td>
     </tr>
   </table>
 </div>
+
+<p align="center"><sub>Jump directly to the full <a href="#category-index">8-Category Replacement Matrix &amp; Tool Directory</a> below.</sub></p>
 
 ## Why OneBox?
 
@@ -208,16 +255,22 @@ Most all-in-one toolboxes ship dozens of throwaway screens and never touch them 
 
 *Scope note on the tables below*: "offline-first" means local computation by default. Network-dependent entries — **LAN file transfer** (needs local Wi-Fi/LAN), **Speed Test** (needs internet), **web image fetch / WebView** — need a network connection. AI entries (such as AI bookkeeping or cloud OCR) follow whichever AI route you configured (on-device model = offline; cloud model = online).
 
-#### Highlighted Tool Suites
+<a id="category-index"></a>
 
-| Category | Representative Tools |
-| --- | --- |
-| **🔐 Privacy & Security** | **Privacy Redaction** (blur/mask faces & sensitive info), **Batch EXIF Stripper**, **Password Vault** (local vault), **Image Cipher**, **LAN QR File Transfer** (LAN-only, no internet), File Checksum |
-| **🎨 Photo, Video & Audio** | Single-Image Studio, Multi-Layer Canvas, 100+ Filters & Masking, Draw & Spot Healing, Crop / Stitch / Split / Compare, ID Photo Maker, Text/Stego/Camera Watermarks, Text Cards (Markdown + LaTeX + Mermaid), **Video Tools**, **Voice Studio**, GIF/SVG & Target-Size Compression |
-| **📄 Documents & Writing** | **Full PDF Toolbox** (preview, merge, split, compress, rotate, PDF ↔ image — legacy renderer fallback on Android 8.x), **124-Format File Support**, Document Scanner, WYSIWYG Markdown Editor (PDF export), Native Code Editor, **Text Studio**, Offline OCR & Translate |
-| **📋 Productivity & Life** | Bookkeeping (manual offline bookkeeping + optional AI voice/receipt entry via your selected AI route), Household Item & Expiry Tracker, To-Do, Habit Tracker, Health Records, Period Tracker, Schedule & Reminders (calendar permission on demand), Teleprompter, Loan Calculator, Lifetime Timeline, Calendar & Almanac |
-| **🛠️ Dev, Sensors & Learning** | QR & Barcode Scanner/Generator, On-Screen Ruler & Protractor, Compass, GPS Altitude, **Noise Meter**, **Selfie Fill Light**, Dead-Pixel Test, LED Marquee, Unit Converter, Device & Network Info, **App Manager** (queries installed apps only when opened), **Math Visualizer**, **Periodic Table**, **Piano** |
-| **♟️ Board Games & Classics** | **Chess / Chinese Chess (Xiangqi) / Gomoku / Go (Weiqi)** (local native AI engines, game library, review, replay GIF export), Sudoku, Minesweeper, 2048, Snake, Pinball, Survive 30s, Polyhedral Dice, Decision Wheel |
+#### 8-Category Replacement Matrix (All in One)
+
+Every category mirrors the 8 store posters above — showing **what standalone apps OneBox replaces** and the exact built-in tools inside:
+
+| Category | Replaces Standalone Apps | Representative Built-in Tools |
+| --- | --- | --- |
+| **🤖 1. AI Toolbox** | Closed AI chat clients, offline translator, voice transcriber | **5 On-Device AI modalities** (Gemma/Qwen offline chat, 102-lang offline translate, Whisper ASR, **PP-OCRv6**, **Subject Cutout**), **BYOK multi-protocol** (OpenAI Chat/Responses, Anthropic, **LAN Ollama**), **125-tool AI Agent** with approval cards, AI Duel Chat, AI Content Detector, AI Image Gen |
+| **📄 2. Files & Docs** | PDF converter/merger, Office/EPUB reader, document scanner | **Full PDF Toolbox** (preview, merge, split, rotate, compress, watermark/encrypt, PDF ↔ image — legacy renderer fallback on Android 8.x), **124-Format Unified File Entry** (Word/Excel/PPT/PDF/EPUB/ZIP/code/media), File Browser, Document Scanner, Offline Photo OCR &amp; Translate |
+| **🖼️ 3. Image & Photo** | Photo editor, EXIF remover, mosaic/redaction app, ID photo maker | **Privacy Redaction** (blur/mask faces &amp; sensitive data), **Batch EXIF Stripper &amp; Editor**, Single-Image Studio, 100+ Filters &amp; Masking, Crop / Long-Image Stitch / Split / Collage / Compare, **Batch Format Convert** (`HEIC/WebP/AVIF/JXL`) &amp; Target-Size Compression, ID Photo Maker, Text/Stego/Camera Watermarks |
+| **📋 4. Life & Productivity** | Expense tracker, to-do app, local password manager, habit/expiry tracker | **Local Password Vault**, To-Do Lists, Bookkeeping (offline manual + optional AI voice/receipt entry), Habit Tracker, Household Inventory &amp; Expiry Tracker, Notes, Health &amp; Period Records, Schedule &amp; Reminders (calendar permission on demand), Teleprompter, Loan Calculator, Decision Wheel, Lifetime Timeline, Calendar &amp; Almanac |
+| **💻 5. Dev & Text** | Markdown editor, JSON/regex tester, code viewer, archive/hash tool | **WYSIWYG Markdown Editor** (code highlight, GFM tables, math, PDF export), **Text Studio** (JSON format, YAML convert, regex tester, text diff), Native Syntax-Highlighted Code Editor, **ZIP Browse/Extract**, **File Checksum &amp; Hash**, **Image/File Encryption**, Base64 Tools |
+| **🎨 6. Design & Creation** | Poster/cover maker, color picker, gradient/GIF tool, sketchpad | **Multi-Layer Canvas Studio** (photos, typography, stickers, spot healing), Color Tools &amp; Multi-Step Palette Blender, Image Color Picker, Gradient &amp; Mesh Gradient Maker, **Text Cards** (Markdown + LaTeX + Mermaid), GIF Tools, Bitmap-to-SVG Maker, Draw &amp; Noise/ASCII Art |
+| **🧰 7. Utilities & Device** | LAN file share, speed test, QR scanner, ruler/compass/decibel meter | Built-in Web Browser, **Network Speed Test**, **LAN QR File Transfer** (LAN-only, no internet), Storage Cleaner, QR &amp; Barcode Scanner/Generator, On-Screen Ruler &amp; Protractor, Compass, GPS Altitude, **Noise Meter**, **Selfie Fill Light**, Dead-Pixel Test, LED Marquee, Unit Converter, Device Status, **App Manager** (queries installed apps only when opened), Quick Settings Tiles |
+| **♟️ 8. Media & Games** | Offline chess/Go engines, piano app, video/audio trimmer, classic games | **3D Chess (Stockfish) / Chinese Chess (Xiangqi) / Go (Weiqi) / Gomoku** (offline native AI, review &amp; replay GIF export), **Dual-Row Electric Piano**, **Video Tools**, **Voice Studio**, Background Media Player, Math Visualizer, Periodic Table, Sudoku, Minesweeper, 2048, Snake, Pinball, Survive 30s, Polyhedral Dice |
 
 #### One Unified Entry for 124 File Formats
 

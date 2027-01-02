@@ -1,46 +1,53 @@
-OneBox is a free all-in-one toolbox: open 100+ file formats directly, with 90+ tools for images, PDFs, files and everyday life — plus a real AI assistant that doesn't just answer questions, it uses the toolbox for you.
+Replace 15+ single-purpose apps with One. OneBox is an open-source (Apache-2.0), offline-first Android app uniting 8 everyday suites, 120+ craft tools, 124 file formats, and a controllable AI Agent in one clean Material Design app.
 
-【AI chat, with the models you choose】
-• One entry point for mainstream models: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
-• Third-party friendly: plug in any OpenAI-, Anthropic- or Responses-compatible API with your own key — even a local model running on your own computer
-• Voice input, image and file attachments, streaming replies, prompt library
-• Writing, rewriting, summarizing and translation help
-• AI content detector: check whether a piece of text or an image was AI-generated
+One Box across 8 categories · One Entry for 124 formats · One Agent driving 125 tools — run AI 100% on-device in Airplane Mode, use your own API key (BYOK), or pick optional cloud models.
 
-【An agent that actually does the work】
-• The assistant calls 70+ tools inside the app: image compression and format conversion, PDF merge and split, OCR and barcode reading, EXIF editing, watermarks, bookkeeping, to-dos, notes, cloud drives, web search and page reading
-• It can work your phone too: see the screen, tap, swipe and type to finish a task in another app
-• A built-in browser it can drive: open pages, read content, run scripts
-• Agent memory and skills: it remembers your profile and how you like things done
+【1. AI Toolbox · All in One】
+• 5 On-Device Offline AI Modalities: local chat (Gemma 3, Qwen3, or .litertlm import), 102-language offline translate, Whisper speech-to-text, PP-OCR photo text extraction, and instant subject cutout.
+• BYOK Multi-Protocol: connect OpenAI Chat/Responses, Claude, Gemini, DeepSeek, Qwen, OpenRouter, or custom endpoints directly — zero middleman, no OneBox points.
+• Controllable AI Agent: runs 125 tools inside OneBox with approval cards, Picture-in-Picture robot, and local audit log. Plus AI Duel Chat, AI Detector & Image Generator.
 
-【Describe it — the app builds it】
-Stop hunting through menus. Say what you want and OneBox turns it into a working tool or app:
-• "Give me 8 candidates for what to eat today." — AI create on the decision wheel fills in the options for you
-• "Travel planner." "Article style converter." — AI builds the whole app, screens and tools included; refine it by chatting: "change the button to blue, add a date picker"
-• Answers arrive as real controls — forms, sliders, date, time, color and file pickers rendered natively in the chat, not a wall of text
-• Generate images from a text prompt, then edit, compress or convert them with the same toolbox
-• Every tool that needs input has an AI create entry: describe it, and the AI writes it for you
+【2. Files & Docs · All in One】
+Replaces: PDF converter, Office/EPUB viewer, doc scanner.
+• 124-Format Unified Entry: open PDF, Word, Excel, PPT, EPUB, ZIP, images, code & media directly from chats, file managers, or Share.
+• Full PDF Toolbox: preview, merge, split, rotate, compress, watermark, encrypt, and PDF ↔ images locally.
+• Document Scanner & Offline PP-OCR with Markdown export.
 
-【Open 100+ file types】
-• Open files directly from chat attachments, shares from other apps, or your file manager
-• Handle common Word, Excel, PowerPoint, PDF, EPUB, image, text and code, audio and video, and ZIP formats without installing separate viewers for each type
+【3. Image & Photo · All in One】
+Replaces: photo editor, EXIF stripper, redaction app, ID photo maker.
+• Privacy Tools: blur/redact faces & sensitive info; batch strip or edit EXIF GPS tags.
+• Photo Editor: crop, long-image stitch, grid split, collage, 100+ filters, compare & ID photo cutout.
+• Batch Export: convert HEIC/WebP/AVIF/PNG/JPG, compress to target size, add text/stego/camera watermarks.
 
-【The toolbox, for when you'd rather tap】
-• Images: a full photo editor — crop, filters, collage, long-image stitching, GIF, Image Studio with layers, brushes and text — plus format conversion (HEIC / WebP / AVIF), an image compressor, bitmap-to-SVG and a gradient wallpaper maker, all local
-• Files & PDF: document scanner, PDF merge and split, extract text and images, Markdown editor with live preview, file encryption, EXIF editing, device-to-device transfer
-• Productivity: teleprompter, notepad, to-dos, bookkeeping, habit tracker, calendar, decision wheel, record center with AI insights (health, items and expiry, period)
-• Everyday: password vault, ID photos, QR code scanner and generator, speed test, watermark camera, unit converter, loan calculator, compass and altimeter, ruler and protractor, LED marquee, color picker, dead pixel test, dice roller, Text Card, I Ching divination, mini-games
-• Ad Watch: watch a rewarded ad to earn AI points — your call, never forced
+【4. Life & Productivity · All in One】
+Replaces: expense tracker, to-do app, password vault, habit tracker.
+• Local Password Vault, To-Do checklists, Bookkeeping (offline manual + optional AI voice/receipt entry), Habit Tracker & Household Expiry Tracker.
+• Notes, Health & Period logs, Schedule, Teleprompter, Loan Calculator, Decision Wheel, Lifetime Timeline & Calendar.
 
-【Also inside】
-• OneBox even evolves on its own: your feedback is read by an AI product manager, then coded, tested and shipped
+【5. Dev & Text · All in One】
+Replaces: Markdown editor, JSON/regex tester, code viewer, hash/ZIP tool.
+• WYSIWYG Markdown Editor: code highlight, GFM tables, math & PDF export.
+• Text Studio: JSON format, YAML convert, regex tester & text diff.
+• Native Code Editor, ZIP browser/extractor, File Checksum, Image/File Encryption & Base64.
+
+【6. Design & Creation · All in One】
+Replaces: cover maker, color picker, gradient/GIF tool, sketchpad.
+• Multi-Layer Image Studio: photos, typography, stickers, brushes & spot healing.
+• Color Tools & palette blender, Image Color Picker, Gradient/Mesh Wallpapers, Text Cards (Markdown/LaTeX/Mermaid), GIF tools, Bitmap-to-SVG & Draw.
+
+【7. Utilities & Device · All in One】
+Replaces: LAN share, speed test, QR scanner, ruler/compass/noise meter.
+• Built-in Browser, Speed Test, LAN QR File Transfer (Wi-Fi P2P, no internet), Storage Cleaner & App Manager.
+• QR/Barcode scanner & generator, Ruler, Protractor, Compass, Altitude, Noise Meter, Fill Light, Dead-Pixel Test, LED Marquee, Unit Converter & Quick Tiles.
+
+【8. Media & Games · All in One】
+Replaces: offline chess/Go apps, piano app, video/audio trimmer, mini-games.
+• Offline Board Games with native AI & replay GIF export: 3D Chess (Stockfish), Xiangqi, Go & Gomoku.
+• Dual-Row Electric Piano, Video Tools, Voice Studio, Media Player, Math Visualizer, Periodic Table, Sudoku, Minesweeper, 2048, Snake, Pinball & Dice.
 
 【Why OneBox】
-• Free to use, no forced ads — rewarded ads are optional and earn AI points
-• Privacy first: images and documents are processed locally on your device
-• Clean, modern Material Design interface
-• New tools and AI features keep landing
+• Open Source (Apache-2.0): audit permissions, storage & AI routing on GitHub.
+• Offline-First Privacy: local tools & on-device models process data on your phone.
+• Transparent: local tools, on-device AI & BYOK are free; optional cloud points via Play Billing or voluntary rewarded ads. No forced ads.
 
-If you're tired of hopping between a dozen tool apps, give it a try — it might really become the last one you need.
-
-Contact us: support@oneboxable.com
+Contact: support@oneboxable.com

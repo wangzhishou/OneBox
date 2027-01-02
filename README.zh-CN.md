@@ -3,15 +3,16 @@
 
   <h1>万宝盒 OneBox</h1>
 
-  <p><strong>把 AI 装进口袋，把隐私还给自己 —— 开源、透明、断网也能干活的 Android 全能 AI 智能体与精品工具箱</strong></p>
+  <p><strong>一个开源 App，替代手机里 15+ 个单功能工具 —— 端侧离线 AI 智能体 · 8 大类 120+ 精品工具 · 124 种格式统一入口</strong></p>
 
   <p>
-    AI 模型<b>可纯本地离线跑</b>、<b>可直连自有 Key / 局域网 Ollama</b>、<b>也可按需用云端代理</b>；<br />
-    <b>120+ 持续打磨的离线优先精品工具</b> + <b>124 种文件格式统一入口</b>，一个原生 App 从容搞定。
+    <b>一个盒子</b>装下 8 大高频场景 · <b>一个入口</b>直开 124 种文件格式 · <b>一个智能体</b>串起 125 项工具 ——<br />
+    AI 模型<b>可纯本地离线跑</b>、<b>可直连自有 Key / 局域网 Ollama</b>、<b>也可按需用云端代理</b>。Apache-2.0 开源透明，断网照样干活。
   </p>
 
   <p>
     <a href="README.md">English</a> · <b>简体中文</b> ·
+    <a href="#all-in-one">8 大分类全览</a> ·
     <a href="#download">立即下载</a> ·
     <a href="#quickstart">5 分钟上手</a> ·
     <a href="#ai-routing">AI 透明路由</a> ·
@@ -39,16 +40,62 @@
 
 ---
 
+<a id="all-in-one"></a>
+
+## ✨ 八大分类，All in One
+
+很多“全能工具箱”让人联想到粗制滥造的广告大杂烩。万宝盒围绕**“三个 One”**打磨每一个原生模块：**一个盒子**（8 大分类替代十几个单功能 App）、**一个入口**（124 种文件格式一点即开）、**一个可控 AI 智能体**（端侧离线或自有 Key 直连，一句话串联 125 项工具）。点击任意海报查看高清大图：
+
 <div align="center">
   <table>
     <tr>
-      <td align="center"><a href=".github/readme/showcase-zh-tools-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-tools.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-tools.webp?v=2" /><img src=".github/readme/showcase-zh-light-tools.webp?v=2" width="185" alt="一个 App 装下 120+ 精品离线工具" /></picture></a><br /><sub><b>120+ 离线精品工具</b></sub></td>
-      <td align="center"><a href=".github/readme/showcase-zh-ai-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-ai.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-ai.webp?v=2" /><img src=".github/readme/showcase-zh-light-ai.webp?v=2" width="185" alt="五项端侧 AI 能力，飞行模式照样干活" /></picture></a><br /><sub><b>5 项端侧离线 AI</b></sub></td>
-      <td align="center"><a href=".github/readme/showcase-zh-agent-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-agent.webp?v=2" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-agent.webp?v=2" /><img src=".github/readme/showcase-zh-light-agent.webp?v=2" width="185" alt="一句话驱动 Agent，先授权再执行" /></picture></a><br /><sub><b>先授权 · 再执行 · 全留痕</b></sub></td>
-      <td align="center"><a href=".github/readme/showcase-zh-viewer-full.webp?v=1"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/showcase-zh-dark-viewer.webp?v=1" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/showcase-zh-light-viewer.webp?v=1" /><img src=".github/readme/showcase-zh-light-viewer.webp?v=1" width="185" alt="124 种文件格式统一入口" /></picture></a><br /><sub><b>124 种格式 · 一个入口</b></sub></td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-01-ai-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-01-ai-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-01-ai-light.webp" /><img src=".github/readme/categories/zh-01-ai-light.webp" width="195" alt="AI 工具箱 All in One：端侧离线大模型、BYOK 直连、局域网 Ollama 与 125 工具 Agent" /></picture></a><br />
+        <b>AI 工具箱</b><br />
+        <sub>端侧离线模型 · BYOK · Ollama · Agent</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-02-docs-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-02-docs-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-02-docs-light.webp" /><img src=".github/readme/categories/zh-02-docs-light.webp" width="195" alt="文档与文件 All in One：124 种格式统一入口、PDF 合并拆分压缩水印与离线 OCR" /></picture></a><br />
+        <b>文档与文件</b><br />
+        <sub>124 种格式 · PDF 全套 · 离线 OCR</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-03-image-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-03-image-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-03-image-light.webp" /><img src=".github/readme/categories/zh-03-image-light.webp" width="195" alt="图片处理 All in One：裁剪拼接、滤镜水印、EXIF 抹除与隐私打码" /></picture></a><br />
+        <b>图片处理</b><br />
+        <sub>裁剪拼接 · EXIF 抹除 · 隐私打码</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-04-life-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-04-life-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-04-life-light.webp" /><img src=".github/readme/categories/zh-04-life-light.webp" width="195" alt="效率与生活 All in One：待办清单、记账本、本地密码箱、习惯打卡与物品管理" /></picture></a><br />
+        <b>效率与生活</b><br />
+        <sub>待办 · 记账 · 密码箱 · 物品管理</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-05-dev-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-05-dev-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-05-dev-light.webp" /><img src=".github/readme/categories/zh-05-dev-light.webp" width="195" alt="极客与开发 All in One：Markdown 实时预览、JSON/YAML/正则工坊、代码编辑与文件加密" /></picture></a><br />
+        <b>极客与开发</b><br />
+        <sub>Markdown · JSON/正则 · 代码 · 加密</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-06-creative-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-06-creative-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-06-creative-light.webp" /><img src=".github/readme/categories/zh-06-creative-light.webp" width="195" alt="创意与设计 All in One：多图层图片创作、色彩工具、渐变壁纸、图文卡片与 GIF" /></picture></a><br />
+        <b>创意与设计</b><br />
+        <sub>图层创作 · 配色渐变 · 图文卡片</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-07-utils-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-07-utils-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-07-utils-light.webp" /><img src=".github/readme/categories/zh-07-utils-light.webp" width="195" alt="实用与设备 All in One：内置浏览器、网络测速、局域网二维码传文件、空间清理与传感器工具" /></picture></a><br />
+        <b>实用与设备</b><br />
+        <sub>浏览器 · 测速 · 局域网互传 · 扫码</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href=".github/readme/categories/zh-08-media-full.webp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/categories/zh-08-media-dark.webp" /><source media="(prefers-color-scheme: light)" srcset=".github/readme/categories/zh-08-media-light.webp" /><img src=".github/readme/categories/zh-08-media-light.webp" width="195" alt="影音与娱乐 All in One：3D 国际象棋、中国象棋、围棋、双排电子琴与本地影音处理" /></picture></a><br />
+        <b>影音与娱乐</b><br />
+        <sub>象棋围棋 · 电子琴 · 视频音频</sub>
+      </td>
     </tr>
   </table>
 </div>
+
+<p align="center"><sub>直接查看下方与海报一一对应的 <a href="#category-index">8 大分类替代清单与功能全览</a>。</sub></p>
 
 ## 为什么做万宝盒？
 
@@ -208,16 +255,22 @@ flowchart LR
 
 *关于下表“离线”口径的说明*：“离线优先”指默认本地计算。明确依赖网络的条目——**局域网传文件**（需本地局域网/Wi-Fi）、**网速测试**（需互联网）、**网页图片解析 / 内置浏览器**——联网才能发挥完整作用。标注“AI 录入 / 云端文档 OCR”的 AI 功能跟随你选择的 AI 路由（选端侧模型就离线，选云端模型就联网）。
 
-#### 精选工具套件
+<a id="category-index"></a>
 
-| 场景 | 代表工具 |
-| --- | --- |
-| **🔐 隐私与安全** | **隐私打码脱敏**（人脸/敏感区域遮蔽）、**EXIF 批量抹除**、**密码保险箱**（本地保险库）、**图片密码加密**、**局域网二维码加密传文件**（纯局域网，无需互联网）、文件哈希校验 |
-| **🎨 图像与影音精修** | 一站式单图编辑、多图层创作、100+ 滤镜与蒙版、画笔/斑点修复、裁剪/拼接/分割/对比、证件照换底、文字/隐写/相机水印、图文卡片（Markdown/LaTeX/Mermaid）、**视频工具**、**语音工坊**、GIF/SVG 与按目标体积压缩 |
-| **📄 文档与写作** | **PDF 全套工具箱**（预览/合并/拆分/压缩/旋转/互转；Android 8.x 自动回退旧版渲染器）、**124 种文件统一入口**、文档扫描、所见即所得 Markdown 编辑器（导出 PDF）、原生代码编辑器、**文本工坊**、离线 OCR 与翻译 |
-| **📋 生活与效率** | 记账本（基础记账离线可用；AI 语音/小票录入走所选 AI 路由）、物品存放与保质期、待办、习惯打卡、健康记录、经期记录、日程提醒（同步系统日历时按需申请日历权限）、提词器、房贷计算器、人生时间线、万年历/黄历 |
-| **🛠️ 极客、测量与学习** | 二维码/条码扫描生成、屏幕直尺与量角器、电子罗盘、GPS 海拔、**分贝仪**、**补光灯**、坏点检测、手持弹幕、单位换算、设备与网络详情、**应用管理**（仅在打开时查询已装应用）、**数学可视化**、**元素周期表**、**钢琴** |
-| **♟️ 离线棋类与休闲** | **中国象棋 / 国际象棋 / 五子棋 / 围棋**（本地原生引擎对弈、棋谱复盘、GIF 导出）、数独、扫雷、2048、贪吃蛇、弹球、生存 30 秒、多面骰子、决定转盘 |
+#### 八大分类替代清单（与上方海报一一对应）
+
+按 8 个高频场景整理——**一眼看清万宝盒能替你省掉哪些单功能 App**，以及每个分类里的硬核工具：
+
+| 分类 | 替代这些单功能 App | 代表内置工具 |
+| --- | --- | --- |
+| **🤖 1. AI 工具箱** | 闭源 AI 客户端、离线翻译器、会议语音转字 | **5 项端侧离线 AI**（Gemma/Qwen 离线对话、102 语种离线翻译、Whisper 语音转字、**PP-OCR 识字**、**智能抠图**）、**BYOK 多协议直连**（OpenAI Chat/Responses、Anthropic、**局域网 Ollama**）、**125 工具 AI Agent**（分级授权+留痕）、AI 双角色互聊、AI 内容检测、文生图 |
+| **📄 2. 文档与文件** | PDF 转换合并工具、Office/EPUB 阅读器、文档扫描仪 | **PDF 全套工具箱**（预览/合并/拆分/旋转/压缩/加密水印/互转；Android 8.x 自动回退旧版渲染器）、**124 种文件格式统一入口**（Word/Excel/PPT/PDF/EPUB/ZIP/代码/影音）、文件浏览器、文档扫描、离线拍照 OCR 与翻译 |
+| **🖼️ 3. 图片处理** | 修图 App、证件照、EXIF 清理器、敏感打码工具 | **隐私打码脱敏**（人脸/身份证等敏感信息遮蔽）、**EXIF 批量抹除与编辑**、一站式单图编辑、100+ 滤镜与蒙版、裁剪/长图拼接/九宫格分割/拼图/对比、**批量格式转换**（`HEIC/WebP/AVIF/JXL`）与按目标体积压缩、证件照换底、文字/隐写/相机水印 |
+| **📋 4. 效率与生活** | 记账 App、待办清单、本地密码管家、物品保质期记录 | **本地密码保险箱**、待办事项、记账本（基础记账纯离线 + 可选 AI 语音/小票录入）、习惯打卡、物品存放与保质期管理、记事本、健康与经期记录、日程提醒（同步系统日历时按需申请权限）、提词器、房贷计算器、决策转盘、人生时间线、万年历/黄历 |
+| **💻 5. 极客与开发** | Markdown 编辑器、JSON/正则调试、代码查看器、压缩加密 | **所见即所得 Markdown 编辑器**（代码高亮、表格、数学公式、导出 PDF）、**文本工坊**（JSON 格式化、YAML 互转、正则测试、文本对比）、原生语法高亮代码编辑器、**ZIP 浏览与解压**、**文件哈希校验**、**图片/文件加密**、Base64 工具 |
+| **🎨 6. 创意与设计** | 封面海报工具、取色配色器、渐变壁纸、GIF 制作 | **多图层图片创作**（照片、标题排版、贴纸、画笔与斑点修复）、色彩工具与多级混色板、图片取色器、渐变/网格渐变壁纸、**图文卡片**（Markdown + LaTeX + Mermaid）、GIF 工具、位图转 SVG、画板与噪点/ASCII 艺术 |
+| **🧰 7. 实用与设备** | 局域网传文件、网速测试、扫码工具、尺子/指南针/分贝仪 | 内置浏览器、**网络测速**、**局域网二维码传文件**（纯局域网，无需互联网）、空间清理、二维码/条码扫描生成、屏幕直尺与量角器、电子罗盘、GPS 海拔、**分贝仪**、**补光灯**、坏点检测、手持弹幕、单位换算、本机状态、**应用管理**（仅打开时查询已装应用）、快捷设置磁贴 |
+| **♟️ 8. 影音与娱乐** | 离线象棋/围棋、电子琴 App、视频音频剪辑、经典小游戏 | **3D 国际象棋（Stockfish）/ 中国象棋 / 围棋 / 五子棋**（本地原生引擎对弈、复盘与 GIF 导出）、**多音色双排电子琴**、**视频处理**、**语音工坊**、后台音视频播放、数学可视化、元素周期表、数独、扫雷、2048、贪吃蛇、弹球、生存 30 秒、多面骰子 |
 
 #### 一个入口处理 124 种文件格式（内置预览 + 系统接力）
 
