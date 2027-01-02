@@ -21,11 +21,11 @@
   </p>
 
   <p>
-    <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=GitHub%20APK&logo=github&color=24292e" alt="GitHub Releases" /></a>
-    <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/f-droid/v/com.shifenmiao.app?label=F-Droid&color=1976D2" alt="F-Droid" /></a>
     <a href="https://play.google.com/store/apps/details?id=com.shifenmiao.app"><img src="https://img.shields.io/badge/Google%20Play-OneBox-34A853?logo=google-play&logoColor=white" alt="Google Play" /></a>
+    <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=GitHub%20Releases&logo=github&color=24292e" alt="GitHub Releases" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0 License" /></a>
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-donate-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
+    <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/f-droid/v/com.shifenmiao.app?label=F-Droid&color=1976D2" alt="F-Droid" /></a>
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
 
@@ -126,16 +126,19 @@ All channels use the package name `com.shifenmiao.app`, so **read the build diff
 
 ### Which build should you install?
 
-| Build | Where to get it | On-device AI | Telemetry / Ads / Billing | BYOK &amp; Ollama | Best for |
+> **Recommended for most users — Google Play (International) or Official China-Store Builds**: receive automatic updates, priority official server &amp; model CDN bandwidth, and **generous free cloud points to try frontier cloud AI models right away** (plus optional rewarded ads to keep earning points).
+
+| Build | Where to get it | On-device AI | Cloud AI Points / Ads / Billing | BYOK &amp; Ollama | Best for |
 | --- | --- | --- | --- | --- | --- |
-| **`foss` (FOSS)** — zero trackers | [F-Droid](https://f-droid.org/packages/com.shifenmiao.app) (1.6.3) · [GitHub FOSS APK](https://github.com/wangzhishou/OneBox/releases/download/1.6.3/OneBox-1.6.3-foss-arm64-release.apk) · build from source | All 5 modalities (Chat, Translate, Whisper ASR, OCR, Cutout) | **No GMS, no Firebase, no ad SDKs.** No Play Billing; optional hosted cloud proxy works with account + points. | ✅ Fully open &amp; free from OneBox; direct LAN HTTP Ollama works. | Privacy-first users who want zero ads/trackers and full offline AI. |
-| **`google` (International)** — auto-updates &amp; Play Billing | [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [Google-signed GitHub APK](https://github.com/wangzhishou/OneBox/releases/download/1.6.3/OneBox-1.6.3-google-arm64-release.apk) | All 5 modalities | Includes **Firebase Crashlytics, Analytics, FCM** and **AdMob** (inline ads on online feeds when enabled by remote config + optional rewarded ads for cloud points). Cloud points use Google Play Billing. | ✅ Fully open &amp; free from OneBox. **LAN Ollama over plain HTTP is blocked by cleartext policy** — use an HTTPS reverse proxy (see FAQ). | Users who want Play auto-updates and built-in cloud point top-ups. |
-| **China builds** — 6 build flavors / store channels | [Official site (万宝盒)](https://www.wanbaohe.com) · [Yingyongbao](https://sj.qq.com/appdetail/com.shifenmiao.app) · [Xiaomi Store](https://app.mi.com/details?id=com.shifenmiao.app) · search「万宝盒」on OPPO / vivo / Huawei / Honor | **OCR &amp; Cutout only** (local chat, translation &amp; Whisper ASR disabled) | No Firebase; WeChat/Alipay SDKs enabled; GroMore mediation inline ads (remote-config &amp; consent gated, ad-free membership supported) + optional rewarded ads. | Custom engine / token / URL editing gated by VIP or remote switch; once a direct route passes connection test, chat itself consumes no OneBox points. | Users in mainland China who prefer Chinese-only store packages. |
+| **`google` (Google Play · ⭐ Recommended)** | [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [GitHub Releases (`google`-signed APK)](https://github.com/wangzhishou/OneBox/releases/latest) | All 5 modalities (Chat, 102-lang Translate, Whisper ASR, OCR, Cutout) | **Generous free cloud points to try cloud AI**; Google Play Billing + optional rewarded ads for points; includes Firebase &amp; AdMob (remote-config inline ads disabled by membership or any recharge) | ✅ Fully open &amp; free from OneBox. Plain HTTP LAN Ollama is blocked by cleartext policy — use an HTTPS reverse proxy (see FAQ). | **Most international users**: Play auto-updates, full on-device models, and priority hosted services. |
+| **China builds (⭐ Recommended for Mainland China)** | [Official site (万宝盒)](https://www.wanbaohe.com) · [Yingyongbao](https://sj.qq.com/appdetail/com.shifenmiao.app) · [Xiaomi Store](https://app.mi.com/details?id=com.shifenmiao.app) · search「万宝盒」on OPPO / vivo / Huawei / Honor | **OCR &amp; Cutout only** (local chat, translation &amp; Whisper ASR disabled per local compliance) | **Generous free cloud points to try cloud AI**; fast mainland routing, WeChat/Alipay + optional rewarded ads; no Firebase, GroMore inline ads (disabled by membership/recharge) | Custom engine / token / URL editing gated by VIP or remote switch; once a direct route passes connection test, chat itself consumes no OneBox points. | **Users in mainland China**: direct local store updates, fast domestic network, and ready-to-use cloud AI. |
+
+> **Community FOSS build (`foss`)**: for advanced users who strictly require zero GMS / Firebase / ad SDKs or plain-HTTP LAN Ollama, a `foss` build is also available via [F-Droid](https://f-droid.org/packages/com.shifenmiao.app), [GitHub Releases](https://github.com/wangzhishou/OneBox/releases/latest), or building from source. Please note: `foss` has no Play Billing or rewarded-ad points, and **future official hosted servers and model CDN downloads will prioritize official store builds — hosted features and direct model downloads on `foss` may become restricted (on-device `.litertlm` models can be imported locally instead)**.
 
 Channel details worth knowing:
 
 - **Domestic flavors vs. store names**: `onebox` is the official website/direct APK flavor; the five store-specific flavors are `xiaomi`, `yyb`, `oppo`, `vivo`, `huawei`, and **Honor stores use the `huawei` package**. Domestic builds package **Simplified Chinese only**; international `google`/`foss` builds include **20 UI languages** (English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português (BR), Русский, Українська, Polski, Türkçe, العربية, हिन्दी, ไทย, Tiếng Việt, Bahasa Indonesia, Filipino).
-- **Latest version is 1.6.3** on GitHub Releases and merged into F-Droid. APK asset filenames carry the version number; always grab the newest filenames from [Releases](https://github.com/wangzhishou/OneBox/releases/latest). F-Droid builds from source and publishes a PGP `.apk.asc` signature alongside each APK on its package page.
+- **Latest builds**: always grab the newest release from [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app), official China app stores, or [GitHub Releases](https://github.com/wangzhishou/OneBox/releases/latest) (APK asset filenames carry the version number). F-Droid builds from source and publishes a PGP `.apk.asc` signature alongside each APK on its package page.
 
 <a id="switching"></a>
 
@@ -359,14 +362,14 @@ Hunting through 120+ tools manually takes time. OneBox's AI Agent uses **125 reg
 
 We would rather state monetization boundaries plainly here than surprise you after install.
 
-| Capability | `foss` | `google` | China builds |
+| Capability | `google` (Recommended) | China builds (Mainland China) | `foss` (Community FOSS) |
 | --- | --- | --- | --- |
-| **Core local tools (image/PDF/EXIF/viewer/vault/manual bookkeeping…)** | Free, no login | Free, no login | Free for core use; ad-free membership / VIP perks may apply |
-| **On-device AI (local models)** | Free, no login, no points (all 5) | Free, no login, no points (all 5) | Free for local OCR &amp; Cutout (local chat/translate/ASR disabled) |
-| **BYOK / Ollama direct connection** | Free from OneBox, full engine/URL/token editing | Free from OneBox, full engine/URL/token editing | Custom engine/URL/token editing gated by VIP or remote config; passed direct route consumes no points |
-| **Official hosted cloud AI (`PROXY`)** | Optional: login + points (no built-in Play Billing) | Optional: login + points, purchased via Google Play Billing or earned via optional rewarded ads | Optional: login + points, domestic payment/rewarded ad channels |
-| **Ads** | **None — zero ad SDKs bundled** | AdMob inline ads on online item feeds when remote config enables them + optional rewarded ads for points. Membership/any recharge disables inline ads. | GroMore mediation inline ads when remote config enables them (after privacy consent) + optional rewarded ads. Membership/recharge disables inline ads. |
-| **Cloud sync / account features** | Optional account features; local-only use needs no account | Optional account features; local-only use needs no account | Some cloud/community/account features tied to account system |
+| **Core local tools (image/PDF/EXIF/viewer/vault/manual bookkeeping…)** | Free, no login | Free for core use; ad-free membership / VIP perks may apply | Free, no login |
+| **On-device AI (local models)** | Free, no login, no points (all 5; priority official model CDN) | Free for local OCR &amp; Cutout (local chat/translate/ASR disabled) | Free, no login (all 5; future official model CDN downloads may be restricted — supports local `.litertlm` import) |
+| **BYOK / Ollama direct connection** | Free from OneBox, full engine/URL/token editing | Custom engine/URL/token editing gated by VIP or remote config; passed direct route consumes no points | Free from OneBox, full engine/URL/token editing (plain-HTTP LAN Ollama supported) |
+| **Official hosted cloud AI (`PROXY`)** | **Generous free starter points**; Google Play Billing or optional rewarded ads for more points | **Generous free starter points**; domestic payment &amp; optional rewarded ad channels | Future hosted server access may be restricted; no built-in billing or rewarded ads |
+| **Ads** | AdMob inline ads on online item feeds when remote config enables them + optional rewarded ads for points. Membership/any recharge disables inline ads. | GroMore mediation inline ads when remote config enables them (after privacy consent) + optional rewarded ads. Membership/recharge disables inline ads. | **No ad SDKs** |
+| **Cloud sync / account features** | Optional account features; local-only use needs no account | Some cloud/community/account features tied to account system | Local-only use needs no account; future hosted resources prioritize official store builds |
 
 ---
 

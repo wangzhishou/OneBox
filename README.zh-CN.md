@@ -21,11 +21,12 @@
   </p>
 
   <p>
-    <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=GitHub%20APK&logo=github&color=24292e" alt="GitHub Releases" /></a>
-    <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/f-droid/v/com.shifenmiao.app?label=F-Droid&color=1976D2" alt="F-Droid" /></a>
     <a href="https://play.google.com/store/apps/details?id=com.shifenmiao.app"><img src="https://img.shields.io/badge/Google%20Play-OneBox-34A853?logo=google-play&logoColor=white" alt="Google Play" /></a>
+    <a href="https://www.wanbaohe.com"><img src="https://img.shields.io/badge/%E5%9B%BD%E5%86%85%E5%AE%98%E7%BD%91-%E4%B8%87%E5%AE%9D%E7%9B%92-007AFF" alt="万宝盒国内官网" /></a>
+    <a href="https://github.com/wangzhishou/OneBox/releases/latest"><img src="https://img.shields.io/github/v/release/wangzhishou/OneBox?label=GitHub%20Releases&logo=github&color=24292e" alt="GitHub Releases" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0 License" /></a>
     <a href="https://ko-fi.com/wangzhishou"><img src="https://img.shields.io/badge/Ko--fi-%E8%AF%B7%E5%96%9D%E5%92%96%E5%95%A1-ff5e5b?logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
+    <a href="https://f-droid.org/packages/com.shifenmiao.app"><img src="https://img.shields.io/f-droid/v/com.shifenmiao.app?label=F-Droid&color=1976D2" alt="F-Droid" /></a>
     <img src="https://img.shields.io/github/stars/wangzhishou/OneBox?style=social" alt="GitHub Stars" />
   </p>
 
@@ -126,16 +127,19 @@
 
 ### 我该装哪个版本？
 
-| 版本 | 获取方式 | 端侧 AI | 统计 / 广告 / 内购 | 自带 Key / Ollama | 适合谁 |
+> **绝大多数用户推荐安装 Google Play 海外正式版或国内正式版**：官方服务器与模型 CDN 优先保障、支持应用商店自动更新，并**赠送大量免费云积分可直接体验主流云端 AI 大模型**（也可自愿看激励视频持续赚积分）。
+
+| 版本 | 获取方式 | 端侧 AI | 云端 AI 积分 / 广告 / 内购 | 自带 Key / Ollama | 适合谁 |
 | --- | --- | --- | --- | --- | --- |
-| **`foss`（FOSS 纯净版）** —— 零追踪首选 | [F-Droid](https://f-droid.org/packages/com.shifenmiao.app)（1.6.3）· [GitHub FOSS APK 直链](https://github.com/wangzhishou/OneBox/releases/download/1.6.3/OneBox-1.6.3-foss-arm64-release.apk) · 源码自编 | 5 项全开（聊天、翻译、Whisper、OCR、抠图） | **无 GMS、无 Firebase、无广告 SDK**，无 Play 内购；可选托管云代理（登录+积分） | ✅ 完全开放免费；局域网 `http://` 直连 Ollama 可用 | 在意纯净零追踪、想要完整离线模型与自由 BYOK 的用户 |
-| **`google`（海外商店版）** —— 自动更新与内购 | [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [Google 签名 GitHub APK](https://github.com/wangzhishou/OneBox/releases/download/1.6.3/OneBox-1.6.3-google-arm64-release.apk) | 5 项全开 | 含 **Firebase Crashlytics、Analytics、FCM 推送** 与 **AdMob**（在线内容流按远程配置开启信息流广告 + 自愿看激励视频换云积分）；云积分走 Google Play Billing | ✅ 完全开放免费；**明文 HTTP 局域网 Ollama 受系统明文策略限制**，需走 HTTPS 反代（见 FAQ） | 想要商店自动更新、方便充值云积分的海外用户 |
-| **国内版** —— 6 个构建变体 / 商店渠道 | [万宝盒官网](https://www.wanbaohe.com) · [应用宝](https://sj.qq.com/appdetail/com.shifenmiao.app) · [小米商店](https://app.mi.com/details?id=com.shifenmiao.app) · OPPO / vivo / 华为 / 荣耀商店搜「万宝盒」 | **仅端侧 OCR 与抠图**（端侧聊天、翻译、Whisper 关闭） | 无 Firebase；开启微信/支付宝 SDK；聚合广告 GroMore 信息流广告（远程配置与隐私授权门控，会员/充值免信息流广告）+ 可选激励广告 | 自定义引擎/改 Key/改 URL 默认受 VIP 或远程开关限制；直连测试通过后聊天本身不扣 OneBox 积分 | 只用简体中文国内商店包的用户 |
+| **`google`（海外商店版 · ⭐ 推荐）** | [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app) · [GitHub Releases (`google` 签名 APK)](https://github.com/wangzhishou/OneBox/releases/latest) | 5 项全开（聊天、102 语种翻译、Whisper、OCR、抠图） | **赠送大量免费云积分体验云端 AI**；支持 Google Play Billing 与自愿看激励视频赚积分；含 Firebase 与 AdMob（在线流按远程配置展示，会员/任意充值免信息流广告） | ✅ 完全开放免费；明文 HTTP 局域网 Ollama 受系统明文策略限制，需走 HTTPS 反代（见 FAQ） | **海外及多语言用户首选**：自动更新、完整端侧模型与官方云服务优先保障 |
+| **国内正式版（⭐ 中国大陆推荐）** | [万宝盒官网](https://www.wanbaohe.com) · [应用宝](https://sj.qq.com/appdetail/com.shifenmiao.app) · [小米商店](https://app.mi.com/details?id=com.shifenmiao.app) · OPPO / vivo / 华为 / 荣耀商店搜「万宝盒」 | **端侧 OCR 与抠图**（按国内合规要求关闭端侧聊天、翻译、Whisper） | **赠送大量免费云积分体验云端 AI**；国内线路直连快，支持微信/支付宝与自愿看激励视频赚积分；无 Firebase，GroMore 信息流广告（会员/任意充值免信息流广告） | 自定义引擎/改 Key/改 URL 默认受 VIP 或远程开关限制；直连测试通过后聊天本身不扣 OneBox 积分 | **中国大陆用户首选**：国内商店直装自动更新、网络访问快、开箱体验云端大模型 |
+
+> **关于社区纯净版（`foss`）**：面向坚持零 GMS / 零 Firebase / 零广告 SDK 或需要局域网明文 HTTP 直连 Ollama 的进阶用户，也可通过 [F-Droid](https://f-droid.org/packages/com.shifenmiao.app)、[GitHub Releases](https://github.com/wangzhishou/OneBox/releases/latest) 获取或源码自编。注意：`foss` 不含商店内购与激励积分渠道；**后续官方托管服务器及模型 CDN 下载资源会优先保障商店正式版，`foss` 侧的云端与在线模型下载可能逐步受限（端侧对话模型届时需自行下载并手动导入 `.litertlm`）**。
 
 几个容易混淆的渠道事实：
 
 - **国内“6 个 flavor”和“6 个商店”不是一回事**：`onebox` 是官网/自签直装包 flavor；商店专属 flavor 有 5 个（`xiaomi`、`yyb`、`oppo`、`vivo`、`huawei`），**荣耀商店直接使用 `huawei` 包**。国内包**只打包简体中文**（界面不开放多语切换）；海外 `google` / `foss` 包含 **20 种界面语言**（简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Italiano、Português (BR)、Русский、Українська、Polski、Türkçe、العربية、हिन्दी、ไทย、Tiếng Việt、Bahasa Indonesia、Filipino）。
-- **当前最新版本为 1.6.3**：GitHub Releases 已可直接下载，F-Droid 已合入 1.6.3。APK 文件名带版本号，新版本发布请以 [Releases 最新页](https://github.com/wangzhishou/OneBox/releases/latest) 的文件名下载为准。F-Droid 从源码构建并在包页面提供 `.apk.asc` PGP 签名文件。
+- **版本获取**：最新正式版请以 [Google Play](https://play.google.com/store/apps/details?id=com.shifenmiao.app)、国内应用商店或 [GitHub Releases 最新页](https://github.com/wangzhishou/OneBox/releases/latest) 为准（APK 文件名随版本号更新）。F-Droid 从源码构建并在包页面提供 `.apk.asc` PGP 签名文件。
 
 <a id="switching"></a>
 
@@ -359,14 +363,14 @@ flowchart LR
 
 与其让用户装完才发现规则，不如在这一页把商业边界写透：
 
-| 能力 | `foss` | `google` | 国内包 |
+| 能力 | `google`（海外推荐） | 国内版（大陆推荐） | `foss`（社区纯净版） |
 | --- | --- | --- | --- |
-| **核心本地工具**（修图/PDF/EXIF/查看器/密码箱/手动记账等） | 免费、免登录 | 免费、免登录 | 核心功能免费；免广告会员/VIP 权益按 App 内说明 |
-| **端侧本地模型** | 免费、免登录、不扣积分（5 项全开） | 免费、免登录、不扣积分（5 项全开） | 端侧 OCR 与抠图免费（本地聊天/翻译/ASR 关闭） |
-| **BYOK / Ollama 直连** | 万宝盒免费，引擎/URL/Key 编辑全开放 | 万宝盒免费，引擎/URL/Key 编辑全开放 | 自定义引擎/URL/Key 编辑受 VIP 或远程开关门控；测通后的直连本身不扣积分 |
-| **官方托管云 AI (`PROXY`)** | 可选：登录 + 积分（无内置 Play Billing） | 可选：登录 + 积分，走 Google Play Billing 充值或自愿看激励视频赚积分 | 可选：登录 + 积分，支持国内支付与激励广告渠道 |
-| **广告** | **没有——零广告 SDK** | 在线内容流按远程配置开启 AdMob 信息流广告 + 可选激励视频。会员或任意充值永久免信息流广告。 | 远程配置开启且隐私协议同意后展示 GroMore 信息流广告 + 可选激励视频。会员或任意充值免信息流广告。 |
-| **账号与云端能力** | 本地使用完全不需要账号；账号功能为可选项 | 本地使用完全不需要账号；云同步/社区等可选 | 部分云同步/社区/账号体系能力需登录 |
+| **核心本地工具**（修图/PDF/EXIF/查看器/密码箱/手动记账等） | 免费、免登录 | 核心功能免费；免广告会员/VIP 权益按 App 内说明 | 免费、免登录 |
+| **端侧本地模型** | 免费、免登录、不扣积分（5 项全开，优先保障官方模型 CDN 下载） | 端侧 OCR 与抠图免费（本地聊天/翻译/ASR 按合规关闭） | 免费、免登录（5 项全开；未来官方模型 CDN 下载可能受限，支持本地导入 `.litertlm`） |
+| **BYOK / Ollama 直连** | 万宝盒免费，引擎/URL/Key 编辑全开放 | 自定义引擎/URL/Key 编辑受 VIP 或远程开关门控；测通后的直连本身不扣积分 | 万宝盒免费，引擎/URL/Key 编辑全开放（支持局域网明文 HTTP Ollama） |
+| **官方托管云 AI (`PROXY`)** | **赠送大量免费体验积分**；支持 Google Play Billing 充值或自愿看激励视频赚积分 | **赠送大量免费体验积分**；支持国内支付与自愿看激励视频赚积分 | 未来官方托管服务器资源可能受限，且无内置充值/激励积分渠道 |
+| **广告** | 在线内容流按远程配置开启 AdMob 信息流广告 + 可选激励视频。会员或任意充值永久免信息流广告。 | 远程配置开启且隐私协议同意后展示 GroMore 信息流广告 + 可选激励视频。会员或任意充值免信息流广告。 | **无广告 SDK** |
+| **账号与云端能力** | 本地使用不需要账号；云同步/社区等可选 | 部分云同步/社区/账号体系能力需登录 | 本地使用不需要账号；未来云端托管资源优先保障正式商店版 |
 
 ---
 
