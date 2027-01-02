@@ -1,46 +1,53 @@
-OneBox là bộ công cụ tất cả trong một miễn phí: mở trực tiếp 100+ định dạng tệp, hơn 90 công cụ cho hình ảnh, PDF, tệp tin và cuộc sống hằng ngày — kèm một trợ lý AI thực thụ, không chỉ trả lời câu hỏi mà còn dùng bộ công cụ thay bạn.
+Thay thế 15+ ứng dụng đơn lẻ chỉ bằng Một. OneBox là ứng dụng Android mã nguồn mở (Apache-2.0), ưu tiên offline, gom 8 bộ công cụ hằng ngày, 120+ tiện ích, 124 định dạng tệp và AI Agent kiểm soát được trong một giao diện Material Design gọn gàng.
 
-【Trò chuyện AI với đúng mô hình bạn chọn】
-• Một điểm truy cập cho các mô hình phổ biến: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
-• Thân thiện với bên thứ ba: kết nối bất kỳ API tương thích OpenAI, Anthropic hay Responses bằng khóa riêng của bạn — kể cả mô hình chạy cục bộ trên máy tính của bạn
-• Nhập bằng giọng nói, đính kèm hình ảnh và tệp tin, phản hồi dạng streaming, thư viện prompt
-• Hỗ trợ viết, viết lại, tóm tắt và dịch thuật
-• Trình phát hiện nội dung AI: kiểm tra xem một đoạn văn bản hay hình ảnh có phải do AI tạo ra không
+1 hộp cho 8 danh mục · 1 cổng mở 124 định dạng · 1 Agent chạy 125 công cụ — chạy AI 100% trên máy ở Chế độ máy bay, dùng API key riêng (BYOK) hoặc chọn AI đám mây tùy chọn.
 
-【Một agent thực sự làm việc】
-• Trợ lý gọi hơn 70 công cụ trong ứng dụng: nén và chuyển đổi định dạng ảnh, gộp và tách PDF, đọc OCR và mã vạch, chỉnh EXIF, watermark, ghi chép thu chi, việc cần làm, ghi chú, ổ đĩa đám mây, tìm kiếm web và đọc trang
-• Nó còn điều khiển được điện thoại của bạn: xem màn hình, chạm, vuốt và gõ để hoàn thành tác vụ trong ứng dụng khác
-• Trình duyệt tích hợp mà nó có thể điều khiển: mở trang, đọc nội dung, chạy script
-• Bộ nhớ và kỹ năng của agent: ghi nhớ hồ sơ của bạn và cách bạn muốn mọi thứ được làm
+【1. Công cụ AI · All in One】
+• 5 chế độ AI offline trên máy: chat cục bộ (Gemma 3, Qwen3, nhập .litertlm), dịch offline 102 ngôn ngữ, chuyển giọng nói Whisper, trích chữ PP-OCR và tách nền tức thì.
+• BYOK đa giao thức: nối thẳng OpenAI (Chat/Responses), Claude, Gemini, DeepSeek, Qwen, OpenRouter hoặc endpoint riêng — không trung gian, không tốn điểm OneBox.
+• AI Agent kiểm soát được: chạy 125 công cụ trong OneBox với thẻ duyệt, robot PiP và nhật ký cục bộ. Kèm AI Đấu trí, Phát hiện AI & Tạo ảnh.
 
-【Mô tả là ứng dụng tự tạo ra】
-Đừng mò mẫm qua các menu nữa. Nói điều bạn muốn và OneBox biến nó thành công cụ hay ứng dụng hoạt động được:
-• "Cho tôi 8 lựa chọn cho bữa ăn hôm nay." — AI create trên vòng quay quyết định tự điền các lựa chọn cho bạn
-• "Lập kế hoạch du lịch." "Chuyển đổi phong cách bài viết." — AI dựng cả ứng dụng, gồm cả màn hình và công cụ; tinh chỉnh bằng cách trò chuyện: "đổi nút thành màu xanh, thêm bộ chọn ngày"
-• Câu trả lời hiện ra dưới dạng điều khiển thật — biểu mẫu, thanh trượt, bộ chọn ngày, giờ, màu sắc và tệp tin hiển thị native ngay trong chat, không phải một đống chữ
-• Tạo ảnh từ prompt văn bản, rồi chỉnh sửa, nén hoặc chuyển đổi bằng chính bộ công cụ đó
-• Mọi công cụ cần nhập liệu đều có lối vào AI create: mô tả nó, và AI sẽ viết cho bạn
+【2. Tệp & Tài liệu · All in One】
+Thay thế: chuyển PDF, đọc Office/EPUB, quét tài liệu.
+• Cổng mở 124 định dạng: mở PDF, Word, Excel, PPT, EPUB, ZIP, mã nguồn, ảnh & media từ tin nhắn, trình quản lý tệp hoặc Chia sẻ.
+• Bộ PDF đầy đủ: xem, gộp, tách, xoay, nén, watermark, mã hóa và đổi PDF ↔ ảnh cục bộ.
+• Quét tài liệu & PP-OCR offline, xuất Markdown.
 
-【100+ tệp】
-• Từ đính kèm chat, app khác hoặc file manager
-• Word, Excel, PowerPoint, PDF, EPUB, ảnh và ZIP – không cần trình xem riêng
+【3. Hình ảnh & Sửa ảnh · All in One】
+Thay thế: sửa ảnh, xóa EXIF, che thông tin, ảnh thẻ.
+• Bảo mật ảnh: làm mờ/che mặt & thông tin nhạy cảm; xóa hoặc sửa hàng loạt EXIF GPS.
+• Sửa ảnh: cắt, ghép ảnh dài, chia lưới, ghép khung, 100+ bộ lọc, so sánh & tách nền ảnh thẻ.
+• Xuất hàng loạt: đổi HEIC/WebP/AVIF/PNG/JPG, nén đúng dung lượng, thêm watermark chữ/ẩn/máy ảnh.
 
-【Bộ công cụ, dành cho khi bạn muốn tự tay chạm】
-• Hình ảnh: trình chỉnh sửa ảnh đầy đủ — cắt, bộ lọc, ghép ảnh, nối ảnh dài, GIF, Image Studio với layer, cọ vẽ và văn bản — kèm chuyển đổi định dạng (HEIC / WebP / AVIF), công cụ nén ảnh, chuyển bitmap sang SVG và tạo hình nền gradient, tất cả xử lý cục bộ
-• Tệp tin & PDF: quét tài liệu, gộp và tách PDF, trích xuất văn bản và hình ảnh, trình soạn Markdown có xem trước trực tiếp, mã hóa tệp tin, chỉnh EXIF, truyền giữa các thiết bị
-• Năng suất: teleprompter, sổ ghi chú, việc cần làm, ghi chép thu chi, theo dõi thói quen, lịch, vòng quay quyết định, trung tâm ghi chép với phân tích AI (sức khỏe, đồ dùng và hạn dùng, chu kỳ)
-• Hằng ngày: két mật khẩu, ảnh thẻ, quét và tạo mã QR, đo tốc độ mạng, camera watermark, chuyển đổi đơn vị, tính lãi vay, la bàn và đo độ cao, thước kẻ và thước đo góc, bảng LED chạy chữ, chọn màu, kiểm tra điểm chết, lắc xúc xắc, Text Card, gieo quẻ Kinh Dịch, game nhỏ
-• Ad Watch: xem quảng cáo thưởng để nhận điểm AI — tùy bạn, không bao giờ bị ép
+【4. Đời sống & Năng suất · All in One】
+Thay thế: sổ chi tiêu, việc cần làm, két mật khẩu, thói quen.
+• Két mật khẩu cục bộ, Việc cần làm, Sổ thu chi (ghi offline + tùy chọn nhập giọng nói/hóa đơn AI), Theo dõi thói quen & Hạn dùng đồ gia dụng.
+• Ghi chú, Sức khỏe & chu kỳ, Lịch trình, Máy nhắc chữ, Tính khoản vay, Vòng quay quyết định, Dòng thời gian & Lịch.
 
-【Còn có bên trong】
-• OneBox còn tự tiến hóa: phản hồi của bạn được một quản lý sản phẩm AI đọc, rồi lập trình, kiểm thử và phát hành
+【5. Lập trình & Văn bản · All in One】
+Thay thế: sửa Markdown, thử JSON/Regex, xem mã, hash/ZIP.
+• Soạn Markdown WYSIWYG: tô màu code, bảng GFM, công thức toán & xuất PDF.
+• Xưởng văn bản: định dạng JSON, đổi YAML, thử Regex & so sánh văn bản.
+• Trình sửa code gốc, duyệt/giải nén ZIP, checksum tệp, mã hóa ảnh/tệp & Base64.
+
+【6. Thiết kế & Sáng tạo · All in One】
+Thay thế: làm ảnh bìa, hút màu, gradient/GIF, bảng vẽ.
+• Studio ảnh đa lớp: ảnh, chữ, nhãn dán, cọ vẽ & xóa khuyết điểm.
+• Công cụ màu & pha bảng màu, Hút màu ảnh, Hình nền Gradient/Mesh, Thẻ chữ (Markdown/LaTeX/Mermaid), GIF, Bitmap sang SVG & Bảng vẽ.
+
+【7. Tiện ích & Thiết bị · All in One】
+Thay thế: truyền LAN, đo mạng, quét QR, thước/la bàn/đo ồn.
+• Trình duyệt tích hợp, Đo tốc độ mạng, Truyền tệp QR qua LAN (Wi-Fi P2P, không cần mạng), Dọn bộ nhớ & Quản lý ứng dụng.
+• Quét/tạo QR & mã vạch, Thước, Thước góc, La bàn, Độ cao, Đo độ ồn, Đèn trợ sáng, Test điểm chết, Chữ chạy LED, Đổi đơn vị & Ô cài đặt nhanh.
+
+【8. Media & Trò chơi · All in One】
+Thay thế: cờ vua/cờ vây offline, piano, cắt video/âm thanh, mini-game.
+• Cờ bàn offline có AI gốc & xuất GIF xem lại: Cờ vua 3D (Stockfish), Cờ tướng, Cờ vây & Gomoku.
+• Piano điện 2 hàng, Công cụ video, Phòng thu giọng, Trình phát media, Đồ thị toán, Bảng tuần hoàn, Sudoku, Dò mìn, 2048, Rắn săn mồi, Pinball & Xúc xắc.
 
 【Vì sao chọn OneBox】
-• Dùng miễn phí, không quảng cáo ép buộc — quảng cáo thưởng là tùy chọn và đổi được điểm AI
-• Ưu tiên quyền riêng tư: hình ảnh và tài liệu được xử lý cục bộ trên thiết bị của bạn
-• Giao diện Material Design hiện đại, gọn gàng
-• Công cụ mới và tính năng AI liên tục được bổ sung
-
-Nếu bạn đã mệt vì phải nhảy qua hàng tá ứng dụng công cụ, hãy thử xem — biết đâu nó thực sự trở thành ứng dụng cuối cùng bạn cần.
+• Mã nguồn mở (Apache-2.0): kiểm chứng quyền, lưu trữ & định tuyến AI trên GitHub.
+• Ưu tiên offline & riêng tư: công cụ cục bộ và mô hình trên máy xử lý dữ liệu ngay trên điện thoại.
+• Minh bạch: công cụ cục bộ, AI trên máy & BYOK miễn phí; điểm đám mây tùy chọn qua Play Billing hoặc quảng cáo thưởng tự nguyện. Không quảng cáo ép buộc.
 
 Liên hệ: support@oneboxable.com

@@ -1,46 +1,53 @@
-OneBox ücretsiz araç kutusudur: 100+ dosya biçimini doğrudan açın, 90+ aracı kullanın ve işleri yapay zeka asistanına bırakın.
+15+ uygulamayı teke indirin. OneBox; 8 paket, 120+ araç, 124 biçim ve kontrol edilebilir yapay zeka asistanını Material Design ile sunan açık kaynaklı (Apache-2.0), çevrimdışı öncelikli Android uygulamasıdır.
 
-【Seçtiğiniz modellerle AI sohbeti】
-• Popüler modellere tek giriş noktası: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
-• Üçüncü taraf dostu: OpenAI, Anthropic veya Responses uyumlu her API'yi kendi anahtarınızla bağlayın — bilgisayarınızda çalışan yerel model bile
-• Sesli giriş, görsel ve dosya ekleme, akış halinde yanıtlar, prompt kitaplığı
-• Yazma, yeniden yazma, özetleme ve çeviri yardımı
-• AI içerik dedektörü: bir metnin veya görselin yapay zekayla üretilip üretilmediğini kontrol edin
+8 kategoride Tek Kutu · 124 biçime Tek Giriş · 125 araçlı Tek Agent — Uçak Modunda %100 cihaz içi yapay zeka, kendi API anahtarınız (BYOK) veya isteğe bağlı bulut.
 
-【Gerçekten işi yapan bir agent】
-• Asistan uygulamadaki 70+ aracı çağırır: görsel sıkıştırma ve format dönüştürme, PDF birleştirme ve bölme, OCR ve barkod okuma, EXIF düzenleme, filigran, bütçe defteri, yapılacaklar, notlar, bulut diskler, web arama ve sayfa okuma
-• Telefonunuzda da çalışır: ekranı görür, dokunur, kaydırır, yazar; görevi başka uygulamada tamamlar
-• Yönettiği yerleşik tarayıcı: sayfa açar, içerik okur, betik çalıştırır
-• Agent hafızası ve becerileri: profilinizi ve tercihlerinizi hatırlar
+【1. Yapay Zeka Araçları · Hepsi Bir Arada】
+• 5 Çevrimdışı Yapay Zeka: yerel sohbet (Gemma 3, Qwen3, .litertlm), 102 dil çeviri, Whisper ses-metin, PP-OCR fotoğraf metin çıkarma, nesne kesme.
+• BYOK: OpenAI Chat/Responses, Claude, Gemini, DeepSeek, Qwen, OpenRouter veya özel API'lere doğrudan bağlanın — aracı ve OneBox puanı yok.
+• Kontrol Edilebilir AI Agent: onay kartları, PiP robotu ve yerel günlükle 125 aracı çalıştırır. Ayrıca Yapay Zeka Düellosu, AI Dedektörü ve Görsel Üretici.
 
-【Anlatın — uygulama onu kursun】
-Menülerde araç aramak yok. Ne istediğinizi söyleyin; OneBox onu çalışan bir araca veya uygulamaya dönüştürsün:
-• "Bugün ne yiyeceğime dair 8 öneri ver." — karar çarkında AI ile oluşturma seçenekleri doldurur
-• "Seyahat planlayıcı." "Yazı üslubu dönüştürücü." — AI ekranlar ve araçlar dahil tüm uygulamayı kurar; sohbetle geliştirin: "butonu mavi yap, tarih seçici ekle"
-• Yanıtlar gerçek kontroller olarak gelir — formlar, kaydırıcılar, tarih, saat, renk ve dosya seçicileri sohbette çizilir; metin duvarı değil
-• Metinden görsel üretin, sonra aynı araç kutusuyla düzenleyin, sıkıştırın, dönüştürün
-• Girdi gereken her araçta AI ile oluşturma var: anlatın, AI sizin için yazsın
+【2. Dosya ve Belgeler · Hepsi Bir Arada】
+Yerine geçer: PDF dönüştürücü, Office/EPUB okuyucu, belge tarayıcı.
+• 124 Biçime Tek Giriş: PDF, Word, Excel, PPT, EPUB, ZIP, fotoğraf, kod ve medyayı sohbet, dosya ya da Paylaş'tan açın.
+• PDF Araçları: önizleme, birleştirme, bölme, döndürme, sıkıştırma, filigran, şifreleme ve PDF ↔ görsel.
+• Belge Tarayıcı ve Markdown dışa aktarmalı çevrimdışı PP-OCR.
 
-【100+ dosya türünü doğrudan açın】
-• Sohbet eklerindeki, diğer uygulamalardan paylaşılan veya dosya yöneticinizdeki dosyaları doğrudan açın
-• Word, Excel, PowerPoint, PDF, EPUB, görsel, metin ve kod, ses ve video ile ZIP gibi yaygın biçimleri her dosya türü için ayrı bir görüntüleyici kurmadan açın
+【3. Görsel ve Fotoğraf · Hepsi Bir Arada】
+Yerine geçer: fotoğraf düzenleyici, EXIF silici, sansür, vesikalık.
+• Gizlilik: yüz/hassas bilgi bulanıklaştırma ve gizleme; EXIF/GPS toplu silme ve düzenleme.
+• Fotoğraf Düzenleyici: kırpma, uzun birleştirme, ızgara bölme, kolaj, 100+ filtre, karşılaştırma ve vesikalık kesme.
+• Toplu Dışa Aktarma: HEIC/WebP/AVIF/PNG/JPG, hedef boyuta sıkıştırma, metin/stego/kamera filigranları.
 
-【Dokunmayı tercih ettiğiniz anlar için araç kutusu】
-• Görseller: kırpma, filtreler, kolaj, uzun görsel birleştirme, GIF, katmanlar, fırçalar ve metinle görsel stüdyosu, format dönüştürme (HEIC / WebP / AVIF), görsel sıkıştırma, bitmap'ten SVG'ye dönüştürme ve gradyan duvar kağıdı oluşturucu — hepsi cihazda
-• Dosyalar ve PDF: birleştirme, bölme, metin ve görsel çıkarma, canlı önizlemeli Markdown düzenleyici, dosya şifreleme, EXIF düzenleme, cihazlar arası aktarım
-• Verimlilik: teleprompter, not defteri, yapılacaklar, bütçe defteri, alışkanlık takibi, takvim, karar çarkı, AI içgörüleriyle kayıt merkezi (sağlık, eşya ve son kullanma tarihi, adet takibi)
-• Günlük: şifre kasası, vesikalık fotoğraf, QR kod okuyucu ve oluşturucu, hız testi, filigranlı kamera, birim çevirici, kredi hesaplayıcı, pusula ve yükseklik ölçer, cetvel ve iletki, LED kayan yazı, renk seçici, ölü piksel testi, zar atma, Metin Kartı, I Ching falı, mini oyunlar
-• Reklam İzle: ödüllü reklam izleyip AI puanı kazanın — tercih sizin, asla zorunlu değil
+【4. Yaşam ve Verimlilik · Hepsi Bir Arada】
+Yerine geçer: harcama takibi, yapılacaklar, şifre kasası, alışkanlık.
+• Yerel Şifre Kasası, Yapılacaklar, Bütçe (çevrimdışı manuel + isteğe bağlı yapay zeka ses/fiş), Alışkanlık ve Son Kullanma Takibi.
+• Notlar, Sağlık/Adet, Program, Teleprompter, Kredi Hesaplayıcı, Karar Çarkı, Yaşam Çizelgesi ve Takvim.
 
-【Bunlar da var】
-• OneBox kendi kendine de evriliyor: geri bildiriminizi bir AI ürün yöneticisi okur; sonra kodlanır, test edilir ve yayınlanır
+【5. Geliştirme ve Metin · Hepsi Bir Arada】
+Yerine geçer: Markdown düzenleyici, JSON/regex testi, kod, hash/ZIP.
+• WYSIWYG Markdown: kod vurgulama, GFM tabloları, matematik ve PDF dışa aktarma.
+• Metin Stüdyosu: JSON biçimlendirme, YAML dönüştürme, regex testi ve diff.
+• Kod Düzenleyici, ZIP görüntüleyici/çıkarıcı, Sağlama Toplamı, Görsel/Dosya Şifreleme ve Base64.
+
+【6. Tasarım ve Üretim · Hepsi Bir Arada】
+Yerine geçer: kapak tasarımı, renk seçici, gradyan/GIF, çizim defteri.
+• Çok Katmanlı Stüdyo: fotoğraf, tipografi, çıkartma, fırça ve nokta rötuşu.
+• Renk Araçları, paletler, Renk Seçici, Gradyan/Mesh Duvar Kağıdı, Metin Kartı (Markdown/LaTeX/Mermaid), GIF, Bitmap→SVG, Çizim.
+
+【7. Araçlar ve Cihaz · Hepsi Bir Arada】
+Yerine geçer: LAN paylaşımı, hız testi, QR tarayıcı, cetvel/pusula/ses ölçer.
+• Yerleşik Tarayıcı, Hız Testi, LAN QR Aktarımı (internetsiz Wi-Fi P2P), Depolama Temizleyici ve Uygulama Yöneticisi.
+• QR/Barkod tarayıcı ve üretici, Cetvel, İletki, Pusula, Yükseklik, Ses Ölçer, Dolgu Işığı, Ölü Piksel, LED Yazı, Birim Çevirici, Hızlı Kutucuk.
+
+【8. Medya ve Oyunlar · Hepsi Bir Arada】
+Yerine geçer: çevrimdışı satranç/Go, piyano, video/ses kırpıcı, mini oyunlar.
+• Yapay zeka ve GIF tekrar dışa aktarmalı Çevrimdışı Oyunlar: 3D Satranç (Stockfish), Xiangqi, Go ve Gomoku.
+• Çift Sıralı Piyano, Video Araçları, Ses Stüdyosu, Medya Oynatıcı, Matematik, Periyodik Tablo, Sudoku, Mayın Tarlası, 2048, Yılan, Pinball ve Zar.
 
 【Neden OneBox】
-• Ücretsiz, zorunlu reklam yok — ödüllü reklamlar isteğe bağlı, AI puanı kazandırır
-• Önce gizlilik: görseller ve belgeler cihazda işlenir
-• Sade ve modern Material Design arayüzü
-• Yeni araçlar ve AI özellikleri sürekli ekleniyor
+• Açık Kaynak (Apache-2.0): izinleri, depolamayı ve yapay zeka yönlendirmesini GitHub'da inceleyin.
+• Çevrimdışı Gizlilik: yerel araçlar ve cihaz içi modeller verileri telefonunuzda işler.
+• Şeffaf: yerel araçlar, cihaz içi yapay zeka ve BYOK ücretsizdir; isteğe bağlı bulut puanı Play Billing veya gönüllü ödüllü reklamla alınır. Zorunlu reklam yok.
 
-Onlarca araç uygulaması arasında geçiş yapmaktan yorulduysanız, bir deneyin — belki gerçekten son uygulamanız olur.
-
-Bize ulaşın: support@oneboxable.com
+İletişim: support@oneboxable.com

@@ -1,1 +1,1 @@
-OneBox: All-in-One AI Toolbox
+OneBox: AI Agent & Toolbox

@@ -1,46 +1,53 @@
-Ang OneBox ay libreng all-in-one toolbox: direktang magbukas ng 100+ file format, may 90+ tool at AI assistant na gumagamit ng mga ito para sa iyo.
+Palitan ang 15+ app ng isa. Ang OneBox ay open-source (Apache-2.0), offline-first na Android app na may 8 suite, 120+ tool, 124 format ng file, at makokontrol na AI Agent at assistant sa malinis na Material Design.
 
-【AI chat, gamit ang model na pinili mo】
-• Isang entry point sa pangunahing mga model: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
-• Bukas sa third-party: ikabit ang kahit anong OpenAI-, Anthropic- o Responses-compatible API gamit ang sariling key — kahit lokal na model sa sarili mong computer
-• Voice input, image at file attachment, streaming na sagot, prompt library
-• Tulong sa pagsulat, rewrite, summarize at translate
-• AI content detector: tingnan kung ang text o image ay gawa ng AI
+Isang Kahon sa 8 kategorya · Isang Bukasan sa 124 format · Isang Agent sa 125 tool — 100% on-device AI sa Airplane Mode, sariling API key (BYOK), o opsyonal na cloud model.
 
-【Isang agent na talagang gumagawa ng trabaho】
-• Kaya ng assistant ang 70+ tool sa app: image compression at format conversion, PDF merge at split, OCR at barcode reading, EXIF editing, watermark, bookkeeping, to-do, notes, cloud drive, web search at page reading
-• Kaya rin nitong patakbuhin ang phone: tingnan ang screen, tap, swipe at type para tapusin ang gawain sa ibang app
-• Built-in browser na kayang i-drive: buksan ang page, basahin ang content, patakbuhin ang script
-• Memory at skill ng agent: naaalala nito ang profile mo at ang gusto mong paraan ng trabaho
+【1. AI Toolbox · All in One】
+• 5 Offline AI sa Device: lokal na chat (Gemma 3, Qwen3, .litertlm import), 102-wikang offline translate, Whisper speech-to-text, PP-OCR teksto ng larawan & cutout.
+• BYOK Multi-Protocol: direktang OpenAI Chat/Responses, Claude, Gemini, DeepSeek, Qwen, OpenRouter o custom endpoint — walang tagapamagitan, walang OneBox points.
+• Makokontrol na AI Agent & Assistant: 125 tool sa OneBox na may approval card, PiP robot & lokal na audit log. Plus AI Duel Chat, AI Detector & Image Generator.
 
-【Ilarawan mo — gagawin ito ng app】
-Huwag nang maghanap sa menu. Sabihin ang gusto mo at gagawin ito ng OneBox na gumaganang tool o app:
-• "Bigyan mo ako ng 8 pagpipilian sa kakainin ko ngayon." — pinupuno ng AI create sa decision wheel ang mga option para sa iyo
-• "Travel planner." "Article style converter." — binubuo ng AI ang buong app, kasama ang screen at tool; i-refine sa chat: "gawing asul ang button, maglagay ng date picker"
-• Dumarating ang sagot bilang totoong control — form, slider, date, time, color at file picker sa loob mismo ng chat, hindi pader ng text
-• Gumawa ng image mula sa text prompt, tapos i-edit, i-compress o i-convert sa parehong toolbox
-• Bawat tool na may input ay may AI create entry: ilarawan mo at isusulat ito ng AI para sa iyo
+【2. Mga File at Dokumento · All in One】
+Pamalit: PDF converter, Office/EPUB viewer, doc scanner.
+• 124-Format Entry: buksan ang PDF, Word, Excel, PPT, EPUB, ZIP, larawan, code & media mula sa chat, file manager o Share.
+• Buong PDF Toolbox: preview, merge, split, rotate, compress, watermark, encrypt & lokal na PDF ↔ larawan.
+• Document Scanner & Offline PP-OCR na may Markdown export.
 
-【100+ uri ng file】
-• Mula sa chat attachment, share ng ibang app o file manager
-• Word, Excel, PowerPoint, PDF, EPUB, image, text/code, audio/video at ZIP nang walang hiwalay na viewer
+【3. Imahe at Larawan · All in One】
+Pamalit: photo editor, EXIF stripper, redaction app, ID photo maker.
+• Privacy Tools: blur/takpan ang mukha & sensitibong info; batch delete/edit ng EXIF & GPS tag.
+• Editor ng Larawan: crop, long-image stitch, grid split, collage, 100+ filter, compare & ID photo cutout.
+• Batch Export: convert HEIC/WebP/AVIF/PNG/JPG, compress sa target na laki, text/stego/camera watermark.
 
-【Ang toolbox, kapag mas gusto mong mag-tap】
-• Mga image: kumpletong photo editor — crop, filter, collage, long-image stitching, GIF, Image Studio na may layer, brush at text — kasama ang format conversion (HEIC / WebP / AVIF), image compressor, bitmap-to-SVG at gradient wallpaper maker, lokal lahat
-• File at PDF: document scanner, PDF merge at split, extract ng text at image, Markdown editor na may live preview, file encryption, EXIF editing, device-to-device transfer
-• Productivity: teleprompter, notepad, to-do, bookkeeping, habit tracker, calendar, decision wheel, record center na may AI insights (kalusugan, item at expiry, period)
-• Pang-araw-araw: password vault, ID photo, QR code scanner at generator, speed test, watermark camera, unit converter, loan calculator, compass at altimeter, ruler at protractor, LED marquee, color picker, dead pixel test, dice roller, Text Card, I Ching divination, mini-games
-• Ad Watch: manood ng rewarded ad para kumita ng AI points — desisyon mo, hindi pinipilit
+【4. Buhay at Produktibidad · All in One】
+Pamalit: expense tracker, to-do, password vault, habit tracker.
+• Lokal na Password Vault, To-Do, Bookkeeping (offline manual + opsyonal na AI voice/resibo), Habit & Expiry Tracker.
+• Notes, Health & Period log, Iskedyul, Teleprompter, Loan Calculator, Decision Wheel, Lifetime Timeline & Kalendaryo.
 
-【Kasama rin】
-• Kusang nag-e-evolve pa ang OneBox: binabasa ng AI product manager ang feedback mo, tapos kinu-code, tine-test at nire-release
+【5. Dev at Teksto · All in One】
+Pamalit: Markdown editor, JSON/regex tester, code viewer, hash/ZIP tool.
+• WYSIWYG Markdown Editor: code highlight, GFM tables, math & PDF export.
+• Text Studio: JSON format, YAML convert, regex tester & text diff.
+• Native Code Editor, ZIP browser/extractor, File Checksum, Image/File Encryption & Base64.
 
-【Bakit OneBox】
-• Libreng gamitin, walang sapilitang ads — opsyonal ang rewarded ads at may AI points
-• Privacy muna: lokal na pinoproseso sa device mo ang image at dokumento
-• Malinis at modernong Material Design interface
-• Palaging may bagong tool at AI feature
+【6. Disenyo at Paglikha · All in One】
+Pamalit: cover maker, color picker, gradient/GIF tool, sketchpad.
+• Multi-Layer Image Studio: larawan, typography, sticker, brush & spot healing.
+• Color Tools & palette blender, Image Color Picker, Gradient/Mesh Wallpapers, Text Cards (Markdown/LaTeX/Mermaid), GIF tools, Bitmap-to-SVG & Draw.
 
-Kung pagod ka nang lumipat-lipat sa dose-dosenang tool app, subukan mo — baka ito na ang huli mong kailangan.
+【7. Mga Utility at Device · All in One】
+Pamalit: LAN share, speed test, QR scanner, ruler/compass/noise meter.
+• Built-in Browser, Speed Test, LAN QR File Transfer (Wi-Fi P2P walang internet), Storage Cleaner & App Manager.
+• QR/Barcode scanner & generator, Ruler, Protractor, Compass, Altitude, Noise Meter, Fill Light, Dead-Pixel Test, LED Marquee, Unit Converter & Quick Tiles.
 
-Kontakin kami: support@oneboxable.com
+【8. Media at Mga Laro · All in One】
+Pamalit: offline chess/Go apps, piano, video/audio trimmer, mini-games.
+• Offline Board Games na may native AI & GIF replay: 3D Chess (Stockfish), Xiangqi, Go & Gomoku.
+• Dual-Row Electric Piano, Video Tools, Voice Studio, Media Player, Math Visualizer, Periodic Table, Sudoku, Minesweeper, 2048, Snake, Pinball & Dice.
+
+【Bakit OneBox?】
+• Open Source (Apache-2.0): suriin ang pahintulot, storage & AI routing sa GitHub.
+• Offline-First Privacy: lokal na tool & on-device model sa telepono mo.
+• Malinaw: libre ang lokal na tool, on-device AI & BYOK; opsyonal ang cloud points via Play Billing o boluntaryong rewarded ads. Walang sapilitang ads.
+
+Kontak: support@oneboxable.com

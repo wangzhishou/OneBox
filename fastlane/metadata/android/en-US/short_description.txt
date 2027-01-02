@@ -1,1 +1,1 @@
-Open-source offline AI Agent, 120+ tools & 124 file formats — All in One.
+Open-source all-in-one: offline AI chat, PDF, photo editor, notes & 124 files.

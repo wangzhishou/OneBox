@@ -5,7 +5,7 @@ One Box across 8 categories · One Entry for 124 formats · One Agent driving 12
 【1. AI Toolbox · All in One】
 • 5 On-Device Offline AI Modalities: local chat (Gemma 3, Qwen3, or .litertlm import), 102-language offline translate, Whisper speech-to-text, PP-OCR photo text extraction, and instant subject cutout.
 • BYOK Multi-Protocol: connect OpenAI Chat/Responses, Claude, Gemini, DeepSeek, Qwen, OpenRouter, or custom endpoints directly — zero middleman, no OneBox points.
-• Controllable AI Agent: runs 125 tools inside OneBox with approval cards, Picture-in-Picture robot, and local audit log. Plus AI Duel Chat, AI Detector & Image Generator.
+• Controllable AI Agent & Assistant: runs 125 tools inside OneBox with approval cards, Picture-in-Picture robot, and local audit log. Plus AI Duel Chat, AI Detector & Image Generator.
 
 【2. Files & Docs · All in One】
 Replaces: PDF converter, Office/EPUB viewer, doc scanner.

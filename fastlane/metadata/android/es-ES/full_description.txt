@@ -1,46 +1,53 @@
-OneBox: toolbox de IA gratis para abrir 100+ formatos directamente.
+Reemplaza 15+ apps por una. OneBox es una app Android open-source (Apache-2.0), offline primero: 8 suites, 120+ herramientas, 124 formatos y un Agente de IA controlable en Material Design limpio.
 
-【Chat de IA, con los modelos que elijas】
-• Una sola entrada para los principales modelos: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
-• Abierto: conecta cualquier API compatible con OpenAI, Anthropic o Responses con tu API Key, o un modelo local en tu ordenador
-• Entrada de voz, adjuntos de imagen y archivo, respuestas en streaming, biblioteca de prompts
-• Ayudantes de escritura, reescritura, resumen y traducción
-• Detector de contenido IA: comprueba si un texto o una imagen fue generado por IA
+Una caja · 8 categorías · 124 formatos · 1 agente con 125 herramientas — IA 100% local en Modo Avión, tu clave API (BYOK) o nube opcional.
 
-【Un agente que de verdad hace el trabajo】
-• El asistente llama a 70+ herramientas: compresión y conversión de imágenes, fusionar y dividir PDF, OCR y códigos de barras, edición de EXIF, marcas de agua, contabilidad, tareas, notas, nubes, búsqueda web y lectura de webs
-• También maneja tu teléfono: ve la pantalla, toca, desliza y escribe para acabar tareas en otras apps
-• Un navegador integrado que puede controlar: abre páginas, lee contenido, ejecuta scripts
-• Memoria y habilidades del agente: recuerda tu perfil y cómo te gusta que se hagan las cosas
+【1. IA · Todo en uno】
+• 5 modos de IA offline local: chat (Gemma 3, Qwen3 o .litertlm), traducir offline (102 idiomas), voz a texto Whisper, PP-OCR en foto y recorte al instante.
+• BYOK multiprotocolo: OpenAI Chat/Responses, Claude, Gemini, DeepSeek, Qwen, OpenRouter o endpoints propios directo — sin intermediarios ni puntos.
+• Agente de IA controlable: este asistente ejecuta 125 herramientas en OneBox con aprobación, robot PiP y registro local. Plus Duelo IA, Detector IA y Generador de imágenes.
 
-【Descríbelo — la app lo crea】
-Deja de buscar en menús. Di lo que quieres y OneBox lo vuelve una herramienta o app funcional:
-• "Dame 8 opciones para comer hoy." — la creación con IA de la ruleta de decisiones rellena las opciones
-• "Planificador de viajes." "Conversor de estilo de artículos." — la IA crea la app entera, con pantallas y herramientas; refínala chateando: "pon el botón azul, añade un selector de fecha"
-• Las respuestas llegan como controles reales — formularios, deslizadores y selectores de fecha, hora, color y archivo, nativos en el chat, no un muro de texto
-• Genera imágenes desde un texto y edítalas, comprímelas o conviértelas con la misma caja de herramientas
-• Toda herramienta con datos de entrada tiene creación con IA: descríbela y la IA la escribe por ti
+【2. Archivos y Docs · Todo en uno】
+Reemplaza: conversor PDF, visor Office/EPUB, escaner.
+• Entrada 124 formatos: abre PDF, Word, Excel, PPT, EPUB, ZIP, imágenes, código y media desde chats, archivos o Compartir.
+• Caja PDF completa: vista previa, unir, dividir, rotar, comprimir, marca de agua, cifrar y PDF ↔ imágenes en local.
+• Escáner de documentos y PP-OCR offline con exportación Markdown.
 
-【Abre 100+ tipos de archivo】
-• Desde chats, otras apps o el gestor de archivos
-• Word, Excel, PowerPoint, PDF, EPUB, imágenes, texto/código, audio/vídeo y ZIP, sin visores separados
+【3. Imagen y Foto · Todo en uno】
+Reemplaza: editor de fotos, borrador EXIF, censura, foto carné.
+• Privacidad: difumina/oculta rostros y datos sensibles; borra o edita en lote tags EXIF y GPS.
+• Editor de fotos: recorte, unir capturas largas, cuadrícula, collage, 100+ filtros, comparar y recorte de carné.
+• Exportación en lote: convierte HEIC/WebP/AVIF/PNG/JPG, comprime a peso objetivo, marcas de agua texto, estego o cámara.
 
-【La caja de herramientas, si prefieres tocar】
-• Imágenes: editor de fotos completo — recortar, filtros, collage, unir imágenes largas, GIF, Image Studio con capas, pinceles y texto — más conversión de formatos (HEIC / WebP / AVIF), compresor de imágenes, bitmap a SVG y creador de fondos degradados, todo local
-• Archivos y PDF: escáner de documentos, fusionar y dividir PDF, extraer texto e imágenes, editor Markdown con vista previa en vivo, cifrado de archivos, edición de EXIF y transferencia entre dispositivos
-• Productividad: teleprompter, notas, tareas, contabilidad, hábitos, calendario, ruleta de decisiones, centro de registros con IA (salud, artículos y caducidades, ciclo menstrual)
-• Día a día: gestor de contraseñas, fotos de carné, leer y generar QR, test de velocidad, cámara con marca de agua, conversor de unidades, calculadora de préstamos, brújula y altímetro, regla y transportador, rótulo LED, selector de color, test de píxeles muertos, dados, Tarjeta de texto, adivinación del I Ching, mini-juegos
-• Ad Watch: mira un anuncio con recompensa y gana puntos de IA — tú decides, nunca obligatorio
+【4. Vida y Productividad · Todo en uno】
+Reemplaza: gastos, tareas, bóveda contraseñas, hábitos.
+• Bóveda local de contraseñas, tareas, contabilidad (offline + voz/recibo IA opcional), hábitos y caducidades del hogar.
+• Notas, salud y ciclo, horario, teleprompter, cálculo de préstamos, ruleta de decisiones, línea de vida y calendario.
 
-【También incluye】
-• OneBox incluso evoluciona solo: una IA product manager lee tus comentarios y los convierte en código probado y publicado
+【5. Dev y Texto · Todo en uno】
+Reemplaza: editor Markdown, JSON/regex, visor código, hash/ZIP.
+• Editor Markdown WYSIWYG: resaltado de código, tablas GFM, fórmulas y exportación PDF.
+• Estudio de Texto: formato JSON, conversión YAML, probador regex y diff de texto.
+• Editor de código nativo, visor/extractor ZIP, checksum, cifrado de imagen/archivo y Base64.
+
+【6. Diseño y Creación · Todo en uno】
+Reemplaza: portadas, selector color, degradado/GIF, dibujo.
+• Estudio de Imagen multicapa: fotos, tipografía, pegatinas, pinceles y corrector puntual.
+• Color y mezclador de paletas, selector en imagen, fondos degradados/Mesh, tarjetas (Markdown/LaTeX/Mermaid), GIF, Bitmap a SVG y dibujo.
+
+【7. Utilidades y Dispositivo · Todo en uno】
+Reemplaza: envío LAN, test velocidad, escáner QR, regla/brújula.
+• Navegador integrado, test velocidad, envío LAN por QR (Wi-Fi P2P, sin internet), limpiador y gestor de apps.
+• Escáner/generador QR y códigos de barras, regla, transportador, brújula, altitud, sonómetro, luz, test píxeles muertos, rótulo LED, conversor de unidades y accesos rápidos.
+
+【8. Media y Juegos · Todo en uno】
+Reemplaza: ajedrez/Go offline, piano, recorte vídeo/audio, minijuegos.
+• Juegos de mesa offline con IA local y GIF: Ajedrez 3D (Stockfish), Xiangqi, Go y Gomoku.
+• Piano doble teclado, herramientas de vídeo, voz, reproductor, visualizador matemático, tabla periódica, Sudoku, Buscaminas, 2048, Snake, Pinball y dados.
 
 【Por qué OneBox】
-• Gratis y sin anuncios forzados — los anuncios con recompensa son opcionales y dan puntos de IA
-• Privacidad ante todo: imágenes y documentos se procesan localmente en tu dispositivo
-• Interfaz limpia y moderna de Material Design
-• No paran de llegar herramientas y funciones de IA
-
-Si estás cansado de saltar entre apps de herramientas, pruébalo: puede que sea la última que necesites.
+• Código abierto (Apache-2.0): audita permisos, almacenamiento y enrutamiento IA en GitHub.
+• Privacidad offline: herramientas locales y modelos en el dispositivo procesan todo en tu móvil.
+• Transparente: herramientas locales, IA local y BYOK son gratis; puntos en la nube opcionales con Play Billing o anuncios recompensados voluntarios. Sin anuncios forzados.
 
 Contacto: support@oneboxable.com

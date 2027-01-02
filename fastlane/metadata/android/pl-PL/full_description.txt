@@ -1,46 +1,53 @@
-OneBox to darmowe narzędzie: otwieraj 100+ formatów, korzystaj z 90+ narzędzi do obrazów, PDF i codziennych zadań — i z asystenta AI, który nie tylko odpowiada, ale używa narzędzi za Ciebie.
+Zastąp 15+ aplikacji jedną. OneBox to open-source (Apache-2.0), działająca offline aplikacja Android: 8 pakietów, 120+ narzędzi, 124 formaty plików i kontrolowany agent AI w Material Design.
 
-【Czat AI z wybranymi przez Ciebie modelami】
-• Jedno miejsce dla popularnych modeli: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
-• API innych firm: podłącz dowolne API zgodne z OpenAI, Anthropic czy Responses ze swoim kluczem — nawet model lokalny
-• Wprowadzanie głosowe, załączniki obrazów i plików, odpowiedzi strumieniowe, biblioteka promptów
-• Pomoc w pisaniu, redagowaniu i tłumaczeniu
-• Detektor AI: sprawdź, czy tekst lub obraz wygenerowało AI
+Jeden box na 8 kategorii · Jedno wejście dla 124 formatów · Jeden agent dla 125 narzędzi — AI w 100% lokalnie w trybie samolotowym, własny klucz API (BYOK) lub opcjonalna chmura.
 
-【Agent, który naprawdę wykonuje pracę】
-• Asystent wywołuje 70+ narzędzi: kompresja i konwersja obrazów, łączenie i dzielenie PDF, OCR i kody kreskowe, EXIF, znaki wodne, księgowość, zadania, notatki, chmura, wyszukiwanie w sieci
-• Obsługuje też telefon: widzi ekran, dotyka i wpisuje tekst, by dokończyć zadanie w innej aplikacji
-• Wbudowana przeglądarka: otwiera strony, czyta treści, uruchamia skrypty
-• Pamięć agenta: zapamiętuje Twój profil i preferencje
+【1. Pakiet AI · Wszystko w jednym】
+• 5 lokalnych trybów AI offline: czat (Gemma 3, Qwen3, import .litertlm), tłumaczenie offline 102 języków, mowa na tekst Whisper, tekst ze zdjęć PP-OCR i wycinanie obiektów.
+• BYOK: bezpośrednie połączenie z OpenAI Chat/Responses, Claude, Gemini, DeepSeek, Qwen, OpenRouter lub własnym API — bez pośredników i punktów OneBox.
+• Kontrolowany agent AI: obsługuje 125 narzędzi w OneBox z kartami zgody, robotem PiP i lokalnym dziennikiem. Plus: Pojedynek AI, detektor AI i generator obrazów.
 
-【Opisz to — aplikacja to zbuduje】
-Koniec z przekopywaniem menu. Powiedz, czego chcesz, a OneBox zamieni to w działające narzędzie lub aplikację:
-• „Daj mi 8 propozycji na dzisiejszy obiad.” — AI create na kole decyzyjnym sam wypełni opcje
-• „Planer podróży.” „Konwerter stylu artykułów.” — AI buduje całą aplikację wraz z ekranami i narzędziami; dopracuj ją w czacie: „zmień przycisk na niebieski, dodaj wybór daty”
-• Odpowiedzi pojawiają się jako prawdziwe kontrolki — formularze, suwaki, wybór daty, godziny, koloru i plików renderowane natywnie w czacie, a nie ściana tekstu
-• Generuj obrazy z opisu tekstowego, a potem edytuj, kompresuj lub konwertuj je w tym samym zestawie narzędzi
-• Każde narzędzie wymagające danych ma wpis AI create: opisz je, a AI napisze je za Ciebie
+【2. Pliki i dokumenty · Wszystko w jednym】
+Zastępuje: konwerter PDF, czytnik Office/EPUB, skaner dokumentów.
+• Jedno wejście dla 124 formatów: PDF, Word, Excel, PPT, EPUB, ZIP, zdjęcia, kod i media z czatów, plików lub menu Udostępnij.
+• Pakiet PDF: podgląd, łączenie, dzielenie, obrót, kompresja, znak wodny, szyfrowanie i PDF ↔ obrazy lokalnie.
+• Skaner dokumentów i offline PP-OCR z eksportem Markdown.
 
-【Otwieraj ponad 100 typów plików】
-• Otwieraj pliki bezpośrednio z załączników czatu, udostępnień z innych aplikacji lub menedżera plików
-• Obsługuj popularne formaty Word, Excel, PowerPoint, PDF, EPUB, obrazy, tekst i kod, audio i wideo oraz ZIP bez instalowania osobnych przeglądarek
+【3. Obrazy i zdjęcia · Wszystko w jednym】
+Zastępuje: edytor zdjęć, usuwanie EXIF, cenzurę, zdjęcia do dokumentów.
+• Prywatność: rozmywanie i zakrywanie twarzy/danych; masowe usuwanie lub edycja EXIF/GPS.
+• Edytor zdjęć: kadrowanie, długie sklejanie, siatka, kolaż, 100+ filtrów, porównanie i zdjęcia do dokumentów.
+• Eksport zbiorczy: HEIC/WebP/AVIF/PNG/JPG, kompresja do rozmiaru, znaki wodne (tekst, stego, aparat).
 
-【Zestaw narzędzi, gdy wolisz klikać】
-• Obrazy: pełny edytor zdjęć — kadrowanie, filtry, kolaż, łączenie długich obrazów, GIF, Image Studio z warstwami, pędzlami i tekstem — plus konwersja formatów (HEIC / WebP / AVIF), kompresor obrazów, konwersja bitmapy do SVG i generator tapet gradientowych, wszystko lokalnie
-• Pliki i PDF: skaner dokumentów, łączenie i dzielenie PDF-ów, wyodrębnianie tekstu i obrazów, edytor Markdown z podglądem na żywo, szyfrowanie plików, edycja EXIF, przesyłanie między urządzeniami
-• Produktywność: teleprompter, notatnik, zadania, księgowość, tracker nawyków, kalendarz, koło decyzyjne, centrum zapisów z analizą AI (zdrowie, przedmioty i terminy ważności, cykl)
-• Codzienność: sejf haseł, zdjęcia do dokumentów, skaner i generator kodów QR, test prędkości, aparat ze znakiem wodnym, konwerter jednostek, kalkulator kredytu, kompas i wysokościomierz, linijka i kątomierz, tablica LED, próbnik kolorów, test martwych pikseli, kostka do gry, Text Card, wróżenie z I Ching, mini-gry
-• Ad Watch: obejrzyj reklamę z nagrodą, aby zdobyć punkty AI — to Twój wybór, nigdy przymus
+【4. Życie i produktywność · Wszystko w jednym】
+Zastępuje: budżet, listę zadań, sejf haseł, tracker nawyków.
+• Lokalny sejf haseł, listy zadań, wydatki (ręcznie offline + opcjonalny wpis głosem/z paragonu AI), nawyki i terminy ważności.
+• Notatki, zdrowie i cykl, plan zajęć, teleprompter, kalkulator kredytowy, koło decyzji, oś życia i kalendarz.
 
-【W środku znajdziesz też】
-• OneBox rozwija się sam: Twoje opinie czyta menedżer produktu AI, a potem koduje, testuje i wdraża zmiany
+【5. Programowanie i tekst · Wszystko w jednym】
+Zastępuje: edytor Markdown, tester JSON/regex, podgląd kodu, hash/ZIP.
+• Edytor WYSIWYG Markdown: podświetlanie kodu, tabele GFM, wzory i eksport PDF.
+• Studio tekstu: formatowanie JSON, konwersja YAML, tester regex i diff.
+• Edytor kodu, archiwum ZIP, sumy kontrolne, szyfrowanie obrazów/plików i Base64.
+
+【6. Projektowanie i twórczość · Wszystko w jednym】
+Zastępuje: kreator okładek, próbnik kolorów, gradienty/GIF, szkicownik.
+• Studio warstwowe: zdjęcia, typografia, naklejki, pędzle i retusz punktowy.
+• Palety kolorów, próbnik ze zdjęcia, tapety gradient/mesh, karty tekstu (Markdown/LaTeX/Mermaid), GIF, bitmapa do SVG i rysowanie.
+
+【7. Narzędzia i urządzenie · Wszystko w jednym】
+Zastępuje: transfer LAN, speedtest, skaner QR, linijkę/kompas/sonometr.
+• Przeglądarka, test prędkości, transfer LAN QR (Wi-Fi P2P bez sieci), czyszczenie pamięci i menedżer aplikacji.
+• Skaner i generator QR/kodów kreskowych, linijka, kątomierz, kompas, wysokościomierz, miernik hałasu, lampa, test pikseli, napis LED, konwerter i szybkie kafelki.
+
+【8. Media i gry · Wszystko w jednym】
+Zastępuje: szachy/go offline, pianino, cięcie wideo/audio, mini-gry.
+• Planszówki offline z AI i eksportem powtórek GIF: szachy 3D (Stockfish), xiangqi, go i gomoku.
+• Dwurzędowe pianino, narzędzia wideo, studio głosu, odtwarzacz, matematyka, układ okresowy, sudoku, saper, 2048, wąż, pinball i kości.
 
 【Dlaczego OneBox】
-• Darmowy, bez wymuszonych reklam — reklamy z nagrodą są opcjonalne i dają punkty AI
-• Prywatność przede wszystkim: obrazy i dokumenty są przetwarzane lokalnie na Twoim urządzeniu
-• Czysty, nowoczesny interfejs Material Design
-• Ciągle pojawiają się nowe narzędzia i funkcje AI
-
-Jeśli masz dość skakania między dziesiątkami aplikacji, spróbuj — może naprawdę stać się tą ostatnią, której potrzebujesz.
+• Open Source (Apache-2.0): sprawdź uprawnienia, pamięć i routing AI na GitHub.
+• Prywatność offline: lokalne narzędzia i modele działają w telefonie.
+• Przejrzystość: narzędzia lokalne, lokalne AI i BYOK są darmowe; opcjonalne punkty w chmurze przez Play Billing lub dobrowolne reklamy z nagrodą. Zero wymuszonych reklam.
 
 Kontakt: support@oneboxable.com

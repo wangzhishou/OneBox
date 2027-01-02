@@ -1,46 +1,53 @@
-OneBox adalah kotak peralatan gratis: buka 100+ format file secara langsung, gunakan 90+ alat, dan biarkan asisten AI memakainya untuk Anda.
+Ganti 15+ aplikasi tunggal dengan satu. OneBox adalah aplikasi Android open-source (Apache-2.0) offline-first yang menyatukan 8 paket harian, 120+ alat, 124 format file, dan AI Agent & asisten terkendali dalam satu Material Design yang bersih.
 
-【Obrolan AI dengan model pilihan Anda】
-• Satu pintu masuk untuk model-model utama: OpenAI GPT, Claude, Gemini, Grok, DeepSeek, Qwen, OpenRouter
-• Ramah pihak ketiga: sambungkan API apa pun yang kompatibel dengan OpenAI, Anthropic, atau Responses memakai API Key Anda — bahkan model lokal yang berjalan di komputer Anda
-• Input suara, lampiran gambar dan file, balasan streaming, pustaka prompt
-• Asisten menulis, menulis ulang, meringkas, dan menerjemahkan
-• Detektor konten AI: periksa apakah teks atau gambar buatan AI
+Satu Kotak untuk 8 kategori · Satu Pintu untuk 124 format · Satu Agent untuk 125 alat — jalankan AI 100% di perangkat dalam Mode Pesawat, pakai API key sendiri (BYOK), atau model cloud opsional.
 
-【Agent yang benar-benar mengerjakan tugasnya】
-• Asisten memanggil 70+ alat di dalam App: kompresi gambar, konversi format, gabung dan pisah PDF, OCR dan barcode, pengeditan EXIF, watermark, pembukuan, to-do, catatan, cloud drive, pencarian web, baca halaman
-• Ia juga bisa mengoperasikan ponsel Anda: melihat layar, mengetuk, menggeser, dan mengetik untuk menuntaskan tugas di App lain
-• Browser bawaan yang bisa ia kendalikan: buka halaman, baca konten, jalankan skrip
-• Memori dan keterampilan Agent: ia mengingat profil dan cara Anda ingin sesuatu dikerjakan
+【1. Kotak Alat AI · All in One】
+• 5 AI Offline di Perangkat: chat lokal (Gemma 3, Qwen3, impor .litertlm), terjemahan offline 102 bahasa, suara-ke-teks Whisper, ekstraksi teks foto PP-OCR & potong objek instan.
+• BYOK Multi-Protokol: koneksi langsung OpenAI Chat/Responses, Claude, Gemini, DeepSeek, Qwen, OpenRouter, atau endpoint kustom — tanpa perantara, tanpa poin OneBox.
+• AI Agent & Asisten Terkendali: jalankan 125 alat di dalam OneBox dengan kartu izin, robot PiP & log audit lokal. Plus AI Duel Chat, AI Detector & Pembuat Gambar.
 
-【Deskripsikan — App yang membangunnya】
-Tak perlu cari di menu. Katakan yang Anda mau dan OneBox mengubahnya jadi alat atau App yang berfungsi:
-• "Beri aku 8 pilihan untuk makan hari ini." — AI create di roda pengambil keputusan mengisi opsinya untuk Anda
-• "Perencana perjalanan." "Pengubah gaya artikel." — AI membangun seluruh App, layar dan alatnya; sempurnakan lewat obrolan: "ubah tombolnya jadi biru, tambahkan pemilih tanggal"
-• Jawaban datang sebagai kontrol nyata — formulir, slider, pemilih tanggal, waktu, warna, dan file, dirender langsung di obrolan, bukan dinding teks
-• Buat gambar dari deskripsi teks, lalu edit, kompres, atau konversi dengan kotak peralatan yang sama
-• Setiap alat yang butuh masukan punya pintu AI create: deskripsikan, dan AI menuliskannya untuk Anda
+【2. File & Dokumen · All in One】
+Pengganti: konverter PDF, penampil Office/EPUB, pemindai dokumen.
+• Pintu 124 Format: buka PDF, Word, Excel, PPT, EPUB, ZIP, gambar, kode & media dari chat, pengelola file, atau Bagikan.
+• Kotak Alat PDF: pratinjau, gabung, pisah, putar, kompres, watermark, enkripsi & PDF ↔ gambar lokal.
+• Pemindai Dokumen & PP-OCR Offline dengan ekspor Markdown.
 
-【Buka 100+ jenis file】
-• Dari lampiran chat, app lain, atau pengelola file
-• Word, Excel, PowerPoint, PDF, EPUB, gambar, teks/kode, audio/video, dan ZIP tanpa penampil terpisah
+【3. Gambar & Foto · All in One】
+Pengganti: editor foto, penghapus EXIF, sensor privasi, pasfoto.
+• Alat Privasi: buramkan wajah & info sensitif; hapus/edit tag EXIF & GPS massal.
+• Editor Foto: potong, gabung gambar panjang, bagi grid, kolase, 100+ filter, bandingkan & pasfoto.
+• Ekspor Massal: konversi HEIC/WebP/AVIF/PNG/JPG, kompres target ukuran, watermark teks/stego/kamera.
 
-【Kotak peralatan, saat Anda lebih suka mengetuk sendiri】
-• Gambar: editor foto lengkap — pangkas, filter, kolase, gabung gambar panjang, GIF, Image Studio dengan lapisan, kuas, dan teks — plus konversi format (HEIC / WebP / AVIF), kompresor gambar, bitmap-ke-SVG, dan pembuat wallpaper gradien, semuanya lokal
-• File & PDF: pemindai dokumen, gabung dan pisah PDF, ekstrak teks dan gambar, editor Markdown dengan pratinjau langsung, enkripsi file, pengeditan EXIF, transfer antarperangkat
-• Produktivitas: teleprompter, notepad, to-do, pembukuan, pelacak kebiasaan, kalender, roda pengambil keputusan, pusat catatan dengan wawasan AI (kesehatan, barang dan kedaluwarsa, siklus)
-• Sehari-hari: brankas kata sandi, foto dokumen, pemindai dan pembuat kode QR, uji kecepatan, kamera watermark, konverter satuan, kalkulator pinjaman, kompas dan altimeter, penggaris dan busur derajat, running text LED, pemilih warna, uji dead pixel, pelempar dadu, Text Card, ramalan I Ching, mini-game
-• Ad Watch: tonton iklan berhadiah untuk mendapat poin AI — pilihan Anda, tidak pernah dipaksa
+【4. Hidup & Produktivitas · All in One】
+Pengganti: pencatat keuangan, to-do, brankas sandi, pelacak kebiasaan.
+• Brankas Sandi lokal, To-Do, Pembukuan (manual offline + suara/struk AI opsional), Pelacak Kebiasaan & Kedaluwarsa.
+• Catatan, log Kesehatan & Menstruasi, Jadwal, Teleprompter, Kalkulator Pinjaman, Roda Keputusan, Garis Waktu Hidup & Kalender.
 
-【Juga di dalam】
-• OneBox bahkan berevolusi sendiri: umpan balik Anda dibaca oleh product manager AI, lalu dikodekan, diuji, dan dirilis
+【5. Dev & Teks · All in One】
+Pengganti: editor Markdown, uji JSON/regex, penampil kode, hash/ZIP.
+• Editor Markdown WYSIWYG: sorotan kode, tabel GFM, matematika & ekspor PDF.
+• Studio Teks: format JSON, konversi YAML, uji regex & banding teks.
+• Editor Kode bawaan, penjelajah/ekstrak ZIP, Checksum, Enkripsi Gambar/File & Base64.
 
-【Mengapa OneBox】
-• Gratis dipakai, tanpa iklan paksa — iklan berhadiah opsional dan memberi poin AI
-• Privasi utama: gambar dan dokumen diproses lokal di perangkat Anda
-• Antarmuka Material Design yang bersih dan modern
-• Alat dan fitur AI baru terus hadir
+【6. Desain & Kreasi · All in One】
+Pengganti: pembuat sampul, pemilih warna, gradien/GIF, sketsa.
+• Studio Gambar Multi-Layer: foto, tipografi, stiker, kuas & spot healing.
+• Alat Warna & palet, Pemilih Warna Gambar, Wallpaper Gradien/Mesh, Kartu Teks (Markdown/LaTeX/Mermaid), alat GIF, Bitmap-ke-SVG & Gambar.
 
-Jika Anda lelah berpindah di antara belasan App alat, coba OneBox — mungkin ia benar-benar yang terakhir Anda butuhkan.
+【7. Utilitas & Perangkat · All in One】
+Pengganti: transfer LAN, tes kecepatan, pemindai QR, penggaris/kompas/desibel.
+• Browser bawaan, Tes Kecepatan, Transfer LAN QR (Wi-Fi P2P tanpa internet), Pembersih Penyimpanan & Pengelola Aplikasi.
+• Pemindai/pembuat QR & Barcode, Penggaris, Busur, Kompas, Altimeter, Pengukur Kebisingan, Lampu Pengisi, Tes Piksel, LED Marquee, Konverter Satuan & Quick Tiles.
 
-Hubungi kami: support@oneboxable.com
+【8. Media & Game · All in One】
+Pengganti: catur/Go offline, piano, potong video/audio, mini-game.
+• Game Papan Offline dengan AI bawaan & ekspor GIF: Catur 3D (Stockfish), Xiangqi, Go & Gomoku.
+• Piano Elektrik Dua Baris, Alat Video, Studio Suara, Pemutar Media, Visualisasi Matematika, Tabel Periodik, Sudoku, Minesweeper, 2048, Snake, Pinball & Dadu.
+
+【Mengapa OneBox?】
+• Open Source (Apache-2.0): periksa izin, penyimpanan & rute AI di GitHub.
+• Privasi Offline-First: alat lokal & model perangkat memproses data di ponsel Anda.
+• Transparan: alat lokal, AI perangkat & BYOK gratis; poin cloud opsional via Play Billing atau iklan berhadiah sukarela. Tanpa iklan paksa.
+
+Kontak: support@oneboxable.com
