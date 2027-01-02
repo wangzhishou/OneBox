@@ -1,7 +1,7 @@
 <div align="center">
   <img src=".github/readme/icon.webp" width="92" alt="OneBox icon" />
 
-  <h1>OneBox (万宝盒)</h1>
+  <h1>OneBox</h1>
 
   <p><strong>One Open-Source App to Replace 15+ Single-Purpose Apps — Private Offline AI Agent, 120+ Craft Tools &amp; 124 File Formats</strong></p>
 
